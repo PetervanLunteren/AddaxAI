@@ -7,7 +7,7 @@ title: Confidence and verification
 
 The AI gives two scores between 0 and 1. The detector says how sure it is that a box holds an animal, and the species model how sure it is about the species. In this photo, the box is 90% animal and 98% coyote.
 
-<img src="/img/two-confidences.webp" alt="A coyote at night, with the box labelled Animal 90% and Coyote 98%" style={{maxWidth: '620px', width: '100%', display: 'block'}} />
+<img src="https://github.com/user-attachments/assets/cd7048e9-ece3-42a0-ba51-a84b758381d9" alt="A coyote at night, with the box labelled Animal 90% and Coyote 98%" style={{maxWidth: '620px', width: '100%', display: 'block'}} />
 
 <p style={{fontSize: '0.75rem', color: 'var(--ifm-color-emphasis-600)', marginTop: '-0.5rem'}}>
 Photo: <a href="https://lila.science/datasets/ena24detection">ENA24-detection dataset</a> (CDLA-Permissive).

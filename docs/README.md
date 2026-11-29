@@ -37,12 +37,13 @@ So: `npm start` while writing, one `npm run build` before you push.
   hand.
 - **New section**: create a folder under `docs/` with a `_category_.json` file
   (copy an existing one). `position` controls where it sits in the sidebar.
-- **App screenshots**: do not commit these. Add the image to the manifest at
-  `src/data/screenshots.ts` (an external URL), then place it with
-  `<AppShot name="..." />` in an `.mdx` page. Source PNGs live in
-  `~/Desktop/addaxai-docs-screenshots/upload`.
-- **Other images** (logos, diagrams): put them in `static/img/` and reference
-  them as `![alt](/img/your-image.png)`.
+- **Images**: never commit them. Upload the image to GitHub (drag it into an
+  issue or comment you keep) and use the link it gives. An app screenshot goes
+  into the manifest at `src/data/screenshots.ts` and onto a page with
+  `<AppShot name="..." />`; any other image goes on the page as an `<img>`
+  with that link. The only files in `static/img/` are the ones the site itself
+  needs: the logos, the favicon, the home page background and the screenshot
+  placeholder.
 - **Diagrams**: use a ```mermaid code fence (already enabled).
 - **Interactive widgets**: write a React component under `src/components/` and
   import it into an `.mdx` page. `src/components/ModelZoo` is the worked example:

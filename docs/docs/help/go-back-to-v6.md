@@ -11,10 +11,10 @@ Version 6 is not maintained. New models and bug fixes only go into the latest ve
 
 <div style={{display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'flex-start'}}>
   <div style={{flex: '0.888 1 0', minWidth: '220px'}}>
-    <img src="/img/v6-simple-mode.webp" alt="AddaxAI version 6, simple mode" style={{width: '100%', height: 'auto', display: 'block'}} />
+    <img src="https://github.com/user-attachments/assets/0fb52b65-a7f3-48fc-af5d-763b783c0154" alt="AddaxAI version 6, simple mode" style={{width: '100%', height: 'auto', display: 'block'}} />
   </div>
   <div style={{flex: '1.389 1 0', minWidth: '220px'}}>
-    <img src="/img/v6-advanced-mode.webp" alt="AddaxAI version 6, advanced mode" style={{width: '100%', height: 'auto', display: 'block'}} />
+    <img src="https://github.com/user-attachments/assets/bc328477-2e42-4e44-9bbe-5b88236fafff" alt="AddaxAI version 6, advanced mode" style={{width: '100%', height: 'auto', display: 'block'}} />
   </div>
 </div>
 
@@ -40,4 +40,4 @@ If the installer is blocked on your machine, for example by antivirus or a compa
    - Open the installer again, and click Open on the last dialog.
 4. The installer then downloads and sets up version 6.
 
-<img src="/img/v6-macos-installer.webp" alt="The version 6 installer downloading on macOS" style={{maxWidth: '420px', width: '100%', display: 'block'}} />
+<img src="https://github.com/user-attachments/assets/7ad08f1e-2b5c-45f9-b897-c4f9d15acb34" alt="The version 6 installer downloading on macOS" style={{maxWidth: '420px', width: '100%', display: 'block'}} />

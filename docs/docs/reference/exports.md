@@ -18,7 +18,7 @@ AddaxAI exports six tables. Which one you want depends on the question you are a
 | Table | One row is | Use it for | Available in |
 |---|---|---|---|
 | Summary | one species | a quick overview of what was found and how much | Both |
-| Counts | one species in one event | ecological analysis. Start here | Both |
+| Counts | one species in one sequence | ecological analysis. Start here | Both |
 | Detections | one box on a photo, or one animal in a video | model checking, bounding boxes, time on screen | Both |
 | Frames | one box on one video frame | movement, per frame analysis | Both, when ticked |
 | Files | one photo or video | one label per file, file lists, finding blanks | Both |
@@ -38,7 +38,7 @@ The recognition file described at the end of this page is complete on purpose: i
 
 ## Every row says where it came from
 
-Counts, Detections and Files repeat the site, the camera period and the event on every row, in the same columns and the same order: `site_name`, `latitude`, `longitude`, `site_tags`, then `deployment_id`, `deployment_start`, `deployment_end`, `deployment_tags`, then `event_id`, `event_start`, `event_end`. Detections also carries its file: `file_id`, `relative_path`, `datetime`, `image_width`, `image_height`. So you can filter one table on a site, a tag or a date in Excel without looking anything up in another table. The ids are still there if you prefer to join.
+Counts, Detections and Files repeat the site, the camera period and the sequence on every row, in the same columns and the same order: `site_name`, `latitude`, `longitude`, `site_tags`, then `deployment_id`, `deployment_start`, `deployment_end`, `deployment_tags`, then `sequence_id`, `sequence_start`, `sequence_end`. Detections also carries its file: `file_id`, `relative_path`, `datetime`, `image_width`, `image_height`. So you can filter one table on a site, a tag or a date in Excel without looking anything up in another table. The ids are still there if you prefer to join.
 
 Detections and Files are in capture order. Photos taken in the same second follow their file names, which is the order the camera took them in, and photos without a capture time come last. Boxes on one photo or video frame are listed strongest first. The recognition file uses the same order.
 
@@ -56,23 +56,23 @@ One row per species, plus one row each for people, vehicles and animals without 
 | `n_images` | Photos with at least one box of this species |
 | `n_videos` | Videos with at least one box of this species |
 | `n_detections` | Boxes of this species, the rows in the Detections table |
-| `n_events` | Events with at least one such photo or video |
-| `n_individuals` | Total of the `count` column in the Counts table for this species: your confirmed numbers where you set them, otherwise the AI's highest number seen in a single photo per event |
+| `n_events` | [Events](../understanding/detections-events-observations.mdx#event) of this species, the number the app shows |
+| `n_individuals` | Animals of this species, counted once per event: your confirmed numbers where you set them, otherwise the AI's. The number the app shows |
 
 A row exists when the species has at least one box in the Detections table. A species you added by hand on the Counts page, without a box, has no row here. Boxes you marked as false are not counted either, although they stay in the Detections table as a record.
 
 ## Counts
 
-One row per species per event, with the count. Each row is one [observation](../understanding/detections-events-observations.mdx), so an animal is counted once per event instead of once per photo. If you split a species into groups on the Counts page (adult and juvenile, male and female), each group is its own row. This is the analysis-ready table.
+One row per species per [sequence](../understanding/detections-events-observations.mdx#sequence), with the count, so an animal is counted once per sequence instead of once per photo. An animal that stays around has a row in every sequence it is in. So the total of the `count` column can be higher than the number in the app and in the Summary table, which count it once per event. If you split a species into groups on the Counts page (adult and juvenile, male and female), each group is its own row. This is the analysis-ready table.
 
 | Column | Meaning |
 |---|---|
-| `event_id` | Identifier of the event |
+| `sequence_id` | Identifier of the sequence |
 | `site_name`, `latitude`, `longitude`, `site_tags` | The site, as in the Deployments table |
 | `deployment_id`, `deployment_start`, `deployment_end`, `deployment_tags` | The camera period, as in the Deployments table |
 | `trap_nights` | How long that camera was out, as in the Deployments table, so count per trap night is one formula on the row |
-| `event_start` | Time of the first photo in the event, camera local time |
-| `event_end` | Time of the last photo in the event |
+| `sequence_start` | Time of the first photo in the sequence, camera local time |
+| `sequence_end` | Time of the last photo in the sequence, or the end of its last video |
 | `category` | animal, person or vehicle |
 | `classification_label` | The species label as used by the model |
 | `taxon_class` | Class, for example mammalia |
@@ -84,18 +84,18 @@ One row per species per event, with the count. Each row is one [observation](../
 | `scientific_name` | Scientific name, written in full |
 | `common_name` | Common name for display |
 | `count` | Number of individuals. Your confirmed number if you set one, otherwise the AI's highest number seen in a single photo or video frame |
-| `ai_count` | The AI's number: the highest count seen in a single photo or video frame of the event |
+| `ai_count` | The AI's number: the highest count seen in a single photo or video frame of the sequence |
 | `human_count` | The number you set on the Counts page. Empty if you did not set one |
 | `max_n_file_id` | The photo or video the AI's count was made on. Empty for a row you added by hand |
 | `max_n_frame` | For a video, the frame the AI's count was made on. Empty for a photo and for a row you added by hand |
 | `max_n_offset_seconds` | For a video, how many seconds into the video that frame is. Empty for a photo and for a row you added by hand |
 | `max_n_time` | The camera-local time of that frame or photo. Empty for a row you added by hand |
-| `first_arrival_time` | When the species was first seen in the event, camera-local time. Empty when the files carry no capture time |
+| `first_arrival_time` | When the species was first seen in the sequence, camera-local time. Empty when the files carry no capture time |
 | `sex` | female or male, if you set it. Empty means unknown |
 | `life_stage` | adult, subadult or juvenile, if you set it |
 | `behavior` | What the animals were doing, if you set it, for example foraging |
-| `event_notes` | Your note on the event, repeated on each of its rows |
-| `is_confirmed` | TRUE if you confirmed the count for this event |
+| `sequence_notes` | Your note on the sequence, repeated on each of its rows |
+| `is_confirmed` | TRUE if you confirmed the count for this sequence |
 
 ## Detections
 
@@ -106,7 +106,7 @@ One row per card on the Labels page, including the ones you marked false. For a 
 | `detection_id` | Identifier of the box |
 | `site_name`, `latitude`, `longitude`, `site_tags` | The site, as in the Deployments table |
 | `deployment_id`, `deployment_start`, `deployment_end`, `deployment_tags` | The camera period, as in the Deployments table |
-| `event_id`, `event_start`, `event_end` | Which event, and when. Empty if not grouped |
+| `sequence_id`, `sequence_start`, `sequence_end` | Which sequence, and when. Empty if not grouped |
 | `file_id` | Which file it is on |
 | `relative_path` | Path inside the deployment folder. The full path is in the Files table |
 | `datetime` | Capture time of the file, camera local time |
@@ -159,7 +159,7 @@ One row per photo or video, whether or not anything was found.
 | `file_id` | Identifier of the file |
 | `site_name`, `latitude`, `longitude`, `site_tags` | The site, as in the Deployments table |
 | `deployment_id`, `deployment_start`, `deployment_end`, `deployment_tags` | The camera period, as in the Deployments table |
-| `event_id`, `event_start`, `event_end` | Which event, and when. Empty if not grouped |
+| `sequence_id`, `sequence_start`, `sequence_end` | Which sequence, and when. Empty if not grouped |
 | `file_type` | image or video |
 | `relative_path` | Path inside the deployment folder |
 | `absolute_path` | Full path on the machine that ran the analysis |
@@ -205,9 +205,9 @@ One row per camera period. This is your effort table.
 
 ## Folder runs
 
-In the five tables a folder run writes, the site and camera period columns (`site_name` to `deployment_tags`, and `trap_nights`) are dropped because a folder run has no sites and no camera periods, and `notes` because nothing ever fills it. Everything else is the same as in a project, so `event_id` in the Files and Detections tables points at the rows of the Counts table, and the Summary's `n_individuals` is that table's total. In the Excel workbook the sheets come in the same order as in a project, minus Deployments.
+In the five tables a folder run writes, the site and camera period columns (`site_name` to `deployment_tags`, and `trap_nights`) are dropped because a folder run has no sites and no camera periods, and `notes` because nothing ever fills it. Everything else is the same as in a project, so `sequence_id` in the Files and Detections tables points at the rows of the Counts table. In the Excel workbook the sheets come in the same order as in a project, minus Deployments.
 
-One thing to know about the times: a folder run has no timezone setting, so `event_start`, `event_end`, `max_n_time`, `first_arrival_time` and `datetime` carry a `+00:00` offset, and so do `frame_time`, `track_start_time` and `track_end_time`. The clock values are the camera's own; only the offset is a placeholder.
+One thing to know about the times: a folder run has no timezone setting, so `sequence_start`, `sequence_end`, `max_n_time`, `first_arrival_time` and `datetime` carry a `+00:00` offset, and so do `frame_time`, `track_start_time` and `track_end_time`. The clock values are the camera's own; only the offset is a placeholder.
 
 ## Recognition file (JSON)
 
@@ -228,7 +228,7 @@ Copies of your photos and videos, sorted into folders, for browsing or sharing i
 
 What you get, in an `addaxai-media` folder inside the folder you choose:
 
-- One folder per species, or nested by taxonomy (class, order, family, genus, species), or no species folders at all. Each file goes into one folder only, the species of its strongest detection, or the species its event was mostly verified as when "Keep events together" is on. People, vehicles and empty files get their own folders.
+- One folder per species, or nested by taxonomy (class, order, family, genus, species), or no species folders at all. Each file goes into one folder only, the species of its strongest detection, or the species its sequence was mostly verified as when "Keep sequences together" is on. People, vehicles and empty files get their own folders.
 - Under the species folder, your own folder structure. A folder run keeps the subfolders of the folder it analysed. A project puts the deployment's folder name first, then its subfolders, so `wolf/CAM07/100RECNX/IMG_0012.JPG` says which camera the photo came from. With "Species folder last" the order flips: `CAM07/100RECNX/wolf/IMG_0012.JPG`. Two deployments whose folders have the same name land in the same folder, and a file that would overwrite another gets a `_2` suffix.
 - The species in the photo metadata: the XMP subject tag, which digiKam, Lightroom and most photo managers read as keywords, plus a caption with every detection. A copy also keeps the original's own metadata (EXIF, XMP, IPTC, colour profile). A copy with boxes or blur drops the embedded thumbnail, because it would show the original pixels. Your originals are never changed, only the copies carry the tags.
 - Optionally boxes drawn on each photo, and people and vehicles blurred. A video cannot be drawn on, so it gets a still image with the boxes next to it; with blur on, a video is written as its blurred still only.
@@ -243,13 +243,13 @@ Projects can also export point layers for GIS tools such as QGIS and ArcGIS, as 
 
 ## Camtrap DP
 
-Projects can also export Camtrap DP (`camtrap-dp-<project>-<date>.zip`), a standard format for camera trap data, for the deployments you pick. It uses its own column names and a fixed structure, so other tools and archives can read your data without knowing anything about AddaxAI. Use it when you share data or deposit it in a repository.
+Projects can also export Camtrap DP (`camtrap-dp-<project>-<date>.zip`), a standard format for camera trap data, for the deployments you pick. It uses its own column names and a fixed structure, so other tools and archives can read your data without knowing anything about AddaxAI. Use it when you share data or deposit it in a repository. What Camtrap DP calls an event is a sequence in AddaxAI: `eventID`, `eventStart` and `eventEnd` carry the sequence.
 
 A photo whose only animal is a species you left out of the species selection keeps its media row but gets no observation: an empty observation would claim there was nothing there.
 
 For models that predict below species level (adult or juvenile fox, for example), `scientificName` always carries the real species name. The variant goes into `lifeStage` (adult, subadult, juvenile) or `sex` (female, male) when it fits those fields, and into `observationComments` otherwise.
 
-What you set on the Counts page goes into the same fields: `sex`, `lifeStage` and `behavior` per row, and your note on the event into `observationComments` of each of its rows. Unknown stays empty. A favourite file gets `favorite` set to true in the media table.
+What you set on the Counts page goes into the same fields: `sex`, `lifeStage` and `behavior` per row, and your note on the sequence into `observationComments` of each of its rows. Unknown stays empty. A favourite file gets `favorite` set to true in the media table.
 
 A video is one media row, and each animal the AI followed through it is one media-level observation: `eventStart` and `eventEnd` are the seconds the animal was on screen, the box is the one from the frame it was seen best on, `individualID` names the animal within the video (the file's id and its `track_id`; it is the AI following one animal through one video, not a recognised individual, so an animal that leaves and comes back gets a new one), and `observationTags` carries the frame numbers (`frameStart`, `frameEnd`, `bboxFrame`, `frameRate`), since the standard has no field for them. The event-level row per species carries the count, MaxN or your own number, with `countMethod:MaxN` and the file and frame the MaxN was made on in its tags.
 

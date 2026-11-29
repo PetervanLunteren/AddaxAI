@@ -32,7 +32,7 @@ AddaxAI is a tool for looking at photos and deciding which animal is in them, an
 
 - The labels and counts grids cannot be reached by keyboard. The tiles and cards are not focusable, so the review itself needs a mouse.
 - Bounding boxes are drawn, moved and resized with the mouse only.
-- In the event viewer, Enter jumps to the next event and Space starts or stops the slideshow. So the buttons inside it cannot be pressed from the keyboard.
+- In the sequence viewer, Enter jumps to the next sequence and Space starts or stops the slideshow. So the buttons inside it cannot be pressed from the keyboard.
 - Many controls have no spoken name. A screen reader announces the filter dropdowns and a number of icon-only buttons as unnamed.
 - Charts and the map have no text alternative. The numbers behind them are in the exports.
 - Some colours are below the recommended contrast. Mainly the delete buttons, the numbers inside the confusion matrix and a few small hints.
