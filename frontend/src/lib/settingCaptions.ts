@@ -85,7 +85,7 @@ export const SETTING_CAPTIONS = {
     "between frames more often, so one animal gets split into several " +
     "detections and verifying takes longer.",
   independenceInterval:
-    "Sequences of the same species at the same camera within this window are counted as one event. The default is 30 minutes.",
+    "Sequences of the same species at the same camera within this window are counted as one event. At 2 minutes or less, every sequence is its own event. The default is 30 minutes.",
   smoothing:
     "Looks at all photos grouped into one sequence and changes an odd-one-out label to match the rest. Example: a burst that is mostly red deer with one stray roe deer gets the stray corrected to red deer.",
   taxonomicRollup:
