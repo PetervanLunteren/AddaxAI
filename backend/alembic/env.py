@@ -21,14 +21,16 @@ from app.models import (  # noqa: F401
     Deployment,
     Detection,
     DetectionEmbedding,
-    Event,
-    EventObservation,
     File,
     Job,
     LabelTaxonomy,
     Project,
+    Sequence,
+    SequenceObservation,
     Site,
-    event_files,
+    independent_event_cache,
+    independent_event_stale,
+    sequence_files,
 )
 
 # Alembic Config object

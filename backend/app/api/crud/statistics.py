@@ -7,6 +7,7 @@ All queries are scoped to a project via the join chain:
 from datetime import date, datetime
 
 from sqlalchemy import (
+    FromClause,
     Integer,
     Select,
     and_,
@@ -19,6 +20,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Session
 
+from app.api.crud.independent_events import independent_events, speaks_for
 from app.api.schemas.statistics import (
     ActivityPatternResponse,
     AnimalPhoto,
@@ -53,11 +55,11 @@ from app.ml.taxonomic_rank import (
 from app.ml.taxonomic_rank import RANK_COLUMNS as _RANK_COLUMNS
 from app.models.deployment import Deployment
 from app.models.detection import Detection
-from app.models.event import Event
-from app.models.event_observation import EventObservation
 from app.models.file import File
 from app.models.label_taxonomy import LabelTaxonomy
 from app.models.project import Project
+from app.models.sequence import Sequence
+from app.models.sequence_observation import SequenceObservation
 from app.models.site import Site
 
 # ---------------------------------------------------------------------------
@@ -105,23 +107,21 @@ def _end_of_day(date_str: str) -> datetime:
     return datetime.combine(date.fromisoformat(date_str), datetime.max.time())
 
 
-def _event_date_clauses(
-    date_from: str | None, date_to: str | None
-) -> list:
-    """WHERE clauses bounding Event.event_start_local to the inclusive
-    [date_from, date_to] day window.
+def _date_clauses(column, date_from: str | None, date_to: str | None) -> list:
+    """WHERE clauses bounding `column` (an event or sequence start) to the
+    inclusive [date_from, date_to] day window.
 
-    Shared by every event-based stat so all charts agree on what a date
-    window means. The strings are validated at the router
-    (routers/statistics._parse_date), so fromisoformat cannot fail here.
+    Shared by every stat so all charts agree on what a date window means.
+    Statistics bound the independent event's start, so an event belongs to
+    the day it began and never counts in two windows. The strings are
+    validated at the router (routers/statistics._parse_date), so
+    fromisoformat cannot fail here.
     """
     clauses = []
     if date_from:
-        clauses.append(
-            Event.event_start_local >= datetime.fromisoformat(date_from)
-        )
+        clauses.append(column >= datetime.fromisoformat(date_from))
     if date_to:
-        clauses.append(Event.event_start_local <= _end_of_day(date_to))
+        clauses.append(column <= _end_of_day(date_to))
     return clauses
 
 
@@ -139,7 +139,7 @@ def _apply_threshold(query: Select, threshold: float) -> Select:
 
 
 def _wildlife_clause(category_col, label_col):
-    """What counts as wildlife, for EventObservation or Detection columns.
+    """What counts as wildlife, for SequenceObservation or Detection columns.
 
     Not a person or vehicle box, and no label that names something other
     than an animal (blank, bait, false detection, human, ...). A category
@@ -156,6 +156,7 @@ def _wildlife_clause(category_col, label_col):
 
 
 def _scoped_observations_query(
+    ie: FromClause,
     columns: list,
     project_id: str,
     label_taxonomy_ids: list[str] | None,
@@ -163,7 +164,9 @@ def _scoped_observations_query(
     date_from: str | None,
     date_to: str | None,
 ) -> Select:
-    """EventObservation rows a dashboard card is looking at.
+    """The count rows a dashboard card is looking at: those that speak for
+    an independent event (`ie`, from `independent_events`), so an animal
+    seen in several sequences of one event counts once.
 
     Every label by default, the same as every label filter in the app;
     picked labels narrow it, then sites and the event date window. The
@@ -174,19 +177,20 @@ def _scoped_observations_query(
 
     query = (
         select(*columns)
-        .select_from(EventObservation)
-        .join(Event, Event.id == EventObservation.event_id)
-        .join(Deployment, Event.deployment_id == Deployment.id)
+        .select_from(SequenceObservation)
+        .join(ie, speaks_for(ie))
+        .join(Sequence, Sequence.id == SequenceObservation.sequence_id)
+        .join(Deployment, Sequence.deployment_id == Deployment.id)
         .where(Deployment.project_id == project_id)
     )
     if label_taxonomy_ids is not None:
         query = query.where(
-            EventObservation.label_taxonomy_id.in_(label_taxonomy_ids)
+            SequenceObservation.label_taxonomy_id.in_(label_taxonomy_ids)
         )
     site_clause = site_ids_filter(site_ids)
     if site_clause is not None:
         query = query.where(site_clause)
-    date_clauses = _event_date_clauses(date_from, date_to)
+    date_clauses = _date_clauses(ie.c.event_start_local, date_from, date_to)
     if date_clauses:
         query = query.where(*date_clauses)
     return query
@@ -297,34 +301,37 @@ def get_dashboard_overview(
     )
     file_stats = db.execute(file_stats_query).one()
 
-    # Observation count (sum of MaxN across events in the window)
-    date_clauses = _event_date_clauses(date_from, date_to)
+    # Observations: the count of every independent event in the window.
+    ie = independent_events(db, project_id)
     obs_count_query = (
-        select(func.coalesce(func.sum(EventObservation.effective_count), 0))
-        .select_from(EventObservation)
-        .join(Event, Event.id == EventObservation.event_id)
-        .join(Deployment, Event.deployment_id == Deployment.id)
+        select(func.coalesce(func.sum(SequenceObservation.effective_count), 0))
+        .select_from(SequenceObservation)
+        .join(ie, speaks_for(ie))
+        .join(Sequence, Sequence.id == SequenceObservation.sequence_id)
+        .join(Deployment, Sequence.deployment_id == Deployment.id)
         .where(Deployment.project_id == project_id)
     )
     site_clause = site_ids_filter(site_ids)
     if site_clause is not None:
         obs_count_query = obs_count_query.where(site_clause)
-    if date_clauses:
-        obs_count_query = obs_count_query.where(*date_clauses)
+    event_dates = _date_clauses(ie.c.event_start_local, date_from, date_to)
+    if event_dates:
+        obs_count_query = obs_count_query.where(*event_dates)
     total_observations = db.execute(obs_count_query).scalar() or 0
 
-    # Events count (Event -> Deployment)
-    events_query = (
-        select(func.count(distinct(Event.id)))
-        .select_from(Event)
-        .join(Deployment, Event.deployment_id == Deployment.id)
+    # Stored sequences, blanks included (Sequence -> Deployment)
+    sequences_query = (
+        select(func.count(distinct(Sequence.id)))
+        .select_from(Sequence)
+        .join(Deployment, Sequence.deployment_id == Deployment.id)
         .where(Deployment.project_id == project_id)
     )
     if site_clause is not None:
-        events_query = events_query.where(site_clause)
-    if date_clauses:
-        events_query = events_query.where(*date_clauses)
-    total_events = db.execute(events_query).scalar() or 0
+        sequences_query = sequences_query.where(site_clause)
+    sequence_dates = _date_clauses(Sequence.sequence_start_local, date_from, date_to)
+    if sequence_dates:
+        sequences_query = sequences_query.where(*sequence_dates)
+    total_sequences = db.execute(sequences_query).scalar() or 0
 
     # Deployments count
     deployments_query = (
@@ -365,7 +372,7 @@ def get_dashboard_overview(
     return DashboardOverview(
         total_files=file_stats.total_files or 0,
         total_observations=total_observations,
-        total_events=total_events,
+        total_sequences=total_sequences,
         total_deployments=total_deployments,
         total_sites=total_sites,
         trap_nights=trap_nights,
@@ -391,8 +398,10 @@ def get_species_distribution(
 ) -> list[SpeciesCount]:
     """All observed labels, ranked descending by event count or MaxN sum.
 
-    count_mode="events": number of independent events per label.
-    count_mode="max_n": sum of MaxN across events per label.
+    count_mode="events": number of independent events per label. At a rank
+    above species, an event of each species counts: two species of one
+    family seen together are two events of that family.
+    count_mode="max_n": the sum of each independent event's count.
 
     wildlife_only=True drops non-wildlife rows (`_wildlife_clause`): the
     person/vehicle detector categories plus labels in NON_WILDLIFE_CLASSES
@@ -405,7 +414,7 @@ def get_species_distribution(
     the top 10 client-side.
 
     Taxonomic rank modes: aggregates by the requested rank using
-    the label_taxonomy join on EventObservation.label.
+    the label_taxonomy join on SequenceObservation.label.
     """
     # Build label expressions for taxonomic aggregation. `label_expr` is the
     # scientific-preferring key; `common_expr` mirrors it but prefers the
@@ -415,23 +424,23 @@ def get_species_distribution(
         # "Most specific": use pre-computed names from label_taxonomy.
         # Falls back to raw label for non-animal or no-taxonomy entries.
         label_expr = case(
-            (~is_wildlife_category(EventObservation.category), EventObservation.category),
+            (~is_wildlife_category(SequenceObservation.category), SequenceObservation.category),
             else_=func.coalesce(
-                LabelTaxonomy.scientific_name, EventObservation.label
+                LabelTaxonomy.scientific_name, SequenceObservation.label
             ),
         )
         common_expr = case(
-            (~is_wildlife_category(EventObservation.category), EventObservation.category),
+            (~is_wildlife_category(SequenceObservation.category), SequenceObservation.category),
             else_=func.coalesce(
-                LabelTaxonomy.common_name, EventObservation.label
+                LabelTaxonomy.common_name, SequenceObservation.label
             ),
         )
         needs_join = True
     else:
         col_name = _RANK_COLUMNS.get(taxonomic_rank)
         if not col_name:
-            label_expr = EventObservation.label
-            common_expr = EventObservation.label
+            label_expr = SequenceObservation.label
+            common_expr = SequenceObservation.label
             needs_join = False
         else:
             rank_col = getattr(LabelTaxonomy, col_name)
@@ -447,23 +456,24 @@ def get_species_distribution(
                 rank_common = rank_col
 
             label_expr = case(
-                (~is_wildlife_category(EventObservation.category), EventObservation.category),
+                (~is_wildlife_category(SequenceObservation.category), SequenceObservation.category),
                 (rank_display.isnot(None), rank_display),
                 (has_any_taxonomy, literal(HIGHER_LEVEL_TAXA)),
                 else_=literal(NO_TAXONOMY),
             )
             common_expr = case(
-                (~is_wildlife_category(EventObservation.category), EventObservation.category),
+                (~is_wildlife_category(SequenceObservation.category), SequenceObservation.category),
                 (rank_common.isnot(None), rank_common),
                 (has_any_taxonomy, literal(HIGHER_LEVEL_TAXA)),
                 else_=literal(NO_TAXONOMY),
             )
             needs_join = True
 
+    ie = independent_events(db, project_id)
     if count_mode == "max_n":
-        count_expr = func.sum(EventObservation.effective_count)
+        count_expr = func.sum(SequenceObservation.effective_count)
     else:
-        count_expr = func.count(distinct(Event.id))
+        count_expr = func.count(distinct(ie.c.event_id))
 
     from app.api.crud.deployment import site_ids_filter
 
@@ -476,12 +486,13 @@ def get_species_distribution(
             # deep-link to the Labels page filtered to exactly these (F1).
             # group_concat skips NULLs, so non-taxonomy bars come back empty.
             func.group_concat(
-                distinct(EventObservation.label_taxonomy_id)
+                distinct(SequenceObservation.label_taxonomy_id)
             ).label("taxonomy_ids"),
         )
-        .select_from(EventObservation)
-        .join(Event, Event.id == EventObservation.event_id)
-        .join(Deployment, Event.deployment_id == Deployment.id)
+        .select_from(SequenceObservation)
+        .join(ie, speaks_for(ie))
+        .join(Sequence, Sequence.id == SequenceObservation.sequence_id)
+        .join(Deployment, Sequence.deployment_id == Deployment.id)
         .where(Deployment.project_id == project_id)
         .group_by(label_expr)
         .order_by(count_expr.desc())
@@ -490,20 +501,20 @@ def get_species_distribution(
     if needs_join:
         query = query.outerjoin(
             LabelTaxonomy,
-            LabelTaxonomy.id == EventObservation.label_taxonomy_id,
+            LabelTaxonomy.id == SequenceObservation.label_taxonomy_id,
         )
 
     site_clause = site_ids_filter(site_ids)
     if site_clause is not None:
         query = query.where(site_clause)
 
-    date_clauses = _event_date_clauses(date_from, date_to)
+    date_clauses = _date_clauses(ie.c.event_start_local, date_from, date_to)
     if date_clauses:
         query = query.where(*date_clauses)
 
     if wildlife_only:
         query = query.where(
-            _wildlife_clause(EventObservation.category, EventObservation.label)
+            _wildlife_clause(SequenceObservation.category, SequenceObservation.label)
         )
 
     rows = db.execute(query).all()
@@ -637,18 +648,20 @@ def get_activity_pattern(
 
     Scoped like every dashboard card (`_scoped_observations_query`).
     """
-    hour_expr = func.cast(func.strftime("%H", Event.event_start_local), Integer)
+    ie = independent_events(db, project_id)
+    hour_expr = func.cast(func.strftime("%H", ie.c.event_start_local), Integer)
 
     query = (
         _scoped_observations_query(
+            ie,
             [
                 hour_expr.label("hour"),
-                func.sum(EventObservation.effective_count).label("count"),
+                func.sum(SequenceObservation.effective_count).label("count"),
             ],
             project_id, label_taxonomy_ids, site_ids, date_from, date_to,
         )
-        # Date-less events (NULL bounds) have no hour; exclude them.
-        .where(Event.event_start_local.isnot(None))
+        # Date-less events have no hour; exclude them.
+        .where(ie.c.event_start_local.isnot(None))
         .group_by(hour_expr)
         .order_by(hour_expr)
     )
@@ -710,10 +723,10 @@ def _event_decimal_hours_for_species(
     taxonomic_rank: str | None,
 ) -> list[tuple[float, date]]:
     """
-    Pull every event observation matching one species and return
-    `(decimal_hour_of_day, local_date)` tuples, each repeated max_n
-    times. The repetition matches the existing get_activity_pattern
-    aggregation (MaxN per event).
+    Pull every independent event of one species and return
+    `(decimal_hour_of_day, local_date)` tuples at the event's start, each
+    repeated by the event's count. The repetition matches the
+    get_activity_pattern aggregation.
 
     Used by get_activity_overlap to build the input array for the
     circular KDE. The local date travels alongside the hour so the
@@ -721,36 +734,38 @@ def _event_decimal_hours_for_species(
     """
     from app.api.crud.deployment import site_ids_filter
 
+    ie = independent_events(db, project_id)
     query = (
         select(
-            Event.event_start_local.label("event_start"),
-            EventObservation.effective_count.label("max_n"),
+            ie.c.event_start_local.label("event_start"),
+            SequenceObservation.effective_count.label("max_n"),
         )
-        .select_from(EventObservation)
-        .join(Event, Event.id == EventObservation.event_id)
-        .join(Deployment, Event.deployment_id == Deployment.id)
+        .select_from(SequenceObservation)
+        .join(ie, speaks_for(ie))
+        .join(Sequence, Sequence.id == SequenceObservation.sequence_id)
+        .join(Deployment, Sequence.deployment_id == Deployment.id)
         .where(Deployment.project_id == project_id)
-        # Date-less events (NULL bounds) have no hour-of-day; exclude
-        # them so decimal-hour extraction never sees None.
-        .where(Event.event_start_local.isnot(None))
+        # Date-less events have no hour-of-day; exclude them so
+        # decimal-hour extraction never sees None.
+        .where(ie.c.event_start_local.isnot(None))
     )
 
     site_clause = site_ids_filter(site_ids)
     if site_clause is not None:
         query = query.where(site_clause)
-    date_clauses = _event_date_clauses(date_from, date_to)
+    date_clauses = _date_clauses(ie.c.event_start_local, date_from, date_to)
     if date_clauses:
         query = query.where(*date_clauses)
 
     if not taxonomic_rank or taxonomic_rank in ("raw", "all"):
         display_label = case(
-            (~is_wildlife_category(EventObservation.category), EventObservation.category),
+            (~is_wildlife_category(SequenceObservation.category), SequenceObservation.category),
             else_=func.coalesce(
-                LabelTaxonomy.scientific_name, EventObservation.label
+                LabelTaxonomy.scientific_name, SequenceObservation.label
             ),
         )
         query = query.outerjoin(
-            LabelTaxonomy, LabelTaxonomy.id == EventObservation.label_taxonomy_id
+            LabelTaxonomy, LabelTaxonomy.id == SequenceObservation.label_taxonomy_id
         )
         query = query.where(display_label == species)
     else:
@@ -763,17 +778,17 @@ def _event_decimal_hours_for_species(
             else:
                 rank_display = rank_col
             label_expr = case(
-                (~is_wildlife_category(EventObservation.category), EventObservation.category),
+                (~is_wildlife_category(SequenceObservation.category), SequenceObservation.category),
                 (rank_display.isnot(None), rank_display),
                 (has_any_taxonomy, literal(HIGHER_LEVEL_TAXA)),
                 else_=literal(NO_TAXONOMY),
             )
             query = query.outerjoin(
-                LabelTaxonomy, LabelTaxonomy.id == EventObservation.label_taxonomy_id
+                LabelTaxonomy, LabelTaxonomy.id == SequenceObservation.label_taxonomy_id
             )
             query = query.where(label_expr == species)
         else:
-            query = query.where(EventObservation.label == species)
+            query = query.where(SequenceObservation.label == species)
 
     rows = db.execute(query).all()
     out: list[tuple[float, date]] = []
@@ -1142,10 +1157,6 @@ def get_verification_progress_by_label(
 # ---------------------------------------------------------------------------
 
 
-def _parse_iso_date(value: str | None) -> date | None:
-    return date.fromisoformat(value) if value else None
-
-
 def get_observation_rate_map(
     db: Session,
     project_id: str,
@@ -1161,8 +1172,9 @@ def get_observation_rate_map(
     with summed trap nights and observation counts across all of its
     deployments that pass the active filters.
 
-    Uses the same MaxN-per-event metric as the dashboard so rates are
-    consistent across pages: rate = sum(EventObservation.effective_count) /
+    Uses the same metric as the dashboard so rates are consistent across
+    pages, the count of every independent event:
+    rate = sum(event counts) /
     max(1, trap_nights) * 100. Sites with no effort and no observations
     under the active filters are skipped. Sites with effort but zero
     matching observations are kept (hollow markers) so the user can see
@@ -1173,9 +1185,6 @@ def get_observation_rate_map(
     are NOT clipped to the filter window. Deployments without a
     `site_id` are counted into `deployments_without_site` for a banner.
     """
-    clip_start = _parse_iso_date(date_from)
-    clip_end = _parse_iso_date(date_to)
-
     # 1) Per-deployment trap nights (clipped to the active date range).
     #    Aggregated up to per-site in step 4.
     trap_nights_by_dep = get_per_deployment_trap_nights(
@@ -1211,99 +1220,70 @@ def get_observation_rate_map(
         if r.site_id is None:
             deployments_without_site += 1
 
-    # 3) Per-site observation count + site metadata.
-    #
-    # Date and label filters go into the outer-join ON clauses, NOT a
-    # WHERE. Putting them in WHERE would drop deployments that have
-    # events but none matching the filter, because all their joined
-    # rows would be excluded before the GROUP BY. With the filters in
-    # the ON clause, non-matching events/observations simply produce
-    # a NULL row under the outer join, the deployment stays in the
-    # result, and sum(max_n) naturally becomes 0 for it. Effort
-    # without matching observations is exactly the "empty hex" case
-    # we want to render.
-    event_on: list = [Event.deployment_id == Deployment.id]
-    if clip_start:
-        event_on.append(Event.event_start_local >= clip_start)
-    if clip_end:
-        end_of_day = datetime.combine(clip_end, datetime.max.time())
-        event_on.append(Event.event_start_local <= end_of_day)
-
-    obs_on: list = [EventObservation.event_id == Event.id]
-    if label_taxonomy_ids:
-        obs_on.append(EventObservation.label_taxonomy_id.in_(label_taxonomy_ids))
-
-    site_rows_query = (
-        select(
-            Site.id.label("site_id"),
-            Site.name.label("site_name"),
-            Site.latitude.label("latitude"),
-            Site.longitude.label("longitude"),
-            func.coalesce(func.sum(EventObservation.effective_count), 0).label("obs_count"),
-        )
-        .select_from(Deployment)
-        .join(Site, Deployment.site_id == Site.id)
-        .outerjoin(Event, and_(*event_on))
-        .outerjoin(EventObservation, and_(*obs_on))
+    # 3) The sites of the eligible deployments: every one is a feature,
+    #    also with no observations under the filters (an empty hex is
+    #    effort without a find).
+    site_rows = db.execute(
+        select(Site.id.label("site_id"), Site.name, Site.latitude, Site.longitude)
+        .join(Deployment, Deployment.site_id == Site.id)
         .where(Deployment.id.in_(eligible_dep_ids))
-        .group_by(Site.id, Site.name, Site.latitude, Site.longitude)
+        .distinct()
+    ).all()
+
+    # 4) Per-(site, label) counts of the independent events in the window.
+    #    The site's total is their sum; the popup lists the top ten.
+    ie = independent_events(db, project_id)
+    breakdown_query = (
+        select(
+            Deployment.site_id.label("site_id"),
+            SequenceObservation.label.label("label"),
+            SequenceObservation.label_taxonomy_id.label("label_taxonomy_id"),
+            LabelTaxonomy.scientific_name.label("scientific_name"),
+            LabelTaxonomy.common_name.label("common_name"),
+            func.sum(SequenceObservation.effective_count).label("count"),
+        )
+        .select_from(SequenceObservation)
+        .join(ie, speaks_for(ie))
+        .join(Sequence, Sequence.id == SequenceObservation.sequence_id)
+        .join(Deployment, Deployment.id == Sequence.deployment_id)
+        .outerjoin(
+            LabelTaxonomy,
+            LabelTaxonomy.id == SequenceObservation.label_taxonomy_id,
+        )
+        .where(Deployment.id.in_(eligible_dep_ids))
+        .where(Deployment.site_id.isnot(None))
+        .group_by(
+            Deployment.site_id,
+            SequenceObservation.label,
+            SequenceObservation.label_taxonomy_id,
+            LabelTaxonomy.scientific_name,
+            LabelTaxonomy.common_name,
+        )
+        .order_by(func.sum(SequenceObservation.effective_count).desc())
     )
-
-    site_rows = db.execute(site_rows_query).all()
-
-    # 4) Per-(site, label) breakdown for popups. Only fetch this if
-    #    there's any data to break down.
-    breakdown_by_site: dict[str, list[SpeciesObservationCount]] = {}
-    if any(row.obs_count > 0 for row in site_rows):
-        breakdown_query = (
-            select(
-                Deployment.site_id.label("site_id"),
-                EventObservation.label.label("label"),
-                EventObservation.label_taxonomy_id.label("label_taxonomy_id"),
-                LabelTaxonomy.scientific_name.label("scientific_name"),
-                LabelTaxonomy.common_name.label("common_name"),
-                func.sum(EventObservation.effective_count).label("count"),
-            )
-            .select_from(EventObservation)
-            .join(Event, Event.id == EventObservation.event_id)
-            .join(Deployment, Deployment.id == Event.deployment_id)
-            .outerjoin(
-                LabelTaxonomy,
-                LabelTaxonomy.id == EventObservation.label_taxonomy_id,
-            )
-            .where(Deployment.id.in_(eligible_dep_ids))
-            .where(Deployment.site_id.isnot(None))
-            .group_by(
-                Deployment.site_id,
-                EventObservation.label,
-                EventObservation.label_taxonomy_id,
-                LabelTaxonomy.scientific_name,
-                LabelTaxonomy.common_name,
-            )
-            .order_by(func.sum(EventObservation.effective_count).desc())
+    event_dates = _date_clauses(ie.c.event_start_local, date_from, date_to)
+    if event_dates:
+        breakdown_query = breakdown_query.where(*event_dates)
+    if label_taxonomy_ids:
+        breakdown_query = breakdown_query.where(
+            SequenceObservation.label_taxonomy_id.in_(label_taxonomy_ids)
         )
 
-        if clip_start:
-            breakdown_query = breakdown_query.where(Event.event_start_local >= clip_start)
-        if clip_end:
-            end_of_day = datetime.combine(clip_end, datetime.max.time())
-            breakdown_query = breakdown_query.where(Event.event_start_local <= end_of_day)
-        if label_taxonomy_ids:
-            breakdown_query = breakdown_query.where(
-                EventObservation.label_taxonomy_id.in_(label_taxonomy_ids)
+    breakdown_by_site: dict[str, list[SpeciesObservationCount]] = {}
+    obs_by_site: dict[str, int] = {}
+    for row in db.execute(breakdown_query).all():
+        raw = row.label or "unknown"
+        count = int(row.count or 0)
+        obs_by_site[row.site_id] = obs_by_site.get(row.site_id, 0) + count
+        breakdown_by_site.setdefault(row.site_id, []).append(
+            SpeciesObservationCount(
+                label=raw,
+                common_name=row.common_name or raw,
+                scientific_name=row.scientific_name or raw,
+                label_taxonomy_id=row.label_taxonomy_id,
+                count=count,
             )
-
-        for row in db.execute(breakdown_query).all():
-            raw = row.label or "unknown"
-            breakdown_by_site.setdefault(row.site_id, []).append(
-                SpeciesObservationCount(
-                    label=raw,
-                    common_name=row.common_name or raw,
-                    scientific_name=row.scientific_name or raw,
-                    label_taxonomy_id=row.label_taxonomy_id,
-                    count=int(row.count or 0),
-                )
-            )
+        )
 
     # 5) Pre-compute deployments grouped by site for nights / date roll-up.
     deps_by_site: dict[str, list[str]] = {}
@@ -1318,7 +1298,7 @@ def get_observation_rate_map(
     for row in site_rows:
         member_dep_ids = deps_by_site.get(row.site_id, [])
         nights = sum(trap_nights_by_dep.get(d, 0) for d in member_dep_ids)
-        obs = int(row.obs_count or 0)
+        obs = obs_by_site.get(row.site_id, 0)
         if nights == 0 and obs == 0:
             continue
 
@@ -1335,7 +1315,7 @@ def get_observation_rate_map(
         features.append(
             ObservationRateMapFeature(
                 site_id=row.site_id,
-                site_name=row.site_name,
+                site_name=row.name,
                 latitude=row.latitude,
                 longitude=row.longitude,
                 deployment_count=len(member_dep_ids),
@@ -1371,16 +1351,18 @@ def get_dashboard_summary(
 ) -> DashboardSummary:
     """Headline figures for the dashboard tiles.
 
-    The Overview reads its trap nights from it, the Explore tab its events,
-    observations and sites for the current selection. Trap nights are
-    effort, so labels do not narrow them.
+    The Overview reads its trap nights from it, the Explore tab its
+    independent events, observations and sites for the current selection.
+    Trap nights are effort, so labels do not narrow them.
     """
+    ie = independent_events(db, project_id)
     row = db.execute(
         _scoped_observations_query(
+            ie,
             [
-                func.count(distinct(Event.id)).label("events"),
+                func.count(distinct(ie.c.event_id)).label("events"),
                 func.coalesce(
-                    func.sum(EventObservation.effective_count), 0
+                    func.sum(SequenceObservation.effective_count), 0
                 ).label("observations"),
                 func.count(distinct(Deployment.site_id)).label("sites"),
             ],
@@ -1413,12 +1395,15 @@ def get_demographics(
     never does, so NULL is common and counted as unknown rather than
     left out: each split adds up to the same total.
     """
+    ie = independent_events(db, project_id)
+
     def split(column) -> list[AttributeCount]:
         rows = db.execute(
             _scoped_observations_query(
+                ie,
                 [
                     column.label("value"),
-                    func.sum(EventObservation.effective_count).label("count"),
+                    func.sum(SequenceObservation.effective_count).label("count"),
                 ],
                 project_id, label_taxonomy_ids, site_ids, date_from, date_to,
             ).group_by(column)
@@ -1429,12 +1414,12 @@ def get_demographics(
             if r.count
         ]
 
-    sex = split(EventObservation.sex)
+    sex = split(SequenceObservation.sex)
     return Demographics(
         observations=sum(c.count for c in sex),
         sex=sex,
-        life_stage=split(EventObservation.life_stage),
-        behavior=split(EventObservation.behavior),
+        life_stage=split(SequenceObservation.life_stage),
+        behavior=split(SequenceObservation.behavior),
     )
 
 

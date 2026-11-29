@@ -30,13 +30,10 @@ import {
 import { AnalysisSettingsRows } from "../components/settings/AnalysisSettingsRows";
 import { ApplySettingsModal } from "../components/settings/ApplySettingsModal";
 import {
-  fetchRegroupImpact,
   hasReprocessChanges,
-  type RegroupImpact,
   startReprocessIfNeeded,
   warnIfDeploymentsSkipped,
 } from "../lib/reprocessSettings";
-import { RegroupConfirmDialog } from "../components/settings/RegroupConfirmDialog";
 import {
   buildSaveResults,
   fetchStats,
@@ -144,7 +141,7 @@ const settingsSchema = z.object({
   detection_image_size: z.number().int().nullable(),
   counting_threshold: z.number().min(0).max(1),
   classification_gate: z.number().min(0.01).max(1),
-  event_smoothing: z.boolean(),
+  sequence_smoothing: z.boolean(),
   smoothing_strength: z.enum(["mild", "normal", "aggressive"]),
   taxonomic_rollup: z.boolean(),
   independence_interval: z.number().min(0),
@@ -201,12 +198,6 @@ export default function SettingsPage() {
   const [reEmbedDetectionCount, setReEmbedDetectionCount] = useState(0);
   const pendingFormData = useRef<SettingsFormData | null>(null);
 
-  // Interval-change regroup confirmation. When an interval change would
-  // reset confirmed counts, we hold the pending save until the user types
-  // the confirm word.
-  const [regroupImpact, setRegroupImpact] = useState<RegroupImpact | null>(null);
-  const pendingRegroupData = useRef<SettingsFormData | null>(null);
-
   // Fetch current project
   const { data: project, isLoading: projectLoading } = useQuery({
     ...projectQueryOptions(projectId!),
@@ -246,7 +237,7 @@ export default function SettingsPage() {
       detection_image_size: null,
       counting_threshold: DEFAULT_COUNTING_THRESHOLD,
       classification_gate: DEFAULT_CLASSIFICATION_GATE,
-      event_smoothing: true,
+      sequence_smoothing: true,
       smoothing_strength: "normal" as const,
       taxonomic_rollup: true,
       independence_interval: 1800,
@@ -279,7 +270,7 @@ export default function SettingsPage() {
         detection_image_size: project.detection_image_size,
         counting_threshold: project.counting_threshold,
         classification_gate: project.classification_gate,
-        event_smoothing: project.event_smoothing,
+        sequence_smoothing: project.sequence_smoothing,
         smoothing_strength: (project.smoothing_strength || "normal") as "mild" | "normal" | "aggressive",
         taxonomic_rollup: project.taxonomic_rollup,
         independence_interval: project.independence_interval,
@@ -500,8 +491,11 @@ export default function SettingsPage() {
     mutationFn: (data: ProjectUpdate) => projectsApi.update(projectId!, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["projects"] });
-      queryClient.invalidateQueries({ queryKey: ["projects", projectId] });
       queryClient.invalidateQueries({ queryKey: ["postprocessing-status", projectId] });
+      // The independence interval is applied when a statistic is asked
+      // for, so a change shows at once on every chart, the map and the
+      // info sheets, without a reprocess.
+      invalidateProjectData(queryClient, projectId!);
       // Reset form dirty state
       form.reset(form.getValues());
     },
@@ -512,10 +506,7 @@ export default function SettingsPage() {
     },
   });
 
-  const saveSettings = async (
-    data: SettingsFormData,
-    regroupConfirmed = false,
-  ) => {
+  const saveSettings = async (data: SettingsFormData) => {
     if (!projectId) return;
 
     // Validate that at least one label remains included
@@ -530,22 +521,6 @@ export default function SettingsPage() {
     }
 
     const currentValues = form.formState.defaultValues as SettingsFormData;
-
-    // Gate (outermost): an interval change that would reset confirmed counts
-    // must be confirmed first, before any save or re-embed. Preview failures
-    // don't block the save.
-    if (!regroupConfirmed) {
-      const impact = await fetchRegroupImpact(
-        projectId,
-        currentValues.independence_interval,
-        data.independence_interval,
-      ).catch(() => null);
-      if (impact) {
-        pendingRegroupData.current = data;
-        setRegroupImpact(impact);
-        return;
-      }
-    }
 
     // Intercept embedding model change — confirm only when replacing an existing model
     // and there are detections to re-embed. Skip for "none" → model (first-time enable).
@@ -691,7 +666,7 @@ export default function SettingsPage() {
         detection_image_size: project.detection_image_size,
         counting_threshold: project.counting_threshold,
         classification_gate: project.classification_gate,
-        event_smoothing: project.event_smoothing,
+        sequence_smoothing: project.sequence_smoothing,
         smoothing_strength: (project.smoothing_strength || "normal") as "mild" | "normal" | "aggressive",
         taxonomic_rollup: project.taxonomic_rollup,
         independence_interval: project.independence_interval,
@@ -1209,7 +1184,7 @@ export default function SettingsPage() {
                     analysis panel (one source of truth). */}
                 <AnalysisSettingsRows
                   values={{
-                    event_smoothing: form.watch("event_smoothing"),
+                    sequence_smoothing: form.watch("sequence_smoothing"),
                     smoothing_strength: form.watch("smoothing_strength"),
                     taxonomic_rollup: form.watch("taxonomic_rollup"),
                     independence_interval: form.watch(
@@ -1223,11 +1198,11 @@ export default function SettingsPage() {
                   }
                   onSmoothingChange={(level) => {
                     if (level === "off") {
-                      form.setValue("event_smoothing", false, {
+                      form.setValue("sequence_smoothing", false, {
                         shouldDirty: true,
                       });
                     } else {
-                      form.setValue("event_smoothing", true, {
+                      form.setValue("sequence_smoothing", true, {
                         shouldDirty: true,
                       });
                       form.setValue("smoothing_strength", level, {
@@ -1244,7 +1219,7 @@ export default function SettingsPage() {
                   intervalNote="Affects all statistics retroactively."
                 />
 
-                {/* Camera timezone: affects how event/activity times and
+                {/* Camera timezone: affects how sequence/activity times and
                     exports read (moved from the old one-setting card). */}
                 <FormField
                   control={form.control}
@@ -1428,26 +1403,6 @@ export default function SettingsPage() {
         {/* Save toast + effect-on-statistics modal */}
         {summaryUI}
         {agplDialog}
-
-        {/* Interval-change regroup confirmation */}
-        {regroupImpact && (
-          <RegroupConfirmDialog
-            open
-            onOpenChange={(o) => !o && setRegroupImpact(null)}
-            impact={regroupImpact}
-            fromInterval={
-              form.formState.defaultValues?.independence_interval ?? 0
-            }
-            toInterval={pendingRegroupData.current?.independence_interval ?? 0}
-            isPending={isSaving || !!saveJobId}
-            onConfirm={() => {
-              setRegroupImpact(null);
-              const data = pendingRegroupData.current;
-              pendingRegroupData.current = null;
-              if (data) saveSettings(data, true);
-            }}
-          />
-        )}
 
         {/* Model Preparation Error Dialog */}
         <Dialog open={preparationStage === "error"} onOpenChange={(open) => !open && setPreparationStage("form")}>

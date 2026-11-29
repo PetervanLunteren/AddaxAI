@@ -8,23 +8,25 @@ import TutorialVideo from "@site/src/components/TutorialVideo";
 
 # Confirm the counts
 
-The AI counted how many animals of each species it saw in each event. On the Counts page you check those numbers and confirm them. Checking is optional.
+The AI counted how many animals of each species it saw in each sequence, the files a camera took within two minutes of each other. On the Counts page you check those numbers and confirm them. Checking is optional.
 
-The count is the most animals of a species in any single photo of the event, so one deer photographed 40 times is one deer. See [detections, events and observations](../understanding/detections-events-observations.mdx).
+The count is the most animals of a species in any single photo of the sequence, so one deer photographed 12 times in a minute is one deer. See [detections, sequences, events and observations](../understanding/detections-events-observations.mdx).
 
 ## Video tutorial
 
 <TutorialVideo id="wl82KMO9t0w" title="Video: confirm the counts" />
 
-## Go through the events
+## Go through the sequences
 
-Each card is one event. It opens on the photo or frame with the most animals, so you can judge the species and the number in one look. The strip below holds the rest of the event.
+Each card is one sequence. It opens on the photo or frame with the most animals, so you can judge the species and the number in one look. The strip below holds the rest of the sequence.
 
 - Check the species and counts in the panel on the right.
 - Change a count, or add a species the AI missed.
-- Press <kbd>Enter</kbd> to confirm and go to the next event.
+- Press <kbd>Enter</kbd> to confirm and go to the next sequence.
 
-Your numbers replace the AI's everywhere: in the charts, the rates and the exports. Events you don't confirm still count, with the AI's number.
+Your numbers replace the AI's everywhere: in the charts, the rates and the exports. Sequences you don't confirm still count, with the AI's number.
+
+An animal that stays in front of the camera shows up in several sequences. Count what you see in each one. The charts and rates count it once, as one event.
 
 For a video, each species row says when its count was reached and when the species first arrived. Show takes you to that frame, with the same timeline under it as on the Labels page.
 
@@ -34,14 +36,14 @@ For a video, each species row says when its count was reached and when the speci
 
 Under each species you can set sex, age and behaviour. It's optional, and the AI never fills it in. To record 4 males and 2 females, click "Split into two rows" and set each row's count and sex.
 
-Press <kbd>C</kbd> to copy the rows of the last event you confirmed. Below the list is a note field for anything else.
+Press <kbd>C</kbd> to copy the rows of the last sequence you confirmed. Below the list is a note field for anything else.
 
 ## Keys
 
 | Key | What it does |
 |---|---|
-| <kbd>Enter</kbd> | Confirm and go to the next event |
-| <kbd>Space</kbd> | Play through the photos of the event |
+| <kbd>Enter</kbd> | Confirm and go to the next sequence |
+| <kbd>Space</kbd> | Play through the photos of the sequence |
 | <kbd>Shift</kbd>+<kbd>←</kbd> or <kbd>→</kbd> | Previous or next photo or frame |
 | <kbd>↑</kbd> or <kbd>↓</kbd> | Pick a species |
 | <kbd>0</kbd> to <kbd>9</kbd> | Set its count |
@@ -49,14 +51,14 @@ Press <kbd>C</kbd> to copy the rows of the last event you confirmed. Below the l
 | <kbd>N</kbd> | Add a species |
 | <kbd>A</kbd>, <kbd>S</kbd>, <kbd>J</kbd> | Age: adult, subadult, juvenile |
 | <kbd>M</kbd>, <kbd>F</kbd> | Sex: male, female |
-| <kbd>C</kbd> | Copy the rows of the last confirmed event |
+| <kbd>C</kbd> | Copy the rows of the last confirmed sequence |
 
 Press an age or sex key again to set it back to unknown.
 
 ## Same in folder runs and projects
 
-It is the same gallery in both: step 3 of a folder run, and the Counts page of a project. To change the independence interval, use Refine results on the Labels step in a folder run, or the Settings page in a project.
+It is the same gallery in both: step 3 of a folder run, and the Counts page of a project. The independence interval, which decides what the charts count as one event, is under Refine results on the Labels step in a folder run, and on the Settings page in a project.
 
-## Events where nothing happened
+## Sequences where nothing happened
 
-Events where the AI found nothing are hidden. To see them, open More and set Empty to "Show only empty". To see every empty photo, also inside events with animals, use the Files tab on the [Labels page](./check-labels.mdx) with the same filter.
+Sequences where the AI found nothing are hidden. To see them, open More and set Empty to "Show only empty". To see every empty photo, also inside sequences with animals, use the Files tab on the [Labels page](./check-labels.mdx) with the same filter.

@@ -27,9 +27,9 @@ Some files have no readable capture time. Cameras get reset, files get edited, s
 
 2. Use the file dates from your computer. When a scan finds no capture times at all, AddaxAI offers a checkbox for this, and shows you the date range those file dates would give before you tick it. Read that range first. A folder you copied last week often reads as last week, not as the week the animals walked past, and then every date in your project is wrong.
 
-   <img src="/img/no-capture-dates.webp" alt="The no capture dates warning, with a checkbox to use the file dates from your computer" style={{maxWidth: '460px', width: '100%', display: 'block'}} />
+   <img src="https://github.com/user-attachments/assets/a5ae25b8-a7f7-4a17-84be-c48a34784fff" alt="The no capture dates warning, with a checkbox to use the file dates from your computer" style={{maxWidth: '460px', width: '100%', display: 'block'}} />
 
-A file that still has no time is analysed anyway. You keep the detections and the species, and they still count in your species totals, because the file becomes an event of its own. But it drops out of anything that needs a date:
+A file that still has no time is analysed anyway. You keep the detections and the species, and they still count in your species totals, because the file becomes a sequence of its own. But it drops out of anything that needs a date:
 
 - it does not count towards trap nights
 - it does not appear in the trend or activity charts
@@ -43,12 +43,12 @@ If a camera had the wrong date set, the photos carry that wrong date, and AddaxA
 
 Both open the same Adjust dates window. It shows one photo next to the date AddaxAI read from the file. Compare that with the date the camera burned into the photo, set what it should have been, and page through a few more photos to check the shift looks right before you apply it.
 
-Doing this after an analysis is safe. AddaxAI shifts the stored times and updates the dates, events and charts, so you do not have to analyse again.
+Doing this after an analysis is safe. AddaxAI shifts the stored times and updates the dates, sequences and charts, so you do not have to analyse again.
 
 ### Paired cameras
 
 For a [paired deployment](./how-a-project-is-organised.mdx#paired-cameras) the Adjust dates window has a camera dropdown. It only shows once "Paired cameras" is ticked. "All cameras" shifts the whole deployment. "Only cam1" shifts that camera alone.
 
-Changing a camera's shift after an analysis regroups the deployment's events and reprocesses the labels. Confirmed counts on events that change are reset.
+Changing a camera's shift after an analysis regroups the deployment's sequences and reprocesses the labels. Confirmed counts on sequences that change are reset.
 
-<img src="/img/adjust-dates.webp" alt="The Adjust dates window, comparing the date burned into the photo with the date read from the file" style={{maxWidth: '620px', width: '100%', display: 'block'}} />
+<img src="https://github.com/user-attachments/assets/6ca2c312-1468-4d12-ad3d-6df46b8f0c7a" alt="The Adjust dates window, comparing the date burned into the photo with the date read from the file" style={{maxWidth: '620px', width: '100%', display: 'block'}} />

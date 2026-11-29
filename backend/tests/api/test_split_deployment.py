@@ -7,7 +7,7 @@ from pathlib import Path
 from sqlalchemy import func, select
 
 from app.api.crud.deployment_split import split_deployment as crud_split_deployment
-from app.models import Deployment, DeploymentQueue, Event, EventObservation, File
+from app.models import Deployment, DeploymentQueue, File, Sequence, SequenceObservation
 from tests.conftest import (
     make_deployment,
     make_file,
@@ -433,38 +433,39 @@ def test_split_slices_results_json_and_removes_parent_dir(
 
 
 # ---------------------------------------------------------------------------
-# Events
+# Sequences
 # ---------------------------------------------------------------------------
 
 
-def test_split_reassigns_single_group_event(client, db, tmp_path):
+def test_split_reassigns_single_group_sequence(client, db, tmp_path):
     root, d = _seed_deployment_with_files(
         db, tmp_path, {"siteA": 2, "siteB": 2}
     )
-    # Event linking two siteA files only.
+    # Sequence linking two siteA files only.
     a_files = list(
         db.execute(
             select(File).where(File.file_path.like(f"{root}/siteA/%"))
         ).scalars()
     )
-    from app.models.event import event_files
-    ev = Event(
+    from app.models.sequence import sequence_files
+    ev = Sequence(
+        camera_key="",
         deployment_id=d.id,
-        event_start_local=datetime(2024, 1, 5, 10, 0),
-        event_end_local=datetime(2024, 1, 5, 10, 30),
+        sequence_start_local=datetime(2024, 1, 5, 10, 0),
+        sequence_end_local=datetime(2024, 1, 5, 10, 30),
         file_count=len(a_files),
     )
     db.add(ev)
     db.flush()
     for seq, f in enumerate(a_files):
         db.execute(
-            event_files.insert().values(
-                event_id=ev.id, file_id=f.id, sequence_number=seq
+            sequence_files.insert().values(
+                sequence_id=ev.id, file_id=f.id, position=seq
             )
         )
     db.add(
-        EventObservation(
-            event_id=ev.id, label="deer", category="animal", max_n=1
+        SequenceObservation(
+            sequence_id=ev.id, label="deer", category="animal", max_n=1
         )
     )
     db.commit()
@@ -477,21 +478,21 @@ def test_split_reassigns_single_group_event(client, db, tmp_path):
     )
     assert resp.status_code == 200
 
-    # The event moved to the siteA child.
+    # The sequence moved to the siteA child.
     children = list(db.execute(select(Deployment)).scalars())
     site_a_child = next(
         c for c in children if c.folder_path == str(root / "siteA")
     )
-    events_for_a = list(
+    sequences_for_a = list(
         db.execute(
-            select(Event).where(Event.deployment_id == site_a_child.id)
+            select(Sequence).where(Sequence.deployment_id == site_a_child.id)
         ).scalars()
     )
-    assert len(events_for_a) == 1
+    assert len(sequences_for_a) == 1
     obs = list(
         db.execute(
-            select(EventObservation).where(
-                EventObservation.event_id == events_for_a[0].id
+            select(SequenceObservation).where(
+                SequenceObservation.sequence_id == sequences_for_a[0].id
             )
         ).scalars()
     )
@@ -499,33 +500,34 @@ def test_split_reassigns_single_group_event(client, db, tmp_path):
     assert obs[0].label == "deer"
 
 
-def test_split_duplicates_straddling_event(client, db, tmp_path):
+def test_split_duplicates_straddling_sequence(client, db, tmp_path):
     root, d = _seed_deployment_with_files(
         db, tmp_path, {"siteA": 2, "siteB": 2}
     )
     files = list(db.execute(select(File)).scalars())
-    # Attach an event that straddles both children.
-    from app.models.event import event_files
-    ev = Event(
+    # Attach a sequence that straddles both children.
+    from app.models.sequence import sequence_files
+    ev = Sequence(
+        camera_key="",
         deployment_id=d.id,
-        event_start_local=datetime(2024, 1, 5, 10, 0),
-        event_end_local=datetime(2024, 1, 5, 10, 30),
+        sequence_start_local=datetime(2024, 1, 5, 10, 0),
+        sequence_end_local=datetime(2024, 1, 5, 10, 30),
         file_count=len(files),
     )
     db.add(ev)
     db.flush()
     for seq, f in enumerate(files):
         db.execute(
-            event_files.insert().values(
-                event_id=ev.id, file_id=f.id, sequence_number=seq
+            sequence_files.insert().values(
+                sequence_id=ev.id, file_id=f.id, position=seq
             )
         )
     peak_file = next(
         f for f in files if f.file_path.startswith(str(root / "siteA"))
     )
     db.add(
-        EventObservation(
-            event_id=ev.id,
+        SequenceObservation(
+            sequence_id=ev.id,
             label="deer",
             category="animal",
             max_n=3,
@@ -545,15 +547,15 @@ def test_split_duplicates_straddling_event(client, db, tmp_path):
     by_folder = {c.folder_path: c for c in children}
     ev_a = list(
         db.execute(
-            select(Event).where(
-                Event.deployment_id == by_folder[str(root / "siteA")].id
+            select(Sequence).where(
+                Sequence.deployment_id == by_folder[str(root / "siteA")].id
             )
         ).scalars()
     )
     ev_b = list(
         db.execute(
-            select(Event).where(
-                Event.deployment_id == by_folder[str(root / "siteB")].id
+            select(Sequence).where(
+                Sequence.deployment_id == by_folder[str(root / "siteB")].id
             )
         ).scalars()
     )
@@ -562,15 +564,15 @@ def test_split_duplicates_straddling_event(client, db, tmp_path):
 
     obs_a = list(
         db.execute(
-            select(EventObservation).where(
-                EventObservation.event_id == ev_a[0].id
+            select(SequenceObservation).where(
+                SequenceObservation.sequence_id == ev_a[0].id
             )
         ).scalars()
     )
     obs_b = list(
         db.execute(
-            select(EventObservation).where(
-                EventObservation.event_id == ev_b[0].id
+            select(SequenceObservation).where(
+                SequenceObservation.sequence_id == ev_b[0].id
             )
         ).scalars()
     )
@@ -581,19 +583,74 @@ def test_split_duplicates_straddling_event(client, db, tmp_path):
     assert obs_b[0].max_n_file_id is None
 
 
+def test_split_of_paired_cameras_gives_each_child_one_camera(client, db, tmp_path):
+    """A paired parent's sequences have the camera key "". After the split a
+    child is one camera again, so a sequence that moved whole and one cut
+    out of a straddling sequence must carry the same key: the independence
+    interval is applied per key, and two keys would count the deer that
+    lingers at siteA as two events. A child sequence ends when its last
+    file ends, a video at its start plus its length."""
+    from app.models.sequence import sequence_files
+
+    root, d = _seed_deployment_with_files(db, tmp_path, {"siteA": 2, "siteB": 1})
+    by_path = {f.file_path: f for f in db.execute(select(File)).scalars()}
+    a0 = by_path[str(root / "siteA" / "img_000.jpg")]
+    a1 = by_path[str(root / "siteA" / "img_001.jpg")]
+    b0 = by_path[str(root / "siteB" / "img_000.jpg")]
+    a0.captured_at_local = b0.captured_at_local = datetime(2024, 1, 5, 10, 0)
+    a0.duration_seconds = 60
+    a1.captured_at_local = datetime(2024, 1, 5, 10, 5)
+    for files in ([a0, b0], [a1]):  # seen by both cameras, then by A only
+        s = Sequence(
+            deployment_id=d.id, camera_key="", file_count=len(files),
+            sequence_start_local=files[0].captured_at_local,
+            sequence_end_local=files[0].captured_at_local,
+        )
+        db.add(s)
+        db.flush()
+        for position, f in enumerate(files):
+            db.execute(sequence_files.insert().values(
+                sequence_id=s.id, file_id=f.id, position=position,
+            ))
+        db.add(SequenceObservation(
+            sequence_id=s.id, label="deer", category="animal", max_n=1,
+        ))
+    db.commit()
+    _seed_parent_results_json(root, d.project_id, list(by_path.values()))
+
+    assert client.post(f"/api/deployments/{d.id}/split", json={"depth": 1}).status_code == 200
+
+    child_a = db.execute(
+        select(Deployment).where(Deployment.folder_path == str(root / "siteA"))
+    ).scalar_one()
+    in_a = list(db.execute(
+        select(Sequence)
+        .where(Sequence.deployment_id == child_a.id)
+        .order_by(Sequence.sequence_start_local)
+    ).scalars())
+    assert [s.camera_key for s in in_a] == [f"{root}/siteA/"] * 2
+    assert in_a[0].sequence_end_local == datetime(2024, 1, 5, 10, 1)
+    # One event at siteA (the deer lingers) and one at siteB.
+    summary = client.get(
+        "/api/statistics/summary", params={"project_id": d.project_id}
+    ).json()
+    assert summary["events"] == 2
+
+
 def test_split_preserves_human_count_and_confirmation(client, db, tmp_path):
     """Human counts and the confirmed flag are holy: a split copies
-    observations, so a confirmed event with a human count override must
+    observations, so a confirmed sequence with a human count override must
     survive on every child."""
     root, d = _seed_deployment_with_files(
         db, tmp_path, {"siteA": 2, "siteB": 2}
     )
     files = list(db.execute(select(File)).scalars())
-    from app.models.event import event_files
-    ev = Event(
+    from app.models.sequence import sequence_files
+    ev = Sequence(
+        camera_key="",
         deployment_id=d.id,
-        event_start_local=datetime(2024, 1, 5, 10, 0),
-        event_end_local=datetime(2024, 1, 5, 10, 30),
+        sequence_start_local=datetime(2024, 1, 5, 10, 0),
+        sequence_end_local=datetime(2024, 1, 5, 10, 30),
         file_count=len(files),
         confirmed=True,
     )
@@ -601,14 +658,14 @@ def test_split_preserves_human_count_and_confirmation(client, db, tmp_path):
     db.flush()
     for seq, f in enumerate(files):
         db.execute(
-            event_files.insert().values(
-                event_id=ev.id, file_id=f.id, sequence_number=seq
+            sequence_files.insert().values(
+                sequence_id=ev.id, file_id=f.id, position=seq
             )
         )
     # AI counted 3, human overrode to 7.
     db.add(
-        EventObservation(
-            event_id=ev.id,
+        SequenceObservation(
+            sequence_id=ev.id,
             label="deer",
             category="animal",
             max_n=3,
@@ -627,8 +684,8 @@ def test_split_preserves_human_count_and_confirmation(client, db, tmp_path):
     for folder in (str(root / "siteA"), str(root / "siteB")):
         evs = list(
             db.execute(
-                select(Event).where(
-                    Event.deployment_id == by_folder[folder].id
+                select(Sequence).where(
+                    Sequence.deployment_id == by_folder[folder].id
                 )
             ).scalars()
         )
@@ -636,8 +693,8 @@ def test_split_preserves_human_count_and_confirmation(client, db, tmp_path):
         assert evs[0].confirmed is True
         obs = list(
             db.execute(
-                select(EventObservation).where(
-                    EventObservation.event_id == evs[0].id
+                select(SequenceObservation).where(
+                    SequenceObservation.sequence_id == evs[0].id
                 )
             ).scalars()
         )

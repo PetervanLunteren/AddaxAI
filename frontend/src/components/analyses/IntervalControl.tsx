@@ -4,8 +4,9 @@
  * behaviour.
  *
  * The value is an integer number of SECONDS (the DB column is an integer), but
- * the custom input is in MINUTES and accepts decimals for sub-minute
- * intervals; the entered minutes are rounded to whole seconds.
+ * the custom input is in MINUTES and accepts decimals (2.5 minutes). The
+ * entered minutes are rounded to whole seconds and raised to the two-minute
+ * minimum.
  *
  * Unlike BatchSizeRow (where mode is derived purely from null-vs-int and can
  * never collide), a custom seconds value can equal a preset (e.g. 30 min =
@@ -20,6 +21,7 @@
 
 import { useEffect, useState } from "react";
 
+import { minutesToIntervalSeconds } from "../../lib/independence-interval";
 import { Input } from "../ui/input";
 import {
   Select,
@@ -29,10 +31,11 @@ import {
   SelectValue,
 } from "../ui/select";
 
-// Preset intervals in seconds. "Custom" is appended in the UI.
+// Preset intervals in seconds. "Custom" is appended in the UI. Nothing
+// below two minutes: it would do the same as Disabled
+// (lib/independence-interval.ts).
 const PRESETS: { value: number; label: string }[] = [
   { value: 0, label: "Disabled" },
-  { value: 60, label: "1 minute" },
   { value: 300, label: "5 minutes" },
   { value: 900, label: "15 minutes" },
   { value: 1800, label: "30 minutes" },
@@ -71,7 +74,7 @@ export function IntervalControl({ value, onChange }: IntervalControlProps) {
   // Sync the minutes text from the seconds value on external changes, but skip
   // when the current text already represents this value (don't clobber typing).
   useEffect(() => {
-    if (Math.round(parseFloat(minutesText || "0") * 60) !== value) {
+    if (minutesToIntervalSeconds(minutesText) !== value) {
       setMinutesText(secondsToMinutes(value));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -112,16 +115,16 @@ export function IntervalControl({ value, onChange }: IntervalControlProps) {
             className="flex-1"
             value={minutesText}
             onChange={(e) => {
-              const raw = e.target.value;
-              setMinutesText(raw);
-              if (raw === "") {
-                onChange(0);
-                return;
-              }
-              const mins = parseFloat(raw);
-              onChange(
-                Number.isNaN(mins) ? 0 : Math.max(0, Math.round(mins * 60)),
-              );
+              setMinutesText(e.target.value);
+              onChange(minutesToIntervalSeconds(e.target.value));
+            }}
+            // The box shows what was typed while typing ("1" on the way to
+            // "15"); on leaving it shows what is stored, so a value below
+            // the minimum reads as the two minutes it became.
+            onBlur={() => {
+              const seconds = minutesToIntervalSeconds(minutesText);
+              if (seconds !== value) onChange(seconds);
+              setMinutesText(secondsToMinutes(seconds));
             }}
           />
           <span className="text-sm text-muted-foreground">minutes</span>

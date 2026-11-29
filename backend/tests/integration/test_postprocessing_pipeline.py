@@ -286,7 +286,7 @@ def test_label_exclusion_applied_before_smoothing(deployment_scaffold):
 
     # Set up project with exclusion
     s["project"].excluded_classes = ["lion"]
-    s["project"].event_smoothing = True
+    s["project"].sequence_smoothing = True
     # Smoothing needs a classifier to reconcile; without one it is skipped.
     s["project"].classification_model_id = "CLS-TEST"
     s["project"].taxonomic_rollup = False
@@ -372,7 +372,7 @@ def _postprocess_with_lion_excluded(s: dict, *, rollup: bool) -> None:
 
     project = s["project"]
     project.excluded_classes = ["lion"]
-    project.event_smoothing = False
+    project.sequence_smoothing = False
     project.taxonomic_rollup = rollup
     db.flush()
 
@@ -459,7 +459,7 @@ def test_a_box_the_model_rejected_keeps_its_label_with_rollup_off(
         s, label_map={"1": "false detection", "2": "zebra", "3": "giraffe"}
     )
     project = s["project"]
-    project.event_smoothing = False
+    project.sequence_smoothing = False
     project.taxonomic_rollup = False
     db.flush()
 
@@ -692,8 +692,8 @@ def test_verified_detections_skipped_during_raw_reload(deployment_scaffold):
     assert reloaded_dets[2].label == "lion"   # reverted
 
 
-def test_smoother_input_groups_by_interval(deployment_scaffold):
-    """Files within interval → same seq_id; gap > interval → different seq_id."""
+def test_smoother_input_groups_by_sequence(deployment_scaffold):
+    """Files within the sequence gap share a seq_id; a longer gap starts a new one."""
     s = deployment_scaffold
     db, deploy_dir = s["db"], s["deploy_dir"]
 
@@ -702,9 +702,9 @@ def test_smoother_input_groups_by_interval(deployment_scaffold):
     # Create 4 files: 3 close together, then a gap
     timestamps = [
         base_time,
-        base_time + timedelta(minutes=5),
-        base_time + timedelta(minutes=10),
-        base_time + timedelta(hours=2),  # big gap
+        base_time + timedelta(minutes=1),
+        base_time + timedelta(minutes=2),
+        base_time + timedelta(minutes=10),  # past the 2 min sequence gap
     ]
 
     for i, ts in enumerate(timestamps):
@@ -718,11 +718,7 @@ def test_smoother_input_groups_by_interval(deployment_scaffold):
         )
     db.flush()
 
-    rows = build_smoother_input(
-        deployment_id=s["deployment"].id,
-        independence_interval=1800,  # 30 min
-        db=db,
-    )
+    rows = build_smoother_input(deployment_id=s["deployment"].id, db=db)
 
     assert len(rows) == 4
     # First 3 share a seq_id, 4th differs.
@@ -1056,7 +1052,7 @@ def test_an_unticked_files_rejected_boxes_reprocess_cleanly(deployment_scaffold)
 
 
 def test_smoothing_is_skipped_without_a_classifier(deployment_scaffold):
-    """Smoothing reconciles classifier labels across an event. With no
+    """Smoothing reconciles classifier labels across a sequence. With no
     classifier there is nothing to smooth, and the smoother would only
     trip over a detector whose class is not "animal" (SharkTrack's
     elasmobranch raised KeyError inside MegaDetector)."""
@@ -1064,7 +1060,7 @@ def test_smoothing_is_skipped_without_a_classifier(deployment_scaffold):
     db, deploy_dir = s["db"], s["deploy_dir"]
     _load_basic_images(s)
     s["project"].classification_model_id = None
-    s["project"].event_smoothing = True
+    s["project"].sequence_smoothing = True
     db.flush()
 
     with (
@@ -1136,7 +1132,7 @@ def test_every_frame_takes_the_species_its_track_voted_for(deployment_scaffold):
     s = deployment_scaffold
     json_path, _ = _tracked_clip(s)
     project = MagicMock(
-        event_smoothing=False, taxonomic_rollup=False, excluded_classes=[],
+        sequence_smoothing=False, taxonomic_rollup=False, excluded_classes=[],
         classification_model_id=None, country_code=None, state_code=None,
         taxa_mapping=None,
     )

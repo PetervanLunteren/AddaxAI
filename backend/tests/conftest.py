@@ -40,10 +40,14 @@ from app.core.config import get_settings
 from app.db.base import Base, get_db
 from app.models.deployment import Deployment
 from app.models.detection import Detection
-from app.models.event import Event, event_files
 from app.models.file import File
+from app.models.independent_event_cache import (
+    independent_event_cache,
+    independent_event_stale,
+)
 from app.models.job import Job
 from app.models.project import Project
+from app.models.sequence import Sequence, sequence_files
 from app.models.site import Site
 from app.models.track import Track
 
@@ -85,6 +89,13 @@ import app.models  # noqa: F401, E402
 
 Base.metadata.create_all(bind=_engine)
 
+# The app creates these at every start (init_db); so does the suite, so
+# every test writes through them as the app does.
+from app.db.triggers import create_event_triggers  # noqa: E402
+
+with _engine.begin() as _conn:
+    create_event_triggers(_conn)
+
 # `autoflush=False` mirrors the app's session factory (`db/base.py`).
 # It is not a preference: with autoflush on, every query silently writes
 # pending ORM changes first, so a test reads values production never sees.
@@ -106,6 +117,10 @@ def db():
     # Clean up all data for full isolation between tests
     with _engine.connect() as conn:
         for table in reversed(Base.metadata.sorted_tables):
+            conn.execute(table.delete())
+        # Last: the deletes above fire the cache triggers, which mark
+        # cameras stale again.
+        for table in (independent_event_cache, independent_event_stale):
             conn.execute(table.delete())
         conn.commit()
 
@@ -292,13 +307,13 @@ def make_detection(
 def label_tree(db: Session, project_id: str) -> dict | None:
     """The project's label filter tree as `filter-options` serves it:
     shape only, None when the project has no labels."""
-    from app.api.crud.event import get_filter_options
+    from app.api.crud.sequence import get_filter_options
 
     return get_filter_options(db, project_id)["label_tree"]
 
 
 def label_counts(
-    db: Session, project_id: str, count_by: str = "event", **filters
+    db: Session, project_id: str, count_by: str = "sequence", **filters
 ) -> dict[str, int]:
     """Count per taxonomy id under the page's filters, as `label-counts`
     serves it. A label that is missing counts 0."""
@@ -383,16 +398,16 @@ def make_job(db: Session, *, job_type: str = "deployment_analysis", **kw) -> Job
     return obj
 
 
-def make_event_with_files(
+def make_sequence_with_files(
     db: Session,
     *,
     deployment_id: str,
-    event_start_local: datetime,
+    sequence_start_local: datetime,
     files_verified: list[bool] | None = None,
-    event_id: str | None = None,
-) -> Event:
+    sequence_id: str | None = None,
+) -> Sequence:
     """
-    Create an event with associated files.
+    Create a sequence with associated files.
 
     files_verified: list of verified flags, one per file to create.
                     Defaults to [False] (one unverified file).
@@ -400,12 +415,13 @@ def make_event_with_files(
     if files_verified is None:
         files_verified = [False]
 
-    eid = event_id or str(uuid.uuid4())
-    ev = Event(
+    eid = sequence_id or str(uuid.uuid4())
+    ev = Sequence(
+        camera_key="",
         id=eid,
         deployment_id=deployment_id,
-        event_start_local=event_start_local,
-        event_end_local=event_start_local,
+        sequence_start_local=sequence_start_local,
+        sequence_end_local=sequence_start_local,
         file_count=len(files_verified),
     )
     db.add(ev)
@@ -415,14 +431,14 @@ def make_event_with_files(
         f = make_file(
             db,
             deployment_id=deployment_id,
-            captured_at_local=event_start_local,
+            captured_at_local=sequence_start_local,
             verified=verified,
         )
         db.execute(
-            event_files.insert().values(
-                event_id=eid,
+            sequence_files.insert().values(
+                sequence_id=eid,
                 file_id=f.id,
-                sequence_number=seq,
+                position=seq,
             )
         )
 

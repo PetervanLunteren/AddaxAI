@@ -32,9 +32,8 @@ import type { SaveMetric } from "../../lib/saveMetrics";
 import { invalidateProjectData } from "../../lib/invalidate-project";
 import { saveLastUsedSettings } from "../../lib/folderRunSettings";
 import {
-  fetchRegroupImpact,
   hasReprocessChanges,
-  type RegroupImpact,
+  hasSettingsChanges,
   startReprocessIfNeeded,
   warnIfDeploymentsSkipped,
 } from "../../lib/reprocessSettings";
@@ -46,7 +45,6 @@ import {
 import { formatConfidencePct } from "../../lib/confidence";
 import { SETTING_CAPTIONS } from "../../lib/settingCaptions";
 import { ConfidenceSlider } from "../ui/confidence-slider";
-import { RegroupConfirmDialog } from "../settings/RegroupConfirmDialog";
 import {
   AnalysisSettingsRows,
   type AnalysisSettingsValues,
@@ -90,7 +88,7 @@ type FolderRunSettingsValues = AnalysisSettingsValues & {
 
 function valuesFromProject(project: ProjectResponse): FolderRunSettingsValues {
   return {
-    event_smoothing: project.event_smoothing,
+    sequence_smoothing: project.sequence_smoothing,
     smoothing_strength: (project.smoothing_strength ?? "normal") as
       | "mild"
       | "normal"
@@ -138,9 +136,6 @@ export function AnalysisSettingsButton({
   // id exists; jobId drives the progress modal afterwards.
   const [isApplying, setIsApplying] = useState(false);
   const [jobId, setJobId] = useState<string | null>(null);
-  // Set when an interval change would regroup confirmed events; drives the
-  // type-to-confirm gate before the reprocess actually runs.
-  const [regroupImpact, setRegroupImpact] = useState<RegroupImpact | null>(null);
   // Before-stats captured at apply time; diffed against after-stats once
   // the reprocess finishes to show the "how the DB changed" summary.
   const pendingBeforeStats = useRef<ProjectStats | null>(null);
@@ -161,17 +156,12 @@ export function AnalysisSettingsButton({
   });
   const labelCaption = useLabelSelectionCaption(classifierId ?? "");
 
-  // The threshold is deliberately not a REPROCESS_TRIGGER_FIELD: it needs
-  // no reprocess job, because the backend recalculates the materialised
-  // MaxN and observation_type on the PATCH itself. It still has to enable
-  // Apply, so it is checked separately here rather than added to that list.
-  const thresholdChanged =
-    values.counting_threshold !== project.counting_threshold;
-  const reprocessNeeded = hasReprocessChanges(
-    valuesFromProject(project) as unknown as Record<string, unknown>,
-    values as unknown as Record<string, unknown>,
-  );
-  const dirty = thresholdChanged || reprocessNeeded;
+  // The threshold and the independence interval need no reprocess job
+  // (APPLIED_ON_SAVE_FIELDS), but a change to one still has to enable Apply.
+  const before = valuesFromProject(project) as unknown as Record<string, unknown>;
+  const after = values as unknown as Record<string, unknown>;
+  const reprocessNeeded = hasReprocessChanges(before, after);
+  const dirty = hasSettingsChanges(before, after);
 
   // Invalidate queries and re-sort the grid onto the reprocessed labels.
   // The caller shows the toast (summary or plain), so this stays quiet.
@@ -214,27 +204,7 @@ export function AnalysisSettingsButton({
     },
   });
 
-  // Button handler: warn first if the interval change would regroup
-  // confirmed events, otherwise apply straight away.
   const apply = async () => {
-    try {
-      const impact = await fetchRegroupImpact(
-        runId,
-        project.independence_interval,
-        values.independence_interval,
-      );
-      if (impact) {
-        setRegroupImpact(impact);
-        setOpen(false); // hand over to the confirm dialog
-        return;
-      }
-    } catch {
-      // Preview failed: don't block the user, fall through and apply.
-    }
-    await runApply();
-  };
-
-  const runApply = async () => {
     setIsApplying(true);
     setOpen(false);
     try {
@@ -253,7 +223,7 @@ export function AnalysisSettingsButton({
       // sit in localStorage pretending to be a preference. This run keeps
       // its own value on its project row, which is what resuming reads.
       saveLastUsedSettings({
-        event_smoothing: values.event_smoothing,
+        sequence_smoothing: values.sequence_smoothing,
         smoothing_strength: values.smoothing_strength,
         taxonomic_rollup: values.taxonomic_rollup,
         independence_interval: values.independence_interval,
@@ -332,10 +302,10 @@ export function AnalysisSettingsButton({
               onSmoothingChange={(level: SmoothingLevel) =>
                 setValues((v) =>
                   level === "off"
-                    ? { ...v, event_smoothing: false }
+                    ? { ...v, sequence_smoothing: false }
                     : {
                         ...v,
-                        event_smoothing: true,
+                        sequence_smoothing: true,
                         smoothing_strength: level,
                       },
                 )
@@ -405,20 +375,6 @@ export function AnalysisSettingsButton({
         fallbackMessage="Saving settings..."
       />
 
-      {regroupImpact && (
-        <RegroupConfirmDialog
-          open
-          onOpenChange={(o) => !o && setRegroupImpact(null)}
-          impact={regroupImpact}
-          fromInterval={project.independence_interval}
-          toInterval={values.independence_interval}
-          isPending={isApplying || !!jobId}
-          onConfirm={() => {
-            setRegroupImpact(null);
-            runApply();
-          }}
-        />
-      )}
 
       {summaryUI}
     </>

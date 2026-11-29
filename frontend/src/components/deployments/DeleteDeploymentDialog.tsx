@@ -1,7 +1,7 @@
 /**
  * Delete Deployment Dialog with type-to-confirm.
  *
- * Deletion cascades to files, events, and detections in the database.
+ * Deletion cascades to files, sequences, and detections in the database.
  * Files on disk are not touched.
  */
 
@@ -35,7 +35,7 @@ export function DeleteDeploymentDialog({
   const deleteMutation = useMutation({
     mutationFn: () => deploymentsApi.delete(deployment!.id),
     onSuccess: () => {
-      // Deletion cascades to files, detections, and events. Blanket
+      // Deletion cascades to files, detections, and sequences. Blanket
       // invalidate so every page reflects the removed data.
       invalidateProjectData(queryClient, projectId);
       queryClient.invalidateQueries({ queryKey: ["sites-with-stats", projectId] });
@@ -75,7 +75,7 @@ export function DeleteDeploymentDialog({
         </p>
         <ul className="text-sm text-destructive/90 list-disc list-outside pl-5 space-y-1">
           <li>The deployment and all its metadata</li>
-          <li>All file records, observations, and events</li>
+          <li>All file records, observations, and sequences</li>
           <li>All human verifications on those observations</li>
         </ul>
       </div>

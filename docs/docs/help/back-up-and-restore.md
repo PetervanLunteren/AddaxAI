@@ -25,7 +25,7 @@ Use File > Restore from backup. You get a list of restore points, newest first, 
 
 Two things to know before you do it. A restore is reversible, because AddaxAI saves the current database as a backup first. But a restore is a rollback, not a merge: everything you did after that copy was taken is gone. So pick the newest point that still has what you need.
 
-<img src="/img/restore-backup.webp" alt="The restore window, listing dated restore points with the reason each one exists, and a box to type RESTORE" style={{maxWidth: '440px', width: '100%', display: 'block'}} />
+<img src="https://github.com/user-attachments/assets/6c3534ba-f5ae-46ad-8d91-1c478cd1d32b" alt="The restore window, listing dated restore points with the reason each one exists, and a box to type RESTORE" style={{maxWidth: '440px', width: '100%', display: 'block'}} />
 
 ## If the app will not open
 

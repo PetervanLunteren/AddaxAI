@@ -51,7 +51,7 @@ The folder itself can move, but what is inside it has to stay the same. AddaxAI 
 
 Moving photos to another disk on the same computer, like an external drive to free up space, needs nothing more than this: move the folders and reconnect. The backup and restore steps below are only for moving to another computer.
 
-<img src="/img/reconnect-folders.webp" alt="Two messages about missing folders. The first suggests a renamed folder and asks you to confirm, the second offers a button to choose the folder yourself" style={{maxWidth: '620px', width: '100%', display: 'block'}} />
+<img src="https://github.com/user-attachments/assets/5c26313b-07be-45ce-8876-3a87112aff19" alt="Two messages about missing folders. The first suggests a renamed folder and asks you to confirm, the second offers a button to choose the folder yourself" style={{maxWidth: '620px', width: '100%', display: 'block'}} />
 
 ## Moving to another computer
 

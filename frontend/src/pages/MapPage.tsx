@@ -14,7 +14,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
-import { eventsApi } from "../api/events";
+import { sequencesApi } from "../api/sequences";
 import { sitesApi } from "../api/sites";
 import { speciesLabelMap } from "../lib/species-name-mode";
 import {
@@ -150,8 +150,8 @@ export function MapPage() {
     enabled: !!projectId,
   });
   const { data: filterOptions } = useQuery({
-    queryKey: ["event-filter-options", projectId],
-    queryFn: () => eventsApi.getFilterOptions(projectId!),
+    queryKey: ["sequence-filter-options", projectId],
+    queryFn: () => sequencesApi.getFilterOptions(projectId!),
     enabled: !!projectId,
   });
 
