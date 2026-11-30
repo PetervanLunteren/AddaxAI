@@ -26,7 +26,7 @@ from __future__ import annotations
 import uuid
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -2000,6 +2000,13 @@ class CamtrapDpBuilder:
             deployment_tags = dict(deployment.tags or {})
             if deployment.paired_cameras:
                 deployment_tags["paired_cameras"] = "true"
+            # End at midnight on the day after the last file so captures on the
+            # last day stay inside the deployment and duration matches trap nights.
+            end_date = (
+                deployment.end_date_local + timedelta(days=1)
+                if deployment.end_date_local is not None
+                else date.today()
+            )
             # Row order must match _CAMTRAP_DEPLOYMENTS_HEADERS exactly.
             self.deployments_rows.append(
                 [
@@ -2010,9 +2017,7 @@ class CamtrapDpBuilder:
                     site.longitude,                                               # longitude
                     "",                                                      # coordinateUncertainty
                     _iso_date_at_midnight(deployment.start_date_local, tz_name),  # deploymentStart
-                    _iso_date_at_midnight(
-                        deployment.end_date_local or date.today(), tz_name
-                    ),                                                            # deploymentEnd
+                    _iso_date_at_midnight(end_date, tz_name),                     # deploymentEnd
                     "",                                                           # setupBy
                     camera_id,                                                    # cameraID
                     camera_model,                                                 # cameraModel

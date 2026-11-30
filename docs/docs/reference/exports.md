@@ -245,6 +245,8 @@ Projects can also export point layers for GIS tools such as QGIS and ArcGIS, as 
 
 Projects can also export Camtrap DP (`camtrap-dp-<project>-<date>.zip`), a standard format for camera trap data, for the deployments you pick. It uses its own column names and a fixed structure, so other tools and archives can read your data without knowing anything about AddaxAI. Use it when you share data or deposit it in a repository. What Camtrap DP calls an event is a sequence in AddaxAI: `eventID`, `eventStart` and `eventEnd` carry the sequence.
 
+Each deployment runs from `deploymentStart` at 00:00 on the day of its first file to `deploymentEnd` at 00:00 on the day after its last file, so every capture on the last day sits inside the deployment.
+
 A photo whose only animal is a species you left out of the species selection keeps its media row but gets no observation: an empty observation would claim there was nothing there.
 
 For models that predict below species level (adult or juvenile fox, for example), `scientificName` always carries the real species name. The variant goes into `lifeStage` (adult, subadult, juvenile) or `sex` (female, male) when it fits those fields, and into `observationComments` otherwise.
