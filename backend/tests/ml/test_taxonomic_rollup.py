@@ -309,6 +309,54 @@ def test_shared_epithet_species_never_sum_together():
 
 # --- apply_taxonomic_rollup_to_results ---
 
+def _one_box(classifications: list[list]) -> dict:
+    """A results dict with one box, over the sample taxonomy's classes."""
+    return {
+        "classification_categories": {
+            "0": "leopard", "1": "lion", "2": "zebra", "3": "blank",
+        },
+        "images": [{"file": "a.jpg", "detections": [
+            {"category": "1", "conf": 0.9, "bbox": [0, 0, 1, 1],
+             "classifications": classifications},
+        ]}],
+    }
+
+
+def _box_after(md_results: dict) -> list:
+    return md_results["images"][0]["detections"][0]["classifications"]
+
+
+def test_an_unticked_blank_with_no_group_to_go_to_loses_its_name(taxonomy_csv):
+    """Unticking a class means the model may not give that answer. A
+    "blank" has no group to roll up to, so the box is left unnamed here,
+    before smoothing, rather than carried as an answer the user took out
+    of the run and erased only by the final sweep."""
+    md = _one_box([["3", 0.9], ["0", 0.05], ["2", 0.05]])
+    apply_taxonomic_rollup_to_results(md, taxonomy_csv, excluded_names=frozenset({"blank"}))
+    assert _box_after(md) == []
+
+
+def test_an_unticked_species_with_no_group_to_go_to_loses_its_name(taxonomy_csv):
+    """The same rule for a species: nothing about it is specific to the
+    "nothing here" classes. Here the geofence allows no group above the
+    unticked leopard and the kingdom sum stays below the threshold."""
+    md = _one_box([["0", 0.5], ["2", 0.1]])
+    apply_taxonomic_rollup_to_results(
+        md, taxonomy_csv,
+        excluded_names=frozenset({"leopard"}),
+        allowed_taxonomy_keys=frozenset(),
+    )
+    assert _box_after(md) == []
+
+
+def test_a_ticked_blank_keeps_its_answer(taxonomy_csv):
+    """Left ticked, the model's "blank" is its answer and stays, as it
+    did before: the selection only changes what the user took out."""
+    md = _one_box([["3", 0.9], ["0", 0.05], ["2", 0.05]])
+    apply_taxonomic_rollup_to_results(md, taxonomy_csv)
+    assert _box_after(md) == [["3", 0.9], ["0", 0.05], ["2", 0.05]]
+
+
 def test_apply_adds_new_category(taxonomy_csv):
     md_results = {
         "classification_categories": {

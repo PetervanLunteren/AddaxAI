@@ -791,11 +791,7 @@ def get_model_taxonomy(model_id: str):
         500: If taxonomy.csv parsing fails
     """
     from app.core.config import get_settings
-    from app.ml.taxonomy_parser import (
-        drop_non_label_leaves,
-        get_all_leaf_classes,
-        parse_taxonomy_csv,
-    )
+    from app.ml.taxonomy_parser import get_all_leaf_classes, parse_taxonomy_csv
 
     settings = get_settings()
     manifest_mgr, _, _ = _get_managers()
@@ -825,7 +821,10 @@ def get_model_taxonomy(model_id: str):
         )
 
     try:
-        tree = drop_non_label_leaves(parse_taxonomy_csv(taxonomy_path))
+        # Every class, the "nothing here" ones ("blank", "false
+        # detection") included: unticking one works like unticking a
+        # species, and relabelling to one is what the X key does.
+        tree = parse_taxonomy_csv(taxonomy_path)
         all_classes = get_all_leaf_classes(tree)
 
         return {"tree": tree, "all_classes": all_classes}

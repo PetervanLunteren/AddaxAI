@@ -839,10 +839,11 @@ def update_database_from_smoothed_results(
 
     # Final sweep: clear any non-verified detection whose label is
     # still excluded. A safety net, not a step: exclusion is handled
-    # before smoothing (filtered out, or redirected by rollup), so this
-    # should find nothing. It is counted on its own and logged, because
-    # a sweep that fires means a label the user never asked for reached
-    # the database and was then thrown away rather than replaced.
+    # before smoothing (filtered out, or redirected or cleared by
+    # rollup), so this should find nothing. It is counted on its own
+    # and logged, because a sweep that fires means a label the user
+    # never asked for reached the database and was then thrown away
+    # rather than replaced.
     swept = 0
     if excluded_taxonomy_ids:
         for det in detections:

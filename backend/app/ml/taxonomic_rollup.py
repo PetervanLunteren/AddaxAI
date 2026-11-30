@@ -564,6 +564,10 @@ def apply_taxonomic_rollup_to_results(
     - Path A (geofence rollup): top-1 is excluded, rolls up to allowed ancestor
     - Path B (confidence rollup): top-1 is allowed but low confidence
 
+    An excluded top-1 that finds no allowed ancestor leaves the box with
+    no classifications: unnamed, before smoothing, so no excluded label
+    reaches the smoother or the database.
+
     Args:
         md_results: Full MegaDetector JSON dict (modified in place)
         taxonomy_csv_path: Path to taxonomy.csv
@@ -601,6 +605,7 @@ def apply_taxonomic_rollup_to_results(
 
     rolled_up = 0
     skipped = 0
+    cleared = 0
     new_entries: list[dict] = []
 
     # `images or []` / `detections or []` keeps the rollup safe against
@@ -623,6 +628,14 @@ def apply_taxonomic_rollup_to_results(
                 excluded_taxon_keys=excluded_taxon_keys,
             )
             if result is None:
+                top_name = class_id_to_name.get(str(classifications[0][0]), "")
+                if excluded_names and top_name.lower() in excluded_names:
+                    # The user unticked this answer and no allowed group
+                    # takes its place: the box is left unnamed, whatever
+                    # the class ("fox" or "blank" alike).
+                    det["classifications"] = []
+                    cleared += 1
+                    continue
                 # No rollup needed or rollup found nothing - keep raw top-1
                 skipped += 1
                 continue
@@ -657,7 +670,8 @@ def apply_taxonomic_rollup_to_results(
             rolled_up += 1
 
     logger.info(
-        f"Taxonomic rollup: {rolled_up} rolled up, {skipped} skipped"
+        f"Taxonomic rollup: {rolled_up} rolled up, {skipped} skipped, "
+        f"{cleared} unnamed (excluded, no allowed group)"
     )
 
     return RollupResult(md_results=md_results, new_entries=new_entries)
