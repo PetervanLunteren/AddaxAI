@@ -6,7 +6,6 @@ How to find something to work on and get it merged.
 
 Issues labelled [help wanted](https://github.com/PetervanLunteren/AddaxAI/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22help%20wanted%22) are open for anyone. Each one explains the problem, when it is done, where to start in the code and a suggested plan.
 
-- `good first issue` needs no special setup or background.
 - `size: small` is about an evening, `size: medium` a few days, `size: large` a week or more.
 
 Your own idea is welcome too. Open an issue first, so we agree on it before you build it.
