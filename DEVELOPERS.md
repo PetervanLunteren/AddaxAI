@@ -19,6 +19,42 @@ git config core.hooksPath .githooks
 
 This only needs to be run once per clone.
 
+## Running locally
+
+Two processes: the backend on port 8000 and the front end on port 5173. You work in a browser at http://localhost:5173. Electron is only the shell around this, and it is not needed for most work.
+
+**Use your own data folder.** By default the backend reads and writes `~/AddaxAI`, the same folder as an installed AddaxAI. Point it at another folder so development never touches real projects. The path must be absolute.
+
+**Backend** (Python 3.11 or newer):
+
+```bash
+cd backend
+python3 -m venv venv
+venv/bin/pip install -r requirements.txt
+ADDAXAI_USER_DATA_DIR=/path/to/addaxai-dev venv/bin/python -m uvicorn app.main:app --reload
+```
+
+On Windows the interpreter is `venv\Scripts\python`, and the variable is set with `set` or `$env:` first.
+
+**Front end** (Node 20), in a second terminal:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+The dev server passes `/api`, `/health` and `/ws` on to the backend. Ports are fixed: if 5173 or 8000 is taken the start fails. Set `ADDAXAI_FRONTEND_PORT` and `ADDAXAI_BACKEND_PORT` in `frontend/.env.local` to run on other ports, and start the backend with the same port: `--port 8001` on the uvicorn line.
+
+**First start.** An empty data folder opens the setup page, which downloads the analysis environment and the models you pick. This takes a while and needs a few GB of disk space. Without it you can browse the app but not analyse anything.
+
+**Something to analyse.** Any folder of camera trap photos works. The [ENA24 dataset](https://lila.science/datasets/ena24detection/) is public and is what the screenshots in the docs use.
+
+Two things to know:
+
+- `--reload` restarts the backend whenever a Python file is saved. That kills a running analysis.
+- An active conda environment wins over `venv/bin/activate` without saying so. Call `venv/bin/python` by its full path, as above.
+
 ## Logging & Debugging
 
 **Log files:** All logs (backend + frontend) are written to `~/AddaxAI/logs/backend.log`
