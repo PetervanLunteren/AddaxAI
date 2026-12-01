@@ -26,6 +26,12 @@ describe("toCsv", () => {
     );
   });
 
+  it("puts a ' before text a spreadsheet would run as a formula", () => {
+    expect(
+      toCsv(["a"], [["=1+2"], ["+1"], ["-1"], ["@SUM(A1)"], ["\tx"], ["\rx"], ["a=b"], [-1.5]]),
+    ).toBe("a\r\n'=1+2\r\n'+1\r\n'-1\r\n'@SUM(A1)\r\n'\tx\r\n\"'\rx\"\r\na=b\r\n-1.5\r\n");
+  });
+
   it("writes only the header for an empty table", () => {
     expect(toCsv(["a", "b"], [])).toBe("a,b\r\n");
   });

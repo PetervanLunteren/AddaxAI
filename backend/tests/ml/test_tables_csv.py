@@ -88,6 +88,21 @@ def test_writes_the_tables_at_canonical_paths(db, tmp_path):
     }
 
 
+def test_tables_escape_text_a_spreadsheet_would_run(db, tmp_path):
+    """A label written like a formula opens as text: it gets a ' in front."""
+    project = make_project(db, name="csv-formula")
+    dep = make_deployment(db, project_id=project.id)
+    file = make_file(db, deployment_id=dep.id, observation_type="animal")
+    make_detection(db, file_id=file.id, category="animal", confidence=0.9, label="=dog")
+
+    target = tmp_path / "out"
+    write_tables_csv(db, project.id, target, include_frames=True)
+
+    with open(target / SUMMARY_FILENAME, newline="") as f:
+        summary = list(csv.DictReader(f))
+    assert [r["classification_label"] for r in summary] == ["'=dog"]
+
+
 def test_counts_table_has_one_row_per_observation_without_deployment_id(
     db, tmp_path
 ):

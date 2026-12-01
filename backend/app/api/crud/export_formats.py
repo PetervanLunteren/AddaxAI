@@ -128,6 +128,21 @@ def unique_export_path(folder: Path, name: str) -> Path:
     return _unique_destination(folder, name)[0]
 
 
+# What a spreadsheet program reads as the start of a formula when it opens
+# a CSV or TSV. A text cell that starts with one gets a ``'`` in front, so
+# a species name or a note typed as ``=...`` opens as text, not as a
+# formula. Numbers are not text and stay as they are.
+FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
+def escape_formula(value: Any) -> Any:
+    """``value`` with a ``'`` in front when it is text a spreadsheet would
+    run as a formula, otherwise unchanged."""
+    if isinstance(value, str) and value.startswith(FORMULA_START):
+        return "'" + value
+    return value
+
+
 @contextmanager
 def csv_writer(
     path: Path, headers: list[str], *, delimiter: str = ","
@@ -135,7 +150,9 @@ def csv_writer(
     """An open ``csv.writer`` on ``path`` with the header row written, for
     a caller that writes rows as they come. The one place the export CSV
     format is set: the default ``csv`` dialect, ``\\r\\n`` line ends,
-    UTF-8 without a BOM. ``delimiter="\\t"`` makes it a TSV."""
+    UTF-8 without a BOM. ``delimiter="\\t"`` makes it a TSV. Values are
+    written as they are: a table people open in a spreadsheet goes
+    through ``write_csv(..., escape_formulas=True)``."""
     with open(path, "w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, delimiter=delimiter)
         writer.writerow(headers)
@@ -148,14 +165,19 @@ def write_csv(
     rows: Iterable[list[Any]],
     *,
     delimiter: str = ",",
+    escape_formulas: bool,
 ) -> int:
     """Write a table to ``path`` row by row and return the number of data
     rows. ``rows`` may be a generator: nothing is held beyond the row
-    being written."""
+    being written.
+
+    ``escape_formulas`` runs every cell through ``escape_formula``: on for
+    a table people open in a spreadsheet, off for a file another program
+    reads as data (Camtrap DP), which must get the values unchanged."""
     count = 0
     with csv_writer(path, headers, delimiter=delimiter) as writer:
         for row in rows:
-            writer.writerow(row)
+            writer.writerow([escape_formula(v) for v in row] if escape_formulas else row)
             count += 1
     return count
 
@@ -191,13 +213,26 @@ def write_xlsx_multi(
                 written += 1
                 if written > XLSX_MAX_ROWS:
                     raise _xlsx_row_limit_error(title)
-                ws.append(row)
+                ws.append([_xlsx_value(ws, v) for v in row])
             total += written - 1
     except BaseException:
         _discard_sheet_files(wb)
         raise
     wb.save(str(path))
     return total
+
+
+def _xlsx_value(ws: Any, value: Any) -> Any:
+    """``value`` for a workbook cell. openpyxl stores text that starts with
+    ``=`` as a formula; such text becomes a cell typed as text instead, so
+    Excel shows it as it was typed, with no ``'`` added."""
+    if isinstance(value, str) and value.startswith("="):
+        from openpyxl.cell import WriteOnlyCell
+
+        cell = WriteOnlyCell(ws, value)
+        cell.data_type = "s"
+        return cell
+    return value
 
 
 def _discard_sheet_files(wb: Workbook) -> None:

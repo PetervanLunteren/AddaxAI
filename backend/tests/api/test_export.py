@@ -2276,7 +2276,7 @@ def test_write_csv_roundtrip(tmp_path):
     rows; line ends stay \\r\\n and there is no BOM, as before."""
     target = tmp_path / "t.csv"
     written = export_formats.write_csv(
-        target, ["a", "b"], (r for r in [[1, "x"], [2, "y,z"]])
+        target, ["a", "b"], (r for r in [[1, "x"], [2, "y,z"]]), escape_formulas=True
     )
     raw = target.read_bytes()
     assert written == 2
@@ -2285,8 +2285,91 @@ def test_write_csv_roundtrip(tmp_path):
 
 def test_write_csv_writes_tsv(tmp_path):
     target = tmp_path / "t.tsv"
-    export_formats.write_csv(target, ["a", "b"], [[1, "x y"]], delimiter="\t")
+    export_formats.write_csv(
+        target, ["a", "b"], [[1, "x y"]], delimiter="\t", escape_formulas=True
+    )
     assert target.read_bytes() == b"a\tb\r\n1\tx y\r\n"
+
+
+_FORMULA_ROW = ["=1+2", "+1", "-1", "@SUM(A1)", "\tx", "\rx", "a=b", "", -1.5, -3, None]
+
+
+def test_write_csv_escapes_text_a_spreadsheet_would_run(tmp_path):
+    """Text starting with = + - @ tab or CR gets a ' in front; text with
+    the character further in, numbers (also negative ones) and empty
+    cells stay as they are. Same in a TSV."""
+    for delimiter, suffix in ((",", "csv"), ("\t", "tsv")):
+        target = tmp_path / f"t.{suffix}"
+        export_formats.write_csv(
+            target, ["h"] * 11, [_FORMULA_ROW], delimiter=delimiter, escape_formulas=True
+        )
+        with open(target, newline="", encoding="utf-8") as f:
+            _header, row = list(csv.reader(f, delimiter=delimiter))
+        assert row == [
+            "'=1+2", "'+1", "'-1", "'@SUM(A1)", "'\tx", "'\rx", "a=b", "", "-1.5", "-3", "",
+        ]
+
+
+def test_write_csv_without_escaping_writes_values_unchanged(tmp_path):
+    """Camtrap DP is read by other programs, not opened as a sheet: no '."""
+    target = tmp_path / "t.csv"
+    export_formats.write_csv(target, ["h"] * 11, [_FORMULA_ROW], escape_formulas=False)
+    with open(target, newline="", encoding="utf-8") as f:
+        _header, row = list(csv.reader(f))
+    assert row == ["=1+2", "+1", "-1", "@SUM(A1)", "\tx", "\rx", "a=b", "", "-1.5", "-3", ""]
+
+
+def test_write_csv_makes_the_caller_choose_escaping(tmp_path):
+    with pytest.raises(TypeError):
+        export_formats.write_csv(tmp_path / "t.csv", ["a"], [["x"]])
+
+
+def test_write_xlsx_stores_formula_text_as_text(tmp_path):
+    """openpyxl turns text starting with = into a formula. It is stored as
+    a text cell instead, as typed and with no ' in front; other values
+    keep their type."""
+    from openpyxl import load_workbook
+
+    target = tmp_path / "out.xlsx"
+    export_formats.write_xlsx_multi(
+        [("S", ["a", "b", "c", "d"], [["=1+2", "+1", -1.5, "plain"]])], target
+    )
+    ws = load_workbook(target)["S"]
+    cells = list(ws.iter_rows(min_row=2))[0]
+    assert [c.value for c in cells] == ["=1+2", "+1", -1.5, "plain"]
+    assert [c.data_type for c in cells] == ["s", "s", "n", "s"]
+
+
+def test_exports_escape_formula_text_except_camtrap_dp(client, db, tmp_path):
+    """A site named like a formula: the tables CSV and TSV escape it, the
+    workbook holds it as text, Camtrap DP keeps it raw. A negative
+    longitude stays a number everywhere."""
+    from openpyxl import load_workbook
+
+    project, site, deployment = _build_simple_project(db)
+    site.name = "=1+2"
+    site.longitude = -5.1
+    make_file(db, deployment_id=deployment.id)
+    db.commit()
+
+    for fmt, delimiter in (("csv", ","), ("tsv", "\t")):
+        written = _export(client, project.id, "deployments", fmt=fmt)
+        assert written.status_code == 200
+        rows = list(csv.DictReader(io.StringIO(written.content.decode()), delimiter=delimiter))
+        assert rows[0]["site_name"] == "'=1+2"
+        assert rows[0]["longitude"] == "-5.1"
+
+    workbook = _export(client, project.id, "deployments", fmt="xlsx")
+    ws = load_workbook(io.BytesIO(workbook.content))["Deployments"]
+    header = [c.value for c in ws[1]]
+    cell = ws.cell(row=2, column=header.index("site_name") + 1)
+    assert (cell.value, cell.data_type) == ("=1+2", "s")
+    assert ws.cell(row=2, column=header.index("longitude") + 1).value == -5.1
+
+    resp = _run_camtrap_dp_export(client, db, project.id)
+    with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
+        deps = list(csv.DictReader(io.StringIO(zf.read("deployments.csv").decode())))
+    assert deps[0]["locationName"] == "=1+2"
 
 
 def test_scoped_rows_defer_exif_blob(db):
