@@ -327,15 +327,131 @@ field of view, which belongs to the density feature.
 
 ---
 
-## 7. Build order
+## 7. Phases
 
-1. The maths and the script, with the Lindenthal test as the regression figure.
-2. Model download, storage, the job and the progress window.
-3. The reference dialog with Check.
-4. Box label, table column, sheet, exports.
-5. Distances page and the docs.
+Everything is built on the branch `distance-estimation` and merged into `main` when
+phase 5 is done. From phase 2 on the feature is visible in the app but not finished, so
+it must not reach a release before that.
 
-Nothing is visible to users until step 3.
+Every phase ends with something that can be tried by hand, and carries its own tests from
+section 8. Every phase starts in plan mode, with the prompt in 7.1.
+
+### Phase 1: the method
+
+Built: `ml/distance.py` (the fit, the alignment in numpy, reading a box, the
+leave-one-out figure) and `ml/inference/distance_script.py`, run from the command line.
+Nothing in the app changes.
+
+Done when:
+
+- The script runs on the Lindenthal data with the `transformers` loader and gives the
+  numbers of section 4, within a few centimetres. Those numbers are noted as the
+  regression figure.
+- The numpy alignment matches scikit-learn's `RANSACRegressor` on fixed data.
+- A video is read through `video_iter` and gives a distance per analysed frame.
+- The unit tests of `ml/distance.py` pass.
+
+### Phase 2: reference points
+
+Built: the `dep` model category and the download on first use, the migration with both
+columns, the routes to read and save the reference and to Check, the confirm popup, the
+reference dialog with the fit report, and the "Distance" section in the deployment sheet
+that opens it.
+
+Done when:
+
+- On a deployment the user can confirm the popup, see the proposed reference frame, step
+  through the photos with the quick filters, click points, type metres and save.
+- Check shows the error per point, the leave-one-out figure, the distance lines and the
+  depth picture.
+- The point rules hold: fewer than 3 points cannot go on, the warnings show until there
+  are 5 points with enough spread.
+- Check refuses while another job runs, and offers the model download when it is missing.
+
+### Phase 3: the run
+
+Built: the worker and its job type, the inference progress window with a Distance phase,
+cancel, the routes to estimate one deployment and all that are out of date, the status
+column, the page action, and the one rule of 5.6 (the box update path clears the
+distance, changed points clear all).
+
+Done when:
+
+- One deployment and all deployments can be estimated, with the same window as an
+  analysis run, time remaining included.
+- Cancel keeps what is done, and the next run does only the rest.
+- A hand-drawn box, a moved box, a lowered threshold and changed points each turn the
+  status to "out of date" with the right number.
+- A split leaves the new deployments without points and distances, and the split dialog
+  says so.
+- A second job cannot be started while one runs, also after a page reload.
+
+### Phase 4: the result
+
+Built: the third line of the box label, `distance_m` in the Detections and Frames
+exports, the two quality columns in the Deployments export, the Camtrap DP radius, the
+folder-run omission, and the rename of the old viewer row to "Distance to centroid".
+
+Done when:
+
+- "12 m" shows on the box in every viewer, for photos and for video cards.
+- The exports carry the new columns, the golden files are updated, and folder-run exports
+  are unchanged.
+- The release note says that export columns have shifted.
+
+### Phase 5: statistics and docs
+
+Built: the Distances page, the user docs with the field protocol, the exports reference,
+and the DEVELOPERS.md section.
+
+Done when:
+
+- The page shows the histogram for a species with its filters, the three figures and both
+  downloads.
+- The docs site builds without broken links.
+- The branch is merged into `main`.
+
+### 7.1 The prompt that starts every phase
+
+```
+## plan
+
+Instructions:
+* Switch to plan mode, I want this task to be done with "plan mode on"
+* Codex will review your output once you are done, so make sure you exceed his expectations
+* do not sugar coat, be honest and clear
+* Read all MD file in root to get a understanding of the project.
+* If something is unclear at any point, stop and ask before continuing.
+* Prioritize simplicity and clarity over perfection. The code must be clean, easy to read, and understandable for collaborators. Avoid unnecessary complexity.
+* I'm not in a rush. Please be precise and do the task thoroughly.
+* Follow the KISS principle (Keep It Simple Stupid). Keep things as simple as possible.
+* Follow the DRY principle (Don't Repeat Yourself). Avoid duplication and maintain a single source of truth.
+* Follow the YAGNI principle (You Aren't Gonna Need It). Do not build functionality until it is actually needed.
+* Before changing code, explain the current architecture and the intended change in your own words.
+* Make the smallest safe change that solves the problem.
+* Prefer simple, boring, maintainable code over clever abstractions.
+* You can do web queries if you wish.
+* A minimalist set that caters for all is a good design.
+* Do not introduce new dependencies unless there is a clear benefit.
+* Preserve existing behaviour unless explicitly asked to change it.
+* Update or add tests for the changed behaviour.
+* Please do webqueries if you wish to clarify things. I'm not in a rush and have enough tokens.
+* I do not want complex heuristics designed to handle every possible edge case. Prefer a simple, consistent rule that works well across all situations.
+* Run the relevant checks, tests, linters, and type checks before finishing (backend only).
+* Document any important trade-offs, risks, or follow-up work.
+* If you find unrelated issues, mention them separately, but do not fix them unless asked.
+* Use a clear mental model that makes the feature easy for users to understand. Good UX should feel simple.
+* make sure you test it properly and only stop when everything passes. I want you to test it e2e. You have the crome claude extention.
+* Please ask me any question for clarification. I would rather that you ask too many questions than assume certain details.
+* KISS, DRY, YAGNI. Be critical and honest. Prefer simple, robust, maintainable solutions. Be thorough and don't cut corners. A minimal set that caters for all is good design. Separate concerns. Research established solutions and industry best practices when needed. Learn from proven implementations. Don't reinvent the wheel. Apply programming principles pragmatically, not dogmatically. Consult the following reference when making non-trivial design or architectural decisions:
+https://raw.githubusercontent.com/webpro/programming-principles/refs/heads/main/README.md Before finalising, critically review your implementation against these principles. Identify and resolve unnecessary complexity, duplication, premature abstractions and poor separation of concerns.
+* at the top of the plan file show a ballpark figure of the proposed (estimated) Line changes (separated by code/comments/docs/tests), the net line changes (+ / - (net)) and the number of files.
+* At the top of the plan file below the ballpark figure, it should have a plain English summary of maximum a few sentences with n easy to follow plain English words and sentences that describes the problem and how to solve it.
+* Ask me clarifying questions before beginning. Based on the conventions set out in the MD files in root and your knowledge, give your recommended solution to each questions you ask me. The minimum number of questions (in interactive mode with selectable predefined multiple choice answers, the first always being your recommended answer) to ask me is 4
+```
+
+The task that follows the prompt is the phase: its "Built" and "Done when" lists above,
+with sections 2, 5 and 6 of this file as the design it has to follow.
 
 ## 8. Tests
 
