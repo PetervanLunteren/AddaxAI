@@ -1049,3 +1049,67 @@ def test_a_tracked_video_keeps_its_tracks_and_its_crops(
             select(Detection.track_id).where(Detection.file_id == copied.file_id)
         ).scalars().all()
         assert boxes == [track_id, track_id]
+
+
+@pytest.mark.parametrize(
+    "bad_media_dir",
+    [
+        "../outside",
+        "../../outside",
+        "/tmp",
+        "..\\outside",
+        "sub/nested",
+        ".",
+        "..",
+        "C:\\Windows",
+    ],
+)
+def test_package_refuses_media_dir_outside_bundle(
+    lead: Machine, member: Machine, tmp_path: Path, bad_media_dir: str
+) -> None:
+    """A tampered manifest whose media_dir escapes media/ must be refused on
+    both preview and import rather than pointing a deployment at an arbitrary
+    folder on disk."""
+    with lead.session() as db:
+        seed = seed_project(db, [tmp_path / "cams" / "A"])
+    package_dir = export(
+        lead, seed.project_id, seed.deployments, tmp_path / "out", include_media=True
+    )
+    outside = tmp_path / "out" / "outside"
+    outside.mkdir(exist_ok=True)
+
+    manifest_path = package_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["deployments"][0]["media_dir"] = bad_media_dir
+    manifest_path.write_text(json.dumps(manifest))
+
+    with member.session() as db:
+        with pytest.raises(pkg.PackageError, match="invalid media folder name"):
+            pkg.inspect_package(db, package_dir)
+    with pytest.raises(pkg.PackageError, match="invalid media folder name"):
+        import_into(member, package_dir)
+    assert member.count("deployments") == 0
+
+
+def test_package_refuses_media_dir_symlink_escaping_bundle(
+    lead: Machine, member: Machine, tmp_path: Path
+) -> None:
+    """A symlink inside media/ pointing outside the bundle must also be refused."""
+    with lead.session() as db:
+        seed = seed_project(db, [tmp_path / "cams" / "A"])
+    package_dir = export(
+        lead, seed.project_id, seed.deployments, tmp_path / "out", include_media=True
+    )
+    outside = tmp_path / "secret_dir"
+    outside.mkdir()
+    media_a = package_dir / "media" / "A"
+    shutil.rmtree(media_a)
+    media_a.symlink_to(outside, target_is_directory=True)
+
+    with member.session() as db:
+        with pytest.raises(pkg.PackageError, match="points outside the bundle"):
+            pkg.inspect_package(db, package_dir)
+    with pytest.raises(pkg.PackageError, match="points outside the bundle"):
+        import_into(member, package_dir)
+    assert member.count("deployments") == 0
+
