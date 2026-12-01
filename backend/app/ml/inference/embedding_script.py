@@ -43,6 +43,7 @@ ImageFile.LOAD_TRUNCATED_IMAGES = True
 # `image_io` lives next to this script; the script's directory is on
 # sys.path, so a flat import works in the subprocess (no app.* there).
 from image_io import open_image_rgb  # noqa: E402
+from torch_device import pick_device  # noqa: E402
 
 
 def parse_args() -> argparse.Namespace:
@@ -66,14 +67,12 @@ def parse_args() -> argparse.Namespace:
 
 
 def get_device() -> torch.device:
-    """Detect best available device: CUDA > MPS > CPU."""
-    if torch.cuda.is_available():
-        return torch.device("cuda")
-    elif hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+    """CUDA, else MPS, else CPU (`torch_device.pick_device`). On MPS, an
+    operation it lacks falls back to the CPU instead of failing."""
+    device = pick_device(torch)
+    if device == "mps":
         os.environ["PYTORCH_ENABLE_MPS_FALLBACK"] = "1"
-        return torch.device("mps")
-    else:
-        return torch.device("cpu")
+    return torch.device(device)
 
 
 def get_batch_size(device: torch.device, user_batch_size: int) -> int:

@@ -1550,6 +1550,24 @@ This used to `shutil.rmtree` the whole directory. That was written in December 2
 
 Pinned by `tests/ml/test_download_cleanup.py` and the retry tests in `tests/ml/test_hf_downloader.py`.
 
+## Distance estimation
+
+Work in progress on the branch `distance-estimation`. The design and the phases are in `future-plans/depth-estimation.md`. So far only the method exists, with nothing in the app calling it.
+
+The method is Haucke et al. 2022 as implemented in their own code (https://github.com/timmh/distance-estimation, MIT), so the app can cite it:
+
+1. A depth model (DPT-Hybrid, `Intel/dpt-hybrid-midas` through `transformers`) gives each photo or video frame a picture of relative depth.
+2. That picture is lined up with the depth picture of one empty reference frame of the same camera, by a robust straight line (RANSAC) over every pixel the reference does not put at the far limit.
+3. Points at a known distance on the reference turn its depth into metres, by a straight line to one over the distance.
+4. A box's distance is the 20th percentile of the metres inside it, kept between 1 and 25 m. A box at 25 m gets none.
+
+Two files, both in `ml/inference/` so the script can import its sibling:
+
+- `distance.py` is the maths, numpy only and without a model. It works on the model's own 384 by 384 grid, with boxes and points as fractions. The RANSAC is a numpy copy of scikit-learn's `RANSACRegressor`, which Haucke uses and which env-pytorch does not have; `tests/ml/test_distance.py` checks it against stored scikit-learn answers.
+- `distance_script.py` runs in env-pytorch: JSON in, one JSON line per file out, so a caller can save as it goes. A file that cannot be read or lined up gets an error line and the run goes on. A setup that cannot work (model, reference, fewer than two points) stops it.
+
+**Checking the accuracy.** `scripts/check_distance_accuracy.py` runs the script on a test set with measured distances and prints the error per camera, light and distance range. The test set is not in the repo; the docstring describes its layout. Run it after any change to the model or `distance.py` and compare with the regression figure in section 4 of the design file (Lindenthal camera B: 0.90 m mean error by day, 0.86 m at night, within 15 m).
+
 ## Creating a custom classification model
 
 To add a new classification model to AddaxAI, create an `inference.py` file in your model's directory that implements the `ModelInference` class.

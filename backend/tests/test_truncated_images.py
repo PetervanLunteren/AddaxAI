@@ -66,7 +66,7 @@ def test_pillow_would_refuse_it_without_the_setting(truncated_jpeg: Path):
 
 
 @pytest.mark.parametrize(
-    "script", ["classification_worker.py", "embedding_script.py"]
+    "script", ["classification_worker.py", "embedding_script.py", "distance_script.py"]
 )
 def test_the_inference_subprocesses_set_it_too(script: str):
     """These run in their own conda environments and cannot import

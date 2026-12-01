@@ -44,8 +44,8 @@ Haucke, Kühl, Hoyer and Steinhage 2022, as implemented in their own code
    step 3.
 3. **Each animal photo or video frame.** The depth model runs on it. Its raw depth is
    lined up with the raw depth of the reference frame by a robust straight-line fit
-   (RANSAC) over the background. The background excludes the boxes on that photo and the
-   pixels the reference puts at 25 m or more. The line from step 2 then gives metres.
+   (RANSAC) over the background: every pixel except those the reference puts at 25 m or
+   more. The line from step 2 then gives metres.
 4. **Reading the animal.** The 20th percentile of the depth inside the box. Values are
    kept between 1 and 25 m. Beyond 25 m the box gets no distance.
 
@@ -68,6 +68,13 @@ MoGe-2) have not been tested on camera trap images in any paper.
   real difference in our test.
 - The median inside a segmentation mask (Shahabaz 2026, TRAPPER). It needs a second heavy
   model, and no study compares it head to head with the percentile in the box.
+- Leaving the animal boxes out of the line-up. The paper's text does, Haucke's code does
+  not by default, because the robust fit ignores them anyway. Measured in phase 1: leaving
+  them in was never more than 0.09 m worse, so we follow the code and the line-up does
+  not depend on which boxes a photo has.
+- Enlarging the depth picture to the photo's size before the line-up, as Haucke's code
+  does. Measured in phase 1: working on the model's own 384 by 384 grid is as good or
+  slightly better, and costs the same for an 8000 pixel still as for a small photo.
 
 ---
 
@@ -98,10 +105,12 @@ secondary sources. Check them before citing a figure in the docs.
 
 ## 4. Our own test
 
-Run on 2026-12-01 with Haucke's own alignment code and his DPT-Hybrid weights, on the
-Lindenthal camera traps dataset (a wildlife park, stereo ground truth at the animal's
-feet). 250 images per camera and light condition, 9 reference points per camera, animals
-within 15 m.
+Data: the Lindenthal camera traps dataset (a wildlife park, stereo ground truth at the
+animal's feet), 9 reference points per camera, animals within 15 m.
+
+First run, 2026-12-01, with Haucke's own code and his DPT-Hybrid weights file, 250 images
+per camera and light condition. It showed the method reproduces the papers, and that
+night animals work with a daylight reference:
 
 | Camera and light | Reference | Animals | Mean error | Median error | Bias |
 |---|---|---|---|---|---|
@@ -110,21 +119,40 @@ within 15 m.
 | B, night | night | 325 | 0.91 m | 0.60 m | +0.53 m |
 | A, day | day | 1,242 | 1.64 m | 1.03 m | +1.03 m |
 
+Regression figure, phase 1, 2026-12-01: our own code (`distance_script.py` through
+`backend/scripts/check_distance_accuracy.py`), the model through `transformers`
+(`Intel/dpt-hybrid-midas`), in env-pytorch on Apple MPS, 250 files per camera and light,
+daylight reference. Compare with this after any change to the model or the maths.
+
+| Camera and light | Animals | Mean error | Median error | Bias |
+|---|---|---|---|---|
+| B, day | 536 | 0.90 m | 0.81 m | +0.81 m |
+| B, night | 325 | 0.86 m | 0.56 m | +0.54 m |
+| A, day | 1,301 | 1.47 m | 0.92 m | +0.92 m |
+
+By distance, B night: 0.44 m within 5 m, 1.01 m from 5 to 10 m, 1.10 m from 10 to 15 m.
+A day from 10 to 15 m is 5.87 m off, on a camera whose far reference points are off by
+3 to 4 m themselves.
+
 - The numbers match the papers (about 1 m on zoo data in AUDIT, 1.85 m in the field in
   Haucke 2022), so the method is reproduced.
 - Night animals work with a daylight reference. Users need no reference photos at night.
 - It reads too far everywhere, by 0.5 to 1 m. The papers report the same direction. Part
   of it may be this dataset, where the measured distance is the ground at the feet.
-- Beyond 15 m the error is 3.6 to 6.4 m.
-- About 0.9 s per image on a laptop CPU.
+- Beyond 15 m the error grows to several metres.
+- Speed: 0.2 s per photo on the Mac's graphics chip (MPS), 0.7 s on its CPU.
+- On the model's own grid our numpy line-up matches Haucke's scikit-learn path within
+  0.04 m in every row.
+
+Forest: four stills with tape-measured points (3 to 5 each) and one animal at a measured
+distance in two of them. The leave-one-out error of those references is 2 to 10 m and the
+two animals are 1.4 m and 4.3 m off. Too little to judge, but it says three points on tree
+trunks make a weak reference. A forest video with 4 points had a leave-one-out error of
+about 0.5 m and gave a distance for every analysed frame.
 
 Limits: two camera positions in one park, greyscale, 848 by 480 pixels, looking down from
-above. It is not a forest trail camera. No forest data with measured animal distances was
-available.
-
-The same model loaded through `transformers` (`Intel/dpt-hybrid-midas`) gives output that
-correlates 0.994 to 0.9998 with Haucke's weights file. Rerun the test above with that
-loader during step 1 of the build and keep the numbers as the regression figure.
+above. It is not a forest trail camera. No forest data with many measured animal
+distances was available.
 
 ---
 
@@ -207,7 +235,7 @@ One screen.
 
 - The run uses the inference progress window itself, not a copy: same component, same
   phase rows, time remaining, Cancel. The rest of the app is blocked while it runs.
-- It needs a model of about 530 MB. The first Check or run offers the download through
+- It needs a model of about 490 MB. The first Check or run offers the download through
   the same step analysis shows when a model is missing. There is one fixed model, no
   picker, and it is not in the model list.
 - Which boxes: every file that holds at least one box that counts (above the project's
@@ -291,7 +319,7 @@ field of view, which belongs to the density feature.
 
 | Piece | What it does |
 |---|---|
-| `ml/distance.py` | The maths only: the fit, the alignment, reading a box, the leave-one-out figure. No model needed |
+| `ml/inference/distance.py` | The maths only: the fit, the alignment, reading a box, the leave-one-out figure. No model needed. It sits next to the script, which can only import its siblings |
 | `ml/inference/distance_script.py` | Runs in the model environment. Loads the model, walks the files, writes results per batch. Video frames come from `video_iter.iter_wanted_frames`, the helper video classification uses |
 | `ml/inference/distance_model.py` | Starts the script, in the shape of `embedding_model.py`: `clean_python_env`, `popen_group`, `track_subprocess`, progress from tqdm lines |
 | `workers/distance_worker.py` | The job. Progress, cancel, saving per batch. Cancel handling follows `detection_worker.py`, because the re-embed job cannot be cancelled |
@@ -338,9 +366,13 @@ section 8. Every phase starts in plan mode, with the prompt in 7.1.
 
 ### Phase 1: the method
 
-Built: `ml/distance.py` (the fit, the alignment in numpy, reading a box, the
+Built: `ml/inference/distance.py` (the fit, the alignment in numpy, reading a box, the
 leave-one-out figure) and `ml/inference/distance_script.py`, run from the command line.
 Nothing in the app changes.
+
+Status: done on 2026-12-01. The regression figure is in section 4. The device pick of
+the torch scripts is shared in `ml/inference/torch_device.py`, checked end to end with an
+analysis of photos and a video with a classifier and embeddings.
 
 Done when:
 
@@ -349,7 +381,7 @@ Done when:
   regression figure.
 - The numpy alignment matches scikit-learn's `RANSACRegressor` on fixed data.
 - A video is read through `video_iter` and gives a distance per analysed frame.
-- The unit tests of `ml/distance.py` pass.
+- The unit tests of `ml/inference/distance.py` pass.
 
 ### Phase 2: reference points
 
@@ -455,7 +487,7 @@ with sections 2, 5 and 6 of this file as the design it has to follow.
 
 ## 8. Tests
 
-- `ml/distance.py`: the fit, the alignment on made-up data with known scale and shift,
+- `ml/inference/distance.py`: the fit, the alignment on made-up data with known scale and shift,
   reading a box, the leave-one-out figure, the numpy alignment against scikit-learn.
 - The worker with a fake model: progress, cancel keeps what is done, a rerun fills only
   the empty boxes, changed points clear everything first.
