@@ -422,6 +422,13 @@ def test_files_export_camera_columns_come_from_stored_exif(client, db):
         exif_data={"DateTimeOriginal": "2024:06:15 09:00:00"},
     )
     f_bare = make_file(db, deployment_id=deployment.id, observation_type="blank")
+    # Below zero stays a number: no formula escape in front of the minus.
+    f_cold = make_file(
+        db,
+        deployment_id=deployment.id,
+        observation_type="blank",
+        exif_data={"AmbientTemperature": "-3.5"},
+    )
     db.commit()
 
     headers, by_id = _files_rows(client, project.id)
@@ -449,6 +456,7 @@ def test_files_export_camera_columns_come_from_stored_exif(client, db):
     assert camera_cells(by_id[f_nul.id]) == ["", "", "", ""]
     assert camera_cells(by_id[f_dated.id]) == ["", "", "", ""]
     assert camera_cells(by_id[f_bare.id]) == ["", "", "", ""]
+    assert camera_cells(by_id[f_cold.id]) == ["", "", "-3.5", ""]
 
 
 # ---------------------------------------------------------------------------

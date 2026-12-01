@@ -13,6 +13,8 @@ Files are named after what they hold, the project and the date, for example `spr
 
 One limit to know if your project is large: an Excel sheet holds at most 1,048,576 rows, so a table bigger than that cannot be saved as XLSX. AddaxAI tells you when this happens instead of writing a file Excel cannot open. Pick CSV for those projects, it has no row limit.
 
+In CSV and TSV files, a text value that starts with `=`, `+`, `-`, `@`, a tab or a carriage return gets a `'` in front, for example `'=1+2`, so Excel opens it as text instead of running it as a formula. Numbers are written as they are. The XLSX workbook stores such values as text without the `'`, and the Camtrap DP files keep every value unchanged.
+
 AddaxAI exports six tables. Which one you want depends on the question you are asking. A folder run has no [sites and no deployments](../understanding/how-a-project-is-organised.mdx), so the Deployments table is projects only.
 
 | Table | One row is | Use it for | Available in |
