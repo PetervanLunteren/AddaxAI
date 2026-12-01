@@ -12,7 +12,7 @@ Your own idea is welcome too. Open an issue first, so we agree on it before you 
 
 ## Take an issue
 
-1. Comment on the issue that you want it, and I assign it to you.
+1. Comment on the issue that you are working on it, so nobody else starts the same work. No need to wait for a reply.
 2. The plan in the issue is a suggestion. Another route is fine, describe it in the issue first.
 3. Questions go in the issue, not in an email, so the answers help the next person.
 
