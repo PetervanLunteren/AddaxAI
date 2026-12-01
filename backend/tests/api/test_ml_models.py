@@ -136,32 +136,6 @@ def test_a_classifier_carries_its_domain_but_no_classes(client, mock_managers):
     assert model["example_images"] == []
 
 
-def test_the_taxonomy_offers_every_class_of_the_model(client, mock_managers):
-    """The species selection and the relabel picker read this tree, and
-    both list a model's "blank" or "false detection" like any species:
-    unticking it in the selection works the way unticking a fox does,
-    and relabelling to it is what the X key does."""
-    from app.core.config import get_settings
-
-    mock_manifest, _, _ = mock_managers
-    mock_manifest.get_model.return_value = _manifest(
-        model_id="TAX-1", model_category="classification"
-    )
-    model_dir = get_settings().models_dir / "cls" / "TAX-1"
-    model_dir.mkdir(parents=True, exist_ok=True)
-    (model_dir / "taxonomy.csv").write_text(
-        "model_class,class,order,family,genus,species\n"
-        "leopard,mammalia,carnivora,felidae,panthera,pardus\n"
-        "blank,,,,,\n"
-        "false detection,,,,,\n"
-    )
-
-    resp = client.get("/api/ml/models/TAX-1/taxonomy")
-
-    assert resp.status_code == 200
-    assert sorted(resp.json()["all_classes"]) == ["blank", "false detection", "leopard"]
-
-
 def test_list_embedding_models(client, mock_managers):
     mock_manifest, _, _ = mock_managers
     mock_manifest.get_embedding_models.return_value = {}

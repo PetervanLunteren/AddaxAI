@@ -318,6 +318,32 @@ def parse_taxonomy_csv(csv_path: Path) -> list[TaxonomyNode]:
     return to_taxonomy_nodes(sorted_tree, 1)
 
 
+def drop_non_label_leaves(tree: list[TaxonomyNode]) -> list[TaxonomyNode]:
+    """
+    Remove the leaves that are non-label classes, and any group left empty.
+
+    A model's "blank", "empty" or "non-animal" class is its way of
+    rejecting a box (see app.ml.label_exclusion), not a species, so the
+    species selection and the relabel picker do not offer it: rejecting a
+    box by hand is what the X key does. Listing it in the selection was
+    tried and taken out again (2026-12-01): "Exclude all" and selection
+    files saved earlier then unticked it without the user asking, which
+    counts every box the model rejected as an animal.
+    """
+    from app.ml.label_exclusion import is_non_label
+
+    kept: list[TaxonomyNode] = []
+    for node in tree:
+        if not node["children"]:
+            if not is_non_label(node["id"]):
+                kept.append(node)
+            continue
+        children = drop_non_label_leaves(node["children"])
+        if children:
+            kept.append({**node, "children": children})
+    return kept
+
+
 def get_all_leaf_classes(tree: list[TaxonomyNode]) -> list[str]:
     """
     Extract all leaf node (model_class) IDs from tree.

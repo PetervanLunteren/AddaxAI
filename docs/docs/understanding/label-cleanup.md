@@ -11,7 +11,7 @@ The label you see is not always what the model said. Between the model and your 
 
 Some models can answer "nothing here", with labels like blank, empty or false detection. When that is the model's top answer, the box is kept with that label, but it is not counted: it draws no box on the photo, it is not an observation on the Counts page, it is in no chart, and a file with nothing else on it is marked blank. So a box that reads "Animal 68%, false detection 80%" is a box the detector found and the species model rejected.
 
-The model can be wrong about that, so the box is not hidden from you. It is a card on the Labels page like any other, with the label the model gave it. Press <kbd>Enter</kbd> to agree, or relabel it if there is an animal after all, and it counts from then on. The detections table and the recognition file carry these boxes too, with the model's label, so nothing the AI found is lost. If the model gives this answer to animals it should not, switch the label off in your species selection. It then works like a species you left out, see [step 4](#4-your-species-selection).
+The model can be wrong about that, so the box is not hidden from you. It is a card on the Labels page like any other, with the label the model gave it. Press <kbd>Enter</kbd> to agree, or relabel it if there is an animal after all, and it counts from then on. The detections table and the recognition file carry these boxes too, with the model's label, so nothing the AI found is lost.
 
 ## 2. One species per animal in a video
 
@@ -47,4 +47,4 @@ Two things follow from the steps above. Your own corrections are never touched, 
 
 ## Changing it
 
-Steps 3 to 5 are project settings. You can turn rollup off, change the species selection or load a taxa list, and make smoothing milder or stronger or turn it off. Step 1 applies to the "nothing here" labels you leave on in the species selection, and step 2 always runs.
+Steps 3 to 5 are project settings. You can turn rollup off, change the species selection or load a taxa list, and make smoothing milder or stronger or turn it off. Steps 1 and 2 always run.

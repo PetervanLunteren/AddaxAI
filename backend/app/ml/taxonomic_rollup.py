@@ -631,8 +631,7 @@ def apply_taxonomic_rollup_to_results(
                 top_name = class_id_to_name.get(str(classifications[0][0]), "")
                 if excluded_names and top_name.lower() in excluded_names:
                     # The user unticked this answer and no allowed group
-                    # takes its place: the box is left unnamed, whatever
-                    # the class ("fox" or "blank" alike).
+                    # takes its place: the box is left unnamed.
                     det["classifications"] = []
                     cleared += 1
                     continue

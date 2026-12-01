@@ -363,23 +363,15 @@ def _postprocess_with_lion_excluded(s: dict, *, rollup: bool) -> None:
     excluded and smoothing off, written to the database the way the
     workers do it. Every loaded detection reads lion 0.7, zebra 0.2,
     giraffe 0.1, so the excluded class is the top-1 everywhere."""
-    _postprocess_with_top1_excluded(s, rollup=rollup)
-
-
-def _postprocess_with_top1_excluded(
-    s: dict, *, rollup: bool, top1: str = "lion"
-) -> None:
-    """The same, with any class as the excluded top-1: "blank" is
-    unticked the way "lion" is."""
     db = s["db"]
-    json_path = _load_basic_images(s, {"1": top1, "2": "zebra", "3": "giraffe"})
+    json_path = _load_basic_images(s)
 
     model_dir = s["tmp_path"] / "cls-model"
     model_dir.mkdir()
     (model_dir / "taxonomy.csv").write_text(_TAXONOMY_CSV)
 
     project = s["project"]
-    project.excluded_classes = [top1]
+    project.excluded_classes = ["lion"]
     project.sequence_smoothing = False
     project.taxonomic_rollup = rollup
     db.flush()
@@ -397,7 +389,7 @@ def _postprocess_with_top1_excluded(
         )
     update_database_from_smoothed_results(
         s["deployment"].id, results, s["deploy_dir"], db,
-        excluded_classes=[top1],
+        excluded_classes=["lion"],
     )
 
 
@@ -429,37 +421,6 @@ def test_an_excluded_top1_rolls_up_when_rollup_is_on(deployment_scaffold):
     for det in dets:
         assert det.label == "felidae"
         assert det.label_confidence == pytest.approx(0.7)
-
-
-def test_an_unticked_blank_names_nothing_when_rollup_is_on(
-    deployment_scaffold, caplog
-):
-    """A model's "blank" unticked works as an unticked species does. It
-    has no group to roll up to and zebra 0.2 plus giraffe 0.1 reach no
-    threshold, so the box is left unnamed: an animal the detector found.
-    It is cleared in the rollup step, so the final sweep finds nothing."""
-    s = deployment_scaffold
-    _postprocess_with_top1_excluded(s, rollup=True, top1="blank")
-
-    dets = s["db"].query(Detection).all()
-    assert len(dets) == 3
-    assert all(det.label is None for det in dets)
-    assert {f.observation_type for f in s["db"].query(File).all()} == {"animal"}
-    assert "Exclusion sweep" not in caplog.text
-
-
-def test_an_unticked_blank_gives_way_to_the_next_class_when_rollup_is_off(
-    deployment_scaffold,
-):
-    """With rollup off the filter drops it like any excluded class and
-    the next best class names the box at its own score."""
-    _postprocess_with_top1_excluded(deployment_scaffold, rollup=False, top1="blank")
-
-    dets = deployment_scaffold["db"].query(Detection).all()
-    assert len(dets) == 3
-    for det in dets:
-        assert det.label == "zebra"
-        assert det.label_confidence == pytest.approx(0.2)
 
 
 def test_the_raw_reload_drops_excluded_classes_the_same_way(
@@ -1218,93 +1179,6 @@ def test_a_verified_card_keeps_its_label_through_the_vote(deployment_scaffold):
     s["db"].expire_all()
     assert rows[60].label == "fox" and rows[60].verified
     assert rows[90].label == "wolf"
-
-
-# SpeciesNet's own taxonomy rows for every class in the clips below.
-_SPECIESNET_ROWS = (
-    "model_class,class,order,family,genus,species\n"
-    "blank,,,,,\n"
-    "reptile,reptilia,,,,\n"
-    "bird,aves,,,,\n"
-    "lizards and snakes,reptilia,squamata,,,\n"
-    "lace monitor,reptilia,squamata,varanidae,varanus,varius\n"
-    "eastern gray squirrel,mammalia,rodentia,sciuridae,sciurus,carolinensis\n"
-    "sceloporus species,reptilia,squamata,phrynosomatidae,sceloporus,\n"
-    "western fence lizard,reptilia,squamata,phrynosomatidae,sceloporus,occidentalis\n"
-)
-_SPECIESNET_IDS = {
-    "1": "blank", "2": "reptile", "3": "bird", "4": "lizards and snakes",
-    "5": "lace monitor", "6": "eastern gray squirrel",
-    "7": "sceloporus species", "8": "western fence lizard",
-}
-
-
-def test_goanna_hatchlings_are_animals_once_blank_is_unticked(deployment_scaffold):
-    """A replay of a real report (2026-11-25): SpeciesNet called two clips
-    of goanna hatchlings "blank" on every frame while MegaDetector found
-    the animal at 0.47 to 0.89. The scores below are a selection of their
-    frames and top classes, rounded, and nothing else of the clips.
-    Ticked, "blank" stays the answer, as before. Unticked, the reptile
-    classes left over are too weak to name a group, so every frame of
-    both tracks is an unnamed animal."""
-    from unittest.mock import MagicMock
-
-    s = deployment_scaffold
-
-    def box(frame, conf, scores):
-        return {"category": "1", "conf": conf, "bbox": [0.5, 0.5, 0.1, 0.2],
-                "frame_number": frame, "track_id": 1, "classifications": scores}
-
-    clip_a = [
-        box(30, 0.564, [["1", 0.947], ["2", 0.013], ["3", 0.005], ["4", 0.001]]),
-        box(60, 0.891, [["1", 0.977], ["2", 0.007], ["3", 0.002], ["4", 0.001],
-                        ["5", 0.001]]),
-        box(90, 0.819, [["1", 0.977], ["2", 0.005], ["3", 0.005], ["4", 0.001]]),
-        box(120, 0.849, [["1", 0.916], ["3", 0.027], ["2", 0.006], ["6", 0.003],
-                         ["4", 0.002]]),
-    ]
-    clip_b = [
-        box(0, 0.674, [["1", 0.802], ["2", 0.157], ["4", 0.025], ["7", 0.005],
-                       ["8", 0.003]]),
-        box(30, 0.585, [["1", 0.644], ["2", 0.195], ["4", 0.109], ["8", 0.011],
-                        ["7", 0.010]]),
-        box(60, 0.538, [["1", 0.483], ["2", 0.351], ["4", 0.106], ["7", 0.015],
-                        ["8", 0.012]]),
-        box(210, 0.472, [["1", 0.435], ["2", 0.368], ["4", 0.122], ["7", 0.023],
-                         ["8", 0.014]]),
-        box(420, 0.525, [["1", 0.865], ["2", 0.096], ["4", 0.020], ["7", 0.004],
-                         ["8", 0.003]]),
-    ]
-    md_json = build_detection_json(
-        [{"file": "a.mp4", "frame_rate": 30.0, "detections": clip_a},
-         {"file": "b.mp4", "frame_rate": 30.0, "detections": clip_b}],
-        classification_categories=_SPECIESNET_IDS,
-    )
-    json_path = write_json(s["artifacts"] / "results.json", md_json)
-    model_dir = s["tmp_path"] / "speciesnet"
-    model_dir.mkdir()
-    (model_dir / "taxonomy.csv").write_text(_SPECIESNET_ROWS)
-
-    def top_labels(excluded):
-        project = MagicMock(
-            sequence_smoothing=False, taxonomic_rollup=True, excluded_classes=excluded,
-            classification_model_id=None, country_code=None, state_code=None,
-            taxa_mapping=None,
-        )
-        with patch(
-            "app.ml.postprocessing._find_classification_model_dir", return_value=model_dir
-        ):
-            out = run_postprocessing_for_deployment(
-                s["deployment"].id, json_path, s["deploy_dir"], project, s["db"]
-            )
-        names = out["classification_categories"]
-        return {
-            names[d["classifications"][0][0]] if d["classifications"] else None
-            for img in out["images"] for d in img["detections"]
-        }
-
-    assert top_labels([]) == {"blank"}
-    assert top_labels(["blank"]) == {None}
 
 
 def test_update_db_refreshes_a_rounding_only_difference_quietly(deployment_scaffold):
