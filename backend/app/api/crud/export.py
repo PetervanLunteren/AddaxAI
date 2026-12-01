@@ -23,6 +23,7 @@ Conventions
 
 from __future__ import annotations
 
+import math
 import uuid
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
@@ -1282,9 +1283,12 @@ def _number_or_text(text: str) -> Any:
     written as a number and not escaped as formula text in a CSV."""
     for parse in (int, float):
         try:
-            return parse(text)
+            number = parse(text)
         except ValueError:
-            pass
+            continue
+        # "nan" (a camera's unset 0/0) stays text: as a float it is an
+        # empty number cell in the workbook.
+        return number if math.isfinite(number) else text
     return text
 
 

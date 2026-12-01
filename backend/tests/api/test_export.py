@@ -459,6 +459,19 @@ def test_files_export_camera_columns_come_from_stored_exif(client, db):
     assert camera_cells(by_id[f_cold.id]) == ["", "", "-3.5", ""]
 
 
+def test_temperature_cell_is_a_number_only_when_it_is_one():
+    """A number is written as one; "nan" (a camera's unset 0/0) and other
+    text stay text."""
+    from app.api.crud.export import _number_or_text
+
+    assert _number_or_text("-3") == -3
+    assert _number_or_text("14.0") == 14.0
+    assert _number_or_text("nan") == "nan"
+    assert _number_or_text("inf") == "inf"
+    assert _number_or_text("-3 C") == "-3 C"
+    assert _number_or_text("") == ""
+
+
 # ---------------------------------------------------------------------------
 # The one label a file gets
 #
