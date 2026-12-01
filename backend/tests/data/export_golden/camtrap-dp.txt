@@ -128,8 +128,8 @@
 }
 ## deployments.csv
 deploymentID,locationID,locationName,latitude,longitude,coordinateUncertainty,deploymentStart,deploymentEnd,setupBy,cameraID,cameraModel,cameraDelay,cameraHeight,cameraDepth,cameraTilt,cameraHeading,detectionDistance,timestampIssues,baitUse,featureType,habitat,deploymentGroups,deploymentTags,deploymentComments
-dep-a-0000,,north,52.1,5.1,,2024-06-01T00:00:00+02:00,2024-06-10T00:00:00+02:00,,SN-1,Cam-X,,,,,,,,,,,,bait:none,
-dep-b-0000,,south,51.9,4.9,,2024-06-02T00:00:00+02:00,2024-06-12T00:00:00+02:00,,dep-b-0000,,,,,,,,,,,,,paired_cameras:true,two cameras facing
+dep-a-0000,,north,52.1,5.1,,2024-06-01T00:00:00+02:00,2024-06-11T00:00:00+02:00,,SN-1,Cam-X,,,,,,,,,,,,bait:none,
+dep-b-0000,,south,51.9,4.9,,2024-06-02T00:00:00+02:00,2024-06-13T00:00:00+02:00,,dep-b-0000,,,,,,,,,,,,,paired_cameras:true,two cameras facing
 
 ## media.csv
 mediaID,deploymentID,captureMethod,timestamp,filePath,filePublic,fileName,fileMediatype,exifData,favorite,mediaComments

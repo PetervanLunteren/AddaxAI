@@ -12,7 +12,7 @@ import tempfile
 import uuid
 import zipfile
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -1964,6 +1964,97 @@ def test_export_camtrap_dp_happy_path(client, db):
     assert len(obs_rows) == 2
     assert obs_rows[1][7] == "animal"
     assert obs_rows[1][9] == "Vulpes vulpes"
+
+
+def test_export_camtrap_dp_deployment_end_covers_last_day(client, db):
+    project = make_project(db, timezone="Europe/Amsterdam")
+    site = make_site(db, project_id=project.id, name="alpha", latitude=52.1, longitude=5.1)
+    multi_day = make_deployment(
+        db,
+        site_id=site.id,
+        start_date_local=date(2024, 6, 1),
+        end_date_local=date(2024, 6, 10),
+    )
+    single_day = make_deployment(
+        db,
+        site_id=site.id,
+        start_date_local=date(2024, 6, 15),
+        end_date_local=date(2024, 6, 15),
+    )
+    make_file(
+        db,
+        deployment_id=multi_day.id,
+        captured_at_local=datetime(2024, 6, 1, 8, 0, 0),
+    )
+    make_file(
+        db,
+        deployment_id=multi_day.id,
+        captured_at_local=datetime(2024, 6, 10, 23, 59, 59),
+    )
+    make_file(
+        db,
+        deployment_id=single_day.id,
+        captured_at_local=datetime(2024, 6, 15, 12, 30, 0),
+    )
+    db.commit()
+
+    resp = _run_camtrap_dp_export(client, db, project.id)
+    assert resp.status_code == 200
+
+    with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
+        dep_rows = list(csv.DictReader(io.StringIO(zf.read("deployments.csv").decode())))
+        media_rows = list(csv.DictReader(io.StringIO(zf.read("media.csv").decode())))
+
+    by_id = {row["deploymentID"]: row for row in dep_rows}
+
+    assert by_id[multi_day.id]["deploymentStart"] == "2024-06-01T00:00:00+02:00"
+    assert by_id[multi_day.id]["deploymentEnd"] == "2024-06-11T00:00:00+02:00"
+
+    assert by_id[single_day.id]["deploymentStart"] == "2024-06-15T00:00:00+02:00"
+    assert by_id[single_day.id]["deploymentEnd"] == "2024-06-16T00:00:00+02:00"
+    single_start = datetime.fromisoformat(by_id[single_day.id]["deploymentStart"])
+    single_end = datetime.fromisoformat(by_id[single_day.id]["deploymentEnd"])
+    assert single_end - single_start == timedelta(hours=24)
+
+    assert len(media_rows) == 3
+    for row in media_rows:
+        dep = by_id[row["deploymentID"]]
+        ts = datetime.fromisoformat(row["timestamp"])
+        assert datetime.fromisoformat(dep["deploymentStart"]) <= ts
+        assert ts <= datetime.fromisoformat(dep["deploymentEnd"])
+
+
+def test_export_camtrap_dp_deployment_end_uses_next_day_dst_offset(client, db):
+    project = make_project(db, timezone="Europe/Amsterdam")
+    site = make_site(db, project_id=project.id, name="alpha", latitude=52.1, longitude=5.1)
+    # Clocks in Europe/Amsterdam spring forward from +01:00 to +02:00 on 2024-03-31.
+    dst_dep = make_deployment(
+        db,
+        site_id=site.id,
+        start_date_local=date(2024, 3, 30),
+        end_date_local=date(2024, 3, 31),
+    )
+    undated_dep = make_deployment(
+        db,
+        site_id=site.id,
+        start_date_local=date(2024, 6, 1),
+        end_date_local=None,
+    )
+    db.commit()
+
+    resp = _run_camtrap_dp_export(client, db, project.id)
+    assert resp.status_code == 200
+
+    with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
+        dep_rows = list(csv.DictReader(io.StringIO(zf.read("deployments.csv").decode())))
+
+    by_id = {row["deploymentID"]: row for row in dep_rows}
+
+    assert by_id[dst_dep.id]["deploymentStart"] == "2024-03-30T00:00:00+01:00"
+    assert by_id[dst_dep.id]["deploymentEnd"] == "2024-04-01T00:00:00+02:00"
+    assert by_id[undated_dep.id]["deploymentEnd"].startswith(
+        f"{date.today().isoformat()}T00:00:00"
+    )
 
 
 def test_export_camtrap_dp_422_when_no_deployments(client, db, tmp_path):
