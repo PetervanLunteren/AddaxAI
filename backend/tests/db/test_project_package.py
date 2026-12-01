@@ -10,6 +10,7 @@ startup chores.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import sqlite3
 import uuid
@@ -1112,4 +1113,38 @@ def test_package_refuses_media_dir_symlink_escaping_bundle(
     with pytest.raises(pkg.PackageError, match="points outside the bundle"):
         import_into(member, package_dir)
     assert member.count("deployments") == 0
+
+
+@pytest.mark.skipif(
+    os.name == "nt", reason="Colons and backslashes are not valid folder names on Windows"
+)
+def test_export_sanitizes_media_dir_names_for_round_trip(
+    lead: Machine, member: Machine, tmp_path: Path
+) -> None:
+    """Deployment folder names that contain Windows drive prefixes or literal
+    backslashes on POSIX are sanitized during export (with collision handling)
+    so the exported bundle passes import validation."""
+    folders = [
+        tmp_path / "cams" / "C:camera",
+        tmp_path / "cams" / "C_camera",
+        tmp_path / "cams" / "cam\\a",
+    ]
+    with lead.session() as db:
+        seed = seed_project(db, folders)
+    package_dir = export(
+        lead, seed.project_id, seed.deployments, tmp_path / "out", include_media=True
+    )
+
+    manifest = pkg.read_manifest(package_dir)
+    media_dirs = [dep.media_dir for dep in manifest.deployments]
+    assert len(set(media_dirs)) == 3
+    for media_dir in media_dirs:
+        assert media_dir is not None
+        assert ":" not in media_dir and "\\" not in media_dir
+        assert (package_dir / "media" / media_dir).is_dir()
+
+    result = import_into(member, package_dir)
+    assert result.deployments_created == 3
+    assert member.count("deployments") == 3
+
 

@@ -466,7 +466,9 @@ def _copy_media(
 
     reserved: set[Path] = set()
     for dep, src in sources:
-        dest, _renamed = _unique_destination(media_root, src.name, reserved)
+        dest, _renamed = _unique_destination(
+            media_root, _safe_media_dir_name(src.name), reserved
+        )
         reserved.add(dest)
         dep.media_dir = dest.name
         shutil.copytree(src, dest, copy_function=copy_and_report)
@@ -477,18 +479,38 @@ def _copy_media(
 # ---------------------------------------------------------------------------
 
 
+def _is_valid_media_dir_name(media_dir: str) -> bool:
+    return bool(
+        media_dir
+        and media_dir not in {".", ".."}
+        and "/" not in media_dir
+        and "\\" not in media_dir
+        and "\x00" not in media_dir
+        and not PureWindowsPath(media_dir).drive
+    )
+
+
+def _safe_media_dir_name(name: str) -> str:
+    """Turn a source deployment folder name into a single-segment bundle
+    media folder name that passes import validation on every platform."""
+    if _is_valid_media_dir_name(name):
+        return name
+    cleaned = (
+        name.replace("/", "_")
+        .replace("\\", "_")
+        .replace("\x00", "_")
+        .replace(":", "_")
+    )
+    if not _is_valid_media_dir_name(cleaned):
+        return "deployment"
+    return cleaned
+
+
 def _media_folder(package_dir: Path, media_dir: str) -> Path:
     """Resolve ``<package_dir>/media/<media_dir>`` and refuse any path that
     leaves ``media/``, including absolute paths, ``..`` segments and symlinks
     pointing outside the bundle."""
-    if (
-        not media_dir
-        or media_dir in {".", ".."}
-        or "/" in media_dir
-        or "\\" in media_dir
-        or "\x00" in media_dir
-        or PureWindowsPath(media_dir).drive
-    ):
+    if not _is_valid_media_dir_name(media_dir):
         raise PackageError(
             "The bundle is damaged: its manifest.json contains an invalid "
             "media folder name. Export the bundle again."
