@@ -106,3 +106,18 @@ def test_manifest_with_emoji_loads_under_a_non_utf8_locale(tmp_path):
     )
     assert result.returncode == 0, result.stderr.decode("utf-8", "replace")
     assert result.stdout.decode("utf-8") == "🇨🇦 BC Canada (Wild Eyes)"
+
+
+def test_every_category_folder_loads_with_its_category(tmp_path):
+    """The category comes from the folder, for every folder in CATEGORY_DIRS,
+    the depth model's `dep` included."""
+    from app.ml.schemas.model_manifest import CATEGORY_DIRS
+
+    for folder in CATEGORY_DIRS.values():
+        _write_manifest(tmp_path / folder / f"M-{folder}", _valid_manifest(f"M-{folder}"))
+
+    manifests = ManifestManager(models_dir=tmp_path).load_manifests()
+
+    assert {m.model_id: m.model_category for m in manifests.values()} == {
+        f"M-{folder}": category for category, folder in CATEGORY_DIRS.items()
+    }

@@ -1,6 +1,6 @@
 # Distance estimation in AddaxAI: design
 
-Status: design agreed, no code written.
+Status: design agreed. Phases 1 and 2 built on the branch `distance-estimation`.
 Date: 2026-12-01. Replaces the investigation of 2026-09-17, which is in the git history.
 
 The feature gives every animal box a distance from the camera in metres, so that users
@@ -228,8 +228,12 @@ One screen.
   depth picture of the reference.
 - **Rules:** fewer than 3 points cannot be saved for estimation. From 3 it is allowed,
   with a warning until there are 5 and until the points span from under 5 m to 10 m or
-  more.
-- **Buttons:** "Save" and "Save and estimate distances".
+  more, and a warning when the expected error is above 2 m. The expected error is the
+  mean size of the leave-one-out errors. The dialog advises to put points on the ground
+  where animals walk.
+- **Save** is only offered after a Check of exactly the points on screen, and stores the
+  points with that fit. A paired deployment gets no dialog: it is two cameras.
+- **Buttons:** "Save" and "Save and estimate distances". The second comes with phase 3.
 
 ### 5.5 Running
 
@@ -400,15 +404,27 @@ Done when:
   are 5 points with enough spread.
 - Check refuses while another job runs, and offers the model download when it is missing.
 
-Open question, to settle at the start of the phase: are the point rules strict enough? In
-phase 1 the four forest stills, with 3 to 5 tape-measured points mostly on tree trunks,
-gave a leave-one-out error of 2 to 10 m, and their two measured animals were 1.4 m and
-4.3 m off (section 4). On the wildlife park cameras, with 9 points on the ground, it was
-about 1 m. Too little data to judge, but it suggests that 3 points, or points on trunks
-rather than the ground, make a weak reference. Options to weigh: a warning based on the
-leave-one-out figure itself (for example above 2 m), advice in the dialog and the field
-protocol to place points on the ground where animals walk, or a higher minimum. The
-literature gives no tested number of points (section 3).
+Status: done on 2026-12-01. Tested in the browser on a throwaway data folder. The model
+is mirrored unchanged at `Addax-Data-Science/DPT-HYBRID-MIDAS` and downloads through the
+app's own path.
+
+Settled at the start of the phase (2026-12-01):
+
+- Point rules: the minimum stays 3. A warning fires when the expected error is above
+  2 m, next to the count and spread warnings, and the dialog advises points on the
+  ground. The forest stills of phase 1 (3 to 5 points on trunks, 2 to 10 m off) are
+  what the error warning catches. No point count is tested in the literature.
+- Check returns two pictures of the reference frame from the script: the depth as
+  colours and the lines at 5, 10 and 15 m. They are not stored.
+- Photos and video frames can both hold points and be the reference frame.
+- The proposed reference frame: the empty file taken between 10:00 and 14:00 closest to
+  the middle of the deployment, else the empty file closest to the middle, else the
+  file closest to the middle. No sun times, so no site or timezone is needed.
+- "With people" is a file with a person box that counts (threshold or verified), not
+  the file's own category, which names only the strongest box.
+
+For phase 3, to check first: an analysis may create a new deployment row, in which case
+"analysed again, the reference points stay" (5.6) does not hold as written.
 
 ### Phase 3: the run
 

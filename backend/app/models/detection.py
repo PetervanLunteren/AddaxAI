@@ -58,6 +58,10 @@ class Detection(Base):
     bbox_y: Mapped[float | None] = mapped_column(Float, nullable=True)  # Top-left Y
     bbox_width: Mapped[float | None] = mapped_column(Float, nullable=True)
     bbox_height: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # Distance from the camera in metres, from distance estimation
+    # (`ml/inference/distance.py`). NULL = not estimated yet, or the box
+    # reads beyond the far limit.
+    distance_m: Mapped[float | None] = mapped_column(Float, nullable=True)
 
     # Classification results (filled by classification models)
     label: Mapped[str | None] = mapped_column(String(100), nullable=True)

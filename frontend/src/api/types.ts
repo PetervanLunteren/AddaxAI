@@ -1275,3 +1275,68 @@ export interface DeploymentImportRow {
   image_count: number;
   video_count: number;
 }
+
+// --- Distance estimation: the reference of a deployment ---------------
+// Mirrors backend/app/api/schemas/distance.py.
+
+/** A photo (`frame` null) or one frame of a video. */
+export interface DistancePicture {
+  file_id: string;
+  frame: number | null;
+}
+
+/** A spot at a known distance, as fractions of the picture. */
+export interface DistancePoint extends DistancePicture {
+  x: number;
+  y: number;
+  distance_m: number;
+}
+
+export interface DistanceReferenceInput {
+  reference: DistancePicture;
+  points: DistancePoint[];
+}
+
+export interface DistancePointFit {
+  fitted_m: number;
+  /** Fitted minus known when the other points have to predict this one. */
+  left_out_error_m: number;
+}
+
+export interface DistanceFit {
+  slope: number;
+  intercept: number;
+  points: DistancePointFit[];
+  expected_error_m: number;
+}
+
+export interface DistanceReference extends DistanceReferenceInput {
+  fit: DistanceFit;
+}
+
+export interface DistanceLine {
+  distance_m: number;
+  colour: string;
+}
+
+export interface DistanceCheckResponse {
+  fit: DistanceFit;
+  lines: DistanceLine[];
+  /** PNG data URLs on the depth model's grid, to stretch over the photo. */
+  depth_picture: string;
+  lines_picture: string;
+}
+
+export interface DistanceReferenceState {
+  reference: DistanceReference | null;
+  proposed: DistancePicture | null;
+  paired_cameras: boolean;
+}
+
+export type DistanceFileFilter = "all" | "people" | "empty";
+
+export interface DistanceFileItem {
+  id: string;
+  file_type: "image" | "video";
+  captured_at_local: string | null;
+}

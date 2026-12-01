@@ -5,6 +5,7 @@ from .calibration import router as calibration_router
 from .deployment_queue import router as deployment_queue_router
 from .deployments import router as deployments_router
 from .detections import router as detections_router
+from .distance import router as distance_router
 from .export import router as export_router
 from .files import router as files_router
 from .folder_runs import router as folder_runs_router
@@ -28,6 +29,7 @@ __all__ = [
     "deployment_queue_router",
     "deployments_router",
     "detections_router",
+    "distance_router",
     "sequences_router",
     "export_router",
     "files_router",

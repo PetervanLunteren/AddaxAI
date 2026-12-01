@@ -40,6 +40,8 @@ import {
 import { filtersFromSearchParams, filtersToSearchParams, NO_SITE_SENTINEL, type FilterSchema } from "../lib/filter-url";
 import { formatShortDate } from "../lib/datetime";
 import { DeploymentInfoSheet } from "../components/deployments/DeploymentInfoSheet";
+import { DistanceConfirmDialog } from "../components/deployments/DistanceConfirmDialog";
+import { DistanceReferenceDialog } from "../components/deployments/DistanceReferenceDialog";
 import { EditDeploymentDialog } from "../components/deployments/EditDeploymentDialog";
 import {
   DeleteDeploymentDialog,
@@ -142,6 +144,9 @@ export function DeploymentsPage() {
   const [deletingDeployment, setDeletingDeployment] = useState<DeleteDeploymentTarget | null>(null);
   const [splittingDeployment, setSplittingDeployment] = useState<SplitDeploymentTarget | null>(null);
   const [infoDeploymentId, setInfoDeploymentId] = useState<string | null>(null);
+  // Distance estimation: the one-camera question, then the reference points.
+  const [distanceConfirmId, setDistanceConfirmId] = useState<string | null>(null);
+  const [distanceDialogId, setDistanceDialogId] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   // Deep link support: `?info=<id>` auto-opens the info sheet for a
@@ -653,6 +658,10 @@ export function DeploymentsPage() {
             });
           }
         }}
+        onDistance={() => {
+          setDistanceConfirmId(infoDeploymentId);
+          setInfoDeploymentId(null);
+        }}
         onDelete={() => {
           if (!infoDeploymentId) return;
           const row = rows.find((r) => r.id === infoDeploymentId);
@@ -667,6 +676,26 @@ export function DeploymentsPage() {
         }}
       />
 
+      <DistanceConfirmDialog
+        open={distanceConfirmId !== null}
+        onOpenChange={(open) => !open && setDistanceConfirmId(null)}
+        onContinue={() => {
+          setDistanceDialogId(distanceConfirmId);
+          setDistanceConfirmId(null);
+        }}
+        onSplit={() => {
+          const dep = distanceConfirmId ? deploymentsById.get(distanceConfirmId) : undefined;
+          setDistanceConfirmId(null);
+          if (dep?.folder_path) {
+            setSplittingDeployment({ id: dep.id, folder_path: dep.folder_path });
+          }
+        }}
+      />
+
+      <DistanceReferenceDialog
+        deploymentId={distanceDialogId}
+        onClose={() => setDistanceDialogId(null)}
+      />
     </div>
   );
 }

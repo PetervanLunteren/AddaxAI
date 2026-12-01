@@ -12,7 +12,7 @@ from pathlib import Path
 
 from app.core.config import get_settings
 from app.core.logging_config import get_logger
-from app.ml.schemas.model_manifest import ModelManifest
+from app.ml.schemas.model_manifest import CATEGORY_DIRS, ModelManifest
 
 logger = get_logger(__name__)
 
@@ -31,7 +31,7 @@ class ManifestManager:
         Initialize manifest manager.
 
         Args:
-            models_dir: Root models directory containing det/ and cls/ subdirectories
+            models_dir: Root models directory with one folder per category
         """
         if models_dir is None:
             models_dir = get_settings().models_dir
@@ -40,7 +40,7 @@ class ManifestManager:
 
     def load_manifests(self, force_refresh: bool = False) -> dict[str, ModelManifest]:
         """
-        Load all model manifests by scanning det/ and cls/ subdirectories.
+        Load all model manifests by scanning the folder of every category.
 
         Each model directory should contain a manifest.json file.
 
@@ -63,11 +63,10 @@ class ManifestManager:
                 f"Models directory not found: {self.models_dir}. " f"Application is misconfigured."
             )
 
-        # Scan det/ and cls/ subdirectories for model directories
+        # Scan the folder of every category for model directories
         validated_manifests: dict[str, ModelManifest] = {}
 
-        category_map = {"det": "detection", "cls": "classification", "emb": "embedding"}
-        for model_type in ["det", "cls", "emb"]:
+        for category, model_type in CATEGORY_DIRS.items():
             type_dir = self.models_dir / model_type
             if not type_dir.exists():
                 logger.warning(f"Model type directory not found: {type_dir}")
@@ -89,7 +88,7 @@ class ManifestManager:
 
                     manifest = ModelManifest(**data)
                     # Set model_category based on which directory it was loaded from
-                    manifest.model_category = category_map[model_type]
+                    manifest.model_category = category
                     validated_manifests[manifest.model_id] = manifest
                     logger.debug(
                         f"Loaded manifest for {manifest.model_id} "

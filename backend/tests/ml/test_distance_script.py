@@ -192,3 +192,36 @@ def test_main_writes_one_line_per_file(script, photo, tmp_path, monkeypatch):
     lines = [json.loads(line) for line in (tmp_path / "out.jsonl").read_text().splitlines()]
     assert "fit" in lines[0]
     assert lines[1]["distances"]["d"] == pytest.approx(metres(200), abs=0.05)
+
+
+def test_the_expected_error_is_the_mean_size_of_the_left_out_errors(script, photo):
+    fit = run(script, job(photo, []))[0]
+    assert fit["expected_error_m"] == pytest.approx(
+        np.mean(np.abs(fit["leave_one_out"])), abs=0.001
+    )
+    assert run(script, job(photo, [], points=2))[0]["expected_error_m"] is None
+
+
+def test_pictures_are_written_only_when_asked_for(script, photo, tmp_path):
+    assert "lines" not in run(script, job(photo, []))[0]
+    assert not list(tmp_path.glob("*.png"))
+
+
+def test_the_pictures_show_the_depth_and_the_lines(script, photo, tmp_path):
+    folder = tmp_path / "pictures"
+    folder.mkdir()
+    fit = run(script, {**job(photo, []), "pictures_dir": str(folder)})[0]
+
+    assert [line["distance_m"] for line in fit["lines"]] == list(script.LINE_DISTANCES)
+    assert all(line["colour"].startswith("#") and len(line["colour"]) == 7 for line in fit["lines"])
+
+    depth = cv2.imread(str(folder / "depth.png"))
+    assert depth.shape == (32, 32, 3)  # the stand-in model's grid
+    lines = cv2.imread(str(folder / "lines.png"), cv2.IMREAD_UNCHANGED)
+    assert lines.shape == (32 * 4, 32 * 4, 4)
+    opaque_rows = np.flatnonzero((lines[:, :, 3] > 0).any(axis=1))
+    # From the top the bands read 25 (the far limit), 5, 2.7 and 1.4 m, so
+    # every line sits where the sky meets the first band: grid row 8,
+    # enlarged four times. Never inside a band, nor along the border.
+    assert opaque_rows.size > 0
+    assert all(abs(row - 8 * 4) <= 3 for row in opaque_rows)

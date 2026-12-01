@@ -11,9 +11,11 @@
  */
 
 import { useQuery } from "@tanstack/react-query";
-import { FolderOpen, Pencil, Scissors, Trash2 } from "lucide-react";
+import { FolderOpen, Pencil, Ruler, Scissors, Trash2 } from "lucide-react";
 
 import { deploymentsApi, type DeploymentInfo } from "../../api/deployments";
+import { distanceApi } from "../../api/distance";
+import { formatMetres } from "../../lib/distance-reference";
 import { formatCameraDateTime } from "../../lib/datetime";
 import { isElectron } from "../../lib/platform";
 import { resolveSpeciesName } from "../../lib/species-name-mode";
@@ -46,6 +48,8 @@ interface DeploymentInfoSheetProps {
   onSplit?: () => void;
   /** Opens the Delete confirmation for this deployment. Parent closes the sheet. */
   onDelete?: () => void;
+  /** Opens the reference points of distance estimation. Parent closes the sheet. */
+  onDistance?: () => void;
 }
 
 export function DeploymentInfoSheet({
@@ -55,6 +59,7 @@ export function DeploymentInfoSheet({
   onEdit,
   onSplit,
   onDelete,
+  onDistance,
 }: DeploymentInfoSheetProps) {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["deployments", deploymentId, "info"],
@@ -129,13 +134,23 @@ export function DeploymentInfoSheet({
             Could not load deployment info.
           </p>
         )}
-        {data && <InfoBody info={data} />}
+        {data && deploymentId && (
+          <InfoBody info={data} deploymentId={deploymentId} onDistance={onDistance} />
+        )}
       </SheetContent>
     </Sheet>
   );
 }
 
-function InfoBody({ info }: { info: DeploymentInfo }) {
+function InfoBody({
+  info,
+  deploymentId,
+  onDistance,
+}: {
+  info: DeploymentInfo;
+  deploymentId: string;
+  onDistance?: () => void;
+}) {
   const firstLast =
     info.first_captured_at_local && info.last_captured_at_local
       ? `${formatCameraDateTime(info.first_captured_at_local)} to ${formatCameraDateTime(info.last_captured_at_local)}`
@@ -157,6 +172,10 @@ function InfoBody({ info }: { info: DeploymentInfo }) {
         <Row label="Paired cameras" value={info.paired_cameras ? "Yes" : "No"} />
         <Row label="Site" value={info.site_name} />
       </Section>
+
+      <Separator />
+
+      <DistanceSection deploymentId={deploymentId} onDistance={onDistance} />
 
       <Separator />
 
@@ -385,3 +404,50 @@ function DeploymentWarningsSection({
   );
 }
 
+
+/** The reference points of distance estimation: how many, how good, and
+ *  the way to set them. A paired deployment is two cameras, which one
+ *  reference cannot hold, so it is told to split instead. */
+function DistanceSection({
+  deploymentId,
+  onDistance,
+}: {
+  deploymentId: string;
+  onDistance?: () => void;
+}) {
+  const { data } = useQuery({
+    queryKey: ["distance-reference", deploymentId],
+    queryFn: () => distanceApi.getReference(deploymentId),
+  });
+  if (!data) return null;
+  const reference = data.reference;
+
+  return (
+    <Section title="Distance">
+      {data.paired_cameras ? (
+        <p className="text-sm text-muted-foreground">
+          Distance estimation needs one camera at one position. Split this deployment
+          to set reference points per camera.
+        </p>
+      ) : (
+        <>
+          <Row
+            label="Reference points"
+            value={
+              reference
+                ? `${reference.points.length}, expected error ${formatMetres(reference.fit.expected_error_m)}`
+                : <NotSet />
+            }
+          />
+          <div className="pt-1">
+            <Button type="button" variant="outline" size="sm" onClick={onDistance}
+              disabled={!onDistance}>
+              <Ruler className="mr-2 h-4 w-4" />
+              {reference ? "Edit reference points" : "Set reference points"}
+            </Button>
+          </div>
+        </>
+      )}
+    </Section>
+  );
+}

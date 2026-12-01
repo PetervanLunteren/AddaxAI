@@ -1552,7 +1552,7 @@ Pinned by `tests/ml/test_download_cleanup.py` and the retry tests in `tests/ml/t
 
 ## Distance estimation
 
-Work in progress on the branch `distance-estimation`. The design and the phases are in `future-plans/depth-estimation.md`. So far only the method exists, with nothing in the app calling it.
+Work in progress on the branch `distance-estimation`. The design and the phases are in `future-plans/depth-estimation.md`. Built so far: the method, and the reference points of a deployment. Nothing estimates animal distances yet.
 
 The method is Haucke et al. 2022 as implemented in their own code (https://github.com/timmh/distance-estimation, MIT), so the app can cite it:
 
@@ -1565,6 +1565,19 @@ Two files, both in `ml/inference/` so the script can import its sibling:
 
 - `distance.py` is the maths, numpy only and without a model. It works on the model's own 384 by 384 grid, with boxes and points as fractions. The RANSAC is a numpy copy of scikit-learn's `RANSACRegressor`, which Haucke uses and which env-pytorch does not have; `tests/ml/test_distance.py` checks it against stored scikit-learn answers.
 - `distance_script.py` runs in env-pytorch: JSON in, one JSON line per file out, so a caller can save as it goes. A file that cannot be read or lined up gets an error line and the run goes on. A setup that cannot work (model, reference, fewer than two points) stops it.
+
+With `pictures_dir` in its job the script also draws the reference frame: `depth.png` (the metres as colours) and `lines.png` (transparent, the lines at 5, 10 and 15 m). Both are on the model's grid and are stretched over the photo by the front end.
+
+**The depth model is a catalog category.** `models.json` has a fourth list, `dep`, with the one model (`DPT-HYBRID-MIDAS`, env `pytorch`). Every category and its folder are listed once, in `CATEGORY_DIRS` (`ml/schemas/model_manifest.py`). The loader, the storage paths and the catalog sync all read it. No list route serves `dep`, so the model is in no picker, and the catalog sync does not announce it as a new model. It counts as installed only with `config.json` and `preprocessor_config.json` next to the weights, because `transformers` loads from those. `ml/inference/distance_model.py` finds it and runs a Check.
+
+**The reference of a deployment** is one JSON value, `Deployment.distance_reference`: the reference frame, the points and the fit report of their Check (shape in `api/schemas/distance.py`). The routes are in `api/routers/distance.py`, the rules in `api/crud/distance_reference.py`:
+
+- Files are named by id, not path. A package import and a relink rewrite `files.file_path`, but not paths inside JSON.
+- A video frame is named by the video and a frame number. A photo has no frame number.
+- At least 3 points, because the leave-one-out error needs 3. A paired deployment is refused, because it is two cameras.
+- Save stores the fit the front end got from Check. The front end offers Save only after a Check of exactly these points. The backend can only check that the fit has one row per point: computing the fit again would load the model a second time.
+- Check runs while the request waits (about 5 s on a Mac). It is refused with a 409 while any job runs. When the model or its environment is missing, it answers 409 with `error_kind: "model_setup_required"`, and the dialog opens the model setup.
+- A split does not copy the reference. A child deployment starts without one.
 
 **Checking the accuracy.** `scripts/check_distance_accuracy.py` runs the script on a test set with measured distances and prints the error per camera, light and distance range. The test set is not in the repo; the docstring describes its layout. Run it after any change to the model or `distance.py` and compare with the regression figure in section 4 of the design file (Lindenthal camera B: 0.90 m mean error by day, 0.86 m at night, within 15 m).
 

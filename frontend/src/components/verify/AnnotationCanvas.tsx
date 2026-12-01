@@ -109,7 +109,19 @@ interface AnnotationCanvasProps {
     resetZoom: () => void;
     getZoom: () => number;
   } | null>;
+  /** A click on the picture, as fractions of it, origin top left. A
+   *  press that moves more than a few pixels is a pan, not a click. Used
+   *  by the distance reference dialog to place points. */
+  onImageClick?: (x: number, y: number) => void;
+  /** Konva nodes drawn above the picture and the boxes, in stage
+   *  coordinates (the picture is `width` by `height`), so they follow
+   *  zoom and pan. `zoom` lets a line keep its width on screen. They do
+   *  not take the pointer. */
+  overlay?: (stage: { width: number; height: number; zoom: number }) => React.ReactNode;
 }
+
+/** How far a press may move, in screen pixels, and still be a click. */
+const CLICK_SLOP_PX = 4;
 
 interface DrawingBox {
   x: number;
@@ -139,6 +151,8 @@ export function AnnotationCanvas({
   showAllBoxes,
   exportFnRef,
   zoomFnRef,
+  onImageClick,
+  overlay,
 }: AnnotationCanvasProps) {
   // Repaint when the project's colour map lands or changes.
   useSpeciesColorsVersion();
@@ -531,11 +545,18 @@ export function AnnotationCanvas({
     setStagePos(newPos);
   };
 
+  // Where a press that may be a click began, in screen pixels.
+  const clickStartRef = useRef<{ x: number; y: number } | null>(null);
+
   // Mouse handlers for drawing and panning
   const handleMouseDown = (e: Konva.KonvaEventObject<PointerEvent>) => {
     const target = e.target;
     const isEmptyArea =
       target === stageRef.current || target.className === "Image";
+    clickStartRef.current =
+      onImageClick && !drawMode && isEmptyArea
+        ? { x: e.evt.clientX, y: e.evt.clientY }
+        : null;
 
     if (drawMode) {
       const pos = getStagePointerPos();
@@ -583,7 +604,20 @@ export function AnnotationCanvas({
     setDrawingBox({ x: start.x, y: start.y, width: pos.x - start.x, height: pos.y - start.y });
   };
 
-  const handleMouseUp = () => {
+  const handleMouseUp = (e: Konva.KonvaEventObject<PointerEvent>) => {
+    const clickStart = clickStartRef.current;
+    clickStartRef.current = null;
+    if (
+      clickStart &&
+      onImageClick &&
+      Math.hypot(e.evt.clientX - clickStart.x, e.evt.clientY - clickStart.y) <= CLICK_SLOP_PX
+    ) {
+      const pos = getStagePointerPos();
+      if (pos) {
+        const fraction = (v: number, max: number) => Math.min(1, Math.max(0, v / max));
+        onImageClick(fraction(pos.x, stageSize.width), fraction(pos.y, stageSize.height));
+      }
+    }
     if (isPanning) {
       setIsPanning(false);
       return;
@@ -985,6 +1019,12 @@ export function AnnotationCanvas({
             anchorSize={8}
           />
         </Layer>
+
+        {overlay && (
+          <Layer listening={false}>
+            {overlay({ width: stageSize.width, height: stageSize.height, zoom })}
+          </Layer>
+        )}
       </Stage>
       </div>
     </div>

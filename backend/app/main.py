@@ -26,6 +26,7 @@ from app.api.routers import (
     deployment_queue_router,
     deployments_router,
     detections_router,
+    distance_router,
     export_router,
     files_router,
     folder_runs_router,
@@ -495,6 +496,7 @@ def create_app() -> FastAPI:
     app.include_router(deployments_router)
     app.include_router(deployment_queue_router)
     app.include_router(detections_router)
+    app.include_router(distance_router)
     app.include_router(sequences_router)
     app.include_router(export_router)
     app.include_router(files_router)

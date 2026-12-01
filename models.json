@@ -1006,6 +1006,22 @@
         "input_size": 224,
         "torch_hub_model": "dinov2_vitl14"
       }
+    ],
+    "dep": [
+      {
+        "model_id": "DPT-HYBRID-MIDAS",
+        "friendly_name": "DPT-Hybrid (MiDaS 3)",
+        "env": "pytorch",
+        "model_fname": "model.safetensors",
+        "description": "Relative depth model used for distance estimation. It gives every photo or video frame a picture of relative depth, which reference points at a known distance turn into metres (Haucke et al. 2022). Nobody picks it: distance estimation downloads it when it is first needed.",
+        "description_short": "Depth for distance estimation • March 2021",
+        "developer": "Intel Labs (Ranftl, Bochkovskiy, Koltun)",
+        "citation": "https://arxiv.org/abs/2103.13413",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "info_url": "https://huggingface.co/Intel/dpt-hybrid-midas",
+        "release_date": "2021-03",
+        "min_app_version": "7.25.0"
+      }
     ]
   }
 }
