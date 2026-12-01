@@ -44,7 +44,7 @@ import shutil
 import sqlite3
 import tempfile
 from collections.abc import Callable
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Literal
 
 from pydantic import BaseModel, ValidationError
@@ -466,7 +466,9 @@ def _copy_media(
 
     reserved: set[Path] = set()
     for dep, src in sources:
-        dest, _renamed = _unique_destination(media_root, src.name, reserved)
+        dest, _renamed = _unique_destination(
+            media_root, _safe_media_dir_name(src.name), reserved
+        )
         reserved.add(dest)
         dep.media_dir = dest.name
         shutil.copytree(src, dest, copy_function=copy_and_report)
@@ -475,6 +477,58 @@ def _copy_media(
 # ---------------------------------------------------------------------------
 # Import: reading a package
 # ---------------------------------------------------------------------------
+
+
+def _is_valid_media_dir_name(media_dir: str) -> bool:
+    return bool(
+        media_dir
+        and media_dir not in {".", ".."}
+        and "/" not in media_dir
+        and "\\" not in media_dir
+        and "\x00" not in media_dir
+        and not PureWindowsPath(media_dir).drive
+    )
+
+
+def _safe_media_dir_name(name: str) -> str:
+    """Turn a source deployment folder name into a single-segment bundle
+    media folder name that passes import validation on every platform."""
+    if _is_valid_media_dir_name(name):
+        return name
+    cleaned = (
+        name.replace("/", "_")
+        .replace("\\", "_")
+        .replace("\x00", "_")
+        .replace(":", "_")
+    )
+    if not _is_valid_media_dir_name(cleaned):
+        return "deployment"
+    return cleaned
+
+
+def _media_folder(package_dir: Path, media_dir: str) -> Path:
+    """Resolve ``<package_dir>/media/<media_dir>`` and refuse any path that
+    leaves ``media/``, including absolute paths, ``..`` segments and symlinks
+    pointing outside the bundle."""
+    if not _is_valid_media_dir_name(media_dir):
+        raise PackageError(
+            "The bundle is damaged: its manifest.json contains an invalid "
+            "media folder name. Export the bundle again."
+        )
+    media_root = package_dir / MEDIA_DIR
+    candidate = media_root / media_dir
+    if candidate.exists() or candidate.is_symlink():
+        resolved_root = Path(os.path.realpath(media_root))
+        resolved_candidate = Path(os.path.realpath(candidate))
+        if (
+            resolved_candidate == resolved_root
+            or not resolved_candidate.is_relative_to(resolved_root)
+        ):
+            raise PackageError(
+                "The bundle is damaged: a media folder points outside the "
+                "bundle. Export the bundle again."
+            )
+    return candidate
 
 
 def read_manifest(package_dir: Path) -> Manifest:
@@ -500,6 +554,9 @@ def read_manifest(package_dir: Path) -> Manifest:
         )
     if not (package_dir / DB_NAME).is_file():
         raise PackageError("The bundle is incomplete: project.db is missing.")
+    for dep in manifest.deployments:
+        if dep.media_dir is not None:
+            _media_folder(package_dir, dep.media_dir)
     return manifest
 
 
@@ -602,7 +659,7 @@ def _inspect(db: Session, package_dir: Path) -> PackagePreview:
     )
     previews = []
     for dep in manifest.deployments:
-        if dep.media_dir and not (package_dir / MEDIA_DIR / dep.media_dir).is_dir():
+        if dep.media_dir and not _media_folder(package_dir, dep.media_dir).is_dir():
             warnings.append(
                 f"The photos of {dep.media_dir} are missing from the bundle; "
                 "that deployment will need reconnecting."
@@ -837,8 +894,12 @@ def import_package(
             # this computer already used for the deployment (a replace),
             # else the path the package recorded.
             for dep_id, old_folder in rows:
-                media = package_dir / MEDIA_DIR / media_dirs.get(dep_id, "")
-                if dep_id in media_dirs and media.is_dir():
+                media = (
+                    _media_folder(package_dir, media_dirs[dep_id])
+                    if dep_id in media_dirs
+                    else None
+                )
+                if media is not None and media.is_dir():
                     new_folder = str(media)
                 elif kept_folders.get(dep_id):
                     new_folder = kept_folders[dep_id]

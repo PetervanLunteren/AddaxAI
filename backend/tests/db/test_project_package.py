@@ -10,6 +10,7 @@ startup chores.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import sqlite3
 import uuid
@@ -1049,3 +1050,101 @@ def test_a_tracked_video_keeps_its_tracks_and_its_crops(
             select(Detection.track_id).where(Detection.file_id == copied.file_id)
         ).scalars().all()
         assert boxes == [track_id, track_id]
+
+
+@pytest.mark.parametrize(
+    "bad_media_dir",
+    [
+        "../outside",
+        "../../outside",
+        "/tmp",
+        "..\\outside",
+        "sub/nested",
+        ".",
+        "..",
+        "C:\\Windows",
+    ],
+)
+def test_package_refuses_media_dir_outside_bundle(
+    lead: Machine, member: Machine, tmp_path: Path, bad_media_dir: str
+) -> None:
+    """A tampered manifest whose media_dir escapes media/ must be refused on
+    both preview and import rather than pointing a deployment at an arbitrary
+    folder on disk."""
+    with lead.session() as db:
+        seed = seed_project(db, [tmp_path / "cams" / "A"])
+    package_dir = export(
+        lead, seed.project_id, seed.deployments, tmp_path / "out", include_media=True
+    )
+    outside = tmp_path / "out" / "outside"
+    outside.mkdir(exist_ok=True)
+
+    manifest_path = package_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["deployments"][0]["media_dir"] = bad_media_dir
+    manifest_path.write_text(json.dumps(manifest))
+
+    with member.session() as db:
+        with pytest.raises(pkg.PackageError, match="invalid media folder name"):
+            pkg.inspect_package(db, package_dir)
+    with pytest.raises(pkg.PackageError, match="invalid media folder name"):
+        import_into(member, package_dir)
+    assert member.count("deployments") == 0
+
+
+def test_package_refuses_media_dir_symlink_escaping_bundle(
+    lead: Machine, member: Machine, tmp_path: Path
+) -> None:
+    """A symlink inside media/ pointing outside the bundle must also be refused."""
+    with lead.session() as db:
+        seed = seed_project(db, [tmp_path / "cams" / "A"])
+    package_dir = export(
+        lead, seed.project_id, seed.deployments, tmp_path / "out", include_media=True
+    )
+    outside = tmp_path / "secret_dir"
+    outside.mkdir()
+    media_a = package_dir / "media" / "A"
+    shutil.rmtree(media_a)
+    media_a.symlink_to(outside, target_is_directory=True)
+
+    with member.session() as db:
+        with pytest.raises(pkg.PackageError, match="points outside the bundle"):
+            pkg.inspect_package(db, package_dir)
+    with pytest.raises(pkg.PackageError, match="points outside the bundle"):
+        import_into(member, package_dir)
+    assert member.count("deployments") == 0
+
+
+@pytest.mark.skipif(
+    os.name == "nt", reason="Colons and backslashes are not valid folder names on Windows"
+)
+def test_export_sanitizes_media_dir_names_for_round_trip(
+    lead: Machine, member: Machine, tmp_path: Path
+) -> None:
+    """Deployment folder names that contain Windows drive prefixes or literal
+    backslashes on POSIX are sanitized during export (with collision handling)
+    so the exported bundle passes import validation."""
+    folders = [
+        tmp_path / "cams" / "C:camera",
+        tmp_path / "cams" / "C_camera",
+        tmp_path / "cams" / "cam\\a",
+    ]
+    with lead.session() as db:
+        seed = seed_project(db, folders)
+    package_dir = export(
+        lead, seed.project_id, seed.deployments, tmp_path / "out", include_media=True
+    )
+
+    manifest = pkg.read_manifest(package_dir)
+    media_dirs = [dep.media_dir for dep in manifest.deployments]
+    assert len(set(media_dirs)) == 3
+    for media_dir in media_dirs:
+        assert media_dir is not None
+        assert ":" not in media_dir and "\\" not in media_dir
+        assert (package_dir / "media" / media_dir).is_dir()
+
+    result = import_into(member, package_dir)
+    assert result.deployments_created == 3
+    assert member.count("deployments") == 3
+
+
