@@ -400,6 +400,16 @@ Done when:
   are 5 points with enough spread.
 - Check refuses while another job runs, and offers the model download when it is missing.
 
+Open question, to settle at the start of the phase: are the point rules strict enough? In
+phase 1 the four forest stills, with 3 to 5 tape-measured points mostly on tree trunks,
+gave a leave-one-out error of 2 to 10 m, and their two measured animals were 1.4 m and
+4.3 m off (section 4). On the wildlife park cameras, with 9 points on the ground, it was
+about 1 m. Too little data to judge, but it suggests that 3 points, or points on trunks
+rather than the ground, make a weak reference. Options to weigh: a warning based on the
+leave-one-out figure itself (for example above 2 m), advice in the dialog and the field
+protocol to place points on the ground where animals walk, or a higher minimum. The
+literature gives no tested number of points (section 3).
+
 ### Phase 3: the run
 
 Built: the worker and its job type, the inference progress window with a Distance phase,
