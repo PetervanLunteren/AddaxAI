@@ -72,6 +72,14 @@ const TEST_DEPLOYMENTS: { scope: string; path: string }[] = [
     scope: "Depth Shahabaz",
     path: "/Users/peter/Downloads/example-data/distance-test-data/3-shahabaz-forest",
   },
+  {
+    scope: "Depth Kgalagadi",
+    path: "/Users/peter/Downloads/example-data/distance-test-data/4-kgalagadi",
+  },
+  {
+    scope: "Depth Mountain Zebra",
+    path: "/Users/peter/Downloads/example-data/distance-test-data/5-mountain-zebra",
+  },
 ];
 
 interface FolderSelectorProps {
