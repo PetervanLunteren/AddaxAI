@@ -1227,6 +1227,13 @@ export interface MissingModel {
   needs_env: boolean;
 }
 
+/** A model to set up, and what its setup will do: what the setup window
+ * takes, for a project's models and for the depth model alike. */
+export type SetupModel = Pick<
+  MissingModel,
+  "model_id" | "friendly_name" | "emoji" | "needs_weights" | "needs_env"
+>;
+
 export interface ProjectModelReadiness {
   ready: boolean;
   missing: MissingModel[];

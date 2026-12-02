@@ -11,6 +11,7 @@ import type {
   DistanceReference,
   DistanceReferenceInput,
   DistanceReferenceState,
+  SetupModel,
 } from "./types";
 
 const base = (deploymentId: string) =>
@@ -41,17 +42,9 @@ export const distanceApi = {
     }),
 };
 
-/** The model a refused Check or run asks to set up, with what its setup
- * will do. */
-export interface ModelSetupRequest {
-  modelId: string;
-  needs_weights: boolean;
-  needs_env: boolean;
-}
-
-/** What a refused Check or run asks to set up, or null for any other
- * error. */
-export function modelSetupRequired(err: unknown): ModelSetupRequest | null {
+/** The depth model a refused Check or run asks to set up, as the setup
+ * window takes it, or null for any other error. */
+export function modelSetupRequired(err: unknown): SetupModel | null {
   if (!(err instanceof ApiError) || err.status !== 409) return null;
   const detail = err.detail as {
     error_kind?: unknown;
@@ -63,7 +56,9 @@ export function modelSetupRequired(err: unknown): ModelSetupRequest | null {
     return null;
   }
   return {
-    modelId: detail.model_id,
+    model_id: detail.model_id,
+    friendly_name: "Depth model for distance estimation",
+    emoji: "📏",
     needs_weights: detail.needs_weights === true,
     needs_env: detail.needs_env === true,
   };

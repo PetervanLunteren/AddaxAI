@@ -20,7 +20,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Circle, Group, Image as KonvaImage, Text } from "react-konva";
 import { toast } from "sonner";
 
-import { distanceApi, modelSetupRequired, type ModelSetupRequest } from "../../api/distance";
+import { distanceApi, modelSetupRequired } from "../../api/distance";
 import { fileQueryOptions } from "../../api/files";
 import type {
   DistanceCheckResponse,
@@ -28,6 +28,7 @@ import type {
   DistanceFit,
   DistancePicture,
   DistanceReferenceInput,
+  SetupModel,
 } from "../../api/types";
 import { formatCameraDateTime } from "../../lib/datetime";
 import { OVERLAY_FONT_FAMILY, PILL_BG } from "../../lib/detection-overlay";
@@ -191,7 +192,7 @@ function ReferenceEditor({ deploymentId, onClose }: { deploymentId: string; onCl
   const warnings = input ? referenceWarnings(input.points, fit) : [];
 
   const [checkError, setCheckError] = useState<string | null>(null);
-  const [setup, setSetup] = useState<ModelSetupRequest | null>(null);
+  const [setup, setSetup] = useState<SetupModel | null>(null);
   const check = useMutation({
     mutationFn: (body: DistanceReferenceInput) => distanceApi.check(deploymentId, body),
     onMutate: () => setCheckError(null),
@@ -515,9 +516,7 @@ function ReferenceEditor({ deploymentId, onClose }: { deploymentId: string; onCl
         actions={actions}
       />
       <ModelSetupDialog
-        request={setup}
-        modelName="Depth model for distance estimation"
-        modelEmoji="📏"
+        models={setup ? [setup] : null}
         onClose={(ready) => {
           setSetup(null);
           if (ready && input) check.mutate(input);

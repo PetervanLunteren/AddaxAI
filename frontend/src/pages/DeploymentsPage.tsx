@@ -10,10 +10,15 @@ import { useParams, useSearchParams, useNavigate } from "react-router-dom";
 import { Search, MoreVertical, Pencil, Trash2, ArrowUp, ArrowDown, Tent, AlertTriangle, Plus, Info, Scissors, Ruler } from "lucide-react";
 import { toast } from "sonner";
 import { deploymentsApi } from "../api/deployments";
-import { distanceApi, modelSetupRequired, type ModelSetupRequest } from "../api/distance";
+import { distanceApi, modelSetupRequired } from "../api/distance";
 import { sitesApi } from "../api/sites";
 import { basename } from "../lib/path-utils";
-import type { DeploymentResponse, DeploymentStatsOnly, DistanceStatus } from "../api/types";
+import type {
+  DeploymentResponse,
+  DeploymentStatsOnly,
+  DistanceStatus,
+  SetupModel,
+} from "../api/types";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
@@ -159,14 +164,14 @@ export function DeploymentsPage() {
   // deployment with files to estimate (page button). A missing depth
   // model opens its setup, and the run starts when it is ready.
   const openDistanceRun = useDistanceRun((state) => state.open);
-  const [setupModel, setSetupModel] = useState<{ request: ModelSetupRequest; deploymentId?: string } | null>(null);
+  const [setupModel, setSetupModel] = useState<{ model: SetupModel; deploymentId?: string } | null>(null);
   const startEstimate = async (deploymentId?: string) => {
     try {
       const { job_id } = await distanceApi.estimate(projectId!, deploymentId);
       openDistanceRun(job_id);
     } catch (err) {
-      const request = modelSetupRequired(err);
-      if (request) setSetupModel({ request, deploymentId });
+      const model = modelSetupRequired(err);
+      if (model) setSetupModel({ model, deploymentId });
       else toast.error("Could not start the distance estimation", {
         description: err instanceof Error ? err.message : String(err),
       });
@@ -748,9 +753,7 @@ export function DeploymentsPage() {
       />
 
       <ModelSetupDialog
-        request={setupModel?.request ?? null}
-        modelName="Depth model for distance estimation"
-        modelEmoji="📏"
+        models={setupModel ? [setupModel.model] : null}
         onClose={(ready) => {
           const pending = setupModel;
           setSetupModel(null);
