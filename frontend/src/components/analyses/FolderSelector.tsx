@@ -60,6 +60,18 @@ const TEST_DEPLOYMENTS: { scope: string; path: string }[] = [
     scope: "ENA24",
     path: "/Users/peter/Downloads/example-data/ena24",
   },
+  {
+    scope: "Depth Lindenthal",
+    path: "/Users/peter/Downloads/example-data/distance-test-data/1-lindenthal",
+  },
+  {
+    scope: "Depth Haucke",
+    path: "/Users/peter/Downloads/example-data/distance-test-data/2-haucke-forest",
+  },
+  {
+    scope: "Depth Shahabaz",
+    path: "/Users/peter/Downloads/example-data/distance-test-data/3-shahabaz-forest",
+  },
 ];
 
 interface FolderSelectorProps {
