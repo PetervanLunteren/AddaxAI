@@ -1,5 +1,5 @@
 /**
- * Distance estimation: the reference of a deployment.
+ * Distance estimation: the reference of a deployment, and the run.
  * Routes in backend/app/api/routers/distance.py.
  */
 
@@ -32,9 +32,17 @@ export const distanceApi = {
     api.put<void>(base(deploymentId), body),
 
   remove: (deploymentId: string) => api.delete<void>(base(deploymentId)),
+
+  /** Start a distance run for one deployment, or for every deployment
+   * with files to estimate. The progress comes over the job's WebSocket. */
+  estimate: (projectId: string, deploymentId?: string) =>
+    api.post<{ job_id: string }>(`/api/projects/${projectId}/distances/estimate`, {
+      deployment_id: deploymentId ?? null,
+    }),
 };
 
-/** The model a refused Check asks to set up, or null for any other error. */
+/** The model a refused Check or run asks to set up, or null for any other
+ * error. */
 export function modelSetupRequired(err: unknown): string | null {
   if (!(err instanceof ApiError) || err.status !== 409) return null;
   const detail = err.detail as { error_kind?: unknown; model_id?: unknown } | null;

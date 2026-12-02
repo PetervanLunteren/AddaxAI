@@ -35,6 +35,7 @@ from app.api.crud.deployment import (
     _delete_deployment_artifacts,
     get_deployment,
 )
+from app.api.crud.distance_estimate import clear_distances
 from app.api.schemas.deployment import (
     SplitPreviewResponse,
     SplitPreviewTarget,
@@ -257,7 +258,12 @@ def _find_blocking_activity(
         select(Job).where(
             Job.status.in_(("pending", "running")),
             Job.type.in_(
-                ("deployment_analysis", "postprocessing", "re_embedding")
+                (
+                    "deployment_analysis",
+                    "postprocessing",
+                    "re_embedding",
+                    "distance_estimation",
+                )
             ),
         )
     ).scalars()
@@ -833,6 +839,9 @@ def split_deployment(
 
     # --- DB transaction ------------------------------------------------------
     try:
+        # A distance only exists with the reference points that made it,
+        # and a child starts without points: the boxes move without one.
+        clear_distances(db, parent.id)
         child_deployments: dict[str, Deployment] = {}
         for bucket in buckets:
             start, end = _child_date_bounds(bucket.files)

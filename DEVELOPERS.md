@@ -1552,7 +1552,7 @@ Pinned by `tests/ml/test_download_cleanup.py` and the retry tests in `tests/ml/t
 
 ## Distance estimation
 
-Work in progress on the branch `distance-estimation`. The design and the phases are in `future-plans/depth-estimation.md`. Built so far: the method, and the reference points of a deployment. Nothing estimates animal distances yet.
+Work in progress on the branch `distance-estimation`. The design and the phases are in `future-plans/depth-estimation.md`. Built so far: the method, the reference points of a deployment, and the run that gives boxes a distance. Nothing shows the distances yet.
 
 The method is Haucke et al. 2022 as implemented in their own code (https://github.com/timmh/distance-estimation, MIT), so the app can cite it:
 
@@ -1578,6 +1578,19 @@ With `pictures_dir` in its job the script also draws the reference frame: `depth
 - Save stores the fit the front end got from Check. The front end offers Save only after a Check of exactly these points. The backend can only check that the fit has one row per point: computing the fit again would load the model a second time.
 - Check runs while the request waits (about 5 s on a Mac). It is refused with a 409 while any job runs. When the model or its environment is missing, it answers 409 with `error_kind: "model_setup_required"`, and the dialog opens the model setup.
 - A split does not copy the reference. A child deployment starts without one.
+
+**The run** gives every box that counts a distance, in `detections.distance_m`. One rule decides what needs one: a box without a distance still needs one. There is no list of pending work and no version per box. The rules are in `api/crud/distance_estimate.py`:
+
+- A box counts when it passes `threshold_or_verified`, on every analysed frame of a video. A file to estimate holds at least one such box without a distance, and the run sends all boxes of that file without one, also the weak ones.
+- A box at the far limit stores 25.0, read as "25 m or more", so NULL only ever means "not estimated".
+- A distance is emptied where it stops being true: a moved box (`crud/detection.update_detection`), other reference points or a removed reference (`crud/distance_reference`), a split (`crud/deployment_split`). A drawn box and a re-analysed deployment start without one. Re-analysis makes a new deployment row, so the reference points are lost with it.
+- The status per deployment (`none`, `points_set`, `up_to_date`, `out_of_date`) and the number of files to estimate come from one query, on `bulk-stats`, only for deployments with a reference.
+
+`POST /api/projects/{project_id}/distances/estimate` starts the job `distance_estimation` (`workers/distance_worker.py`) for one deployment or every deployment with files to estimate. One script process per deployment. `distance_model.estimate` reads the script's result file while it grows and hands over batches of 25 files, which the worker saves and commits, so Cancel keeps what is done and the next run does the rest. A file the script cannot read keeps empty boxes and is counted in the summary.
+
+The progress window is `DistanceRunModal`, in the project layout, so it blocks every project page and comes back after a reload. Its running part, `RunProgress`, is shared with the analysis window.
+
+Starting an analysis, a distance run, a Check, and saving or removing reference points are all refused with a 409 while any job runs (`has_active_jobs`). After a reload a run may go on with no window open yet, and these would compete for the graphics chip or change what the run reads.
 
 **Checking the accuracy.** `scripts/check_distance_accuracy.py` runs the script on a test set with measured distances and prints the error per camera, light and distance range. The test set is not in the repo; the docstring describes its layout. Run it after any change to the model or `distance.py` and compare with the regression figure in section 4 of the design file (Lindenthal camera B: 0.90 m mean error by day, 0.86 m at night, within 15 m).
 

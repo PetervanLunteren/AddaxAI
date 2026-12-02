@@ -382,6 +382,15 @@ export interface DeploymentStatsOnly {
   file_count: number;
   sequence_count: number;
   detection_count: number;
+  distance: DistanceStatus;
+}
+
+/** Where a deployment stands with distance estimation. The rules are in
+ * backend/app/api/crud/distance_estimate.py. */
+export interface DistanceStatus {
+  status: "none" | "points_set" | "up_to_date" | "out_of_date";
+  /** Files with a box that counts and has no distance yet. */
+  missing_files: number;
 }
 
 export interface DeploymentFileCounts {

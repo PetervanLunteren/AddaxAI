@@ -1,15 +1,26 @@
 """
-The reference of distance estimation, per deployment.
+Distance estimation routes.
 
-Routes under ``/api/deployments/{deployment_id}/distance-reference``:
-read it with what the dialog needs, list the deployment's pictures,
-Check a set of points with the depth model, save, delete. The rules are
-in ``api/crud/distance_reference.py``.
+Under ``/api/deployments/{deployment_id}/distance-reference``, the
+reference of one deployment: read it with what the dialog needs, list the
+deployment's pictures, Check a set of points with the depth model, save,
+delete. The rules are in ``api/crud/distance_reference.py``.
+
+Under ``/api/projects/{project_id}/distances``, the run: estimate one
+deployment, or every deployment with files to estimate. The rules are in
+``api/crud/distance_estimate.py``, the job in
+``workers/distance_worker.py``.
+
+Check, Save, Remove and Estimate are refused with a 409 while any job
+runs. A running distance job reads the reference and writes distances,
+and the other jobs hold the graphics chip or the database.
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app.api.crud import distance_estimate
 from app.api.crud import distance_reference as reference_crud
 from app.api.crud import job as job_crud
 from app.api.crud.deployment import get_deployment
@@ -24,10 +35,12 @@ from app.api.schemas.distance import (
     DistanceReferenceState,
     FileFilter,
 )
+from app.api.schemas.job import JobCreate
 from app.core.logging_config import get_logger
+from app.core.websocket_manager import ws_manager
 from app.db.base import get_db
 from app.ml.inference import distance_model
-from app.models import Deployment
+from app.models import Deployment, Project
 
 logger = get_logger(__name__)
 
@@ -51,6 +64,26 @@ def _deployment(db: Session, deployment_id: str) -> Deployment:
 
 def _refused(err: reference_crud.DistanceReferenceError) -> HTTPException:
     return HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(err))
+
+
+def _refuse_while_a_job_runs(db: Session) -> None:
+    if job_crud.has_active_jobs(db):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Another job is running. Wait for it to finish, then try again.",
+        )
+
+
+def _model_setup_required() -> HTTPException:
+    """The 409 that asks the front end to set up the depth model."""
+    return HTTPException(
+        status_code=status.HTTP_409_CONFLICT,
+        detail={
+            "error_kind": MODEL_SETUP_REQUIRED,
+            "model_id": distance_model.DEPTH_MODEL_ID,
+            "message": "The depth model needs to be set up first.",
+        },
+    )
 
 
 @router.get("", response_model=DistanceReferenceState)
@@ -84,11 +117,7 @@ def check_reference(
     environment is not installed.
     """
     deployment = _deployment(db, deployment_id)
-    if job_crud.has_active_jobs(db):
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Another job is running. Wait for it to finish, then check.",
-        )
+    _refuse_while_a_job_runs(db)
     try:
         job = reference_crud.script_job(db, deployment, body)
     except reference_crud.DistanceReferenceError as err:
@@ -96,14 +125,7 @@ def check_reference(
     try:
         result = distance_model.check_reference(job)
     except distance_model.DepthModelMissing:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail={
-                "error_kind": MODEL_SETUP_REQUIRED,
-                "model_id": distance_model.DEPTH_MODEL_ID,
-                "message": "The depth model needs to be set up first.",
-            },
-        ) from None
+        raise _model_setup_required() from None
     except RuntimeError as err:
         logger.error(f"Distance check failed for deployment {deployment_id}: {err}")
         raise HTTPException(
@@ -133,14 +155,75 @@ def check_reference(
 def save_reference(
     deployment_id: str, body: DistanceReference, db: Session = Depends(get_db)
 ) -> None:
-    """Store the points with the fit their Check gave."""
+    """Store the points with the fit their Check gave. Other points than
+    the saved ones empty the deployment's distances."""
+    deployment = _deployment(db, deployment_id)
+    _refuse_while_a_job_runs(db)
     try:
-        reference_crud.save(db, _deployment(db, deployment_id), body)
+        reference_crud.save(db, deployment, body)
     except reference_crud.DistanceReferenceError as err:
         raise _refused(err) from err
 
 
 @router.delete("", status_code=status.HTTP_204_NO_CONTENT)
 def delete_reference(deployment_id: str, db: Session = Depends(get_db)) -> None:
-    """Remove the reference."""
-    reference_crud.delete(db, _deployment(db, deployment_id))
+    """Remove the reference and the deployment's distances."""
+    deployment = _deployment(db, deployment_id)
+    _refuse_while_a_job_runs(db)
+    reference_crud.delete(db, deployment)
+
+
+estimate_router = APIRouter(prefix="/api/projects/{project_id}/distances", tags=["distance"])
+
+
+class EstimateRequest(BaseModel):
+    """One deployment, or None for every deployment with files to estimate."""
+
+    deployment_id: str | None = None
+
+
+class EstimateStarted(BaseModel):
+    job_id: str
+
+
+@estimate_router.post("/estimate", response_model=EstimateStarted)
+def estimate_distances(
+    project_id: str, body: EstimateRequest, db: Session = Depends(get_db)
+) -> EstimateStarted:
+    """
+    Start a distance job. The progress comes over the job's WebSocket, and
+    the job starts when the window sends "ready", as for an analysis.
+
+    Answers 422 when no deployment has files to estimate, and 409 while a
+    job runs or when the depth model needs setting up.
+    """
+    if db.get(Project, project_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Project with id '{project_id}' not found",
+        )
+    _refuse_while_a_job_runs(db)
+    try:
+        distance_model.require_installed()
+    except distance_model.DepthModelMissing:
+        raise _model_setup_required() from None
+    deployment_ids = distance_estimate.deployments_to_estimate(
+        db, project_id, body.deployment_id
+    )
+    if not deployment_ids:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="There are no distances to estimate.",
+        )
+
+    job = job_crud.create_job(
+        db,
+        JobCreate(
+            type="distance_estimation",
+            payload={"project_id": project_id, "deployment_ids": deployment_ids},
+        ),
+    )
+    from app.workers.distance_worker import process_distance_job
+
+    ws_manager.register_start(job.id, lambda jid=job.id: process_distance_job(jid))
+    return EstimateStarted(job_id=job.id)

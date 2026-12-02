@@ -134,12 +134,26 @@ class DeploymentWithStats(DeploymentResponse):
     )
 
 
+class DistanceStatus(BaseModel):
+    """Where a deployment stands with distance estimation. The rules are in
+    `api/crud/distance_estimate.py`."""
+
+    # none: no reference points. points_set: points saved, no distance yet.
+    # up_to_date: no file to estimate. out_of_date: some distances, and
+    # files to estimate.
+    status: Literal["none", "points_set", "up_to_date", "out_of_date"] = "none"
+    # Files with a box that counts and has no distance: the unit of work a
+    # run counts in its progress bar.
+    missing_files: int = 0
+
+
 class DeploymentStatsOnly(BaseModel):
     """Lightweight stats for bulk deployment listing (no deployment fields)."""
 
     file_count: int = 0
     sequence_count: int = 0
     detection_count: int = 0
+    distance: DistanceStatus = Field(default_factory=DistanceStatus)
 
 
 class DeploymentFileCounts(BaseModel):

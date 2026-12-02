@@ -1,6 +1,6 @@
 # Distance estimation in AddaxAI: design
 
-Status: design agreed. Phases 1 and 2 built on the branch `distance-estimation`.
+Status: design agreed. Phases 1 to 3 built on the branch `distance-estimation`.
 Date: 2026-12-01. Replaces the investigation of 2026-09-17, which is in the git history.
 
 The feature gives every animal box a distance from the camera in metres, so that users
@@ -47,7 +47,9 @@ Haucke, Kühl, Hoyer and Steinhage 2022, as implemented in their own code
    (RANSAC) over the background: every pixel except those the reference puts at 25 m or
    more. The line from step 2 then gives metres.
 4. **Reading the animal.** The 20th percentile of the depth inside the box. Values are
-   kept between 1 and 25 m. Beyond 25 m the box gets no distance.
+   kept between 1 and 25 m. Beyond 25 m the box gets no distance. The app stores such a
+   box as 25 m, read as "25 m or more", so an empty value only means "not estimated"
+   (phase 3). Phase 4 decides how it shows, and keeps it out of the Camtrap DP radius.
 
 The model is DPT-Hybrid (MiDaS 3), the default in Haucke's code and the model in Haucke
 2022, Henrich 2024 and McMurry 2026. Licence Apache-2.0, so commercial use is allowed.
@@ -191,9 +193,12 @@ Status of a deployment:
 | Status | Meaning |
 |---|---|
 | (empty) | No reference points |
-| Points set | Reference points saved, never run |
+| Points set | Reference points saved, no box has a distance yet. Also after the points changed, because that empties the distances |
 | Up to date | Every box that counts has a distance |
-| Out of date | Some boxes that count have no distance, with their number, or the reference points changed since the last run |
+| Out of date | Some files hold a box that counts without a distance, with the number of files |
+
+The status counts files, not boxes, so it shows the same number as the progress bar of
+a run. A video holds one box per analysed frame, so a box count says little.
 
 ### 5.3 One camera at one position
 
@@ -257,16 +262,17 @@ per box.
 |---|---|
 | A box was drawn by hand | A new box starts without a distance |
 | A box was moved or resized | Its distance is cleared where the box is saved |
-| The reference points changed | All distances of the deployment are cleared when the next run starts |
-| The deployment was analysed again | Its boxes are recreated without a distance. The reference points stay |
+| The reference points changed | All distances of the deployment are cleared when the points are saved, and when they are removed. The reference dialog says so |
+| The deployment was analysed again | Re-analysis deletes the deployment and makes a new one, so the boxes and the reference points are both gone. The overwrite dialog says so |
 | The deployment was split | The new deployments start without reference points and without distances. The split dialog says so |
 
 A run estimates the boxes that count and have no distance. Results are saved per batch of
 files. Cancel stops the run and keeps what is done. The next run continues because those
 boxes are still empty.
 
-If the points changed and that run is cancelled halfway, the old distances are gone and
-only part of the new ones exist. The status shows how many are missing.
+Saving points, removing them, starting an analysis and starting a run are refused while
+any job runs. After a reload the run may go on before its window is back, and a change
+of points then would mix old and new distances.
 
 ### 5.7 Where the result shows
 
@@ -424,7 +430,8 @@ Settled at the start of the phase (2026-12-01):
   the file's own category, which names only the strongest box.
 
 For phase 3, to check first: an analysis may create a new deployment row, in which case
-"analysed again, the reference points stay" (5.6) does not hold as written.
+"analysed again, the reference points stay" (5.6) does not hold as written. Checked in
+phase 3: it does create a new row, and 5.6 now says the points are lost.
 
 ### Phase 3: the run
 
@@ -443,6 +450,14 @@ Done when:
 - A split leaves the new deployments without points and distances, and the split dialog
   says so.
 - A second job cannot be started while one runs, also after a page reload.
+
+Status: done on 2026-12-01. Tested in the browser on a throwaway data folder: a run of
+all deployments, Save and estimate, a cancel that kept 43 of 129 files and a rerun that
+did the other 86, the window coming back on the Labels page after a reload, 409s on an
+analysis start and on removing points during a run, the status after a drawn box, a
+moved box, a lowered threshold and changed points, and an analysis run and cancel in the
+shared window. The split is covered by the backend tests only, because the test data has
+no subfolders.
 
 ### Phase 4: the result
 

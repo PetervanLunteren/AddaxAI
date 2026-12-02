@@ -7,11 +7,13 @@
 import { useState, useMemo, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
-import { Search, MoreVertical, Pencil, Trash2, ArrowUp, ArrowDown, Tent, AlertTriangle, Plus, Info, Scissors } from "lucide-react";
+import { Search, MoreVertical, Pencil, Trash2, ArrowUp, ArrowDown, Tent, AlertTriangle, Plus, Info, Scissors, Ruler } from "lucide-react";
+import { toast } from "sonner";
 import { deploymentsApi } from "../api/deployments";
+import { distanceApi, modelSetupRequired } from "../api/distance";
 import { sitesApi } from "../api/sites";
 import { basename } from "../lib/path-utils";
-import type { DeploymentResponse, DeploymentStatsOnly } from "../api/types";
+import type { DeploymentResponse, DeploymentStatsOnly, DistanceStatus } from "../api/types";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
@@ -52,6 +54,9 @@ import {
   type SplitDeploymentTarget,
 } from "../components/deployments/SplitDeploymentDialog";
 import { RelinkGroupBanner } from "../components/deployments/RelinkGroupBanner";
+import { ModelSetupDialog } from "../components/models/ModelSetupDialog";
+import { useDistanceRun } from "../lib/distance-run";
+import { distanceStatusLabel, needsDistanceRun } from "../lib/distance-status";
 import { isBrokenDeployment } from "../hooks/useBrokenDeployments";
 
 type SortField =
@@ -108,6 +113,7 @@ interface DeploymentRow extends DeploymentResponse {
   file_count: number;
   sequence_count: number;
   detection_count: number;
+  distance: DistanceStatus;
 }
 
 function SortIcon({ field, sortField, sortDir }: { field: SortField; sortField: SortField; sortDir: SortDir }) {
@@ -148,6 +154,24 @@ export function DeploymentsPage() {
   const [distanceConfirmId, setDistanceConfirmId] = useState<string | null>(null);
   const [distanceDialogId, setDistanceDialogId] = useState<string | null>(null);
   const queryClient = useQueryClient();
+
+  // Distance runs: one deployment (sheet, reference dialog) or every
+  // deployment with files to estimate (page button). A missing depth
+  // model opens its setup, and the run starts when it is ready.
+  const openDistanceRun = useDistanceRun((state) => state.open);
+  const [setupModel, setSetupModel] = useState<{ modelId: string; deploymentId?: string } | null>(null);
+  const startEstimate = async (deploymentId?: string) => {
+    try {
+      const { job_id } = await distanceApi.estimate(projectId!, deploymentId);
+      openDistanceRun(job_id);
+    } catch (err) {
+      const modelId = modelSetupRequired(err);
+      if (modelId) setSetupModel({ modelId, deploymentId });
+      else toast.error("Could not start the distance estimation", {
+        description: err instanceof Error ? err.message : String(err),
+      });
+    }
+  };
 
   // Deep link support: `?info=<id>` auto-opens the info sheet for a
   // specific deployment (used by the queue's "already a deployment"
@@ -214,6 +238,7 @@ export function DeploymentsPage() {
         file_count: 0,
         sequence_count: 0,
         detection_count: 0,
+        distance: { status: "none", missing_files: 0 },
       };
       const siteName = d.site_id ? (siteMap.get(d.site_id) ?? "Unknown") : "(no site)";
       return {
@@ -223,9 +248,11 @@ export function DeploymentsPage() {
         file_count: stats.file_count,
         sequence_count: stats.sequence_count,
         detection_count: stats.detection_count,
+        distance: stats.distance,
       };
     });
   }, [deployments, bulkStats, siteMap]);
+  const anyDistanceToEstimate = rows.some((r) => needsDistanceRun(r.distance));
 
   // Filter and sort
   const filtered = useMemo(() => {
@@ -434,6 +461,15 @@ export function DeploymentsPage() {
               </p>
             </div>
             <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                disabled={!anyDistanceToEstimate}
+                title={anyDistanceToEstimate ? undefined : "No deployment has distances to estimate"}
+                onClick={() => void startEstimate()}
+              >
+                <Ruler className="mr-2 h-4 w-4" />
+                Estimate distances
+              </Button>
               <Button onClick={() => navigate(`/projects/${projectId}/process`)}>
                 <Plus className="mr-2 h-4 w-4" />
                 New deployment
@@ -488,6 +524,7 @@ export function DeploymentsPage() {
                   <TableHead className={headClass} onClick={() => toggleSort("file_count")}>
                     Files<SortIcon field="file_count" sortField={sortField} sortDir={sortDir} />
                   </TableHead>
+                  <TableHead>Distance</TableHead>
                   <TableHead className={headClass} onClick={() => toggleSort("notes")}>
                     Notes<SortIcon field="notes" sortField={sortField} sortDir={sortDir} />
                   </TableHead>
@@ -536,6 +573,9 @@ export function DeploymentsPage() {
                       {formatPeriod(dep.start_date_local, dep.end_date_local)}
                     </TableCell>
                     <TableCell className="text-muted-foreground tabular-nums">{dep.file_count}</TableCell>
+                    <TableCell className="text-muted-foreground whitespace-nowrap">
+                      {distanceStatusLabel(dep.distance) ?? "\u2014"}
+                    </TableCell>
                     <TableCell className="text-muted-foreground max-w-[300px] truncate">
                       {dep.notes ? (dep.notes.length > 50 ? `${dep.notes.slice(0, 50)}\u2026` : dep.notes) : "\u2014"}
                     </TableCell>
@@ -662,6 +702,12 @@ export function DeploymentsPage() {
           setDistanceConfirmId(infoDeploymentId);
           setInfoDeploymentId(null);
         }}
+        distanceStatus={rows.find((r) => r.id === infoDeploymentId)?.distance ?? null}
+        onEstimate={() => {
+          if (!infoDeploymentId) return;
+          setInfoDeploymentId(null);
+          void startEstimate(infoDeploymentId);
+        }}
         onDelete={() => {
           if (!infoDeploymentId) return;
           const row = rows.find((r) => r.id === infoDeploymentId);
@@ -694,7 +740,22 @@ export function DeploymentsPage() {
 
       <DistanceReferenceDialog
         deploymentId={distanceDialogId}
-        onClose={() => setDistanceDialogId(null)}
+        onClose={({ estimate }) => {
+          const id = distanceDialogId;
+          setDistanceDialogId(null);
+          if (estimate && id) void startEstimate(id);
+        }}
+      />
+
+      <ModelSetupDialog
+        modelId={setupModel?.modelId ?? null}
+        modelName="Depth model for distance estimation"
+        modelEmoji="📏"
+        onClose={(ready) => {
+          const pending = setupModel;
+          setSetupModel(null);
+          if (ready && pending) void startEstimate(pending.deploymentId);
+        }}
       />
     </div>
   );

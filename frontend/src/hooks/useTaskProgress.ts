@@ -31,6 +31,7 @@ export type AnalysisPhase =
   | "saving"
   | "postprocessing"
   | "embedding"
+  | "distance"
   | "finalize";
 
 export interface ProgressMessage {

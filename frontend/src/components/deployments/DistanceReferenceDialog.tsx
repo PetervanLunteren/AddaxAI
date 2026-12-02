@@ -9,7 +9,9 @@
  * expected error, and two pictures of the reference frame (the depth as
  * colours, and lines at 5, 10 and 15 m). Save stores the points with the
  * fit of the Check, so it is only offered after a Check of exactly these
- * points. The rules are in `lib/distance-reference.ts` and the backend.
+ * points; "Save and estimate distances" then asks the caller to start a
+ * run. Saving other points than the saved ones empties the deployment's
+ * distances. The rules are in `lib/distance-reference.ts` and the backend.
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -49,9 +51,12 @@ import { Switch } from "../ui/switch";
 import { AnnotationCanvas } from "../verify/AnnotationCanvas";
 import { DetailCard, VerifyDetailShell } from "../verify/VerifyDetailShell";
 
+/** How the dialog closed: `estimate` after "Save and estimate distances". */
+type OnClose = (result: { estimate: boolean }) => void;
+
 interface DistanceReferenceDialogProps {
   deploymentId: string | null;
-  onClose: () => void;
+  onClose: OnClose;
 }
 
 /** A point as the user edits it: the metres as typed. */
@@ -83,7 +88,7 @@ export function DistanceReferenceDialog({ deploymentId, onClose }: DistanceRefer
   return <ReferenceEditor key={deploymentId} deploymentId={deploymentId} onClose={onClose} />;
 }
 
-function ReferenceEditor({ deploymentId, onClose }: { deploymentId: string; onClose: () => void }) {
+function ReferenceEditor({ deploymentId, onClose }: { deploymentId: string; onClose: OnClose }) {
   const queryClient = useQueryClient();
   const stateQuery = useQuery({
     queryKey: ["distance-reference", deploymentId],
@@ -198,14 +203,19 @@ function ReferenceEditor({ deploymentId, onClose }: { deploymentId: string; onCl
     },
   });
 
-  const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: ["distance-reference", deploymentId] });
-  const save = useMutation({
+  // Saving or removing points can empty distances, which the status on
+  // the Deployments page counts.
+  const invalidate = () => {
+    void queryClient.invalidateQueries({ queryKey: ["distance-reference", deploymentId] });
+    void queryClient.invalidateQueries({ queryKey: ["deployment-stats"] });
+  };
+  // The variable says whether to estimate after saving; `onSuccess` reads it.
+  const save = useMutation<void, Error, boolean>({
     mutationFn: () => distanceApi.save(deploymentId, { ...input!, fit: fit! }),
-    onSuccess: () => {
-      void invalidate();
+    onSuccess: (_, estimate) => {
+      invalidate();
       toast.success("Reference points saved");
-      onClose();
+      onClose({ estimate });
     },
     onError: (err) => toast.error("Could not save the reference points", {
       description: err instanceof Error ? err.message : String(err),
@@ -214,9 +224,9 @@ function ReferenceEditor({ deploymentId, onClose }: { deploymentId: string; onCl
   const remove = useMutation({
     mutationFn: () => distanceApi.remove(deploymentId),
     onSuccess: () => {
-      void invalidate();
+      invalidate();
       toast.success("Reference points removed");
-      onClose();
+      onClose({ estimate: false });
     },
     onError: (err) => toast.error("Could not remove the reference points", {
       description: err instanceof Error ? err.message : String(err),
@@ -477,11 +487,18 @@ function ReferenceEditor({ deploymentId, onClose }: { deploymentId: string; onCl
             Remove
           </Button>
         )}
-        <Button className="flex-1" disabled={!fit || save.isPending} onClick={() => save.mutate()}
-          title={fit ? undefined : "Check the points first"}>
-          {save.isPending ? "Saving..." : "Save"}
+        <Button className="flex-1" variant="outline" disabled={!fit || save.isPending}
+          onClick={() => save.mutate(false)} title={fit ? undefined : "Check the points first"}>
+          {save.isPending && !save.variables ? "Saving..." : "Save"}
         </Button>
       </div>
+      <Button className="w-full" disabled={!fit || save.isPending} onClick={() => save.mutate(true)}
+        title={fit ? undefined : "Check the points first"}>
+        {save.isPending && save.variables ? "Saving..." : "Save and estimate distances"}
+      </Button>
+      <p className="text-xs text-muted-foreground">
+        Saving changed points removes the distances of this deployment.
+      </p>
     </div>
   );
 
@@ -489,7 +506,7 @@ function ReferenceEditor({ deploymentId, onClose }: { deploymentId: string; onCl
     <>
       <VerifyDetailShell
         open
-        onOpenChange={(open) => !open && onClose()}
+        onOpenChange={(open) => !open && onClose({ estimate: false })}
         title="Reference points"
         width="95vw"
         height="92vh"

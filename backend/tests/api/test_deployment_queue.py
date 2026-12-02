@@ -2,7 +2,7 @@
 
 from unittest.mock import patch
 
-from tests.conftest import make_project
+from tests.conftest import make_job, make_project
 
 
 def _create_entry(client, project_id, site_id=None):
@@ -108,6 +108,19 @@ def test_process_queue_with_pending(client, db):
     assert resp.status_code == 202
     assert resp.json()["jobs_started"] == 1
     assert len(resp.json()["job_ids"]) == 1
+
+
+def test_process_queue_refuses_while_a_job_runs(client, db):
+    """After a page reload no window blocks the app, so the route itself
+    refuses to start an analysis next to another job."""
+    p = make_project(db)
+    _create_entry(client, p.id)
+    make_job(db, job_type="distance_estimation", status="running")
+    db.commit()
+    with patch("app.api.routers.deployment_queue.ws_manager") as ws:
+        resp = client.post("/api/deployment-queue/process", json={"project_id": p.id})
+    assert resp.status_code == 409
+    ws.register_start.assert_not_called()
 
 
 def test_paired_cameras_defaults_off(client, db):

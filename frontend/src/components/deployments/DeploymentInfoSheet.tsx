@@ -11,11 +11,13 @@
  */
 
 import { useQuery } from "@tanstack/react-query";
-import { FolderOpen, Pencil, Ruler, Scissors, Trash2 } from "lucide-react";
+import { FolderOpen, Pencil, Play, Ruler, Scissors, Trash2 } from "lucide-react";
 
 import { deploymentsApi, type DeploymentInfo } from "../../api/deployments";
 import { distanceApi } from "../../api/distance";
+import type { DistanceStatus } from "../../api/types";
 import { formatMetres } from "../../lib/distance-reference";
+import { distanceStatusLabel, needsDistanceRun } from "../../lib/distance-status";
 import { formatCameraDateTime } from "../../lib/datetime";
 import { isElectron } from "../../lib/platform";
 import { resolveSpeciesName } from "../../lib/species-name-mode";
@@ -50,6 +52,10 @@ interface DeploymentInfoSheetProps {
   onDelete?: () => void;
   /** Opens the reference points of distance estimation. Parent closes the sheet. */
   onDistance?: () => void;
+  /** The deployment's distance status, from the Deployments page's stats. */
+  distanceStatus?: DistanceStatus | null;
+  /** Starts a distance run for this deployment. Parent closes the sheet. */
+  onEstimate?: () => void;
 }
 
 export function DeploymentInfoSheet({
@@ -60,6 +66,8 @@ export function DeploymentInfoSheet({
   onSplit,
   onDelete,
   onDistance,
+  distanceStatus,
+  onEstimate,
 }: DeploymentInfoSheetProps) {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["deployments", deploymentId, "info"],
@@ -135,7 +143,13 @@ export function DeploymentInfoSheet({
           </p>
         )}
         {data && deploymentId && (
-          <InfoBody info={data} deploymentId={deploymentId} onDistance={onDistance} />
+          <InfoBody
+            info={data}
+            deploymentId={deploymentId}
+            onDistance={onDistance}
+            distanceStatus={distanceStatus ?? null}
+            onEstimate={onEstimate}
+          />
         )}
       </SheetContent>
     </Sheet>
@@ -146,10 +160,14 @@ function InfoBody({
   info,
   deploymentId,
   onDistance,
+  distanceStatus,
+  onEstimate,
 }: {
   info: DeploymentInfo;
   deploymentId: string;
   onDistance?: () => void;
+  distanceStatus: DistanceStatus | null;
+  onEstimate?: () => void;
 }) {
   const firstLast =
     info.first_captured_at_local && info.last_captured_at_local
@@ -175,7 +193,12 @@ function InfoBody({
 
       <Separator />
 
-      <DistanceSection deploymentId={deploymentId} onDistance={onDistance} />
+      <DistanceSection
+        deploymentId={deploymentId}
+        status={distanceStatus}
+        onDistance={onDistance}
+        onEstimate={onEstimate}
+      />
 
       <Separator />
 
@@ -405,15 +428,20 @@ function DeploymentWarningsSection({
 }
 
 
-/** The reference points of distance estimation: how many, how good, and
- *  the way to set them. A paired deployment is two cameras, which one
- *  reference cannot hold, so it is told to split instead. */
+/** The reference points of distance estimation: how many, how good, the
+ *  status of the distances, and the ways to set points and estimate. A
+ *  paired deployment is two cameras, which one reference cannot hold, so
+ *  it is told to split instead. */
 function DistanceSection({
   deploymentId,
+  status,
   onDistance,
+  onEstimate,
 }: {
   deploymentId: string;
+  status: DistanceStatus | null;
   onDistance?: () => void;
+  onEstimate?: () => void;
 }) {
   const { data } = useQuery({
     queryKey: ["distance-reference", deploymentId],
@@ -439,12 +467,21 @@ function DistanceSection({
                 : <NotSet />
             }
           />
-          <div className="pt-1">
+          {status && distanceStatusLabel(status) && (
+            <Row label="Distances" value={distanceStatusLabel(status)} />
+          )}
+          <div className="flex flex-wrap gap-2 pt-1">
             <Button type="button" variant="outline" size="sm" onClick={onDistance}
               disabled={!onDistance}>
               <Ruler className="mr-2 h-4 w-4" />
               {reference ? "Edit reference points" : "Set reference points"}
             </Button>
+            {onEstimate && status && needsDistanceRun(status) && (
+              <Button type="button" variant="outline" size="sm" onClick={onEstimate}>
+                <Play className="mr-2 h-4 w-4" />
+                Estimate distances
+              </Button>
+            )}
           </div>
         </>
       )}

@@ -505,8 +505,9 @@ export function AddDeploymentCard({ projectId }: AddDeploymentCardProps) {
             <AlertDialogTitle>Reprocess this folder?</AlertDialogTitle>
             <AlertDialogDescription>
               This folder is already in the database. Processing it again
-              overwrites the previous predictions, including any verifications
-              and count confirmations. This cannot be undone.
+              overwrites the previous predictions, including any verifications,
+              count confirmations and distance reference points. This cannot be
+              undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

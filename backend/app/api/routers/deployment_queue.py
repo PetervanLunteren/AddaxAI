@@ -253,8 +253,16 @@ def process_queue(
     Start processing the deployment queue for a project.
 
     Creates ONE job that will process all queue entries sequentially.
-    Returns immediately with the job ID for progress tracking.
+    Returns immediately with the job ID for progress tracking. Refused
+    with a 409 while another job runs: after a page reload no window
+    blocks the app, and two jobs would compete for the graphics chip and
+    write the same tables.
     """
+    if crud_job.has_active_jobs(db):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Another job is running. Wait for it to finish, then run the analysis.",
+        )
     # Get pending entries
     pending_entries = crud_queue.get_queue_entries(db, request.project_id, status="pending")
 

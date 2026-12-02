@@ -9,7 +9,10 @@ The rules live here and nowhere else:
 - a paired deployment cannot have one, because it is two cameras;
 - a saved reference carries the fit a Check gave for exactly its points.
   The front end only offers Save after such a Check; the backend can only
-  check that the fit has one row per point (``DistanceReference``).
+  check that the fit has one row per point (``DistanceReference``);
+- a distance only exists with the points that made it: saving other points
+  or another reference frame, or removing the reference, empties every
+  distance of the deployment (``distance_estimate.clear_distances``).
 """
 
 from __future__ import annotations
@@ -19,6 +22,7 @@ from datetime import datetime
 from sqlalchemy import and_, exists, func
 from sqlalchemy.orm import Session
 
+from app.api.crud.distance_estimate import clear_distances
 from app.api.crud.ordering import file_time_order
 from app.api.schemas.distance import (
     DistanceFileItem,
@@ -58,17 +62,30 @@ def get_state(db: Session, deployment: Deployment) -> DistanceReferenceState:
 
 
 def save(db: Session, deployment: Deployment, reference: DistanceReference) -> None:
-    """Store the reference whole, after the rules hold."""
+    """Store the reference whole, after the rules hold. Other points or
+    another reference frame empty the deployment's distances; the same ones
+    saved again keep them."""
     _refuse_paired(deployment)
     _pictures_of(db, deployment.id, reference)  # every picture is of this deployment
+    saved = deployment.distance_reference
+    if saved is None or not _same_points(DistanceReference.model_validate(saved), reference):
+        clear_distances(db, deployment.id)
     deployment.distance_reference = reference.model_dump(mode="json")
     db.commit()
 
 
 def delete(db: Session, deployment: Deployment) -> None:
-    """Remove the reference."""
+    """Remove the reference and the distances it made."""
+    clear_distances(db, deployment.id)
     deployment.distance_reference = None
     db.commit()
+
+
+def _same_points(old: DistanceReferenceInput, new: DistanceReferenceInput) -> bool:
+    """Whether two references would give the same distances: the same
+    reference frame and the same points. The fit follows from those."""
+    keep = {"reference", "points"}
+    return old.model_dump(include=keep) == new.model_dump(include=keep)
 
 
 def script_job(

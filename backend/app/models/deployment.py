@@ -138,7 +138,11 @@ class Deployment(Base):
     # `api/schemas/distance.py`). Files are named by id, not path, so a
     # relink or a package import keeps them. NULL = no reference points.
     # Not copied by a split: a child deployment starts without one.
-    distance_reference: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    # `none_as_null`: removing the reference must store SQL NULL, not the
+    # JSON text "null", because the distance status filters on IS NOT NULL.
+    distance_reference: Mapped[dict | None] = mapped_column(
+        JSON(none_as_null=True), nullable=True
+    )
 
     created_at_utc: Mapped[datetime] = mapped_column(
         UtcDateTime, nullable=False, default=lambda: datetime.now(UTC)
