@@ -41,12 +41,30 @@ export const distanceApi = {
     }),
 };
 
-/** The model a refused Check or run asks to set up, or null for any other
+/** The model a refused Check or run asks to set up, with what its setup
+ * will do. */
+export interface ModelSetupRequest {
+  modelId: string;
+  needs_weights: boolean;
+  needs_env: boolean;
+}
+
+/** What a refused Check or run asks to set up, or null for any other
  * error. */
-export function modelSetupRequired(err: unknown): string | null {
+export function modelSetupRequired(err: unknown): ModelSetupRequest | null {
   if (!(err instanceof ApiError) || err.status !== 409) return null;
-  const detail = err.detail as { error_kind?: unknown; model_id?: unknown } | null;
-  return detail?.error_kind === "model_setup_required" && typeof detail.model_id === "string"
-    ? detail.model_id
-    : null;
+  const detail = err.detail as {
+    error_kind?: unknown;
+    model_id?: unknown;
+    needs_weights?: unknown;
+    needs_env?: unknown;
+  } | null;
+  if (detail?.error_kind !== "model_setup_required" || typeof detail.model_id !== "string") {
+    return null;
+  }
+  return {
+    modelId: detail.model_id,
+    needs_weights: detail.needs_weights === true,
+    needs_env: detail.needs_env === true,
+  };
 }

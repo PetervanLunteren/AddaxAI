@@ -127,3 +127,37 @@ def test_a_failing_script_raises_its_last_words(stub):
     with pytest.raises(RuntimeError, match="ValueError: the reference cannot be read"):
         distance_model.estimate({"files": [], "fail": True}, "job-fail", Collect().report,
                                 Collect().results)
+
+
+@pytest.mark.parametrize(
+    ("weights", "env", "needs"),
+    [(False, True, (True, False)), (True, False, (False, True)), (False, False, (True, True))],
+)
+def test_a_missing_model_says_what_is_missing(monkeypatch, tmp_path, weights, env, needs):
+    """The setup's confirm step reads these two flags to tell the user
+    what it is about to download or build."""
+
+    class Manifest:
+        env = "pytorch"
+
+    class Manifests:
+        def get_model(self, _model_id):
+            return Manifest()
+
+    class Storage:
+        def check_weights_ready(self, _manifest):
+            return weights
+
+    class Environments:
+        def get_python(self, _name):
+            if not env:
+                raise FileNotFoundError
+            return tmp_path
+
+    monkeypatch.setattr(distance_model, "ManifestManager", Manifests)
+    monkeypatch.setattr(distance_model, "ModelStorage", Storage)
+    monkeypatch.setattr(distance_model, "EnvironmentManager", Environments)
+
+    with pytest.raises(distance_model.DepthModelMissing) as missing:
+        distance_model.require_installed()
+    assert (missing.value.needs_weights, missing.value.needs_env) == needs

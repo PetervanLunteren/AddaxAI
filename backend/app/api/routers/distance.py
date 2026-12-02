@@ -74,13 +74,16 @@ def _refuse_while_a_job_runs(db: Session) -> None:
         )
 
 
-def _model_setup_required() -> HTTPException:
-    """The 409 that asks the front end to set up the depth model."""
+def _model_setup_required(missing: distance_model.DepthModelMissing) -> HTTPException:
+    """The 409 that asks the front end to set up the depth model, with
+    what is missing, so the user is told before anything downloads."""
     return HTTPException(
         status_code=status.HTTP_409_CONFLICT,
         detail={
             "error_kind": MODEL_SETUP_REQUIRED,
             "model_id": distance_model.DEPTH_MODEL_ID,
+            "needs_weights": missing.needs_weights,
+            "needs_env": missing.needs_env,
             "message": "The depth model needs to be set up first.",
         },
     )
@@ -124,8 +127,8 @@ def check_reference(
         raise _refused(err) from err
     try:
         result = distance_model.check_reference(job)
-    except distance_model.DepthModelMissing:
-        raise _model_setup_required() from None
+    except distance_model.DepthModelMissing as missing:
+        raise _model_setup_required(missing) from None
     except RuntimeError as err:
         logger.error(f"Distance check failed for deployment {deployment_id}: {err}")
         raise HTTPException(
@@ -205,8 +208,8 @@ def estimate_distances(
     _refuse_while_a_job_runs(db)
     try:
         distance_model.require_installed()
-    except distance_model.DepthModelMissing:
-        raise _model_setup_required() from None
+    except distance_model.DepthModelMissing as missing:
+        raise _model_setup_required(missing) from None
     deployment_ids = distance_estimate.deployments_to_estimate(
         db, project_id, body.deployment_id
     )

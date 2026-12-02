@@ -62,7 +62,13 @@ Results = Callable[[list[dict[str, Any]]], None]
 
 
 class DepthModelMissing(Exception):
-    """The depth model's weights or environment are not installed."""
+    """The depth model's weights or environment are not installed. Says
+    which, so the setup can tell the user what it is about to do."""
+
+    def __init__(self, *, needs_weights: bool, needs_env: bool) -> None:
+        super().__init__(DEPTH_MODEL_ID)
+        self.needs_weights = needs_weights
+        self.needs_env = needs_env
 
 
 @dataclass
@@ -80,13 +86,15 @@ def require_installed() -> tuple[Path, Path, EnvironmentManager]:
     is not there."""
     manifest = ManifestManager().get_model(DEPTH_MODEL_ID)
     storage = ModelStorage()
-    if not storage.check_weights_ready(manifest):
-        raise DepthModelMissing(DEPTH_MODEL_ID)
+    needs_weights = not storage.check_weights_ready(manifest)
     env_manager = EnvironmentManager()
+    python = None
     try:
         python = env_manager.get_python(f"env-{manifest.env}")
     except FileNotFoundError:
-        raise DepthModelMissing(DEPTH_MODEL_ID) from None
+        pass
+    if needs_weights or python is None:
+        raise DepthModelMissing(needs_weights=needs_weights, needs_env=python is None)
     return python, storage.get_model_path(manifest), env_manager
 
 

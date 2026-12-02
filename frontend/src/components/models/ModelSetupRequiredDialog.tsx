@@ -35,6 +35,7 @@ import { invalidateModelMetadata } from "@/api/models";
 import { useTaskProgress } from "@/hooks/useTaskProgress";
 import { useModelPrepare } from "@/hooks/useModelPrepare";
 import { useModelSetupGate } from "@/lib/model-setup-gate";
+import { ModelNeeds } from "./ModelNeeds";
 import type { MissingModel } from "@/api/types";
 
 interface ModelSetupRequiredDialogProps {
@@ -184,15 +185,6 @@ export function ModelSetupRequiredDialog({ projectId }: ModelSetupRequiredDialog
   );
 }
 
-function describeNeeds(missing: MissingModel): string {
-  if (missing.needs_weights && missing.needs_env) {
-    return "Needs weights and environment";
-  }
-  if (missing.needs_weights) return "Needs weights";
-  if (missing.needs_env) return "Needs environment";
-  return "Needs setup";
-}
-
 interface MissingModelRowProps {
   missing: MissingModel;
   projectId: string;
@@ -270,15 +262,7 @@ function MissingModelRow({
   return (
     <div className="rounded-md border p-3">
       <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-medium">
-            <span aria-hidden="true">{missing.emoji}</span>{" "}
-            {missing.friendly_name}
-          </div>
-          <div className="text-xs text-muted-foreground">
-            {describeNeeds(missing)}
-          </div>
-        </div>
+        <ModelNeeds name={missing.friendly_name} emoji={missing.emoji} needs={missing} />
         <div className="shrink-0 text-sm">
           {done && (
             <span

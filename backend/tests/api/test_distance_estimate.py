@@ -322,13 +322,13 @@ def test_estimate_refuses_while_a_job_runs(client, db, project):
 
 def test_estimate_asks_for_the_model_setup(client, db, project):
     referenced(db, project)
-    with (
-        patch(INSTALLED, side_effect=distance_model.DepthModelMissing("x")),
-        patch(REGISTER) as register,
-    ):
+    missing = distance_model.DepthModelMissing(needs_weights=False, needs_env=True)
+    with patch(INSTALLED, side_effect=missing), patch(REGISTER) as register:
         response = estimate(client, project.id)
     assert response.status_code == 409
-    assert response.json()["detail"]["error_kind"] == "model_setup_required"
+    detail = response.json()["detail"]
+    assert detail["error_kind"] == "model_setup_required"
+    assert (detail["needs_weights"], detail["needs_env"]) == (False, True)
     register.assert_not_called()
 
 

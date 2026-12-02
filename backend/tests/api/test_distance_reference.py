@@ -219,13 +219,17 @@ def test_check_asks_for_the_model_setup_when_it_is_missing(client, db, deploymen
     photo = make_file(db, deployment_id=deployment.id)
     db.commit()
 
-    with patch(CHECK, side_effect=distance_model.DepthModelMissing()):
+    missing = distance_model.DepthModelMissing(needs_weights=True, needs_env=False)
+    with patch(CHECK, side_effect=missing):
         response = check_points(client, deployment.id, photo.id)
 
     assert response.status_code == 409
     detail = response.json()["detail"]
     assert detail["error_kind"] == "model_setup_required"
     assert detail["model_id"] == distance_model.DEPTH_MODEL_ID
+    # What the setup is about to do, for the confirm step.
+    assert detail["needs_weights"] is True
+    assert detail["needs_env"] is False
 
 
 def test_a_failed_check_says_why(client, db, deployment):

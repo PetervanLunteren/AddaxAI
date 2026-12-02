@@ -20,7 +20,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Circle, Group, Image as KonvaImage, Text } from "react-konva";
 import { toast } from "sonner";
 
-import { distanceApi, modelSetupRequired } from "../../api/distance";
+import { distanceApi, modelSetupRequired, type ModelSetupRequest } from "../../api/distance";
 import { fileQueryOptions } from "../../api/files";
 import type {
   DistanceCheckResponse,
@@ -191,14 +191,14 @@ function ReferenceEditor({ deploymentId, onClose }: { deploymentId: string; onCl
   const warnings = input ? referenceWarnings(input.points, fit) : [];
 
   const [checkError, setCheckError] = useState<string | null>(null);
-  const [setupModelId, setSetupModelId] = useState<string | null>(null);
+  const [setup, setSetup] = useState<ModelSetupRequest | null>(null);
   const check = useMutation({
     mutationFn: (body: DistanceReferenceInput) => distanceApi.check(deploymentId, body),
     onMutate: () => setCheckError(null),
     onSuccess: (result, body) => setChecked({ input: body, fit: result.fit, result }),
     onError: (err) => {
-      const modelId = modelSetupRequired(err);
-      if (modelId) setSetupModelId(modelId);
+      const request = modelSetupRequired(err);
+      if (request) setSetup(request);
       else setCheckError(err instanceof Error ? err.message : String(err));
     },
   });
@@ -515,11 +515,11 @@ function ReferenceEditor({ deploymentId, onClose }: { deploymentId: string; onCl
         actions={actions}
       />
       <ModelSetupDialog
-        modelId={setupModelId}
+        request={setup}
         modelName="Depth model for distance estimation"
         modelEmoji="📏"
         onClose={(ready) => {
-          setSetupModelId(null);
+          setSetup(null);
           if (ready && input) check.mutate(input);
         }}
       />
