@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { DistanceFileItem, DistanceFit, DistancePoint } from "../api/types";
 import {
   dayJumps,
+  formatBoxDistance,
   parseMetres,
   referenceWarnings,
   sameReference,
@@ -100,6 +101,18 @@ describe("parseMetres", () => {
     expect(parseMetres("abc")).toBeNull();
     expect(parseMetres("0.5")).toBeNull();
     expect(parseMetres("30")).toBeNull();
+  });
+});
+
+describe("formatBoxDistance", () => {
+  it("shows whole metres, half a metre rounding up", () => {
+    expect(formatBoxDistance(1.4)).toBe("1 m");
+    expect(formatBoxDistance(12.5)).toBe("13 m");
+    expect(formatBoxDistance(24.9)).toBe("25 m");
+  });
+
+  it("shows the far limit as that limit or more", () => {
+    expect(formatBoxDistance(25)).toBe("25+ m");
   });
 });
 

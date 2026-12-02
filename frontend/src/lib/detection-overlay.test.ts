@@ -10,8 +10,16 @@
  * overlay font lives in OVERLAY_FONT_FAMILY, and nothing names Arial.
  */
 
-import { describe, expect, it } from "vitest";
-import { OVERLAY_FONT_FAMILY } from "./detection-overlay";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import type { DetectionResponse } from "../api/types";
+import {
+  computePillLayout,
+  FONT,
+  LINE_GAP,
+  lineY,
+  OVERLAY_FONT_FAMILY,
+  PILL_PAD_Y,
+} from "./detection-overlay";
 
 const sources = import.meta.glob<string>("/src/**/*.{ts,tsx}", {
   query: "?raw",
@@ -32,5 +40,66 @@ describe("overlay font", () => {
       .map(([path]) => path);
     expect(Object.keys(sources).length).toBeGreaterThan(50);
     expect(offenders).toEqual([]);
+  });
+});
+
+describe("label pill", () => {
+  // No canvas in the test environment: measure 6 px per character.
+  beforeAll(() => {
+    vi.stubGlobal("document", {
+      createElement: () => ({
+        getContext: () => ({ font: "", measureText: (t: string) => ({ width: t.length * 6 }) }),
+      }),
+    });
+  });
+  afterAll(() => vi.unstubAllGlobals());
+
+  const box = (over: Partial<DetectionResponse> = {}): DetectionResponse => ({
+    id: "d",
+    file_id: "f",
+    category: "animal",
+    confidence: 0.93,
+    job_id: "job",
+    bbox_x: 0.1,
+    bbox_y: 0.1,
+    bbox_width: 0.2,
+    bbox_height: 0.2,
+    label: null,
+    label_confidence: null,
+    common_name: null,
+    scientific_name: null,
+    label_taxonomy_id: null,
+    classification_method: null,
+    frame_number: null,
+    verified: false,
+    verified_at_utc: null,
+    track_id: null,
+    distance_m: null,
+    ...over,
+  });
+  const fox = { label: "red fox", common_name: "red fox", label_confidence: 0.8 };
+
+  it("has one line for a bare box, as before", () => {
+    const pill = computePillLayout(box());
+    expect(pill.lines).toEqual(["Animal 93%"]);
+    expect(pill.pillHeight).toBe(PILL_PAD_Y + FONT + PILL_PAD_Y);
+  });
+
+  it("has two lines with a species, as before", () => {
+    const pill = computePillLayout(box(fox));
+    expect(pill.lines).toEqual(["Animal 93%", "Red fox 80%"]);
+    expect(pill.pillHeight).toBe(PILL_PAD_Y + FONT + LINE_GAP + FONT + PILL_PAD_Y);
+  });
+
+  it("adds the distance as the last line, one line taller", () => {
+    const pill = computePillLayout(box({ ...fox, distance_m: 12.3 }));
+    expect(pill.lines).toEqual(["Animal 93%", "Red fox 80%", "12 m"]);
+    expect(pill.pillHeight).toBe(lineY(3) - LINE_GAP + PILL_PAD_Y);
+    expect(computePillLayout(box({ distance_m: 25 })).lines).toEqual(["Animal 93%", "25+ m"]);
+  });
+
+  it("is as wide as its widest line", () => {
+    const pill = computePillLayout(box({ ...fox, distance_m: 3 }));
+    expect(pill.pillWidth).toBe(6 + "Red fox 80%".length * 6 + 6);
   });
 });

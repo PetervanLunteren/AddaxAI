@@ -100,6 +100,14 @@ export function formatMetres(value: number): string {
   return `${value.toFixed(1)} m`;
 }
 
+/** A box's stored distance as its label shows it: whole metres, "12 m",
+ *  and "25+ m" at the far limit, which the app stores as `MAX_M` to mean
+ *  "25 m or more". The annotated copies draw the same text through
+ *  `format_box_distance` in `backend/app/ml/inference/distance.py`. */
+export function formatBoxDistance(distanceM: number): string {
+  return distanceM >= MAX_M ? `${MAX_M}+ m` : `${Math.round(distanceM)} m`;
+}
+
 /** Where First day and Last day jump to in the list: the first file, and
  *  the first file of the last day that has a capture time. */
 export function dayJumps(files: DistanceFileItem[]): { first: number; last: number } {

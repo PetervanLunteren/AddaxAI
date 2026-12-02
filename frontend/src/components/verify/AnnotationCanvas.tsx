@@ -36,8 +36,7 @@ import {
   roundedRectPath,
   computePillLayout,
   placePill,
-  PILL_PAD_Y,
-  LINE_GAP,
+  lineY,
   FONT,
   OVERLAY_FONT_FAMILY,
   TEXT_START_X,
@@ -846,24 +845,17 @@ export function AnnotationCanvas({
                       fill={PILL_BG}
                       cornerRadius={BBOX_CORNER_RADIUS}
                     />
-                    <Text
-                      x={TEXT_START_X}
-                      y={PILL_PAD_Y}
-                      text={pill.categoryText}
-                      fill="white"
-                      fontSize={FONT}
-                      fontFamily={OVERLAY_FONT_FAMILY}
-                    />
-                    {pill.hasLabel && (
+                    {pill.lines.map((text, line) => (
                       <Text
+                        key={line}
                         x={TEXT_START_X}
-                        y={PILL_PAD_Y + FONT + LINE_GAP}
-                        text={pill.labelText}
+                        y={lineY(line)}
+                        text={text}
                         fill="white"
                         fontSize={FONT}
                         fontFamily={OVERLAY_FONT_FAMILY}
                       />
-                    )}
+                    ))}
                   </Group>
                 </Group>
               );
@@ -961,24 +953,17 @@ export function AnnotationCanvas({
                     fill={PILL_BG}
                     cornerRadius={BBOX_CORNER_RADIUS}
                   />
-                  <Text
-                    x={TEXT_START_X}
-                    y={PILL_PAD_Y}
-                    text={pill.categoryText}
-                    fill="white"
-                    fontSize={FONT}
-                    fontFamily={OVERLAY_FONT_FAMILY}
-                  />
-                  {pill.hasLabel && (
+                  {pill.lines.map((text, line) => (
                     <Text
+                      key={line}
                       x={TEXT_START_X}
-                      y={PILL_PAD_Y + FONT + LINE_GAP}
-                      text={pill.labelText}
+                      y={lineY(line)}
+                      text={text}
                       fill="white"
                       fontSize={FONT}
                       fontFamily={OVERLAY_FONT_FAMILY}
                     />
-                  )}
+                  ))}
                 </Group>
               </React.Fragment>
             );

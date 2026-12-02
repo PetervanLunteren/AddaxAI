@@ -1552,7 +1552,7 @@ Pinned by `tests/ml/test_download_cleanup.py` and the retry tests in `tests/ml/t
 
 ## Distance estimation
 
-Work in progress on the branch `distance-estimation`. The design and the phases are in `future-plans/depth-estimation.md`. Built so far: the method, the reference points of a deployment, and the run that gives boxes a distance. Nothing shows the distances yet.
+Work in progress on the branch `distance-estimation`. The design and the phases are in `future-plans/depth-estimation.md`. Built so far: the method, the reference points of a deployment, the run that gives boxes a distance, and where the distance shows. The Distances page is still to come.
 
 The method is Haucke et al. 2022 as implemented in their own code (https://github.com/timmh/distance-estimation, MIT), so the app can cite it:
 
@@ -1591,6 +1591,11 @@ With `pictures_dir` in its job the script also draws the reference frame: `depth
 The progress window is `DistanceRunModal`, in the project layout, so it blocks every project page and comes back after a reload. Its running part, `RunProgress`, is shared with the analysis window.
 
 Starting an analysis, a distance run, a Check, and saving or removing reference points are all refused with a 409 while any job runs (`has_active_jobs`). After a reload a run may go on with no window open yet, and these would compete for the graphics chip or change what the run reads.
+
+**Where the distance shows.** One text rule, "12 m" in whole metres and "25+ m" at the far limit, written twice: `formatBoxDistance` (`frontend/src/lib/distance-reference.ts`) and `format_box_distance` (`ml/inference/distance.py`). Both round half a metre up, so the two cannot disagree on 12.5.
+
+- The box label. `computePillLayout` (`lib/detection-overlay.ts`) returns the label as `lines`: the category, the species when there is one, the distance when there is one. Every renderer (Konva, SVG, 2D canvas) draws each line at `lineY(i)` and decides nothing else, and the annotated image copies build the same list in `_compute_pill_layout`. A new line is one entry there, not a branch in five renderers. The Labels grid cards do not show the distance, so the grid payload does not carry it.
+- The exports. `distance_m` with one decimal is the last column of Detections and Frames, 25.0 meaning 25 m or more and empty meaning not estimated. Deployments ends with `distance_reference_points` and `distance_expected_error_m`. All three were appended, so no column moved. Camtrap DP writes the distance as `individualPositionRadius` on the per-box media rows, empty at the far limit, because "25 m or more" is not a distance a density analysis may use. Folder runs drop `distance_m` through `OMITTED_COLUMNS`.
 
 **Checking the accuracy.** `scripts/check_distance_accuracy.py` runs the script on a test set with measured distances and prints the error per camera, light and distance range. The test set is not in the repo; the docstring describes its layout. Run it after any change to the model or `distance.py` and compare with the regression figure in section 4 of the design file (Lindenthal camera B: 0.90 m mean error by day, 0.86 m at night, within 15 m).
 

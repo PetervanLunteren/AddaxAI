@@ -33,8 +33,7 @@ import {
   computePillLayout,
   placePill,
   roundedRectPath,
-  PILL_PAD_Y,
-  LINE_GAP,
+  lineY,
   FONT,
   OVERLAY_FONT_FAMILY,
   TEXT_START_X,
@@ -213,13 +212,12 @@ function drawOverlayFrame(
     ctx.fillStyle = PILL_BG;
     ctx.fill();
 
-    // Text — both lines share one font, regular white.
+    // Text — every line shares one font, regular white.
     ctx.font = `${FONT * scale}px ${OVERLAY_FONT_FAMILY}`;
     ctx.fillStyle = "white";
-    ctx.fillText(pill.categoryText, x + TEXT_START_X * scale, pillY + PILL_PAD_Y * scale);
-    if (pill.hasLabel) {
-      ctx.fillText(pill.labelText, x + TEXT_START_X * scale, pillY + (PILL_PAD_Y + FONT + LINE_GAP) * scale);
-    }
+    pill.lines.forEach((text, line) => {
+      ctx.fillText(text, x + TEXT_START_X * scale, pillY + lineY(line) * scale);
+    });
   });
 
   ctx.restore();
@@ -711,28 +709,19 @@ export function VideoPlayer({
                     rx={BBOX_CORNER_RADIUS}
                     fill={PILL_BG}
                   />
-                  <text
-                    x={TEXT_START_X}
-                    y={PILL_PAD_Y}
-                    fill="white"
-                    fontSize={FONT}
-                    fontFamily={OVERLAY_FONT_FAMILY}
-                    dominantBaseline="hanging"
-                  >
-                    {pill.categoryText}
-                  </text>
-                  {pill.hasLabel && (
+                  {pill.lines.map((text, line) => (
                     <text
+                      key={line}
                       x={TEXT_START_X}
-                      y={PILL_PAD_Y + FONT + LINE_GAP}
+                      y={lineY(line)}
                       fill="white"
                       fontSize={FONT}
                       fontFamily={OVERLAY_FONT_FAMILY}
                       dominantBaseline="hanging"
                     >
-                      {pill.labelText}
+                      {text}
                     </text>
-                  )}
+                  ))}
                 </g>
               );
             })}

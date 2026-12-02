@@ -46,7 +46,7 @@ import {
   computePillLayout,
   placePill,
   svgRoundedRectPath,
-  PILL_PAD_Y, LINE_GAP,
+  lineY,
   FONT, OVERLAY_FONT_FAMILY, TEXT_START_X,
   BBOX_STROKE_WIDTH, BBOX_OPACITY, BBOX_CORNER_RADIUS,
   DIM_FILL, PILL_BG,
@@ -133,26 +133,18 @@ function BoxPill({
         rx={BBOX_CORNER_RADIUS}
         fill={PILL_BG}
       />
-      <text
-        x={TEXT_START_X} y={PILL_PAD_Y}
-        fill="white"
-        fontSize={FONT}
-        fontFamily={OVERLAY_FONT_FAMILY}
-        dominantBaseline="hanging"
-      >
-        {pill.categoryText}
-      </text>
-      {pill.hasLabel && (
+      {pill.lines.map((text, line) => (
         <text
-          x={TEXT_START_X} y={PILL_PAD_Y + FONT + LINE_GAP}
+          key={line}
+          x={TEXT_START_X} y={lineY(line)}
           fill="white"
           fontSize={FONT}
           fontFamily={OVERLAY_FONT_FAMILY}
           dominantBaseline="hanging"
         >
-          {pill.labelText}
+          {text}
         </text>
-      )}
+      ))}
     </g>
   );
 }
@@ -934,7 +926,7 @@ export function DetectionDetailModal({
                     )}
                     {detection.distance_to_centroid != null &&
                       detection.distance_to_centroid !== Infinity && (
-                        <div>Distance: {detection.distance_to_centroid.toFixed(3)}</div>
+                        <div>Distance to centroid: {detection.distance_to_centroid.toFixed(3)}</div>
                       )}
                   </div>
                 </DetailCard>

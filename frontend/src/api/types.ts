@@ -541,6 +541,9 @@ export interface DetectionResponse {
    * track a box drawn on a clip gets; null for images and untracked
    * videos. A verdict on any box of a track reaches them all. */
   track_id: string | null;
+  /** Metres from the camera, the third line of the box label. Null when
+   * not estimated; 25 (`MAX_M`) means "25 m or more". */
+  distance_m: number | null;
 }
 
 /** One detection a tracker followed through a video: an animal, a

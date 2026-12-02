@@ -127,6 +127,8 @@ def test_moving_a_box_empties_its_distance(client, db, project):
     measure(db, *boxes)
     response = client.patch(f"/api/detections/{boxes[0].id}", json={"bbox_x": 0.3})
     assert response.status_code == 200
+    # The answer already says so, so the label drops its distance at once.
+    assert response.json()["distance_m"] is None
     db.refresh(boxes[0])
     assert boxes[0].distance_m is None
     assert status(client, project.id, deployment.id)["missing_files"] == 1
@@ -137,8 +139,20 @@ def test_relabelling_a_box_keeps_its_distance(client, db, project):
     measure(db, *boxes)
     response = client.patch(f"/api/detections/{boxes[0].id}", json={"category": "person"})
     assert response.status_code == 200
+    assert response.json()["distance_m"] == 7.0
     db.refresh(boxes[0])
     assert boxes[0].distance_m == 7.0
+
+
+def test_the_file_carries_its_boxes_distances(client, db, project):
+    """The viewers read the box label's distance from the file."""
+    _, boxes = referenced(db, project)
+    measure(db, boxes[0])
+    for scope in ("all", "cards"):
+        response = client.get(f"/api/files/{boxes[0].file_id}", params={"scope": scope})
+        assert response.status_code == 200
+        distances = {d["id"]: d["distance_m"] for d in response.json()["detections"]}
+        assert distances[boxes[0].id] == 7.0
 
 
 def test_lowering_the_threshold_brings_new_files_in(client, db, project):

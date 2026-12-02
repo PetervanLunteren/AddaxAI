@@ -151,6 +151,9 @@ class DetectionResponse(DetectionBase):
     # videos (a box drawn on a clip is its own one-frame track). A
     # verdict on any box of a track reaches them all.
     track_id: str | None = None
+    # Metres from the camera; a moved box comes back with it cleared, so
+    # the label drops its distance line at once.
+    distance_m: float | None = None
     created_at_utc: datetime
 
     model_config = {"from_attributes": True}  # Enable ORM mode for SQLAlchemy models

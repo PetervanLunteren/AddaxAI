@@ -1,6 +1,6 @@
 # Distance estimation in AddaxAI: design
 
-Status: design agreed. Phases 1 to 3 built on the branch `distance-estimation`.
+Status: design agreed. Phases 1 to 4 built on the branch `distance-estimation`.
 Date: 2026-12-01. Replaces the investigation of 2026-09-17, which is in the git history.
 
 The feature gives every animal box a distance from the camera in metres, so that users
@@ -49,7 +49,8 @@ Haucke, Kühl, Hoyer and Steinhage 2022, as implemented in their own code
 4. **Reading the animal.** The 20th percentile of the depth inside the box. Values are
    kept between 1 and 25 m. Beyond 25 m the box gets no distance. The app stores such a
    box as 25 m, read as "25 m or more", so an empty value only means "not estimated"
-   (phase 3). Phase 4 decides how it shows, and keeps it out of the Camtrap DP radius.
+   (phase 3). The box label shows it as "25+ m", the tables write 25.0, and the
+   Camtrap DP radius stays empty (phase 4).
 
 The model is DPT-Hybrid (MiDaS 3), the default in Haucke's code and the model in Haucke
 2022, Henrich 2024 and McMurry 2026. Licence Apache-2.0, so commercial use is allowed.
@@ -276,12 +277,13 @@ of points then would mix old and new distances.
 
 ### 5.7 Where the result shows
 
-- **Box label:** a third line under the species line, in whole metres ("12 m"). The label
-  code is shared, so it appears in every viewer.
-- **Exports:** `distance_m` with one decimal in the Detections and Frames tables. In the
-  Deployments table the number of reference points and the fit error, so an analyst can
-  drop badly referenced cameras. Camtrap DP: `individualPositionRadius` on the media-level
-  rows.
+- **Box label:** a third line under the species line, in whole metres ("12 m"), and
+  "25+ m" at the far limit. The label code is shared, so it appears in every viewer, and
+  the annotated image copies draw the same line. The Labels grid cards do not show it.
+- **Exports:** `distance_m` with one decimal, as the last column of the Detections and
+  Frames tables. In the Deployments table, also last, the number of reference points and
+  the expected error, so an analyst can drop badly referenced cameras. Camtrap DP:
+  `individualPositionRadius` on the media-level rows.
 - **Distances page:** one species at a time, with the usual filter bar and a species
   picker that starts at the most seen species. A histogram in 1 m bins from 0 to 15 m,
   plus one last bar "15 m and more". One count is one independent event, at the distance
@@ -321,9 +323,10 @@ field of view, which belongs to the density feature.
   and what the current distances were estimated with.
 - No new table, so project packages, deployment purge and split need no table changes.
 - One migration. Both columns are nullable and no rows are touched.
-- The detection schemas mirror the model in three places in the backend
-  (`schemas/detection.py`, `schemas/file.py`, `schemas/label.py`) and three in
-  `frontend/src/api/types.ts`.
+- The distance reaches the viewers through the two detection responses in the backend
+  (`schemas/detection.py`, `schemas/file.py`) and one type in
+  `frontend/src/api/types.ts`. The grid payload (`schemas/label.py`) does not carry it,
+  because the cards do not show it.
 
 ### 6.3 Backend
 
@@ -355,13 +358,13 @@ field of view, which belongs to the density feature.
 
 ### 6.5 Exports
 
-- Headers in `crud/export.py`: `_DETECTION_HEAD` for Detections and Frames,
-  `_DEPLOYMENTS_HEADERS` for the two quality columns, the three media-level builders for
-  Camtrap DP.
-- Folder runs: add the column to `OMITTED_COLUMNS` in
+- Headers in `crud/export.py`: `_DISTANCE_HEADERS` after the bbox columns of
+  Detections and Frames, two columns at the end of `_DEPLOYMENTS_HEADERS`, and the radius
+  on the per-box media rows of Camtrap DP. The blank and event rows have no box.
+- Folder runs: the column is in `OMITTED_COLUMNS` in
   `ml/postprocessing_outputs/_table_columns.py`.
-- Adding a column shifts the columns after it. The release note must say so. The golden
-  files in `tests/data/export_golden/` change.
+- All new columns are appended, so no existing column moves. The release note names the
+  new columns. The golden files in `tests/data/export_golden/` changed.
 
 ---
 
@@ -461,16 +464,32 @@ no subfolders.
 
 ### Phase 4: the result
 
-Built: the third line of the box label, `distance_m` in the Detections and Frames
-exports, the two quality columns in the Deployments export, the Camtrap DP radius, the
-folder-run omission, and the rename of the old viewer row to "Distance to centroid".
+Built: the third line of the box label, also in the annotated image copies,
+`distance_m` in the Detections and Frames exports, the two quality columns in the
+Deployments export, the Camtrap DP radius, the folder-run omission, and the rename of the
+old viewer row to "Distance to centroid".
 
 Done when:
 
 - "12 m" shows on the box in every viewer, for photos and for video cards.
 - The exports carry the new columns, the golden files are updated, and folder-run exports
   are unchanged.
-- The release note says that export columns have shifted.
+- The release note names the new export columns.
+
+Status: done on 2026-12-02. Settled at the start of the phase: the new columns go last,
+so nothing shifts; a box at the limit reads "25+ m" on the label and 25.0 in the tables;
+the grid cards do not show the distance; the annotated copies do, with no switch; the
+Deployments columns are `distance_reference_points` and `distance_expected_error_m`.
+The label layout now returns its lines as a list, so every renderer draws what it gets
+instead of one branch per line.
+
+Tested in the browser on a throwaway data folder with the test set in
+`~/Desktop/distance-test-data` (Lindenthal camera B, Haucke's demo transect, one forest
+video of Shahabaz): the line on photos, on a video card, per frame while a video plays,
+in the detection viewer and on the weak boxes shown with I, "25+ m" on a far box, a
+moved box losing its line at once, the tables, Camtrap DP and an annotated copy. The
+folder-run omission and the video track radius are covered by the golden files only. Two
+Lindenthal photos read 1 and 2 m too far against the stereo distance, the known bias.
 
 ### Phase 5: statistics and docs
 

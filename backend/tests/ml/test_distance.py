@@ -148,3 +148,13 @@ def test_box_distance_is_none_for_an_empty_box():
 def test_box_distance_reads_a_box_smaller_than_one_pixel():
     metres = np.full((10, 10), 7.0)
     assert D.box_distance(metres, [0.51, 0.51, 0.01, 0.01]) == 7.0
+
+
+@pytest.mark.parametrize(
+    ("metres", "text"),
+    [(1.4, "1 m"), (12.5, "13 m"), (24.9, "25 m"), (25.0, "25+ m")],
+)
+def test_format_box_distance(metres, text):
+    """Whole metres, half rounding up as in the front end's Math.round,
+    and the far limit as "or more"."""
+    assert D.format_box_distance(metres) == text

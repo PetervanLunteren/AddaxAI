@@ -180,3 +180,16 @@ def box_distance(metres: np.ndarray, bbox: list[float]) -> float | None:
     inside = metres[top:bottom, left:right]
     distance = float(np.percentile(inside, BOX_PERCENTILE, method="nearest"))
     return None if distance >= MAX_M else distance
+
+
+def format_box_distance(distance_m: float) -> str:
+    """
+    A stored distance as the box label shows it: whole metres, "12 m", and
+    "25+ m" at the far limit, which the app stores as MAX_M to mean "MAX_M
+    or more". Half a metre rounds up, as JavaScript's ``Math.round`` does,
+    not to the even number as Python's ``round`` does. The front end's copy
+    is ``formatBoxDistance`` in ``frontend/src/lib/distance-reference.ts``.
+    """
+    if distance_m >= MAX_M:
+        return f"{MAX_M:.0f}+ m"
+    return f"{int(distance_m + 0.5)} m"

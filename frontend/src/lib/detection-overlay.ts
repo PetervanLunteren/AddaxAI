@@ -6,6 +6,7 @@
  */
 
 import { getDetectionColor } from "./detection-utils";
+import { formatBoxDistance } from "./distance-reference";
 import { resolveSpeciesName } from "./species-name-mode";
 import type { DetectionResponse } from "../api/types";
 
@@ -98,38 +99,40 @@ export function svgRoundedRectPath(
 
 // ── Pill layout computation ───────────────────────────────────────
 export interface PillLayout {
-  categoryText: string;
-  labelText: string;
-  hasLabel: boolean;
+  /** The text of the label, one entry per line: the category, then the
+   *  species when the box has one, then the distance when it has one.
+   *  Renderers draw each line at `lineY(i)` and decide nothing else. */
+  lines: string[];
   pillWidth: number;
   pillHeight: number;
   color: string;
 }
 
+const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const percent = (score: number) => `${(score * 100).toFixed(0)}%`;
+
+/** The y of line `i` of a pill, in pill units, from the pill's top. */
+export function lineY(i: number): number {
+  return PILL_PAD_Y + i * (FONT + LINE_GAP);
+}
+
 export function computePillLayout(detection: DetectionResponse): PillLayout {
-  const color = getDetectionColor(detection);
-  const hasLabel = !!detection.label;
-
-  const categoryText = `${detection.category.charAt(0).toUpperCase() + detection.category.slice(1)} ${(detection.confidence * 100).toFixed(0)}%`;
-  const displayName = resolveSpeciesName(detection) || detection.label!;
-  const labelText = hasLabel
-    ? `${displayName.charAt(0).toUpperCase() + displayName.slice(1)} ${((detection.label_confidence ?? detection.confidence) * 100).toFixed(0)}%`
-    : "";
-
-  let pillHeight: number;
-  let pillWidth: number;
-  if (hasLabel) {
-    pillHeight = PILL_PAD_Y + FONT + LINE_GAP + FONT + PILL_PAD_Y;
-    const w1 = measureTextWidth(categoryText, FONT, false);
-    const w2 = measureTextWidth(labelText, FONT, false);
-    pillWidth = TEXT_START_X + Math.max(w1, w2) + PILL_PAD_X;
-  } else {
-    pillHeight = PILL_PAD_Y + FONT + PILL_PAD_Y;
-    const tw = measureTextWidth(categoryText, FONT, false);
-    pillWidth = TEXT_START_X + tw + PILL_PAD_X;
+  const lines = [`${capitalise(detection.category)} ${percent(detection.confidence)}`];
+  if (detection.label) {
+    const name = resolveSpeciesName(detection) || detection.label;
+    lines.push(
+      `${capitalise(name)} ${percent(detection.label_confidence ?? detection.confidence)}`,
+    );
   }
+  if (detection.distance_m != null) lines.push(formatBoxDistance(detection.distance_m));
 
-  return { categoryText, labelText, hasLabel, pillWidth, pillHeight, color };
+  const widest = Math.max(...lines.map((text) => measureTextWidth(text, FONT, false)));
+  return {
+    lines,
+    pillWidth: TEXT_START_X + widest + PILL_PAD_X,
+    pillHeight: lineY(lines.length) - LINE_GAP + PILL_PAD_Y,
+    color: getDetectionColor(detection),
+  };
 }
 
 export interface Rect {

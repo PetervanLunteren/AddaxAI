@@ -14,10 +14,13 @@ from pathlib import Path
 
 import exiftool
 import pytest
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from app.ml.postprocessing_outputs._output_context import OutputContext
+from app.ml.postprocessing_outputs._visualisation_style import render_metrics
 from app.ml.postprocessing_outputs.annotated_copies import (
+    _compute_pill_layout,
+    _font,
     write_annotated_copies,
 )
 from app.ml.postprocessing_outputs.separate_folders import (
@@ -828,3 +831,29 @@ def test_rotated_source_is_drawn_upright_and_saved_with_orientation_one(
         tags = et.get_tags([str(copy)], tags=["EXIF:Orientation", "EXIF:Make"])[0]
     assert tags.get("EXIF:Orientation", 1) == 1
     assert tags["EXIF:Make"] == "RECONYX"
+
+
+def test_a_box_with_a_distance_gets_a_third_label_line(db):
+    """The burned-in label follows the app's: category, species, distance,
+    and a pill one line taller for the distance. Without one, two lines."""
+    m = render_metrics(1920, 1080)
+    draw = ImageDraw.Draw(Image.new("RGBA", (1920, 1080)))
+    project = make_project(db)
+    dep = make_deployment(db, project_id=project.id)
+    photo = make_file(db, deployment_id=dep.id)
+
+    def layout(**kw):
+        box = make_detection(
+            db, file_id=photo.id, confidence=0.93, label="red fox",
+            common_name="red fox", label_confidence=0.8, **kw,
+        )
+        return _compute_pill_layout(draw, box, m, _font(m.font), "common", {})
+
+    two = layout()
+    three = layout(distance_m=12.3)
+    far = layout(distance_m=25.0)
+
+    assert two.lines == ["Animal 93%", "Red fox 80%"]
+    assert three.lines == ["Animal 93%", "Red fox 80%", "12 m"]
+    assert far.lines[-1] == "25+ m"
+    assert three.pill_height - two.pill_height == m.font + m.line_gap
