@@ -32,7 +32,7 @@ from app.api.schemas.distance import (
     DistanceCheckResponse,
     DistanceFileItem,
     DistanceFit,
-    DistanceLine,
+    DistanceLineLabel,
     DistancePointFit,
     DistanceReference,
     DistanceReferenceInput,
@@ -119,7 +119,7 @@ def _check_response(result: distance_model.CheckResult) -> DistanceCheckResponse
             ],
             expected_error_m=report["expected_error_m"],
         ),
-        lines=[DistanceLine(**line) for line in report["lines"]],
+        line_labels=[DistanceLineLabel(**label) for label in report["line_labels"]],
         depth_picture=distance_model.png_data_url(result.depth_png),
         lines_picture=distance_model.png_data_url(result.lines_png),
     )

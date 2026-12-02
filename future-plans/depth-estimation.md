@@ -251,9 +251,22 @@ what the Check step shows and cost a click on every deployment.
    reference image changed, and says what it does: loading the model, then "Checking
    picture 3 of 11". It refuses while another job runs. The fit report: per point the
    typed distance, the fitted distance and the difference, with the worst one marked,
-   and one overall figure from leaving each point out in turn. On the reference image:
-   lines at 5, 10 and 15 m, and the depth as colours at half strength, on by default
-   with a switch to turn it off. The fit is judged here, so the save buttons are here.
+   and one overall figure from leaving each point out in turn. The fit is judged here,
+   so the save buttons are here. On the reference image two layers, each with a switch
+   and both on by default. They are for the eye only: nothing is measured from them.
+   - **Distance lines:** white lines from the points, every metre from 2 to 10 m and
+     then 15, 20 and 25 m, every fifth metre thicker and labelled. They stop at 25 m,
+     because the points cannot tell distances beyond that.
+   - **Depth:** the model's own output as colours at half strength, red near and blue
+     far, relative to this picture and without metres, with the sky left clear. It
+     covers the whole scene, also where no distances exist, and does not depend on the
+     points: it shows whether the model understands the scene.
+
+   The first build coloured the depth by metres. That layer stopped abruptly at 25 m and
+   left half an open landscape uncoloured, which read as "not estimated" (2026-12-02).
+   Without the limit it reached only a little further, with numbers that mean nothing:
+   the line from depth to one over the distance is fitted on points near the camera, and
+   far away the model's values fall below what that line calls infinitely far.
 
 - **Rules:** fewer than 3 points cannot be checked or saved. From 3 it is allowed, with
   a warning until there are 5 and until the points span from under 5 m to 10 m or more,

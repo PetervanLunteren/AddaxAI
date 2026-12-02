@@ -187,7 +187,7 @@ def test_check_returns_the_fit_and_the_pictures(client, db, deployment):
             "points": [{"distance_m": 2.0, "fitted_m": 2.1}] * 3,
             "leave_one_out": [0.3, -0.6, 0.0],
             "expected_error_m": 0.3,
-            "lines": [{"distance_m": 5, "colour": "#e5470b"}],
+            "line_labels": [{"distance_m": 5, "x": 0.0, "y": 0.7}],
         },
         depth_png=b"depth",
         lines_png=b"lines",
@@ -205,7 +205,7 @@ def test_check_returns_the_fit_and_the_pictures(client, db, deployment):
     assert body["type"] == "result"
     assert body["fit"]["points"][1] == {"fitted_m": 2.1, "left_out_error_m": -0.6}
     assert body["fit"]["expected_error_m"] == 0.3
-    assert body["lines"] == [{"distance_m": 5, "colour": "#e5470b"}]
+    assert body["line_labels"] == [{"distance_m": 5, "x": 0.0, "y": 0.7}]
     assert body["depth_picture"].startswith("data:image/png;base64,")
     # The script gets paths, never ids.
     job = check.call_args.args[0]

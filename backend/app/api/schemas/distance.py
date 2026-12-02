@@ -73,19 +73,23 @@ class DistanceReference(DistanceReferenceInput):
         return self
 
 
-class DistanceLine(BaseModel):
-    """One line drawn over the reference frame, and its colour."""
+class DistanceLineLabel(BaseModel):
+    """Where to write the distance of a line drawn over the reference
+    frame: a point on the line, as fractions of the picture."""
 
     distance_m: float
-    colour: str
+    x: float
+    y: float
 
 
 class DistanceCheckResponse(BaseModel):
     """The fit report of a Check, with two pictures of the reference frame
-    as PNG data URLs on the depth model's grid, to stretch over the photo."""
+    as PNG data URLs on the depth model's grid, to stretch over the photo:
+    the model's depth as colours, which has no metres, and the distance
+    lines from the points, with where to label them."""
 
     fit: DistanceFit
-    lines: list[DistanceLine]
+    line_labels: list[DistanceLineLabel]
     depth_picture: str
     lines_picture: str
 

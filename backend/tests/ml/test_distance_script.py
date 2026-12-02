@@ -219,25 +219,85 @@ def test_the_expected_error_is_the_mean_size_of_the_left_out_errors(script, phot
 
 
 def test_pictures_are_written_only_when_asked_for(script, photo, tmp_path):
-    assert "lines" not in run(script, job(photo, []))[0]
+    assert "line_labels" not in run(script, job(photo, []))[0]
     assert not list(tmp_path.glob("*.png"))
 
 
-def test_the_pictures_show_the_depth_and_the_lines(script, photo, tmp_path):
-    folder = tmp_path / "pictures"
+def pictures(script, the_job, folder):
     folder.mkdir()
-    fit = run(script, {**job(photo, []), "pictures_dir": str(folder)})[0]
-
-    assert [line["distance_m"] for line in fit["lines"]] == list(script.LINE_DISTANCES)
-    assert all(line["colour"].startswith("#") and len(line["colour"]) == 7 for line in fit["lines"])
-
-    depth = cv2.imread(str(folder / "depth.png"))
-    assert depth.shape == (32, 32, 3)  # the stand-in model's grid
+    fit = run(script, {**the_job, "pictures_dir": str(folder)})[0]
+    depth = cv2.imread(str(folder / "depth.png"), cv2.IMREAD_UNCHANGED)
     lines = cv2.imread(str(folder / "lines.png"), cv2.IMREAD_UNCHANGED)
+    return fit, depth, lines
+
+
+def test_the_lines_sit_where_the_metres_cross_them(script, photo, tmp_path):
+    fit, _, lines = pictures(script, job(photo, []), tmp_path / "pictures")
+
     assert lines.shape == (32 * 4, 32 * 4, 4)
     opaque_rows = np.flatnonzero((lines[:, :, 3] > 0).any(axis=1))
-    # From the top the bands read 25 (the far limit), 5, 2.7 and 1.4 m, so
-    # every line sits where the sky meets the first band: grid row 8,
-    # enlarged four times. Never inside a band, nor along the border.
-    assert opaque_rows.size > 0
-    assert all(abs(row - 8 * 4) <= 3 for row in opaque_rows)
+    # From the top the bands read 25 (the far limit), 5, 2.7 and 1.4 m. So
+    # the lines of 6 to 25 m sit where the sky meets the first band (grid
+    # row 8, enlarged four times), 3 and 4 m at the next edge and 2 m at
+    # the last. Never inside a band, nor along the border. A line is a few
+    # pixels wide and the enlarging smears an edge over a grid cell.
+    edges = np.array([8, 16, 24]) * 4
+    assert all(np.abs(edges - row).min() <= 8 for row in opaque_rows)
+    assert all((np.abs(opaque_rows - edge) <= 8).any() for edge in edges)
+    # White, with a dark edge around it.
+    drawn = lines[lines[:, :, 3] > 0]
+    assert {tuple(colour) for colour in drawn[:, :3]} == {(255, 255, 255), (0, 0, 0)}
+
+
+def test_every_fifth_metre_gets_a_label_on_its_line(script, photo, tmp_path):
+    fit, _, lines = pictures(script, job(photo, []), tmp_path / "pictures")
+
+    labels = {label["distance_m"]: label for label in fit["line_labels"]}
+    assert sorted(labels) == [5, 10, 15, 20, 25]
+    # On the line, each a step further right than the one before, so the
+    # labels of lines that lie close together do not overlap: 5 m at the
+    # second edge, the far limit at the first.
+    xs = [labels[m]["x"] for m in sorted(labels)]
+    assert xs == sorted(xs) and len(set(xs)) == len(xs)
+    # The lines from 10 m to the far limit all lie where the sky meets the
+    # first band. (The band itself is at 5 m, so that line may fall on
+    # either side of it.)
+    for metres_at in (10, 15, 20, 25):
+        assert labels[metres_at]["y"] == pytest.approx(8 / 32, abs=0.07)
+
+
+def test_a_line_that_is_not_in_the_picture_has_no_label(script, tmp_path):
+    # One flat value at 2 m: no line of 5 m or more crosses the picture.
+    labels = script.write_pictures(np.ones((4, 4)), (0.0, 0.5), str(tmp_path))
+    assert labels == []
+
+
+def test_the_depth_picture_does_not_depend_on_the_points(script, photo, tmp_path):
+    """It is the model's own output: other points move the lines only."""
+    other = job(photo, [])
+    for point in other["points"]:
+        point["distance_m"] *= 2
+    _, depth, lines = pictures(script, job(photo, []), tmp_path / "a")
+    _, other_depth, other_lines = pictures(script, other, tmp_path / "b")
+
+    assert depth.shape == (32, 32, 4)  # the stand-in model's grid
+    assert np.array_equal(depth, other_depth)
+    assert not np.array_equal(lines, other_lines)
+
+
+def test_the_depth_picture_runs_from_red_near_to_blue_far_with_a_clear_sky(script):
+    # Sky, far ground, near ground, and one shrub right in front of the lens.
+    raw = np.zeros((100, 100))
+    raw[40:70] = 100.0
+    raw[70:] = 1000.0
+    raw[99, 99] = 1_000_000.0
+
+    picture = script._depth_picture(raw)
+
+    blue, green, red, alpha = (picture[:, :, c].astype(int) for c in range(4))
+    assert (alpha[:40] == 0).all() and (alpha[40:] == 255).all()
+    assert (blue[50] > red[50]).all()  # far
+    assert (red[80] > blue[80]).all()  # near
+    # The shrub does not take the near end for itself: the near ground is
+    # as red as it.
+    assert tuple(picture[80, 50]) == tuple(picture[99, 99])

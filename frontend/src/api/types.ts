@@ -1333,15 +1333,20 @@ export interface DistanceReference extends DistanceReferenceInput {
   fit: DistanceFit;
 }
 
-export interface DistanceLine {
+/** Where to write the distance of a line of the lines picture: a point
+ *  on the line, as fractions of the picture. */
+export interface DistanceLineLabel {
   distance_m: number;
-  colour: string;
+  x: number;
+  y: number;
 }
 
 export interface DistanceCheckResponse {
   fit: DistanceFit;
-  lines: DistanceLine[];
-  /** PNG data URLs on the depth model's grid, to stretch over the photo. */
+  line_labels: DistanceLineLabel[];
+  /** PNG data URLs on the depth model's grid, to stretch over the photo:
+   *  the model's depth as colours, without metres, and the distance lines
+   *  from the points. */
   depth_picture: string;
   lines_picture: string;
 }

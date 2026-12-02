@@ -30,7 +30,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Loader2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Circle, Group, Image as KonvaImage, Text } from "react-konva";
+import { Circle, Group, Image as KonvaImage, Label, Tag, Text } from "react-konva";
 import { toast } from "sonner";
 
 import { distanceApi, modelSetupRequired, type DistanceCheckProgress } from "../../api/distance";
@@ -313,7 +313,10 @@ function ReferenceEditor({
     return () => window.removeEventListener("keydown", onKey);
   }, [onPictureStep, go, stepFrame, index]);
 
+  // Two layers over the reference image, for the eye only: the model's
+  // own depth as colours, and the distance lines from the points.
   const [showDepth, setShowDepth] = useState(true);
+  const [showLines, setShowLines] = useState(true);
   const onReference = !!(shown && reference && onPicture(reference, shown));
   // The lines and the depth colours belong to the Check step.
   const pictures = step === "check" && onReference ? (current?.result ?? null) : null;
@@ -329,7 +332,19 @@ function ReferenceEditor({
       {showDepth && depthImage && (
         <KonvaImage image={depthImage} width={width} height={height} opacity={DEPTH_OPACITY} />
       )}
-      {linesImage && <KonvaImage image={linesImage} width={width} height={height} />}
+      {showLines && linesImage && (
+        <>
+          <KonvaImage image={linesImage} width={width} height={height} />
+          {pictures?.line_labels.map((label) => (
+            <Label key={label.distance_m} x={label.x * width} y={label.y * height}
+              scaleX={1 / zoom} scaleY={1 / zoom} offsetY={9} listening={false}>
+              <Tag fill={PILL_BG} cornerRadius={3} />
+              <Text text={`${label.distance_m} m`} fontFamily={OVERLAY_FONT_FAMILY} fontSize={11}
+                fontStyle="bold" fill="white" padding={3} />
+            </Label>
+          ))}
+        </>
+      )}
       {shown &&
         step !== "reference" &&
         points.map((p, i) =>
@@ -568,18 +583,19 @@ function ReferenceEditor({
         {fit && referenceIsEmptyWarning}
         {pictures && (
           <>
-            <div className="flex flex-wrap gap-3">
-              {pictures.lines.map((line) => (
-                <span key={line.distance_m} className="flex items-center gap-1.5 text-xs">
-                  <span className="inline-block h-1 w-4 rounded" style={{ background: line.colour }} />
-                  {line.distance_m} m
-                </span>
-              ))}
-            </div>
+            <label className="flex items-center gap-2 text-xs">
+              <Switch checked={showLines} onCheckedChange={setShowLines} />
+              Distance lines
+            </label>
             <label className="flex items-center gap-2 text-xs">
               <Switch checked={showDepth} onCheckedChange={setShowDepth} />
-              Depth as colours (red is near, blue is far)
+              Depth
             </label>
+            <p className="text-xs text-muted-foreground">
+              White lines are distances from your points: 1 m apart up to 10 m, then 15,
+              20 and 25 m. Colours show the depth the model sees, red near and blue far,
+              without metres. Beyond 25 m no distances are estimated.
+            </p>
           </>
         )}
         {/* A saved reference opens without the pictures, and a Check that

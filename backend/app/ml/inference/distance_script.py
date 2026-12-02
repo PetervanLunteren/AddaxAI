@@ -26,7 +26,7 @@ left, as everywhere in the app.
 Output, one JSON object per line, flushed as it goes:
     {"fit": [slope, intercept], "points": [{"distance_m": 5.0, "fitted_m": 5.3}, ...],
      "leave_one_out": [0.4, ...] or null, "expected_error_m": 0.6 or null,
-     "lines": [{"distance_m": 5, "colour": "#a4fc3c"}, ...]   (with pictures_dir)}
+     "line_labels": [{"distance_m": 5, "x": 0.0, "y": 0.71}, ...]   (with pictures_dir)}
     {"path": "/abs/a.jpg", "distances": {"<detection_id>": 7.2 or null}}
     {"path": "/abs/b.mp4", "distances": {...}, "error": "frames not read: 36"}
     {"path": "/abs/c.jpg", "error": "cannot identify image file ..."}
@@ -193,53 +193,105 @@ def _rounded(value: float | None) -> float | None:
     return None if value is None else round(value, 2)
 
 
-# The distances the reference dialog draws as lines over the reference.
-# 15 m is the usual cut-off of camera trap distance sampling.
-LINE_DISTANCES = (5, 10, 15)
+# The two pictures of a Check are for the eye only: nothing is measured
+# from them. The depth picture is the model's own output, which covers the
+# whole scene but has no metres. The lines are distances from the reference
+# points, which exist only near the camera.
+
+# The distances drawn as lines: every metre where a metre is wide in the
+# picture, then every 5 m up to the far limit. Nothing is nearer than
+# MIN_M, so the first line is the one after it.
+LINE_DISTANCES = (*range(2, 11), 15, 20, 25)
+# Lines at these distances are thicker and get a label.
+_LABELLED_EVERY_M = 5
 # Lines are traced on the depth grid enlarged by this much, so they come
 # out smooth instead of in steps of one grid cell.
 _LINE_UPSCALE = 4
-_LINE_WIDTH = 5
+_LINE_WIDTH = 3
+_LABELLED_LINE_WIDTH = 6
+# Where the labels go along their lines, as fractions of the width: the
+# first, and how much further right each next one.
+_LABEL_START = 0.03
+_LABEL_STEP = 0.1
+# The colours run between these percentiles of the model's output, so one
+# shrub in front of the lens does not take the whole near end.
+_COLOUR_PERCENTILES = (2, 98)
+# Output below this share of the near end is sky, or as good as infinitely
+# far: left clear, so the photo stays readable there.
+_SKY_SHARE = 0.01
 
 
-def _colours(metres: np.ndarray) -> np.ndarray:
-    """BGR colour per value, near red to far blue: the turbo colour map
-    over MIN_M to MAX_M, the same scale for the depth picture and lines."""
-    span = distance.MAX_M - distance.MIN_M
-    level = np.clip((distance.MAX_M - metres) / span, 0, 1) * 255
-    return cv2.applyColorMap(level.astype(np.uint8).reshape(-1, 1), cv2.COLORMAP_TURBO).reshape(
-        *np.shape(metres), 3
+def _depth_picture(raw: np.ndarray) -> np.ndarray:
+    """The model's output as colours, near red to far blue (the turbo
+    colour map), BGRA with the sky transparent. Relative to this picture
+    only: a colour is not a distance."""
+    far, near = np.percentile(raw, _COLOUR_PERCENTILES)
+    level = np.clip((raw - far) / max(near - far, 1e-9), 0, 1) * 255
+    picture = cv2.cvtColor(
+        cv2.applyColorMap(level.astype(np.uint8), cv2.COLORMAP_TURBO), cv2.COLOR_BGR2BGRA
     )
+    picture[raw <= _SKY_SHARE * near, 3] = 0
+    return picture
 
 
-def write_pictures(metres: np.ndarray, folder: str) -> list[dict[str, Any]]:
+def write_pictures(raw: np.ndarray, fit: distance.Fit, folder: str) -> list[dict[str, Any]]:
     """
-    Two pictures of the reference in metres, on the model's grid, for the
-    reference dialog to stretch over the photo: ``depth.png``, the depth as
-    colours, and ``lines.png``, transparent but for the line where the depth
-    crosses each of LINE_DISTANCES. Returns each line's distance and colour.
-    """
-    cv2.imwrite(os.path.join(folder, "depth.png"), _colours(metres))
+    Two pictures of the reference on the model's grid, for the reference
+    dialog to stretch over the photo. ``depth.png`` is the model's output
+    ``raw`` as colours. ``lines.png`` is transparent but for a white line
+    with a dark edge where the metres ``fit`` gives cross each of
+    LINE_DISTANCES.
 
-    height, width = metres.shape
-    large = cv2.resize(
-        metres.astype(np.float32),
-        (width * _LINE_UPSCALE, height * _LINE_UPSCALE),
-        interpolation=cv2.INTER_LINEAR,
+    Returns where to write the distance of each labelled line: a point on
+    the line, as fractions of the picture. A line that is not in the
+    picture has no entry.
+    """
+    cv2.imwrite(os.path.join(folder, "depth.png"), _depth_picture(raw))
+
+    height, width = raw.shape
+    # Enlarged before it becomes metres, so the far limit, where the metres
+    # are capped, is a smooth line too and not the steps of the grid.
+    large = distance.to_metres(
+        cv2.resize(
+            raw.astype(np.float32),
+            (width * _LINE_UPSCALE, height * _LINE_UPSCALE),
+            interpolation=cv2.INTER_LINEAR,
+        ),
+        fit,
     )
-    lines = np.zeros((*large.shape, 4), np.uint8)
-    kernel = np.ones((_LINE_WIDTH, _LINE_WIDTH), np.uint8)
-    legend = []
+    white = np.zeros(large.shape, bool)
+    labels: list[dict[str, Any]] = []
     for metres_at in LINE_DISTANCES:
-        nearer = (large <= metres_at).astype(np.uint8)
+        labelled = metres_at % _LABELLED_EVERY_M == 0
+        size = _LABELLED_LINE_WIDTH if labelled else _LINE_WIDTH
+        # Strictly nearer, so the line at the far limit, where the metres
+        # are capped, is the edge of everything that has a distance.
+        nearer = (large < metres_at).astype(np.uint8)
         # The edge of the nearer area, inside the picture only: a
         # replicated border is never an edge.
-        edge = nearer & ~cv2.erode(nearer, kernel, borderType=cv2.BORDER_REPLICATE).astype(bool)
-        bgr = _colours(np.array([float(metres_at)]))[0]
-        lines[edge.astype(bool)] = (*bgr, 255)
-        legend.append({"distance_m": metres_at, "colour": "#{2:02x}{1:02x}{0:02x}".format(*bgr)})
+        eroded = cv2.erode(nearer, np.ones((size, size), np.uint8), borderType=cv2.BORDER_REPLICATE)
+        edge = (nearer & ~eroded.astype(bool)).astype(bool)
+        white |= edge
+        rows, columns = np.nonzero(edge)
+        if labelled and columns.size:
+            # Each label a step further right than the last: far lines lie
+            # close together, and labels in one column would overlap.
+            wanted = (_LABEL_START + _LABEL_STEP * len(labels)) * large.shape[1]
+            column = columns[np.abs(columns - wanted).argmin()]
+            labels.append(
+                {
+                    "distance_m": metres_at,
+                    "x": float(column / large.shape[1]),
+                    "y": float(np.median(rows[columns == column]) / large.shape[0]),
+                }
+            )
+    # A dark edge keeps a white line readable on any colour under it.
+    dark = cv2.dilate(white.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+    lines = np.zeros((*large.shape, 4), np.uint8)
+    lines[dark] = (0, 0, 0, 170)
+    lines[white] = (255, 255, 255, 255)
     cv2.imwrite(os.path.join(folder, "lines.png"), lines)
-    return legend
+    return labels
 
 
 def _measure_video(model: DepthModel, reference: Reference, item: dict) -> dict[str, Any]:
@@ -269,7 +321,7 @@ def run(job: dict[str, Any], model: DepthModel, write: Write) -> None:
     reference = Reference(model, job)
     report = dict(reference.report)
     if job.get("pictures_dir"):
-        report["lines"] = write_pictures(reference.metres, job["pictures_dir"])
+        report["line_labels"] = write_pictures(reference.raw, reference.fit, job["pictures_dir"])
     write(report)
     for item in tqdm(job["files"], desc="Distance", unit="file", file=sys.stderr):
         path = item.get("image_path") or item["video_path"]
