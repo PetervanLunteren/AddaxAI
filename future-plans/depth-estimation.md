@@ -1,6 +1,7 @@
 # Distance estimation in AddaxAI: design
 
-Status: design agreed. Phases 1 to 4 built on the branch `distance-estimation`.
+Status: design agreed. Phases 1 to 4 built on the branch `distance-estimation`. Phase 5
+(Peter's test and the fixes) and phase 6 (docs and merge) to come.
 Date: 2026-12-01. Replaces the investigation of 2026-09-17, which is in the git history.
 
 The feature gives every animal box a distance from the camera in metres, so that users
@@ -169,7 +170,6 @@ distances was available.
 | Section in the deployment sheet | Distance |
 | The spots the user clicks | Reference points |
 | The action | Estimate distances |
-| Insights page | Distances |
 | Export column | `distance_m` |
 
 The word "calibration" is not used for this feature. It already means the score threshold
@@ -284,12 +284,8 @@ of points then would mix old and new distances.
   Frames tables. In the Deployments table, also last, the number of reference points and
   the expected error, so an analyst can drop badly referenced cameras. Camtrap DP:
   `individualPositionRadius` on the media-level rows.
-- **Distances page:** one species at a time, with the usual filter bar and a species
-  picker that starts at the most seen species. A histogram in 1 m bins from 0 to 15 m,
-  plus one last bar "15 m and more". One count is one independent event, at the distance
-  where the animal was first detected. Shown with it: the number of events, the median
-  distance and the number of deployments behind it. Download as CSV and PNG. No cut-off
-  setting.
+
+There is no Distances page under Insights. Section 10 says why.
 
 The angle to the animal (`individualPositionAngle`) is left out. It needs the camera's
 field of view, which belongs to the density feature.
@@ -354,7 +350,6 @@ field of view, which belongs to the density feature.
 | Photo list | `GET /api/files?deployment_id=` exists and is not wrapped yet. The quick filters use `File.observation_type` |
 | Box label | A third line in `computePillLayout` (`lib/detection-overlay.ts`), which feeds both the canvas label and the SVG label |
 | Deployments page | The column, the sheet section, the page action, the confirm popup |
-| Distances page | Built like the Activity overlap page: `PageHeader`, `DownloadMenu`, a filter bar, a bar chart with `useChartColors`, `PlotExplainer`, a CSV builder in `lib/insights-csv.ts` |
 
 ### 6.5 Exports
 
@@ -371,11 +366,12 @@ field of view, which belongs to the density feature.
 ## 7. Phases
 
 Everything is built on the branch `distance-estimation` and merged into `main` when
-phase 5 is done. From phase 2 on the feature is visible in the app but not finished, so
+phase 6 is done. From phase 2 on the feature is visible in the app but not finished, so
 it must not reach a release before that.
 
 Every phase ends with something that can be tried by hand, and carries its own tests from
-section 8. Every phase starts in plan mode, with the prompt in 7.1.
+section 8. Every phase starts in plan mode, with the prompt in 7.1. Phase 5 is the
+exception: it is a discussion in the terminal.
 
 ### Phase 1: the method
 
@@ -491,15 +487,29 @@ moved box losing its line at once, the tables, Camtrap DP and an annotated copy.
 folder-run omission and the video track radius are covered by the golden files only. Two
 Lindenthal photos read 1 and 2 m too far against the stereo distance, the known bias.
 
-### Phase 5: statistics and docs
+### Phase 5: Peter's test and the fixes
 
-Built: the Distances page, the user docs with the field protocol, the exports reference,
-and the DEVELOPERS.md section.
+Peter tests the feature end to end himself, with the test set in
+`~/Desktop/distance-test-data`, and gives his feedback in the terminal. Every fix is
+discussed first and then built with its tests. No checklist and no feedback file.
 
 Done when:
 
-- The page shows the histogram for a species with its filters, the three figures and both
-  downloads.
+- Peter has no open points left.
+- The backend tests and ruff pass, and the front end lint, typecheck and tests.
+
+### Phase 6: docs and merge
+
+Built: the user docs with the field protocol (section 9, through `/docs-partner`), the
+new columns in `docs/docs/reference/exports.md`, the final DEVELOPERS.md section, and
+TODO.md brought up to date: the item "DEPTH ESTIMATION" removed, and the Distances page
+added to "DENSITY ESTIMATE FROM DISTANCES".
+
+To check first: that the Frames table gives an analyst what distance sampling needs, a
+distance per animal per analysed frame, because the docs send people there.
+
+Done when:
+
 - The docs site builds without broken links.
 - The branch is merged into `main`.
 
@@ -555,7 +565,7 @@ with sections 2, 5 and 6 of this file as the design it has to follow.
 - The box update path clears the distance.
 - Migration: the chain from base matches the models.
 - Exports: the new columns, the golden files, the folder-run omission.
-- Front end: the label layout with a third line, the CSV builder of the Distances page.
+- Front end: the label layout with a third line.
 
 ## 9. Docs
 
@@ -563,6 +573,7 @@ with sections 2, 5 and 6 of this file as the design it has to follow.
   where it stops (15 m, the reads-too-far bias, one camera at one position).
 - A field protocol: a person or a sign at 5 to 8 measured distances from 2 to 20 m, one
   photo each, with the camera in its final position.
+- What the distance is for, and that a density estimate is done outside the app for now.
 - `docs/docs/reference/exports.md`: the new columns.
 - DEVELOPERS.md: a section on the method and the one rule in 5.6.
 
@@ -579,6 +590,13 @@ with sections 2, 5 and 6 of this file as the design it has to follow.
 - The density estimate itself (animals per square kilometre) is a separate feature, on
   the TODO list as "DENSITY ESTIMATE FROM DISTANCES". It needs the field of view, the
   active time in seconds and a snapshot interval, which the app does not store.
+- There is no Distances page. The first design had one: a histogram per species of the
+  distance at first detection, one count per independent event. Dropped on 2026-12-02,
+  because that is not the input of any method. Distance sampling uses the distance of
+  every animal at snapshot moments, and the rules the page needed (which box when there
+  are several, what to do with an event without a distance) had nothing behind them. The
+  page is designed together with the density estimate. Until then the distances are on
+  the boxes and in the exports.
 
 ## 11. Sources
 

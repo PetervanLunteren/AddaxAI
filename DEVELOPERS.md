@@ -1552,7 +1552,7 @@ Pinned by `tests/ml/test_download_cleanup.py` and the retry tests in `tests/ml/t
 
 ## Distance estimation
 
-Work in progress on the branch `distance-estimation`. The design and the phases are in `future-plans/depth-estimation.md`. Built so far: the method, the reference points of a deployment, the run that gives boxes a distance, and where the distance shows. The Distances page is still to come.
+Work in progress on the branch `distance-estimation`. The design and the phases are in `future-plans/depth-estimation.md`. Built so far: the method, the reference points of a deployment, the run that gives boxes a distance, and where the distance shows. Still to come: Peter's own test with its fixes, and the user docs. There is no Distances page under Insights; section 10 of the design file says why.
 
 The method is Haucke et al. 2022 as implemented in their own code (https://github.com/timmh/distance-estimation, MIT), so the app can cite it:
 
