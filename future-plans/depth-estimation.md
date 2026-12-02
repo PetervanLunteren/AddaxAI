@@ -183,9 +183,11 @@ Projects only. Folder runs do not get it, and folder-run exports do not get the 
 
 On the Deployments page:
 
-- A "Distance" column, always shown, with a status per deployment.
+- A "Distance" column, always shown, with a status per deployment. The cell opens the
+  reference dialog: "Set points" for a deployment without points, the status otherwise.
+  A paired deployment shows a dash, because it cannot have points.
 - A page action "Estimate distances" that runs every deployment that has reference points
-  and is out of date, one after the other in one run.
+  and has files to estimate, one after the other in one run.
 - In the deployment sheet a "Distance" section with the status, the fit figures, a button
   that opens the reference dialog and a button that runs this deployment.
 
@@ -193,10 +195,10 @@ Status of a deployment:
 
 | Status | Meaning |
 |---|---|
-| (empty) | No reference points |
-| Points set | Reference points saved, no box has a distance yet. Also after the points changed, because that empties the distances |
-| Up to date | Every box that counts has a distance |
-| Out of date | Some files hold a box that counts without a distance, with the number of files |
+| Set points | No reference points yet |
+| Ready to estimate | Reference points saved, no box has a distance yet. Also after the points changed, because that empties the distances |
+| Estimated | Every box that counts has a distance |
+| 12 files to estimate | Some files hold a box that counts without a distance, with the number of files |
 
 The status counts files, not boxes, so it shows the same number as the progress bar of
 a run. A video holds one box per analysed frame, so a box count says little.
@@ -204,42 +206,57 @@ a run. A video holds one box per analysed frame, so a box count says little.
 ### 5.3 One camera at one position
 
 The reference only holds for one camera at one position. The app does not check this and
-does not store points per camera folder. A confirm popup opens before the reference
-dialog, every time. Draft text:
+does not store points per camera folder. It asks, as the first step of the reference
+dialog:
 
 > Distance estimation only works when this deployment is one camera at one position. If
 > it holds several cameras, or the camera was moved, the distances will be wrong. Split
 > the deployment first.
 
-With a link to split and the buttons Cancel and Continue.
+With a link to split. The first design asked in a popup before the dialog, every time. A
+popup shown that often is clicked away unread, so it became a step (2026-12-02).
 
 ### 5.4 The reference dialog
 
-One screen.
+Four steps, with the picture on the left in every one of them. A step bar across the top
+shows them, and every step can be clicked at any time: the work goes back and forth, a
+weak fit sends the user back to the points. A step that lacks something says what. A new
+reference opens on step 1, a saved one on step 4. Under the picture: arrows and a slider
+through the deployment's pictures in time order.
 
-- **Left:** the photo on the existing canvas, with zoom and pan. The app proposes the
-  reference frame, an empty daylight photo from the middle of the deployment, and the
-  user can choose another.
-- **Finding photos:** previous and next arrows in time order, starting at the reference
-  frame. Quick filters All, With people and Empty. Jumps to the first and the last day,
-  where setup and pickup photos usually are.
-- **Marking:** one click on the photo, then type the metres. Points may sit on several
-  photos. A point can be removed.
-- **Right:** the list of points with their distances, and the fit report.
-- **Check button:** runs the model on the reference frame and the photos with points, a
-  few seconds with a spinner. It refuses while another job runs.
-- **Fit report:** per point the typed distance, the fitted distance and the difference,
-  with the worst one marked. One overall figure from leaving each point out in turn.
-  Lines at 5, 10 and 15 m drawn on the reference photo. A switch to show the coloured
-  depth picture of the reference.
-- **Rules:** fewer than 3 points cannot be saved for estimation. From 3 it is allowed,
-  with a warning until there are 5 and until the points span from under 5 m to 10 m or
-  more, and a warning when the expected error is above 2 m. The expected error is the
-  mean size of the leave-one-out errors. The dialog advises to put points on the ground
-  where animals walk.
+A wizard that only goes forward was considered and not built, for that reason and because
+the picture has to stay in view while the fit is read.
+
+1. **Camera.** The question of 5.3, on the first picture, with the advice to drag the
+   slider and see whether the view stays the same.
+2. **Reference image.** The app proposes one, an empty picture from around midday near
+   the middle of the deployment, and says so. The user confirms it or picks another. It
+   is never chosen silently, because every distance of the deployment depends on it. One
+   switch, "Only empty pictures", on by default. A warning when the reference image shows
+   something, and another text when the deployment has no empty picture at all.
+3. **Points.** Starts on the reference image, with every picture to browse. One click on
+   the picture, then type the metres. Points may sit on several pictures, such as a
+   person at 5 m and then at 10 m. A point can be removed. The warnings on the number of
+   points and their spread show here.
+4. **Check and save.** Check runs the model on the reference image and on every other
+   picture with a point. It starts by itself on entering the step when the points or the
+   reference image changed, and says what it does: loading the model, then "Checking
+   picture 3 of 11". It refuses while another job runs. The fit report: per point the
+   typed distance, the fitted distance and the difference, with the worst one marked,
+   and one overall figure from leaving each point out in turn. Lines at 5, 10 and 15 m
+   on the reference image, and a switch for the coloured depth picture.
+
+- **Rules:** fewer than 3 points cannot be checked or saved. From 3 it is allowed, with
+  a warning until there are 5 and until the points span from under 5 m to 10 m or more,
+  and a warning when the expected error is above 2 m. The expected error is the mean
+  size of the leave-one-out errors. The dialog advises to put points on the ground where
+  animals walk.
 - **Save** is only offered after a Check of exactly the points on screen, and stores the
   points with that fit. A paired deployment gets no dialog: it is two cameras.
-- **Buttons:** "Save" and "Save and estimate distances". The second comes with phase 3.
+- **Buttons:** "Save" and "Save and next deployment". Next is the next row of the
+  Deployments table as it is sorted and filtered, skipping paired deployments. Estimating
+  is not offered in the dialog: it is done on the Deployments page, for one deployment
+  or for all, so points can be set for many deployments first.
 
 ### 5.5 Running
 
@@ -346,10 +363,10 @@ field of view, which belongs to the density feature.
 | Piece | What changes |
 |---|---|
 | Progress | `RunQueueModal` and `AnalysisProgress` get a Distance phase. `useTaskProgress` has a closed list of phase names. Re-attach after a reload on the Deployments page, by job type |
-| Reference dialog | New, on `AnnotationCanvas` in read-only mode with a point layer. `getStagePointerPos` already turns a click into image coordinates |
-| Photo list | `GET /api/files?deployment_id=` exists and is not wrapped yet. The quick filters use `File.observation_type` |
+| Reference dialog | New, on `AnnotationCanvas` in read-only mode with a point layer. `getStagePointerPos` already turns a click into image coordinates. Its steps are drawn by the folder run's step bar, made shared (`ui/step-bar.tsx`) |
+| Picture list | The deployment's pictures in time order, each with whether it is empty (`File.observation_type`) |
 | Box label | A third line in `computePillLayout` (`lib/detection-overlay.ts`), which feeds both the canvas label and the SVG label |
-| Deployments page | The column, the sheet section, the page action, the confirm popup |
+| Deployments page | The column that opens the dialog, the sheet section, the page action |
 
 ### 6.5 Exports
 

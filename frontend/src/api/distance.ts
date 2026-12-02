@@ -4,15 +4,23 @@
  */
 
 import { ApiError, api } from "../lib/api-client";
+import { streamNdjson } from "../lib/ndjson-stream";
 import type {
   DistanceCheckResponse,
-  DistanceFileFilter,
   DistanceFileItem,
   DistanceReference,
   DistanceReferenceInput,
   DistanceReferenceState,
   SetupModel,
 } from "./types";
+
+/** How far a Check is: pictures the model has seen, of how many. Both 0
+ * while the model is still loading. */
+export interface DistanceCheckProgress {
+  type: "progress";
+  done: number;
+  total: number;
+}
 
 const base = (deploymentId: string) =>
   `/api/deployments/${deploymentId}/distance-reference`;
@@ -22,12 +30,21 @@ export const distanceApi = {
     api.get<DistanceReferenceState>(base(deploymentId)),
 
   /** The deployment's photos and videos, oldest first. */
-  listFiles: (deploymentId: string, filter: DistanceFileFilter) =>
-    api.get<DistanceFileItem[]>(`${base(deploymentId)}/files?filter=${filter}`),
+  listFiles: (deploymentId: string) =>
+    api.get<DistanceFileItem[]>(`${base(deploymentId)}/files`),
 
-  /** Fit the points with the depth model. A few seconds. */
-  check: (deploymentId: string, body: DistanceReferenceInput) =>
-    api.post<DistanceCheckResponse>(`${base(deploymentId)}/check`, body),
+  /** Fit the points with the depth model: seconds, or longer with points
+   * on many pictures. `onProgress` hears how far it is. */
+  check: (
+    deploymentId: string,
+    body: DistanceReferenceInput,
+    onProgress: (progress: DistanceCheckProgress) => void,
+  ) =>
+    streamNdjson<DistanceCheckResponse, DistanceCheckProgress>(
+      `${base(deploymentId)}/check`,
+      body,
+      onProgress,
+    ),
 
   save: (deploymentId: string, body: DistanceReference) =>
     api.put<void>(base(deploymentId), body),

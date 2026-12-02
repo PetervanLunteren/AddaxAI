@@ -41,7 +41,10 @@ setup that cannot work (model missing, reference unreadable, fewer than
 two points) stops the run with an error.
 
 Progress goes to stderr as for the embedding script: one
-``COMPUTE_DEVICE:<type>`` line and a tqdm bar over the files.
+``COMPUTE_DEVICE:<type>`` line once the model is loaded, one
+``REFERENCE_PICTURE:<done>/<total>`` line before the first picture of
+the reference and after each one (the reference frame and every other
+picture that holds a point), and a tqdm bar over the files.
 """
 
 from __future__ import annotations
@@ -119,22 +122,32 @@ def read_picture(path: str, frame: int | None) -> Image.Image:
     return picture
 
 
+def _report_picture(done: int, total: int) -> None:
+    """One progress line per picture of the reference, for a Check."""
+    print(f"REFERENCE_PICTURE:{done}/{total}", file=sys.stderr, flush=True)
+
+
 class Reference:
     """The reference frame with its fit: everything a file is measured against."""
 
     def __init__(self, model: DepthModel, job: dict[str, Any]) -> None:
         ref = job["reference"]
-        self.raw = model(read_picture(ref["path"], ref["frame"]))
+        ref_key = (ref["path"], ref["frame"])
+        # The pictures the model has to see: the reference frame and every
+        # other picture that holds a point.
+        total = len({ref_key} | {(p["path"], p["frame"]) for p in job["points"]})
+        _report_picture(0, total)
+        self.raw = model(read_picture(*ref_key))
+        _report_picture(1, total)
 
         # A point on another picture is first lined up with the reference.
-        lined_up: dict[tuple[str, int | None], np.ndarray] = {
-            (ref["path"], ref["frame"]): self.raw
-        }
+        lined_up: dict[tuple[str, int | None], np.ndarray] = {ref_key: self.raw}
         values, distances = [], []
         for point in job["points"]:
             key = (point["path"], point["frame"])
             if key not in lined_up:
                 lined_up[key] = distance.align(model(read_picture(*key)), self.raw)
+                _report_picture(len(lined_up), total)
             values.append(distance.patch_value(lined_up[key], point["x"], point["y"]))
             distances.append(point["distance_m"])
         if len(values) < 2:

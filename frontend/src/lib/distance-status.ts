@@ -12,11 +12,11 @@ export function distanceStatusLabel({ status, missing_files }: DistanceStatus): 
     case "none":
       return null;
     case "points_set":
-      return "Points set";
+      return "Ready to estimate";
     case "up_to_date":
-      return "Up to date";
+      return "Estimated";
     case "out_of_date":
-      return `Out of date, ${missing_files} ${missing_files === 1 ? "file" : "files"}`;
+      return `${missing_files} ${missing_files === 1 ? "file" : "files"} to estimate`;
   }
 }
 

@@ -47,7 +47,6 @@ import {
 import { filtersFromSearchParams, filtersToSearchParams, NO_SITE_SENTINEL, type FilterSchema } from "../lib/filter-url";
 import { formatShortDate } from "../lib/datetime";
 import { DeploymentInfoSheet } from "../components/deployments/DeploymentInfoSheet";
-import { DistanceConfirmDialog } from "../components/deployments/DistanceConfirmDialog";
 import { DistanceReferenceDialog } from "../components/deployments/DistanceReferenceDialog";
 import { EditDeploymentDialog } from "../components/deployments/EditDeploymentDialog";
 import {
@@ -61,6 +60,7 @@ import {
 import { RelinkGroupBanner } from "../components/deployments/RelinkGroupBanner";
 import { ModelSetupDialog } from "../components/models/ModelSetupDialog";
 import { useDistanceRun } from "../lib/distance-run";
+import { nextForReference } from "../lib/distance-reference";
 import { distanceStatusLabel, needsDistanceRun } from "../lib/distance-status";
 import { isBrokenDeployment } from "../hooks/useBrokenDeployments";
 
@@ -155,13 +155,12 @@ export function DeploymentsPage() {
   const [deletingDeployment, setDeletingDeployment] = useState<DeleteDeploymentTarget | null>(null);
   const [splittingDeployment, setSplittingDeployment] = useState<SplitDeploymentTarget | null>(null);
   const [infoDeploymentId, setInfoDeploymentId] = useState<string | null>(null);
-  // Distance estimation: the one-camera question, then the reference points.
-  const [distanceConfirmId, setDistanceConfirmId] = useState<string | null>(null);
+  // The deployment whose reference points of distance estimation are open.
   const [distanceDialogId, setDistanceDialogId] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
-  // Distance runs: one deployment (sheet, reference dialog) or every
-  // deployment with files to estimate (page button). A missing depth
+  // Distance runs: one deployment (sheet) or every deployment with files
+  // to estimate (page button). A missing depth
   // model opens its setup, and the run starts when it is ready.
   const openDistanceRun = useDistanceRun((state) => state.open);
   const [setupModel, setSetupModel] = useState<{ model: SetupModel; deploymentId?: string } | null>(null);
@@ -578,8 +577,24 @@ export function DeploymentsPage() {
                       {formatPeriod(dep.start_date_local, dep.end_date_local)}
                     </TableCell>
                     <TableCell className="text-muted-foreground tabular-nums">{dep.file_count}</TableCell>
-                    <TableCell className="text-muted-foreground whitespace-nowrap">
-                      {distanceStatusLabel(dep.distance) ?? "\u2014"}
+                    <TableCell
+                      className="text-muted-foreground whitespace-nowrap"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {/* The way in to the reference points. A paired
+                          deployment is two cameras and cannot have them. */}
+                      {dep.paired_cameras ? (
+                        "\u2014"
+                      ) : (
+                        <button
+                          type="button"
+                          className="text-primary-ink underline-offset-4 hover:underline"
+                          title="Open the reference points"
+                          onClick={() => setDistanceDialogId(dep.id)}
+                        >
+                          {distanceStatusLabel(dep.distance) ?? "Set points"}
+                        </button>
+                      )}
                     </TableCell>
                     <TableCell className="text-muted-foreground max-w-[300px] truncate">
                       {dep.notes ? (dep.notes.length > 50 ? `${dep.notes.slice(0, 50)}\u2026` : dep.notes) : "\u2014"}
@@ -704,7 +719,7 @@ export function DeploymentsPage() {
           }
         }}
         onDistance={() => {
-          setDistanceConfirmId(infoDeploymentId);
+          setDistanceDialogId(infoDeploymentId);
           setInfoDeploymentId(null);
         }}
         distanceStatus={rows.find((r) => r.id === infoDeploymentId)?.distance ?? null}
@@ -727,28 +742,23 @@ export function DeploymentsPage() {
         }}
       />
 
-      <DistanceConfirmDialog
-        open={distanceConfirmId !== null}
-        onOpenChange={(open) => !open && setDistanceConfirmId(null)}
-        onContinue={() => {
-          setDistanceDialogId(distanceConfirmId);
-          setDistanceConfirmId(null);
-        }}
-        onSplit={() => {
-          const dep = distanceConfirmId ? deploymentsById.get(distanceConfirmId) : undefined;
-          setDistanceConfirmId(null);
-          if (dep?.folder_path) {
-            setSplittingDeployment({ id: dep.id, folder_path: dep.folder_path });
-          }
-        }}
-      />
-
       <DistanceReferenceDialog
         deploymentId={distanceDialogId}
-        onClose={({ estimate }) => {
-          const id = distanceDialogId;
-          setDistanceDialogId(null);
-          if (estimate && id) void startEstimate(id);
+        hasNext={!!distanceDialogId && nextForReference(filtered, distanceDialogId) !== null}
+        onSplit={(() => {
+          const dep = distanceDialogId ? deploymentsById.get(distanceDialogId) : undefined;
+          if (!dep?.folder_path) return undefined;
+          return () => {
+            setDistanceDialogId(null);
+            setSplittingDeployment({ id: dep.id, folder_path: dep.folder_path });
+          };
+        })()}
+        onClose={({ next }) => {
+          // "Save and next deployment": the next row of the table as it is
+          // sorted and filtered now.
+          setDistanceDialogId(
+            next && distanceDialogId ? nextForReference(filtered, distanceDialogId) : null,
+          );
         }}
       />
 

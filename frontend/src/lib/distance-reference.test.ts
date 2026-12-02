@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import type { DistanceFileItem, DistanceFit, DistancePoint } from "../api/types";
 import {
-  dayJumps,
+  browsable,
+  checkProgressText,
   formatBoxDistance,
+  nextForReference,
   parseMetres,
   referenceWarnings,
   sameReference,
@@ -116,25 +118,58 @@ describe("formatBoxDistance", () => {
   });
 });
 
-describe("dayJumps", () => {
-  const file = (id: string, at: string | null): DistanceFileItem => ({
-    id,
-    file_type: "image",
-    captured_at_local: at,
+const file = (id: string, empty: boolean): DistanceFileItem => ({
+  id,
+  file_type: "image",
+  captured_at_local: null,
+  empty,
+});
+
+describe("browsable", () => {
+  const files = [file("a", true), file("b", false), file("c", false), file("d", true)];
+
+  it("is every picture without the switch", () => {
+    expect(browsable(files, false, "b")).toEqual(files);
   });
 
-  it("goes to the first file and to the first file of the last day", () => {
-    const files = [
-      file("a", "2024-05-01T08:00:00"),
-      file("b", "2024-05-02T09:00:00"),
-      file("c", "2024-05-09T10:00:00"),
-      file("d", "2024-05-09T16:00:00"),
-      file("e", null),
-    ];
-    expect(dayJumps(files)).toEqual({ first: 0, last: 2 });
+  it("keeps the empty pictures and the reference image itself", () => {
+    expect(browsable(files, true, "b").map((f) => f.id)).toEqual(["a", "b", "d"]);
+  });
+});
+
+describe("checkProgressText", () => {
+  it("says the model is loading until the pictures are counted", () => {
+    expect(checkProgressText(null)).toBe("Loading the depth model...");
+    expect(checkProgressText({ done: 0, total: 0 })).toBe("Loading the depth model...");
   });
 
-  it("stays at the start without capture times", () => {
-    expect(dayJumps([file("a", null)])).toEqual({ first: 0, last: 0 });
+  it("names the picture being checked, not the last one done", () => {
+    expect(checkProgressText({ done: 0, total: 11 })).toBe("Checking picture 1 of 11...");
+    expect(checkProgressText({ done: 10, total: 11 })).toBe("Checking picture 11 of 11...");
+  });
+
+  it("says what is left after the last picture", () => {
+    expect(checkProgressText({ done: 11, total: 11 })).toBe("Drawing the distance lines...");
+  });
+});
+
+describe("nextForReference", () => {
+  const rows = [
+    { id: "a", paired_cameras: false },
+    { id: "b", paired_cameras: true },
+    { id: "c", paired_cameras: false },
+  ];
+
+  it("is the next row of the table", () => {
+    expect(nextForReference([rows[0], rows[2]], "a")).toBe("c");
+  });
+
+  it("skips a paired deployment, which cannot have points", () => {
+    expect(nextForReference(rows, "a")).toBe("c");
+  });
+
+  it("is nothing on the last row, or for a row the table does not show", () => {
+    expect(nextForReference(rows, "c")).toBeNull();
+    expect(nextForReference(rows, "zzz")).toBeNull();
   });
 });

@@ -8,16 +8,18 @@ describe("distanceStatusLabel", () => {
   });
 
   it("names the status", () => {
-    expect(distanceStatusLabel({ status: "points_set", missing_files: 40 })).toBe("Points set");
-    expect(distanceStatusLabel({ status: "up_to_date", missing_files: 0 })).toBe("Up to date");
+    expect(distanceStatusLabel({ status: "points_set", missing_files: 40 })).toBe(
+      "Ready to estimate",
+    );
+    expect(distanceStatusLabel({ status: "up_to_date", missing_files: 0 })).toBe("Estimated");
   });
 
-  it("counts the files left when out of date", () => {
+  it("counts the files left to estimate", () => {
     expect(distanceStatusLabel({ status: "out_of_date", missing_files: 1 })).toBe(
-      "Out of date, 1 file",
+      "1 file to estimate",
     );
     expect(distanceStatusLabel({ status: "out_of_date", missing_files: 12 })).toBe(
-      "Out of date, 12 files",
+      "12 files to estimate",
     );
   });
 });

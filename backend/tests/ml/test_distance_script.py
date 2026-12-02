@@ -134,6 +134,22 @@ def test_a_point_on_another_photo_is_lined_up_first(script, photo, tmp_path):
     assert fit["leave_one_out"] == pytest.approx([0, 0, 0], abs=0.1)
 
 
+def test_every_picture_of_the_reference_is_reported(script, photo, tmp_path, capsys):
+    """A Check shows these lines as "picture 2 of 2": one before the first
+    picture, then one after the reference frame and after each other
+    picture with a point, once however many points it holds."""
+    other = tmp_path / "other.jpg"
+    Image.fromarray(band_image()).save(other, quality=100)
+    the_job = job(photo, [])
+    the_job["points"][0]["path"] = str(other)
+    the_job["points"][1]["path"] = str(other)
+
+    run(script, the_job)
+
+    reported = [line for line in capsys.readouterr().err.splitlines() if "PICTURE" in line]
+    assert reported == [f"REFERENCE_PICTURE:{n}/2" for n in (0, 1, 2)]
+
+
 @pytest.fixture
 def video(tmp_path) -> str:
     path = tmp_path / "clip.mp4"

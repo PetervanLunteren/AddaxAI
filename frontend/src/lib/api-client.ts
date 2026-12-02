@@ -42,6 +42,24 @@ export class ApiError extends Error {
   }
 }
 
+/** What a refused request says, from the `detail` of its body. */
+export function errorMessage(detail: unknown, response: Response): string {
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    return detail.map((e: { msg?: string }) => e.msg || JSON.stringify(e)).join("; ");
+  }
+  if (
+    detail &&
+    typeof detail === "object" &&
+    "message" in detail &&
+    typeof (detail as { message: unknown }).message === "string"
+  ) {
+    // Structured error (e.g. folder verification failure)
+    return (detail as { message: string }).message;
+  }
+  return `HTTP ${response.status}: ${response.statusText}`;
+}
+
 /**
  * Base fetch wrapper with error handling.
  *
@@ -74,24 +92,7 @@ async function apiFetch<T>(
       const errorData = await response.json().catch(() => ({}));
       const detail = errorData.detail;
 
-      let errorMsg: string;
-      if (typeof detail === "string") {
-        errorMsg = detail;
-      } else if (Array.isArray(detail)) {
-        errorMsg = detail
-          .map((e: { msg?: string }) => e.msg || JSON.stringify(e))
-          .join("; ");
-      } else if (
-        detail &&
-        typeof detail === "object" &&
-        "message" in detail &&
-        typeof (detail as { message: unknown }).message === "string"
-      ) {
-        // Structured error (e.g. folder verification failure)
-        errorMsg = (detail as { message: string }).message;
-      } else {
-        errorMsg = `HTTP ${response.status}: ${response.statusText}`;
-      }
+      const errorMsg = errorMessage(detail, response);
 
       // A refusal that names an `error_kind` is an outcome the UI handles
       // (the licence step, for one), not a failure, so it is not an error

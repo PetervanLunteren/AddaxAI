@@ -82,6 +82,45 @@ function normalise(r: DistanceReferenceInput) {
   ];
 }
 
+/** The steps of the reference dialog, in order. */
+export const REFERENCE_STEPS = [
+  { id: "camera", label: "Camera" },
+  { id: "reference", label: "Reference image" },
+  { id: "points", label: "Points" },
+  { id: "check", label: "Check and save" },
+] as const;
+export type ReferenceStep = (typeof REFERENCE_STEPS)[number]["id"];
+
+/** The pictures to browse: all of them, or with `onlyEmpty` the empty
+ *  ones and the reference image itself, so it never drops out of view. */
+export function browsable(
+  files: DistanceFileItem[],
+  onlyEmpty: boolean,
+  referenceFileId: string | undefined,
+): DistanceFileItem[] {
+  return onlyEmpty ? files.filter((f) => f.empty || f.id === referenceFileId) : files;
+}
+
+/** What a running Check is doing, from its progress: `done` pictures of
+ *  `total`, both 0 while the model loads. */
+export function checkProgressText(progress: { done: number; total: number } | null): string {
+  if (!progress || progress.total === 0) return "Loading the depth model...";
+  if (progress.done >= progress.total) return "Drawing the distance lines...";
+  return `Checking picture ${progress.done + 1} of ${progress.total}...`;
+}
+
+/** The deployment "Save and next deployment" goes to: the next row of the
+ *  table that can have reference points, or null on the last one. A paired
+ *  deployment is two cameras and cannot. */
+export function nextForReference(
+  rows: { id: string; paired_cameras: boolean }[],
+  currentId: string,
+): string | null {
+  const from = rows.findIndex((r) => r.id === currentId);
+  if (from === -1) return null;
+  return rows.slice(from + 1).find((r) => !r.paired_cameras)?.id ?? null;
+}
+
 /** Whether a point or a reference frame is on the picture on screen. */
 export function onPicture(p: DistancePicture, shown: DistancePicture): boolean {
   return p.file_id === shown.file_id && (p.frame ?? null) === (shown.frame ?? null);
@@ -106,16 +145,4 @@ export function formatMetres(value: number): string {
  *  `format_box_distance` in `backend/app/ml/inference/distance.py`. */
 export function formatBoxDistance(distanceM: number): string {
   return distanceM >= MAX_M ? `${MAX_M}+ m` : `${Math.round(distanceM)} m`;
-}
-
-/** Where First day and Last day jump to in the list: the first file, and
- *  the first file of the last day that has a capture time. */
-export function dayJumps(files: DistanceFileItem[]): { first: number; last: number } {
-  const dated = files.filter((f) => f.captured_at_local !== null);
-  if (dated.length === 0) return { first: 0, last: 0 };
-  const lastDay = dated[dated.length - 1].captured_at_local!.slice(0, 10);
-  return {
-    first: 0,
-    last: files.findIndex((f) => f.captured_at_local?.slice(0, 10) === lastDay),
-  };
 }

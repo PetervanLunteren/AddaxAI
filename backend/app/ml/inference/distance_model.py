@@ -20,8 +20,9 @@ import base64
 import json
 import subprocess
 import tempfile
+import threading
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -72,6 +73,15 @@ class DepthModelMissing(Exception):
 
 
 @dataclass
+class CheckProgress:
+    """How far a Check is: pictures the model has seen, of how many. Both
+    0 while the model is still loading."""
+
+    done: int
+    total: int
+
+
+@dataclass
 class CheckResult:
     """The script's fit report and the two pictures of the reference."""
 
@@ -119,31 +129,58 @@ def _start(job: dict[str, Any], work: Path, **popen: Any) -> subprocess.Popen:
     )
 
 
-def check_reference(job: dict[str, Any]) -> CheckResult:
+def check_reference(job: dict[str, Any]) -> Iterator[CheckProgress | CheckResult]:
     """
     Fit ``job``'s reference points (the script's job, no files) and draw
-    the reference. Raises DepthModelMissing before anything runs, and
-    RuntimeError with the script's last words when it fails.
+    the reference. Yields a CheckProgress when the script starts (0 of 0:
+    the model is loading), when the model is loaded (0 of n) and after
+    every picture, then the CheckResult. Raises DepthModelMissing before
+    anything runs, and RuntimeError with the script's last words when it
+    fails or takes longer than CHECK_TIMEOUT_S.
     """
     with tempfile.TemporaryDirectory(prefix="addaxai-distance-") as folder:
         work = Path(folder)
         process = _start(
             {**job, "files": [], "pictures_dir": folder},
             work,
-            stdout=subprocess.PIPE,
+            stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
+            bufsize=1,
         )
-        try:
-            _, stderr = process.communicate(timeout=CHECK_TIMEOUT_S)
-        except subprocess.TimeoutExpired as e:
+        # A stuck script prints nothing, so the loop below would wait for
+        # ever: the timer ends it.
+        timed_out = threading.Event()
+
+        def stop() -> None:
+            timed_out.set()
             process.kill()
-            process.communicate()
-            raise RuntimeError(f"The check took longer than {CHECK_TIMEOUT_S} s") from e
+
+        timer = threading.Timer(CHECK_TIMEOUT_S, stop)
+        timer.start()
+        tail: deque[str] = deque(maxlen=200)
+        try:
+            yield CheckProgress(0, 0)
+            for raw in iter(process.stderr.readline, ""):
+                tail.append(raw)
+                if raw.startswith("REFERENCE_PICTURE:"):
+                    done, total = raw.strip().split(":", 1)[1].split("/")
+                    yield CheckProgress(int(done), int(total))
+            process.stderr.close()
+            process.wait()
+        finally:
+            timer.cancel()
+            # A caller that stops listening (the browser went away) ends
+            # the script with it.
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+        if timed_out.is_set():
+            raise RuntimeError(f"The check took longer than {CHECK_TIMEOUT_S} s")
         if process.returncode != 0:
-            raise RuntimeError(_last_words(stderr))
+            raise RuntimeError(_last_words("".join(tail)))
 
         lines = (work / "result.jsonl").read_text(encoding="utf-8").splitlines()
-        return CheckResult(
+        yield CheckResult(
             report=json.loads(lines[0]),
             depth_png=(work / "depth.png").read_bytes(),
             lines_png=(work / "lines.png").read_bytes(),

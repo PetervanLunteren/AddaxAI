@@ -1352,10 +1352,10 @@ export interface DistanceReferenceState {
   paired_cameras: boolean;
 }
 
-export type DistanceFileFilter = "all" | "people" | "empty";
-
 export interface DistanceFileItem {
   id: string;
   file_type: "image" | "video";
   captured_at_local: string | null;
+  /** Nothing on it, as the analysis sees it. */
+  empty: boolean;
 }

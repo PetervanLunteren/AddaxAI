@@ -21,9 +21,6 @@ from app.ml.inference.distance import MAX_M, MIN_M
 # reference, possible at all.
 MIN_POINTS = 3
 
-FileFilter = Literal["all", "people", "empty"]
-
-
 class DistancePicture(BaseModel):
     """A photo (``frame`` None) or one frame of a video."""
 
@@ -110,3 +107,6 @@ class DistanceFileItem(BaseModel):
     id: str
     file_type: Literal["image", "video"]
     captured_at_local: datetime | None
+    # Nothing on it, as the analysis sees it: what a reference frame
+    # should be.
+    empty: bool

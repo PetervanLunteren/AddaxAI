@@ -16,7 +16,11 @@ runs. A running distance job reads the reference and writes distances,
 and the other jobs hold the graphics chip or the database.
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+import json
+from collections.abc import Iterator
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -33,7 +37,6 @@ from app.api.schemas.distance import (
     DistanceReference,
     DistanceReferenceInput,
     DistanceReferenceState,
-    FileFilter,
 )
 from app.api.schemas.job import JobCreate
 from app.core.logging_config import get_logger
@@ -97,45 +100,13 @@ def read_reference(deployment_id: str, db: Session = Depends(get_db)) -> Distanc
 
 
 @router.get("/files", response_model=list[DistanceFileItem])
-def list_files(
-    deployment_id: str,
-    filter: FileFilter = Query("all", description="all, people or empty"),
-    db: Session = Depends(get_db),
-) -> list[DistanceFileItem]:
+def list_files(deployment_id: str, db: Session = Depends(get_db)) -> list[DistanceFileItem]:
     """The deployment's photos and videos, oldest first."""
     _deployment(db, deployment_id)
-    return reference_crud.list_files(db, deployment_id, filter)
+    return reference_crud.list_files(db, deployment_id)
 
 
-@router.post("/check", response_model=DistanceCheckResponse)
-def check_reference(
-    deployment_id: str, body: DistanceReferenceInput, db: Session = Depends(get_db)
-) -> DistanceCheckResponse:
-    """
-    Fit the points with the depth model and draw the reference frame.
-
-    Refused while a job runs: the model would compete with it for the
-    graphics chip and the memory. Asks for the model setup with a 409
-    whose ``error_kind`` is ``model_setup_required`` when the model or its
-    environment is not installed.
-    """
-    deployment = _deployment(db, deployment_id)
-    _refuse_while_a_job_runs(db)
-    try:
-        job = reference_crud.script_job(db, deployment, body)
-    except reference_crud.DistanceReferenceError as err:
-        raise _refused(err) from err
-    try:
-        result = distance_model.check_reference(job)
-    except distance_model.DepthModelMissing as missing:
-        raise _model_setup_required(missing) from None
-    except RuntimeError as err:
-        logger.error(f"Distance check failed for deployment {deployment_id}: {err}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"The check failed: {err}",
-        ) from err
-
+def _check_response(result: distance_model.CheckResult) -> DistanceCheckResponse:
     report = result.report
     slope, intercept = report["fit"]
     return DistanceCheckResponse(
@@ -152,6 +123,52 @@ def check_reference(
         depth_picture=distance_model.png_data_url(result.depth_png),
         lines_picture=distance_model.png_data_url(result.lines_png),
     )
+
+
+@router.post("/check")
+def check_reference(
+    deployment_id: str, body: DistanceReferenceInput, db: Session = Depends(get_db)
+) -> StreamingResponse:
+    """
+    Fit the points with the depth model and draw the reference frame.
+
+    Answers with an ``application/x-ndjson`` stream, one event per line:
+    ``{"type": "progress", "done": 3, "total": 11}`` when the script starts
+    (0 of 0 while the model loads), when the model is loaded (0 of 11) and
+    after every picture, then
+    ``{"type": "result", ...DistanceCheckResponse}``, or
+    ``{"type": "error", "message": ...}`` when the script fails.
+
+    Refused before the stream starts, with a status code: while a job runs
+    (the model would compete with it for the graphics chip and the memory),
+    for points the rules refuse, and with ``error_kind:
+    model_setup_required`` when the model or its environment is not
+    installed.
+    """
+    deployment = _deployment(db, deployment_id)
+    _refuse_while_a_job_runs(db)
+    try:
+        job = reference_crud.script_job(db, deployment, body)
+    except reference_crud.DistanceReferenceError as err:
+        raise _refused(err) from err
+    try:
+        distance_model.require_installed()
+    except distance_model.DepthModelMissing as missing:
+        raise _model_setup_required(missing) from None
+
+    def events() -> Iterator[str]:
+        try:
+            for step in distance_model.check_reference(job):
+                if isinstance(step, distance_model.CheckProgress):
+                    event = {"type": "progress", "done": step.done, "total": step.total}
+                else:
+                    event = {"type": "result", **_check_response(step).model_dump()}
+                yield json.dumps(event) + "\n"
+        except RuntimeError as err:
+            logger.error(f"Distance check failed for deployment {deployment_id}: {err}")
+            yield json.dumps({"type": "error", "message": f"The check failed: {err}"}) + "\n"
+
+    return StreamingResponse(events(), media_type="application/x-ndjson")
 
 
 @router.put("", status_code=status.HTTP_204_NO_CONTENT)

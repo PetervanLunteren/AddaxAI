@@ -1,5 +1,5 @@
 """The distance reference routes: the rules for a reference, the file list
-and its filters, the proposed reference frame, and the guards on Check.
+the proposed reference frame, and the guards on Check.
 
 The depth model never runs here: Check is tested with the script's call
 patched, the script itself in tests/ml/test_distance_script.py.
@@ -7,6 +7,7 @@ patched, the script itself in tests/ml/test_distance_script.py.
 
 from __future__ import annotations
 
+import json
 from datetime import datetime
 from unittest.mock import patch
 
@@ -16,13 +17,13 @@ from app.ml.inference import distance_model
 from app.ml.observation_type import BLANK
 from tests.conftest import (
     make_deployment,
-    make_detection,
     make_file,
     make_job,
     make_project,
 )
 
 CHECK = "app.api.routers.distance.distance_model.check_reference"
+INSTALLED = "app.api.routers.distance.distance_model.require_installed"
 
 
 @pytest.fixture
@@ -70,6 +71,11 @@ def reference_body(file_id: str, n: int = 3, fit: bool = True) -> dict:
 
 def check_points(client, deployment_id: str, file_id: str):
     return client.post(url(deployment_id, "/check"), json=reference_body(file_id, fit=False))
+
+
+def events(response) -> list[dict]:
+    """The lines of a Check's answer."""
+    return [json.loads(line) for line in response.text.splitlines()]
 
 
 # --- Save, read, delete -------------------------------------------------
@@ -187,11 +193,16 @@ def test_check_returns_the_fit_and_the_pictures(client, db, deployment):
         lines_png=b"lines",
     )
 
-    with patch(CHECK, return_value=result) as check:
+    steps = [distance_model.CheckProgress(0, 0), distance_model.CheckProgress(1, 1), result]
+    with patch(INSTALLED), patch(CHECK, return_value=iter(steps)) as check:
         response = check_points(client, deployment.id, photo.id)
 
     assert response.status_code == 200
-    body = response.json()
+    # The model loading, then every picture, then the result.
+    loading, picture, body = events(response)
+    assert loading == {"type": "progress", "done": 0, "total": 0}
+    assert picture == {"type": "progress", "done": 1, "total": 1}
+    assert body["type"] == "result"
     assert body["fit"]["points"][1] == {"fitted_m": 2.1, "left_out_error_m": -0.6}
     assert body["fit"]["expected_error_m"] == 0.3
     assert body["lines"] == [{"distance_m": 5, "colour": "#e5470b"}]
@@ -207,7 +218,7 @@ def test_check_is_refused_while_a_job_runs(client, db, deployment):
     make_job(db, status="running")
     db.commit()
 
-    with patch(CHECK) as check:
+    with patch(INSTALLED), patch(CHECK) as check:
         response = check_points(client, deployment.id, photo.id)
 
     assert response.status_code == 409
@@ -220,8 +231,10 @@ def test_check_asks_for_the_model_setup_when_it_is_missing(client, db, deploymen
     db.commit()
 
     missing = distance_model.DepthModelMissing(needs_weights=True, needs_env=False)
-    with patch(CHECK, side_effect=missing):
+    with patch(INSTALLED, side_effect=missing), patch(CHECK) as check:
         response = check_points(client, deployment.id, photo.id)
+    # Refused with a status code, before any stream starts.
+    check.assert_not_called()
 
     assert response.status_code == 409
     detail = response.json()["detail"]
@@ -236,18 +249,24 @@ def test_a_failed_check_says_why(client, db, deployment):
     photo = make_file(db, deployment_id=deployment.id)
     db.commit()
 
-    with patch(CHECK, side_effect=RuntimeError("ValueError: cannot read frame 12")):
+    def failing(_job):
+        yield distance_model.CheckProgress(0, 0)
+        raise RuntimeError("ValueError: cannot read frame 12")
+
+    with patch(INSTALLED), patch(CHECK, side_effect=failing):
         response = check_points(client, deployment.id, photo.id)
 
-    assert response.status_code == 500
-    assert "cannot read frame 12" in response.json()["detail"]
+    # The stream had started, so the failure is its last line.
+    last = events(response)[-1]
+    assert last["type"] == "error"
+    assert "cannot read frame 12" in last["message"]
 
 
 def test_a_missing_model_is_found_before_anything_runs(tmp_path):
     """The real check_reference, on a models folder without the model."""
     with patch.object(distance_model.ModelStorage, "check_weights_ready", return_value=False):
         with pytest.raises(distance_model.DepthModelMissing):
-            distance_model.check_reference({})
+            next(distance_model.check_reference({}))
 
 
 # --- The file list ------------------------------------------------------
@@ -272,36 +291,16 @@ def test_files_come_oldest_first_without_video_frame_rows(client, db, deployment
     assert [f["file_type"] for f in files] == ["image", "video", "image"]
 
 
-def test_empty_is_what_the_analysis_found_nothing_on(client, db, deployment):
+def test_every_file_says_whether_it_is_empty(client, db, deployment):
+    """The dialog offers "Only empty pictures" and warns about a reference
+    frame that shows something, both from this flag."""
     empty = make_file(db, deployment_id=deployment.id, observation_type=BLANK)
-    make_file(db, deployment_id=deployment.id, observation_type="animal")
+    animal = make_file(db, deployment_id=deployment.id, observation_type="animal")
     db.commit()
 
-    files = client.get(url(deployment.id, "/files?filter=empty")).json()
+    files = client.get(url(deployment.id, "/files")).json()
 
-    assert [f["id"] for f in files] == [empty.id]
-
-
-def test_people_finds_a_person_that_is_not_the_strongest_box(client, db, deployment):
-    """The file's own category says animal; the person box still counts."""
-    with_person = make_file(db, deployment_id=deployment.id, observation_type="animal")
-    make_detection(db, file_id=with_person.id, category="animal", confidence=0.95)
-    make_detection(db, file_id=with_person.id, category="person", confidence=0.6)
-    weak = make_file(db, deployment_id=deployment.id)
-    make_detection(db, file_id=weak.id, category="person", confidence=0.3)
-    verified_weak = make_file(db, deployment_id=deployment.id)
-    make_detection(db, file_id=verified_weak.id, category="person", confidence=0.3, verified=True)
-    make_file(db, deployment_id=deployment.id, observation_type=BLANK)
-    db.commit()
-
-    files = client.get(url(deployment.id, "/files?filter=people")).json()
-
-    # Threshold 0.5: the 0.3 box only counts once a person verified it.
-    assert {f["id"] for f in files} == {with_person.id, verified_weak.id}
-
-
-def test_an_unknown_filter_is_refused(client, db, deployment):
-    assert client.get(url(deployment.id, "/files?filter=animals")).status_code == 422
+    assert {f["id"]: f["empty"] for f in files} == {empty.id: True, animal.id: False}
 
 
 # --- The proposed reference frame ----------------------------------------

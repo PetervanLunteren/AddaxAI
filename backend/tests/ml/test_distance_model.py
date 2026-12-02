@@ -21,6 +21,8 @@ from app.ml.inference import distance_model
 # The stub: `files` lines, a tqdm tick after each. After file `wait_after`
 # it waits until `go` exists, which only the test's results callback can
 # create; with `hang_after` it sleeps until killed; `fail` dies at once.
+# For a Check (`pictures_dir`) it reports two pictures and writes both
+# PNGs; `hang` sleeps before that.
 STUB = textwrap.dedent(
     """
     import argparse, json, os, sys, time
@@ -33,6 +35,13 @@ STUB = textwrap.dedent(
         print("ValueError: the reference cannot be read", file=sys.stderr)
         sys.exit(1)
     print("COMPUTE_DEVICE:mps", file=sys.stderr, flush=True)
+    if job.get("hang"):
+        time.sleep(60)
+    if job.get("pictures_dir"):
+        for n in (0, 1, 2):
+            print(f"REFERENCE_PICTURE:{n}/2", file=sys.stderr, flush=True)
+        for name in ("depth.png", "lines.png"):
+            open(os.path.join(job["pictures_dir"], name), "wb").write(name.encode())
     files = job["files"]
     with open(a.output, "w") as out:
         out.write(json.dumps({"fit": [1, 0]}) + "\\n"); out.flush()
@@ -161,3 +170,35 @@ def test_a_missing_model_says_what_is_missing(monkeypatch, tmp_path, weights, en
     with pytest.raises(distance_model.DepthModelMissing) as missing:
         distance_model.require_installed()
     assert (missing.value.needs_weights, missing.value.needs_env) == needs
+
+
+def test_a_check_reports_every_picture_and_then_the_result(stub):
+    steps = list(distance_model.check_reference({"files": []}))
+
+    assert steps[:-1] == [
+        distance_model.CheckProgress(0, 0),  # the model is loading
+        distance_model.CheckProgress(0, 2),  # loaded, on the first picture
+        distance_model.CheckProgress(1, 2),
+        distance_model.CheckProgress(2, 2),
+    ]
+    result = steps[-1]
+    assert result.report == {"fit": [1, 0]}
+    assert (result.depth_png, result.lines_png) == (b"depth.png", b"lines.png")
+
+
+def test_a_failing_check_raises_with_the_scripts_last_words(stub):
+    with pytest.raises(RuntimeError, match="the reference cannot be read"):
+        list(distance_model.check_reference({"fail": True}))
+
+
+def test_a_check_that_hangs_is_ended(stub, monkeypatch):
+    monkeypatch.setattr(distance_model, "CHECK_TIMEOUT_S", 0.5)
+    with pytest.raises(RuntimeError, match="took longer"):
+        list(distance_model.check_reference({"hang": True}))
+
+
+def test_a_check_nobody_listens_to_ends_its_script(stub):
+    """The browser went away mid-Check: closing the stream kills the script."""
+    steps = distance_model.check_reference({"hang": True})
+    next(steps)
+    steps.close()  # returns only once the script is gone

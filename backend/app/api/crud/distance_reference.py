@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import and_, exists, func
+from sqlalchemy import and_, func
 from sqlalchemy.orm import Session
 
 from app.api.crud.distance_estimate import clear_distances
@@ -30,12 +30,9 @@ from app.api.schemas.distance import (
     DistanceReference,
     DistanceReferenceInput,
     DistanceReferenceState,
-    FileFilter,
 )
-from app.ml.detection_visibility import on_visible_frame
-from app.ml.label_exclusion import is_a_real_detection, threshold_or_verified
 from app.ml.observation_type import BLANK
-from app.models import Deployment, Detection, File, Project
+from app.models import Deployment, File
 
 # Photos and videos. A video's extracted frame rows are not pictures of
 # their own here: a video frame is named by the video and a frame number.
@@ -114,45 +111,20 @@ def script_job(
     }
 
 
-def list_files(
-    db: Session, deployment_id: str, file_filter: FileFilter
-) -> list[DistanceFileItem]:
-    """
-    The deployment's photos and videos, oldest first.
-
-    ``empty`` is a file the analysis found nothing on. ``people`` is a file
-    with at least one person box that counts for the user: at or above the
-    project's threshold or verified, not rejected, and the card of its
-    track for a video. That finds a setup photo where the person is not
-    the strongest box, which the file's own category would miss.
-    """
-    query = db.query(File.id, File.file_type, File.captured_at_local).filter(
-        File.deployment_id == deployment_id, File.file_type.in_(_MEDIA)
+def list_files(db: Session, deployment_id: str) -> list[DistanceFileItem]:
+    """The deployment's photos and videos, oldest first. ``empty`` is a
+    file the analysis found nothing on."""
+    rows = (
+        db.query(File.id, File.file_type, File.captured_at_local, File.observation_type)
+        .filter(File.deployment_id == deployment_id, File.file_type.in_(_MEDIA))
+        .order_by(*file_time_order(newest_first=False))
+        .all()
     )
-    if file_filter == "empty":
-        query = query.filter(File.observation_type == BLANK)
-    elif file_filter == "people":
-        threshold = (
-            db.query(Project.counting_threshold)
-            .join(Deployment, Deployment.project_id == Project.id)
-            .filter(Deployment.id == deployment_id)
-            .scalar_subquery()
-        )
-        query = query.filter(
-            exists().where(
-                and_(
-                    Detection.file_id == File.id,
-                    Detection.category == "person",
-                    threshold_or_verified(threshold),
-                    is_a_real_detection(),
-                    on_visible_frame(),
-                )
-            )
-        )
-    rows = query.order_by(*file_time_order(newest_first=False)).all()
     return [
-        DistanceFileItem(id=id_, file_type=file_type, captured_at_local=captured)
-        for id_, file_type, captured in rows
+        DistanceFileItem(
+            id=id_, file_type=file_type, captured_at_local=captured, empty=kind == BLANK
+        )
+        for id_, file_type, captured, kind in rows
     ]
 
 
