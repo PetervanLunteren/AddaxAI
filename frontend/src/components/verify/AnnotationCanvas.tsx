@@ -224,7 +224,9 @@ export function AnnotationCanvas({
 
       const scaleX = containerWidth / naturalWidth;
       const scaleY = containerHeight / naturalHeight;
-      const scale = Math.min(scaleX, scaleY, 1);
+      // Fit, also upward: a small photo (848 px) kept its own size and
+      // left the stage, and so the zoom, a small box in a large viewer.
+      const scale = Math.min(scaleX, scaleY);
 
       setStageSize({
         width: naturalWidth * scale,
