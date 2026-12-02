@@ -218,17 +218,25 @@ popup shown that often is clicked away unread, so it became a step (2026-12-02).
 
 ### 5.4 The reference dialog
 
-Four steps, with the picture on the left in every one of them. A step bar across the top
-shows them, and every step can be clicked at any time: the work goes back and forth, a
-weak fit sends the user back to the points. A step that lacks something says what. A new
-reference opens on step 1, a saved one on step 4. Under the picture: arrows and a slider
-through the deployment's pictures in time order.
+Four steps. A step bar across the top shows them, and every step can be clicked at any
+time: the work goes back and forth, a weak fit sends the user back to the points. A step
+that lacks something says what. Under the step bar a heading and one or two sentences
+say what the step is for, because that is where people read first. A new reference opens
+on step 1, a saved one on step 4.
 
-A wizard that only goes forward was considered and not built, for that reason and because
-the picture has to stay in view while the fit is read.
+Only the steps that work on one picture show it large (2, 3 and 4), with arrows and a
+slider under it through the deployment's pictures in time order.
 
-1. **Camera.** The question of 5.3, on the first picture, with the advice to drag the
-   slider and see whether the view stays the same.
+A wizard that only goes forward was considered and not built, because of the going back
+and forth. The first build (2026-12-02) had four steps with a large picture in every one;
+the same day it became this, after a first try: a single picture does not answer step
+1. A fifth step that only reviewed and saved was built and removed again: it repeated
+what the Check step shows and cost a click on every deployment.
+
+1. **Camera.** The question of 5.3, with 16 pictures spread over the time of the
+   deployment, so a view that changes shows at a glance. Over time, not over the list: a
+   day with 500 pictures must not fill the sheet. Where capture times cluster, the free
+   places are filled from the rest of the list.
 2. **Reference image.** The app proposes one, an empty picture from around midday near
    the middle of the deployment, and says so. The user confirms it or picks another. It
    is never chosen silently, because every distance of the deployment depends on it. One
@@ -243,8 +251,9 @@ the picture has to stay in view while the fit is read.
    reference image changed, and says what it does: loading the model, then "Checking
    picture 3 of 11". It refuses while another job runs. The fit report: per point the
    typed distance, the fitted distance and the difference, with the worst one marked,
-   and one overall figure from leaving each point out in turn. Lines at 5, 10 and 15 m
-   on the reference image, and a switch for the coloured depth picture.
+   and one overall figure from leaving each point out in turn. On the reference image:
+   lines at 5, 10 and 15 m, and the depth as colours at half strength, on by default
+   with a switch to turn it off. The fit is judged here, so the save buttons are here.
 
 - **Rules:** fewer than 3 points cannot be checked or saved. From 3 it is allowed, with
   a warning until there are 5 and until the points span from under 5 m to 10 m or more,

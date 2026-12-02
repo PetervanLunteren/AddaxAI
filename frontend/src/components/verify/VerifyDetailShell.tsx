@@ -43,11 +43,6 @@ interface VerifyDetailShellProps {
     ref?: React.Ref<HTMLDivElement>;
   };
   image: ReactNode;
-  /** A strip across the top of the dialog, above both panels: the steps
-   *  of a view that has them. */
-  header?: ReactNode;
-  /** A strip under the picture, for controls that move through pictures. */
-  imageFooter?: ReactNode;
   /** Scrolling column of cards: what this file is, when, where. */
   details: ReactNode;
   /** Pinned to the bottom, primary action last. */
@@ -91,8 +86,6 @@ export function VerifyDetailShell({
   toolbar,
   imagePanelProps,
   image,
-  header,
-  imageFooter,
   details,
   actions,
   onEscapeKeyDown,
@@ -113,8 +106,6 @@ export function VerifyDetailShell({
       >
         <DialogTitle className="sr-only">{title}</DialogTitle>
 
-        {header && <div className="shrink-0 border-b px-4 pb-3">{header}</div>}
-
         <div className="flex flex-1 min-h-0 overflow-hidden">
           {toolbar && (
             <div className="flex flex-col items-center gap-1 px-1.5 py-2 bg-card border-r shrink-0">
@@ -122,15 +113,12 @@ export function VerifyDetailShell({
             </div>
           )}
 
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <div
-              ref={imagePanelRef}
-              className="flex-1 flex select-none items-center justify-center overflow-hidden bg-black/95 min-h-0 p-2 rounded-lg"
-              {...imagePanelRest}
-            >
-              {image}
-            </div>
-            {imageFooter && <div className="shrink-0 px-3 pt-2">{imageFooter}</div>}
+          <div
+            ref={imagePanelRef}
+            className="flex-1 flex select-none items-center justify-center overflow-hidden bg-black/95 min-h-0 p-2 rounded-lg"
+            {...imagePanelRest}
+          >
+            {image}
           </div>
 
           <div className="w-80 bg-card flex flex-col shrink-0">

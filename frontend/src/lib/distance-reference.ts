@@ -82,14 +82,96 @@ function normalise(r: DistanceReferenceInput) {
   ];
 }
 
-/** The steps of the reference dialog, in order. */
+/** The steps of the reference dialog, in order, each with what the top
+ *  of the dialog says about it: people read there first. */
 export const REFERENCE_STEPS = [
-  { id: "camera", label: "Camera" },
-  { id: "reference", label: "Reference image" },
-  { id: "points", label: "Points" },
-  { id: "check", label: "Check and save" },
+  {
+    id: "camera",
+    label: "Camera",
+    heading: "Make sure this is one camera at one position",
+    text:
+      "Distance estimation only works for one camera that did not move. These " +
+      "pictures are spread over the whole deployment: if the view changes, split " +
+      "the deployment first.",
+  },
+  {
+    id: "reference",
+    label: "Reference image",
+    heading: "Choose the reference image",
+    text:
+      "Every picture of this deployment is compared with one picture of the empty " +
+      "scene. AddaxAI proposes one: use it, or pick another with nothing in front " +
+      "of the scene, no animal, no person, no fog.",
+  },
+  {
+    id: "points",
+    label: "Points",
+    heading: "Mark the reference points",
+    text:
+      "Click the picture where you know the distance and type the metres. Put the " +
+      "points on the ground where animals walk, from about 2 to 20 m. They can sit " +
+      "on different pictures, such as a person at 5 m and then at 10 m.",
+  },
+  {
+    id: "check",
+    label: "Check and save",
+    heading: "Check the fit and save",
+    text:
+      "The depth model measures the scene from your points. The lines and colours " +
+      "should follow the ground away from the camera, and the expected error says " +
+      "how far off a distance is likely to be. Estimating the distances is done on " +
+      "the Deployments page, for one deployment or for all.",
+  },
 ] as const;
 export type ReferenceStep = (typeof REFERENCE_STEPS)[number]["id"];
+
+/** How many pictures step 1 shows of the deployment. */
+export const OVERVIEW_PICTURES = 16;
+
+/** `count` items spread evenly over a list, its first and last included. */
+function spreadOverList<T>(items: T[], count: number): T[] {
+  if (items.length <= count) return items;
+  if (count === 1) return [items[0]];
+  const step = (items.length - 1) / (count - 1);
+  return Array.from({ length: count }, (_, k) => items[Math.round(k * step)]);
+}
+
+/**
+ * `count` pictures spread over the deployment, oldest first (all of them
+ * when there are no more).
+ *
+ * First the picture closest to each of `count` moments from the first
+ * capture to the last: over time, not over the list, so a day with 500
+ * pictures does not fill the sheet. Where pictures cluster, several
+ * moments land on the same one, and the free places are filled from the
+ * rest of the list, spread evenly. `files` is in time order with the
+ * undated ones last.
+ */
+export function spreadOverTime(files: DistanceFileItem[], count: number): DistanceFileItem[] {
+  if (files.length <= count) return files;
+  const picked = new Set<DistanceFileItem>();
+  const dated = files.filter((f) => f.captured_at_local !== null);
+  if (dated.length >= 2) {
+    const times = dated.map((f) => Date.parse(f.captured_at_local!));
+    const span = times[times.length - 1] - times[0];
+    let from = 0;
+    for (let k = 0; k < count; k++) {
+      const moment = times[0] + (span * k) / (count - 1);
+      // The list is in time order, so the closest picture is never before
+      // the one the last moment took.
+      while (
+        from < times.length - 1 &&
+        Math.abs(times[from + 1] - moment) <= Math.abs(times[from] - moment)
+      ) {
+        from++;
+      }
+      picked.add(dated[from]);
+    }
+  }
+  const rest = files.filter((f) => !picked.has(f));
+  for (const f of spreadOverList(rest, count - picked.size)) picked.add(f);
+  return files.filter((f) => picked.has(f));
+}
 
 /** The pictures to browse: all of them, or with `onlyEmpty` the empty
  *  ones and the reference image itself, so it never drops out of view. */

@@ -9,6 +9,7 @@ import {
   parseMetres,
   referenceWarnings,
   sameReference,
+  spreadOverTime,
   worstPoint,
 } from "./distance-reference";
 
@@ -171,5 +172,53 @@ describe("nextForReference", () => {
   it("is nothing on the last row, or for a row the table does not show", () => {
     expect(nextForReference(rows, "c")).toBeNull();
     expect(nextForReference(rows, "zzz")).toBeNull();
+  });
+});
+
+describe("spreadOverTime", () => {
+  const at = (id: string, time: string | null): DistanceFileItem => ({
+    id,
+    file_type: "image",
+    captured_at_local: time,
+    empty: false,
+  });
+  const ids = (files: DistanceFileItem[]) => files.map((f) => f.id);
+
+  it("shows every picture of a small deployment", () => {
+    const files = [at("a", "2024-05-01T08:00:00"), at("b", "2024-05-02T08:00:00")];
+    expect(spreadOverTime(files, 16)).toEqual(files);
+  });
+
+  it("spreads over time, so a busy day does not fill the sheet", () => {
+    // Ten pictures in the first minutes, then one a day for four days.
+    const burst = Array.from({ length: 10 }, (_, i) =>
+      at(`burst${i}`, `2024-05-01T08:0${i}:00`),
+    );
+    const days = [2, 3, 4, 5].map((d) => at(`day${d}`, `2024-05-0${d}T08:00:00`));
+    expect(ids(spreadOverTime([...burst, ...days], 5))).toEqual([
+      "burst0",
+      "day2",
+      "day3",
+      "day4",
+      "day5",
+    ]);
+  });
+
+  it("fills the sheet from the rest where the capture times cluster", () => {
+    // Two bursts of four: the moments only reach the ends of each.
+    const files = [1, 9].flatMap((day) =>
+      [0, 1, 2, 3].map((sec) => at(`d${day}s${sec}`, `2024-05-0${day}T08:00:0${sec}`)),
+    );
+    const sheet = spreadOverTime(files, 6);
+    expect(sheet).toHaveLength(6);
+    expect(new Set(sheet).size).toBe(6);
+    // Oldest first, and both ends of the deployment are in.
+    expect(ids(sheet)).toEqual(ids(files.filter((f) => sheet.includes(f))));
+    expect(ids(sheet)).toEqual(expect.arrayContaining(["d1s0", "d9s3"]));
+  });
+
+  it("spreads over the list when no picture has a capture time", () => {
+    const files = Array.from({ length: 9 }, (_, i) => at(`f${i}`, null));
+    expect(ids(spreadOverTime(files, 3))).toEqual(["f0", "f4", "f8"]);
   });
 });
