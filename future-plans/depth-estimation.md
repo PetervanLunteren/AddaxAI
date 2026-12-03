@@ -220,12 +220,25 @@ popup shown that often is clicked away unread, so it became a step (2026-12-02).
 
 Four steps. A step bar across the top shows them, and every step can be clicked at any
 time: the work goes back and forth, a weak fit sends the user back to the points. A step
-that lacks something says what. Under the step bar a heading and one or two sentences
-say what the step is for, because that is where people read first. A new reference opens
-on step 1, a saved one on step 4.
+that lacks something says what. A new reference opens on step 1, a saved one on step 4.
 
-Only the steps that work on one picture show it large (2, 3 and 4), with arrows and a
-slider under it through the deployment's pictures in time order.
+Every step has the same seven parts in the same places, so nothing moves between steps
+(2026-12-03, after the published wizard guidance of Microsoft, NN/g, IBM Carbon and Apple,
+and the app's own dialogs):
+
+| Part | Holds |
+|---|---|
+| Header | "Reference points", the deployment's name, the step bar, close |
+| Step heading | A title and one sentence: people scan, the rest belongs in the docs |
+| Media | Step 1 the sheet of pictures, the other steps one picture with arrows and a slider |
+| Panel | Titled cards on the right, as in the Labels viewers: the state first, then what can be done. Also in step 1 (the deployment's folder, site, pictures, dates and period). On the picture steps the first card is the picture on screen, the same card as in the viewers |
+| Message | One place under the cards, one message at a time: the most serious |
+| Footer | Back on the left, the one main action on the right, with Enter, and an outline alternative next to it where a step has one. Step 1 is a question, so its two buttons are the answers: "Split this deployment" and "One camera, one position". Step 4 has "Save and next deployment" and "Save". The main button names its own action on every step ("Use this picture", "Check the points"), not "Next" |
+
+A control that does not apply is disabled, not hidden, so the panel does not jump.
+Closing asks first when the points or the reference image changed, and only then.
+Removing the reference points is not in the dialog: it is in the deployment's info
+sheet, behind a confirmation, because it also removes the distances.
 
 A wizard that only goes forward was considered and not built, because of the going back
 and forth. The first build (2026-12-02) had four steps with a large picture in every one;
@@ -237,14 +250,22 @@ what the Check step shows and cost a click on every deployment.
    deployment, so a view that changes shows at a glance. Over time, not over the list: a
    day with 500 pictures must not fill the sheet. Where capture times cluster, the free
    places are filled from the rest of the list.
-2. **Reference image.** The app proposes one, an empty picture from around midday near
-   the middle of the deployment, and says so. The user confirms it or picks another. It
-   is never chosen silently, because every distance of the deployment depends on it. One
-   switch, "Only empty pictures", on by default. A warning when the reference image shows
-   something, and another text when the deployment has no empty picture at all.
+2. **Reference image.** The step opens on the saved reference image, or on the one the
+   app proposes: an empty picture from around midday near the middle of the deployment.
+   The picture on screen when the step is left, by any way out, becomes the reference
+   image: there is no "use this picture" button, and no way back to the proposal, which
+   is only a sensible start and no better than a person's pick (2026-12-03). The card
+   describes the picture on screen. One switch, "Only empty pictures from around midday",
+   on by default: the same hours the proposal is taken from, because the app has no sun
+   times and "daylight" would promise too much. A warning when the picture shows
+   something, and another text when the deployment has no empty picture at all. Replacing
+   a saved reference image is warned about on the last step, before Save, where it takes
+   effect.
 3. **Points.** Starts on the reference image, with every picture to browse. One click on
    the picture, then type the metres. Points may sit on several pictures, such as a
-   person at 5 m and then at 10 m. A point can be removed. The warnings on the number of
+   person at 5 m and then at 10 m. Every point has a button that goes to its picture,
+   always, also when it is the picture on screen: a button only some rows have reads as
+   noise. A point can be removed. The warnings on the number of
    points and their spread show here.
 4. **Check and save.** Check runs the model on the reference image and on every other
    picture with a point. It starts by itself on entering the step when the points or the

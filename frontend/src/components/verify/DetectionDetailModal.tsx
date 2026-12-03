@@ -28,7 +28,7 @@ import { labelsApi } from "../../api/labels";
 import { sequencesApi } from "../../api/sequences";
 import { projectQueryOptions } from "../../api/projects";
 import { API_BASE_URL } from "../../lib/api-client";
-import { formatCameraDate, formatCameraTime } from "../../lib/datetime";
+import { formatCameraTime } from "../../lib/datetime";
 import { frameImageUrl } from "../../lib/clip-frames";
 import type { LabelScope } from "../../lib/label-scope";
 import { frameBoxes, samplingStep, trackGaps, trackPath } from "../../lib/track-utils";
@@ -63,7 +63,7 @@ import { useFileTriage, useImageAdjust } from "./viewer-tools";
 import { downloadBlob } from "../../lib/download";
 import { basename } from "../../lib/path-utils";
 import { DetailCard, VerifyDetailShell } from "./VerifyDetailShell";
-import { FileLocation } from "./FileLocation";
+import { PictureCard } from "./PictureCard";
 import { TruncateStart } from "@/components/ui/truncate-start";
 import { useSpeciesColorsVersion } from "../../utils/species-colors";
 import type { DetectionActionKind } from "../../lib/invalidate-label-queries";
@@ -885,20 +885,14 @@ export function DetectionDetailModal({
 
             {/* Card: Image metadata */}
               {fileData && (
-                <DetailCard
-                  title={fileData.file_type === "video" ? "Video" : "Image"}
+                <PictureCard
+                  filePath={fileData.file_path}
+                  fileType={fileData.file_type}
+                  capturedAt={detection.captured_at_local}
+                  place={detection.site_name}
                 >
-                  <div className="space-y-0.5 text-xs text-muted-foreground">
-                    {/* Name and date, as on a photo; where in the clip the
-                        animal was is the span below, not a frame number
-                        squeezed onto the name's line. */}
-                    <FileLocation filePath={fileData.file_path} />
-                    <div>
-                      {formatCameraDate(detection.captured_at_local, { day: "numeric", month: "short", year: "numeric" }, "en-GB")}{" "}
-                      {formatCameraTime(detection.captured_at_local, { hour: "2-digit", minute: "2-digit" }, "en-GB")}
-                      {detection.site_name && ` · ${detection.site_name}`}
-                    </div>
-                    {/* Where in the clip this animal was. */}
+                    {/* Where in the clip this animal was: a span, not a
+                        frame number squeezed onto the name's line. */}
                     {fullDetection?.track_id && (() => {
                       const track = fileData.tracks.find((t) => t.id === fullDetection.track_id);
                       if (!track) return null;
@@ -928,8 +922,7 @@ export function DetectionDetailModal({
                       detection.distance_to_centroid !== Infinity && (
                         <div>Distance to centroid: {detection.distance_to_centroid.toFixed(3)}</div>
                       )}
-                  </div>
-                </DetailCard>
+                </PictureCard>
               )}
 
               {/* Everything you can do to this detection, in one card as

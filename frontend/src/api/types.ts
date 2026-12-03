@@ -1363,4 +1363,6 @@ export interface DistanceFileItem {
   captured_at_local: string | null;
   /** Nothing on it, as the analysis sees it. */
   empty: boolean;
+  /** Taken in the hours the app proposes a reference frame from. */
+  midday: boolean;
 }

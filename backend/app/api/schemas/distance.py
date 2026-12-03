@@ -114,3 +114,6 @@ class DistanceFileItem(BaseModel):
     # Nothing on it, as the analysis sees it: what a reference frame
     # should be.
     empty: bool
+    # Taken in the hours the app proposes a reference frame from: broad
+    # daylight by the clock, since there are no sun times to go by.
+    midday: bool

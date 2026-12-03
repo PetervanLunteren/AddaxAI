@@ -10,7 +10,9 @@
  * for Verify (filtered by this deployment's site) and Dashboard.
  */
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
 import { FolderOpen, Pencil, Play, Ruler, Scissors, Trash2 } from "lucide-react";
 
 import { deploymentsApi, type DeploymentInfo } from "../../api/deployments";
@@ -22,6 +24,16 @@ import { formatCameraDateTime } from "../../lib/datetime";
 import { isElectron } from "../../lib/platform";
 import { resolveSpeciesName } from "../../lib/species-name-mode";
 import { describeRatePer100 } from "../../lib/trap-night-rate";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../ui/alert-dialog";
 import { Button } from "../ui/button";
 import {
   IdWithCopy,
@@ -443,9 +455,25 @@ function DistanceSection({
   onDistance?: () => void;
   onEstimate?: () => void;
 }) {
+  const queryClient = useQueryClient();
   const { data } = useQuery({
     queryKey: ["distance-reference", deploymentId],
     queryFn: () => distanceApi.getReference(deploymentId),
+  });
+  // Removing takes the distances with it, so it asks first.
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const remove = useMutation({
+    mutationFn: () => distanceApi.remove(deploymentId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["distance-reference", deploymentId] });
+      void queryClient.invalidateQueries({ queryKey: ["deployment-stats"] });
+      toast.success("Reference points removed");
+      setConfirmRemove(false);
+    },
+    onError: (err) =>
+      toast.error("Could not remove the reference points", {
+        description: err instanceof Error ? err.message : String(err),
+      }),
   });
   if (!data) return null;
   const reference = data.reference;
@@ -482,7 +510,39 @@ function DistanceSection({
                 Estimate distances
               </Button>
             )}
+            {reference && (
+              <Button type="button" variant="outline" size="sm"
+                className="text-destructive hover:text-destructive"
+                onClick={() => setConfirmRemove(true)}>
+                <Trash2 className="mr-2 h-4 w-4" />
+                Remove reference points
+              </Button>
+            )}
           </div>
+          <AlertDialog open={confirmRemove} onOpenChange={setConfirmRemove}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Remove the reference points?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This also removes the distances of this deployment, because they were
+                  estimated with these points.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={(e) => {
+                    e.preventDefault();
+                    remove.mutate();
+                  }}
+                  disabled={remove.isPending}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                  {remove.isPending ? "Removing..." : "Remove"}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </>
       )}
     </Section>

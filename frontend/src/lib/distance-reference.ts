@@ -28,7 +28,8 @@ export const ERROR_WARNING_M = 2;
 export const MIN_M = 1;
 export const MAX_M = 25;
 
-/** One line of advice per weakness, empty for a good reference. */
+/** One line of advice per weakness, from the mildest to the most serious,
+ *  empty for a good reference. */
 export function referenceWarnings(points: DistancePoint[], fit: DistanceFit | null): string[] {
   const warnings: string[] = [];
   if (points.length >= MIN_POINTS && points.length < ADVISED_POINTS) {
@@ -54,6 +55,12 @@ export function referenceWarnings(points: DistancePoint[], fit: DistanceFit | nu
     );
   }
   return warnings;
+}
+
+/** The most serious weakness alone, for a place that shows one message:
+ *  `referenceWarnings` lists them from the mildest to the most serious. */
+export function mainWarning(points: DistancePoint[], fit: DistanceFit | null): string | null {
+  return referenceWarnings(points, fit).at(-1) ?? null;
 }
 
 /** The point the fit gets most wrong, or null without a fit. */
@@ -82,45 +89,33 @@ function normalise(r: DistanceReferenceInput) {
   ];
 }
 
-/** The steps of the reference dialog, in order, each with what the top
- *  of the dialog says about it: people read there first. */
+/** The steps of the reference dialog, in order, each with the heading
+ *  and the one sentence the dialog shows for it. One sentence, because
+ *  people scan a dialog: what does not fit belongs in the docs. */
 export const REFERENCE_STEPS = [
   {
     id: "camera",
     label: "Camera",
-    heading: "Make sure this is one camera at one position",
-    text:
-      "Distance estimation only works for one camera that did not move. These " +
-      "pictures are spread over the whole deployment: if the view changes, split " +
-      "the deployment first.",
+    heading: "Make sure this deployment is one camera at one position",
+    text: "If the view changes between these pictures, split the deployment first and come back for each part.",
   },
   {
     id: "reference",
     label: "Reference image",
     heading: "Choose the reference image",
-    text:
-      "Every picture of this deployment is compared with one picture of the empty " +
-      "scene. AddaxAI proposes one: use it, or pick another with nothing in front " +
-      "of the scene, no animal, no person, no fog.",
+    text: "Pick a daylight picture with a clear view of the ground: no animals, fog or strong shadows.",
   },
   {
     id: "points",
     label: "Points",
     heading: "Mark the reference points",
-    text:
-      "Click the picture where you know the distance and type the metres. Put the " +
-      "points on the ground where animals walk, from about 2 to 20 m. They can sit " +
-      "on different pictures, such as a person at 5 m and then at 10 m.",
+    text: "Click the picture where you know the distance and type the metres, on the ground where animals walk.",
   },
   {
     id: "check",
     label: "Check and save",
     heading: "Check the fit and save",
-    text:
-      "The depth model measures the scene from your points. The lines and colours " +
-      "should follow the ground away from the camera, and the expected error says " +
-      "how far off a distance is likely to be. Estimating the distances is done on " +
-      "the Deployments page, for one deployment or for all.",
+    text: "The lines should follow the ground away from the camera, at the distances you know.",
   },
 ] as const;
 export type ReferenceStep = (typeof REFERENCE_STEPS)[number]["id"];
@@ -173,14 +168,23 @@ export function spreadOverTime(files: DistanceFileItem[], count: number): Distan
   return files.filter((f) => picked.has(f));
 }
 
-/** The pictures to browse: all of them, or with `onlyEmpty` the empty
- *  ones and the reference image itself, so it never drops out of view. */
+/** A picture that looks like a reference image: empty, and taken around
+ *  midday, the nearest the app has to "in daylight". */
+export function isCandidate(file: DistanceFileItem): boolean {
+  return file.empty && file.midday;
+}
+
+/** The pictures to browse: all of them, or with `onlyCandidates` those
+ *  that look like a reference image, and the reference image itself, so
+ *  it never drops out of view. */
 export function browsable(
   files: DistanceFileItem[],
-  onlyEmpty: boolean,
+  onlyCandidates: boolean,
   referenceFileId: string | undefined,
 ): DistanceFileItem[] {
-  return onlyEmpty ? files.filter((f) => f.empty || f.id === referenceFileId) : files;
+  return onlyCandidates
+    ? files.filter((f) => isCandidate(f) || f.id === referenceFileId)
+    : files;
 }
 
 /** What a running Check is doing, from its progress: `done` pictures of

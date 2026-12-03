@@ -744,6 +744,14 @@ export function DeploymentsPage() {
 
       <DistanceReferenceDialog
         deploymentId={distanceDialogId}
+        deployment={(() => {
+          const row = filtered.find((d) => d.id === distanceDialogId);
+          return {
+            name: row?.folder_basename ?? "",
+            folderPath: row?.folder_path ?? null,
+            siteName: row?.site_name ?? "",
+          };
+        })()}
         hasNext={!!distanceDialogId && nextForReference(filtered, distanceDialogId) !== null}
         onSplit={(() => {
           const dep = distanceDialogId ? deploymentsById.get(distanceDialogId) : undefined;

@@ -5,6 +5,7 @@ import {
   browsable,
   checkProgressText,
   formatBoxDistance,
+  mainWarning,
   nextForReference,
   parseMetres,
   referenceWarnings,
@@ -119,11 +120,12 @@ describe("formatBoxDistance", () => {
   });
 });
 
-const file = (id: string, empty: boolean): DistanceFileItem => ({
+const file = (id: string, empty: boolean, midday = true): DistanceFileItem => ({
   id,
   file_type: "image",
   captured_at_local: null,
   empty,
+  midday,
 });
 
 describe("browsable", () => {
@@ -135,6 +137,11 @@ describe("browsable", () => {
 
   it("keeps the empty pictures and the reference image itself", () => {
     expect(browsable(files, true, "b").map((f) => f.id)).toEqual(["a", "b", "d"]);
+  });
+
+  it("leaves out an empty picture that is not from around midday", () => {
+    const night = [...files, file("e", true, false)];
+    expect(browsable(night, true, "b").map((f) => f.id)).toEqual(["a", "b", "d"]);
   });
 });
 
@@ -181,6 +188,7 @@ describe("spreadOverTime", () => {
     file_type: "image",
     captured_at_local: time,
     empty: false,
+    midday: false,
   });
   const ids = (files: DistanceFileItem[]) => files.map((f) => f.id);
 
@@ -220,5 +228,20 @@ describe("spreadOverTime", () => {
   it("spreads over the list when no picture has a capture time", () => {
     const files = Array.from({ length: 9 }, (_, i) => at(`f${i}`, null));
     expect(ids(spreadOverTime(files, 3))).toEqual(["f0", "f4", "f8"]);
+  });
+});
+
+describe("mainWarning", () => {
+  it("is the most serious weakness, or nothing for a good reference", () => {
+    const fit = (error: number): DistanceFit => ({
+      slope: 1,
+      intercept: 0,
+      points: [],
+      expected_error_m: error,
+    });
+    // Three points close together, and a poor fit: the fit is what matters.
+    expect(mainWarning(points(2, 3, 4), fit(3))).toContain("expected error");
+    expect(mainWarning(points(2, 3, 4), fit(0.5))).toContain("span");
+    expect(mainWarning(points(2, 4, 6, 8, 12), fit(0.5))).toBeNull();
   });
 });

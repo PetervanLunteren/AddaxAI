@@ -41,7 +41,7 @@ _MEDIA = ("image", "video")
 # The hours a proposed reference frame is taken from, local time: broad
 # daylight anywhere people put camera traps, with no site or timezone
 # needed to know it. The user can choose another frame.
-_DAYLIGHT_HOURS = ("10", "13")  # 10:00 up to 13:59
+_DAYLIGHT_HOURS = (10, 13)  # 10:00 up to 13:59
 
 
 class DistanceReferenceError(ValueError):
@@ -113,7 +113,8 @@ def script_job(
 
 def list_files(db: Session, deployment_id: str) -> list[DistanceFileItem]:
     """The deployment's photos and videos, oldest first. ``empty`` is a
-    file the analysis found nothing on."""
+    file the analysis found nothing on, ``midday`` one taken in the hours
+    a reference frame is proposed from."""
     rows = (
         db.query(File.id, File.file_type, File.captured_at_local, File.observation_type)
         .filter(File.deployment_id == deployment_id, File.file_type.in_(_MEDIA))
@@ -122,7 +123,12 @@ def list_files(db: Session, deployment_id: str) -> list[DistanceFileItem]:
     )
     return [
         DistanceFileItem(
-            id=id_, file_type=file_type, captured_at_local=captured, empty=kind == BLANK
+            id=id_,
+            file_type=file_type,
+            captured_at_local=captured,
+            empty=kind == BLANK,
+            midday=captured is not None
+            and _DAYLIGHT_HOURS[0] <= captured.hour <= _DAYLIGHT_HOURS[1],
         )
         for id_, file_type, captured, kind in rows
     ]
@@ -144,7 +150,7 @@ def propose_reference(db: Session, deployment_id: str) -> DistancePicture | None
     )
     blank = File.observation_type == BLANK
     hour = func.strftime("%H", File.captured_at_local)
-    daylight = hour.between(*_DAYLIGHT_HOURS)
+    daylight = hour.between(*(f"{h:02d}" for h in _DAYLIGHT_HOURS))
 
     for condition in (and_(blank, daylight), blank, None):
         query = db.query(File).filter(in_deployment)

@@ -303,6 +303,25 @@ def test_every_file_says_whether_it_is_empty(client, db, deployment):
     assert {f["id"]: f["empty"] for f in files} == {empty.id: True, animal.id: False}
 
 
+def test_every_file_says_whether_it_is_from_around_midday(client, db, deployment):
+    """The same hours a reference frame is proposed from, so the dialog's
+    "around midday" and the proposal cannot disagree."""
+    times = {"09:59": at(9).replace(minute=59), "10:00": at(10), "13:59": at(13).replace(minute=59),
+             "14:00": at(14)}
+    ids = {
+        make_file(db, deployment_id=deployment.id, captured_at_local=when).id: label
+        for label, when in times.items()
+    }
+    undated = make_file(db, deployment_id=deployment.id)
+    undated.captured_at_local = None
+    db.commit()
+
+    files = client.get(url(deployment.id, "/files")).json()
+
+    midday = {ids.get(f["id"], "undated") for f in files if f["midday"]}
+    assert midday == {"10:00", "13:59"}
+
+
 # --- The proposed reference frame ----------------------------------------
 
 

@@ -1,34 +1,43 @@
 /**
  * The reference points of a deployment, for distance estimation, in four
- * steps. The top of the dialog says what the step is for, because people
- * read there first. Only the steps that work on a picture show one.
+ * steps.
  *
  * 1. Camera: is this one camera at one position? The app cannot tell, so
  *    it shows pictures spread over the whole deployment and asks.
  * 2. Reference image: the empty picture of the scene every other picture
- *    is compared with. The app proposes one and says so; the user confirms
- *    it or picks another. Never chosen silently: every distance of the
- *    deployment depends on it.
+ *    is compared with. The step opens on the saved one, or on the one the
+ *    app proposes, and the picture on screen when the step is left becomes
+ *    the reference image. Never chosen silently: every distance depends on
+ *    it. Replacing a saved one is warned about on the last step, before
+ *    Save, where it takes effect.
  * 3. Points: spots at a known distance, each on its own picture.
  * 4. Check and save: the depth model fits the points. It starts by itself
- *    when the points or the reference image changed, and shows the
- *    reference image with the distance lines and the depth as colours.
- *    The fit is judged here, so it is saved here.
+ *    when the points or the reference image changed. The fit is judged
+ *    here, so it is saved here.
+ *
+ * Every step has the same seven parts in the same places, so nothing moves
+ * from step to step: the header (what this is, for which deployment), the
+ * step bar, the step's heading with one sentence, the media (pictures of
+ * the deployment, or one picture with its browsing), the panel of cards on
+ * the right (what the state is, then what can be done), one message under
+ * the cards, and the footer with Back on the left and the one main action
+ * on the right, with an outline alternative next to it where a step has
+ * one (split in step 1, save and next in step 4). The frame follows the folder run, the picture and its
+ * panel follow the Labels viewers.
  *
  * The steps can be clicked in any order, because the work goes back and
- * forth: a weak fit sends the user back to the points. A step that lacks
- * something says what. A new reference opens on step 1, a saved one on
- * step 4.
+ * forth: a weak fit sends the user back to the points. A new reference
+ * opens on step 1, a saved one on step 4.
  *
  * Save stores the points with the fit of the Check, so it is only offered
  * after a Check of exactly these points. Saving other points than the
- * saved ones empties the deployment's distances. Estimating is not done
- * here: it belongs to the Deployments page, for one deployment or for all.
+ * saved ones empties the deployment's distances. Estimating and removing
+ * are not done here: they belong to the Deployments page and its sheet.
  * The rules and the texts of the steps are in `lib/distance-reference.ts`.
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Loader2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Image as ImageIcon, Loader2, Scissors, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Circle, Group, Image as KonvaImage, Label, Tag, Text } from "react-konva";
 import { toast } from "sonner";
@@ -50,10 +59,11 @@ import {
   REFERENCE_STEPS,
   browsable,
   checkProgressText,
+  isCandidate,
   formatMetres,
+  mainWarning,
   onPicture,
   parseMetres,
-  referenceWarnings,
   sameReference,
   spreadOverTime,
   worstPoint,
@@ -61,21 +71,37 @@ import {
 } from "../../lib/distance-reference";
 import { steppedFrame } from "../../lib/track-utils";
 import { ModelSetupDialog } from "../models/ModelSetupDialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../ui/alert-dialog";
 import { Button } from "../ui/button";
 import { Callout } from "../ui/callout";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../ui/dialog";
 import { Input } from "../ui/input";
+import { Kbd } from "../ui/kbd";
 import { Slider } from "../ui/slider";
+import { StartTruncatedPath } from "../ui/start-truncated-path";
 import { StepBar } from "../ui/step-bar";
 import { Switch } from "../ui/switch";
 import { AnnotationCanvas } from "../verify/AnnotationCanvas";
 import { FrameThumbnail } from "../verify/FrameThumbnail";
+import { PictureCard } from "../verify/PictureCard";
+import { DetailCard } from "../verify/VerifyDetailShell";
 
 /** How the dialog closed: `next` after "Save and next deployment". */
 type OnClose = (result: { next: boolean }) => void;
 
 interface DistanceReferenceDialogProps {
   deploymentId: string | null;
+  /** The deployment as the table shows it. */
+  deployment: { name: string; folderPath: string | null; siteName: string };
   /** Whether the table has a deployment after this one to go on with. */
   hasNext: boolean;
   /** Opens the split dialog; omitted when the deployment cannot be split. */
@@ -98,12 +124,29 @@ interface Checked {
   result: DistanceCheckResponse | null;
 }
 
+/** The one message a step shows under its cards. */
+interface Message {
+  variant: "error" | "warning" | "info";
+  text: string;
+  /** Work in progress: a spinner in place of the icon. */
+  busy?: boolean;
+}
+
 const STEP_IDS = REFERENCE_STEPS.map((s) => s.id);
-/** The steps that work on one picture: the viewer and its browsing. */
-const PICTURE_STEPS: ReferenceStep[] = ["reference", "points", "check"];
 /** How strongly the depth colours lie over the reference image. */
 const DEPTH_OPACITY = 0.5;
 const noop = () => {};
+/** What the main button of each step says: its own action, not "Next". */
+const MAIN_ACTION: Record<ReferenceStep, string> = {
+  camera: "One camera, one position",
+  reference: "Use this picture",
+  points: "Check the points",
+  check: "Save",
+};
+
+/** The draft as one string, to tell whether closing would lose work. */
+const snapshot = (reference: DistancePicture | null, points: DraftPoint[]) =>
+  JSON.stringify([reference, points]);
 
 export function DistanceReferenceDialog({ deploymentId, ...rest }: DistanceReferenceDialogProps) {
   if (deploymentId === null) return null;
@@ -113,6 +156,7 @@ export function DistanceReferenceDialog({ deploymentId, ...rest }: DistanceRefer
 
 function ReferenceEditor({
   deploymentId,
+  deployment,
   hasNext,
   onSplit,
   onClose,
@@ -128,6 +172,7 @@ function ReferenceEditor({
   });
   const files = useMemo(() => filesQuery.data ?? [], [filesQuery.data]);
   const anyEmpty = files.some((f) => f.empty);
+  const anyCandidate = files.some(isCandidate);
 
   // The draft, filled once from what is saved or proposed.
   const [step, setStep] = useState<ReferenceStep>("camera");
@@ -136,39 +181,44 @@ function ReferenceEditor({
   const [checked, setChecked] = useState<Checked | null>(null);
   // The picture in the viewer: a file and, for a video, a frame.
   const [shownPicture, setShownPicture] = useState<DistancePicture | null>(null);
-  const [initialised, setInitialised] = useState(false);
+  // The draft as it opened, or null until it has.
+  const [opened, setOpened] = useState<string | null>(null);
   useEffect(() => {
     const state = stateQuery.data;
-    if (!state || initialised) return;
+    if (!state || opened !== null) return;
     const saved = state.reference;
     const start = saved?.reference ?? state.proposed;
+    const draft = (saved?.points ?? []).map(({ distance_m, ...p }) => ({
+      ...p,
+      text: String(distance_m),
+    }));
     setReference(start);
     setShownPicture(start);
-    setPoints(
-      (saved?.points ?? []).map(({ distance_m, ...p }) => ({ ...p, text: String(distance_m) })),
-    );
+    setPoints(draft);
     if (saved) {
       setChecked({ input: saved, fit: saved.fit, result: null });
       setStep("check");
     }
-    setInitialised(true);
-  }, [stateQuery.data, initialised]);
+    setOpened(snapshot(start, draft));
+  }, [stateQuery.data, opened]);
 
-  // Step 2 browses the empty pictures unless the user asks for all.
-  const [onlyEmpty, setOnlyEmpty] = useState(true);
+  // Step 2 browses the pictures that look like a reference image unless
+  // the user asks for all.
+  const [onlyCandidates, setOnlyCandidates] = useState(true);
   const list = useMemo(
-    () => browsable(files, step === "reference" && onlyEmpty && anyEmpty, reference?.file_id),
-    [files, step, onlyEmpty, anyEmpty, reference],
+    () =>
+      browsable(files, step === "reference" && onlyCandidates && anyCandidate, reference?.file_id),
+    [files, step, onlyCandidates, anyCandidate, reference],
   );
   const index = list.findIndex((f) => f.id === shownPicture?.file_id);
   const item = index === -1 ? undefined : list[index];
   // A picture the list does not hold (the switch went on): back to the
   // reference image, which it always holds.
   useEffect(() => {
-    if (initialised && shownPicture && index === -1 && reference) setShownPicture(reference);
-  }, [initialised, shownPicture, index, reference]);
+    if (opened !== null && shownPicture && index === -1 && reference) setShownPicture(reference);
+  }, [opened, shownPicture, index, reference]);
 
-  const onPictureStep = PICTURE_STEPS.includes(step);
+  const onPictureStep = step !== "camera";
   const fileQuery = useQuery({
     ...fileQueryOptions(item?.id ?? ""),
     enabled: !!item && onPictureStep,
@@ -177,7 +227,10 @@ function ReferenceEditor({
   // A video opens at its cover frame.
   const shownFrame =
     file?.file_type === "video" ? (shownPicture?.frame ?? file.best_frame_number ?? 0) : null;
-  const shown: DistancePicture | null = file ? { file_id: file.id, frame: shownFrame } : null;
+  const shown: DistancePicture | null = useMemo(
+    () => (file ? { file_id: file.id, frame: shownFrame } : null),
+    [file, shownFrame],
+  );
 
   const go = useCallback(
     (to: number) => {
@@ -194,13 +247,17 @@ function ReferenceEditor({
     [file, shownFrame],
   );
 
-  // Every picture step is about the reference image or starts on it.
+  // Step 2 has no "use this picture": the picture on screen when the step
+  // is left, by any way out, becomes the reference image. Every picture
+  // step then starts on it.
   const goToStep = useCallback(
     (to: ReferenceStep) => {
+      const next = step === "reference" && shown ? shown : reference;
+      if (next !== reference) setReference(next);
       setStep(to);
-      if (reference) setShownPicture(reference);
+      if (next) setShownPicture(next);
     },
-    [reference],
+    [step, shown, reference],
   );
   const stepIndex = STEP_IDS.indexOf(step);
   const stepInfo = REFERENCE_STEPS[stepIndex];
@@ -224,13 +281,6 @@ function ReferenceEditor({
   const current = checked && input && sameReference(checked.input, input) ? checked : null;
   const fit = current?.fit ?? null;
   const worst = worstPoint(fit);
-  // What a Check still needs, or null when the points can go.
-  const missing =
-    points.length < MIN_POINTS
-      ? `Add at least ${MIN_POINTS} points first.`
-      : !input
-        ? "Give every point a distance from 1 to 25 m first."
-        : null;
 
   const [checkError, setCheckError] = useState<string | null>(null);
   const [progress, setProgress] = useState<DistanceCheckProgress | null>(null);
@@ -255,42 +305,38 @@ function ReferenceEditor({
   });
   const runCheck = check.mutate;
 
-  // On the Check step a Check starts by itself for points it has not seen.
+  // On the last step a Check starts by itself for points it has not seen.
   useEffect(() => {
     if (step !== "check" || !checkable || !input || current || check.isPending) return;
     if (attempted && sameReference(attempted, input)) return;
     runCheck(input);
   }, [step, checkable, input, current, check.isPending, attempted, runCheck]);
 
-  // Saving or removing points can empty distances, which the status on
-  // the Deployments page counts.
-  const invalidate = () => {
-    void queryClient.invalidateQueries({ queryKey: ["distance-reference", deploymentId] });
-    void queryClient.invalidateQueries({ queryKey: ["deployment-stats"] });
-  };
   // The variable says whether to go on to the next deployment.
   const save = useMutation<void, Error, boolean>({
     mutationFn: () => distanceApi.save(deploymentId, { ...input!, fit: fit! }),
     onSuccess: (_, next) => {
-      invalidate();
-      toast.success("Reference points saved");
+      // Saving other points empties distances, which the status on the
+      // Deployments page counts.
+      void queryClient.invalidateQueries({ queryKey: ["distance-reference", deploymentId] });
+      void queryClient.invalidateQueries({ queryKey: ["deployment-stats"] });
+      toast.success("Reference points saved", {
+        description: next ? undefined : "Estimate the distances on the Deployments page.",
+      });
       onClose({ next });
     },
     onError: (err) => toast.error("Could not save the reference points", {
       description: err instanceof Error ? err.message : String(err),
     }),
   });
-  const remove = useMutation({
-    mutationFn: () => distanceApi.remove(deploymentId),
-    onSuccess: () => {
-      invalidate();
-      toast.success("Reference points removed");
-      onClose({ next: false });
-    },
-    onError: (err) => toast.error("Could not remove the reference points", {
-      description: err instanceof Error ? err.message : String(err),
-    }),
-  });
+  const canSave = !!fit && !save.isPending;
+
+  // Closing asks first when it would lose work, and only then.
+  const [confirmClose, setConfirmClose] = useState(false);
+  const requestClose = () => {
+    if (opened !== null && snapshot(reference, points) !== opened) setConfirmClose(true);
+    else onClose({ next: false });
+  };
 
   const [newPoint, setNewPoint] = useState<number | null>(null);
   const addPoint = (x: number, y: number) => {
@@ -299,33 +345,96 @@ function ReferenceEditor({
     setPoints((prev) => [...prev, { ...shown, x, y, text: "" }]);
   };
 
+  // The one main action of the step: the button on the right, and Enter.
+  const mainAction = () => {
+    if (step !== "check") goToStep(STEP_IDS[stepIndex + 1]);
+    else if (canSave) save.mutate(false);
+  };
   useEffect(() => {
-    if (!onPictureStep) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-      e.preventDefault();
-      const dir = e.key === "ArrowRight" ? 1 : -1;
-      if (e.shiftKey) stepFrame(dir);
-      else go(index + dir);
+      // A window on top of this one has the keys, and so has a field.
+      if (setup || confirmClose) return;
+      const target = e.target as HTMLElement;
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return;
+      if (e.key === "Enter") {
+        // Enter on a focused button is that button's own click.
+        if (target instanceof HTMLButtonElement) return;
+        e.preventDefault();
+        mainAction();
+      } else if (onPictureStep && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        // The slider moves by the arrows itself while it has the focus.
+        if (target.getAttribute("role") === "slider") return;
+        e.preventDefault();
+        const dir = e.key === "ArrowRight" ? 1 : -1;
+        if (e.shiftKey) stepFrame(dir);
+        else go(index + dir);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onPictureStep, go, stepFrame, index]);
+  });
 
   // Two layers over the reference image, for the eye only: the model's
   // own depth as colours, and the distance lines from the points.
   const [showDepth, setShowDepth] = useState(true);
   const [showLines, setShowLines] = useState(true);
   const onReference = !!(shown && reference && onPicture(reference, shown));
-  // The lines and the depth colours belong to the Check step.
+  // Both belong to the last step.
   const pictures = step === "check" && onReference ? (current?.result ?? null) : null;
   const depthImage = useLoadedImage(pictures?.depth_picture ?? null);
   const linesImage = useLoadedImage(pictures?.lines_picture ?? null);
   const saved = stateQuery.data?.reference ?? null;
   const referenceFile = files.find((f) => f.id === reference?.file_id);
-  const proposed = stateQuery.data?.proposed ?? null;
   const overview = useMemo(() => spreadOverTime(files, OVERVIEW_PICTURES), [files]);
+  const dated = files.filter((f) => f.captured_at_local !== null);
+  // From the first picture's day to the last one's, both counted.
+  const days =
+    dated.length > 0
+      ? Math.round(
+          (Date.parse(dated[dated.length - 1].captured_at_local!.slice(0, 10)) -
+            Date.parse(dated[0].captured_at_local!.slice(0, 10))) /
+            86_400_000,
+        ) + 1
+      : null;
+  const period = days === null ? "No capture time" : `${days} ${days === 1 ? "day" : "days"}`;
+
+  // The step's one message: the first of these that holds.
+  // On step 2 the picture on screen is the one that becomes the reference.
+  const candidate = step === "reference" ? item : referenceFile;
+  const notEmpty =
+    candidate && !candidate.empty
+      ? anyEmpty
+        ? "The reference image shows an animal, a person or a vehicle. Pick an empty picture if you can."
+        : "This deployment has no empty picture. Pick the one with the least in front of the scene."
+      : null;
+  const message = ((): Message | null => {
+    const warning = (text: string | null | undefined): Message | null =>
+      text ? { variant: "warning", text } : null;
+    if (step === "reference") return warning(notEmpty);
+    if (step === "points") {
+      if (points.some((p, i) => p.text !== "" && parsed[i] === null)) {
+        return { variant: "error", text: "A distance has to be between 1 and 25 m." };
+      }
+      if (points.length < MIN_POINTS) {
+        return { variant: "info", text: `Add at least ${MIN_POINTS} points.` };
+      }
+      if (!input) return { variant: "info", text: "Type the metres of every point." };
+      return warning(mainWarning(input.points, null));
+    }
+    if (step === "check") {
+      if (checkError) return { variant: "error", text: checkError };
+      if (check.isPending) return { variant: "info", text: checkProgressText(progress), busy: true };
+      if (!checkable) {
+        return { variant: "info", text: `Give at least ${MIN_POINTS} points a distance first.` };
+      }
+      if (!fit || !input) return null;
+      if (saved && !sameReference(saved, input)) {
+        return warning("Saving these points removes the distances estimated with the old ones.");
+      }
+      return warning(mainWarning(input.points, fit) ?? notEmpty);
+    }
+    return null;
+  })();
 
   const overlay = ({ width, height, zoom }: { width: number; height: number; zoom: number }) => (
     <>
@@ -370,10 +479,25 @@ function ReferenceEditor({
     </>
   );
 
-  // The viewer of the picture steps: the picture, and under it where it
-  // is in the deployment with the ways to move.
+  // The media of step 1: pictures spread over the deployment.
+  const collage = (
+    <div className="grid min-h-0 flex-1 grid-cols-4 gap-2" style={{ gridAutoRows: "1fr" }}>
+      {overview.map((f) => (
+        <div key={f.id} className="relative min-h-0 overflow-hidden rounded-md bg-black/95">
+          <FrameThumbnail fileId={f.id} file={undefined} detectionThreshold={1} fit="cover"
+            className="h-full w-full" />
+          <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 py-0.5 text-xs text-white">
+            {formatCameraDateTime(f.captured_at_local) || "No capture time"}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+
+  // The media of the other steps: one picture, and under it where it is
+  // in the deployment with the ways to move.
   const viewer = (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       <div className="flex min-h-0 flex-1 select-none items-center justify-center overflow-hidden rounded-lg bg-black/95 p-2">
         {file ? (
           <AnnotationCanvas
@@ -437,25 +561,6 @@ function ReferenceEditor({
       </div>
     </div>
   );
-  const withViewer = (panel: ReactNode) => (
-    <div className="flex min-h-0 flex-1 gap-4">
-      {viewer}
-      <div className="w-80 shrink-0 space-y-3 overflow-y-auto text-sm">{panel}</div>
-    </div>
-  );
-
-  const referenceIsEmptyWarning = referenceFile && !referenceFile.empty && (
-    <Callout variant="warning" size="compact">
-      {anyEmpty
-        ? "The reference image shows an animal, a person or a vehicle. Pick an empty picture if you can."
-        : "This deployment has no empty picture. Pick the one with the least in front of the scene."}
-    </Callout>
-  );
-  const warnings = (withFit: boolean) =>
-    input &&
-    referenceWarnings(input.points, withFit ? fit : null).map((w) => (
-      <Callout key={w} variant="warning" size="compact">{w}</Callout>
-    ));
 
   const pointRows = (editable: boolean) =>
     points.map((p, i) => {
@@ -463,14 +568,16 @@ function ReferenceEditor({
       const invalid = p.text !== "" && parsed[i] === null;
       return (
         <div key={i} className="flex items-center gap-2">
-          <button type="button" title="Go to this point"
-            className="w-6 text-left font-semibold text-primary-ink"
+          <span className="w-4 font-semibold">{i + 1}</span>
+          {/* Always there, also for a point on the picture on screen: a
+              button some rows have and others lack reads as noise. */}
+          <Button variant="ghost" size="icon" className="h-7 w-7" title="Go to its picture"
             onClick={() => {
               setStep("points");
               setShownPicture(p);
             }}>
-            {i + 1}
-          </button>
+            <ImageIcon className="h-4 w-4" />
+          </Button>
           {editable ? (
             <Input
               className="h-8 w-16"
@@ -479,6 +586,8 @@ function ReferenceEditor({
               autoFocus={i === newPoint}
               aria-invalid={invalid}
               onFocus={() => setNewPoint(null)}
+              // Enter is done with the field, as everywhere.
+              onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
               onChange={(e) =>
                 setPoints((prev) =>
                   prev.map((q, j) => (j === i ? { ...q, text: e.target.value } : q)),
@@ -490,11 +599,8 @@ function ReferenceEditor({
           )}
           <span className="text-muted-foreground">m</span>
           <span className={`flex-1 text-xs ${i === worst && !editable ? "text-bad-ink font-semibold" : "text-muted-foreground"}`}>
-            {invalid
-              ? "1 to 25 m"
-              : pointFit
-                ? `fit ${formatMetres(pointFit.fitted_m)}, off ${signed(pointFit.left_out_error_m)}`
-                : ""}
+            {pointFit &&
+              `fit ${formatMetres(pointFit.fitted_m)}, off ${signed(pointFit.left_out_error_m)}`}
           </span>
           {editable && (
             <Button variant="ghost" size="icon" className="h-7 w-7" title="Remove this point"
@@ -506,181 +612,137 @@ function ReferenceEditor({
       );
     });
 
-  const body: Record<ReferenceStep, ReactNode> = {
-    camera: (
-      <div className="grid min-h-0 flex-1 grid-cols-4 gap-2" style={{ gridAutoRows: "1fr" }}>
-        {overview.map((f) => (
-          <div key={f.id} className="relative min-h-0 overflow-hidden rounded-md bg-black/95">
-            <FrameThumbnail fileId={f.id} file={undefined} detectionThreshold={1} fit="cover"
-              className="h-full w-full" />
-            <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 py-0.5 text-xs text-white">
-              {formatCameraDateTime(f.captured_at_local) || "No capture time"}
-            </span>
-          </div>
-        ))}
-      </div>
-    ),
-
-    reference: withViewer(
-      <>
-        {reference && proposed && onPicture(reference, proposed) && referenceFile?.empty && (
-          <p className="text-xs text-muted-foreground">
-            Proposed by AddaxAI: an empty picture near the middle of the deployment, from
-            around midday when there is one.
-          </p>
-        )}
-        {referenceIsEmptyWarning}
-        {anyEmpty && (
-          <label className="flex items-center gap-2 text-xs">
-            <Switch checked={onlyEmpty} onCheckedChange={setOnlyEmpty} />
-            Only empty pictures
-          </label>
-        )}
-        <Button variant="outline" size="sm" className="w-full" disabled={!shown || onReference}
-          onClick={() => shown && setReference(shown)}>
-          {onReference ? "This is the reference image" : "Use this picture"}
-        </Button>
-        {reference && !onReference && (
-          <button type="button" className="text-xs text-primary-ink underline underline-offset-4"
-            onClick={() => setShownPicture(reference)}>
-            Back to the reference image
-          </button>
-        )}
-      </>,
-    ),
-
-    points: withViewer(
-      <>
-        {points.length === 0 && <p className="text-muted-foreground">No points yet.</p>}
-        <div className="space-y-2">{pointRows(true)}</div>
-        {warnings(false)}
-      </>,
-    ),
-
-    check: withViewer(
-      <>
-        {missing ? (
-          <p className="text-muted-foreground">{missing}</p>
-        ) : check.isPending ? (
-          <p className="flex items-center gap-2 text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            {checkProgressText(progress)}
-          </p>
-        ) : fit ? (
-          <p>
-            Expected error: <span className="font-semibold">{formatMetres(fit.expected_error_m)}</span>
-            <span className="block text-xs text-muted-foreground">
-              How far off a point is on average when the other points have to predict it.
-              The worst point is marked.
-            </span>
-          </p>
-        ) : (
-          <p className="text-muted-foreground">The points are not checked yet.</p>
-        )}
-        {checkError && <Callout variant="error" size="compact">{checkError}</Callout>}
-        {fit && <div className="space-y-2">{pointRows(false)}</div>}
-        {fit && warnings(true)}
-        {fit && referenceIsEmptyWarning}
-        {pictures && (
-          <>
-            <label className="flex items-center gap-2 text-xs">
-              <Switch checked={showLines} onCheckedChange={setShowLines} />
-              Distance lines
-            </label>
-            <label className="flex items-center gap-2 text-xs">
-              <Switch checked={showDepth} onCheckedChange={setShowDepth} />
-              Depth
-            </label>
-            <p className="text-xs text-muted-foreground">
-              White lines are distances from your points: 1 m apart up to 10 m, then 15,
-              20 and 25 m. Colours show the depth the model sees, red near and blue far,
-              without metres. Beyond 25 m no distances are estimated.
-            </p>
-          </>
-        )}
-        {/* A saved reference opens without the pictures, and a Check that
-            failed or was refused does not start again by itself. */}
-        {checkable && !check.isPending && !current?.result && (
-          <Button variant="outline" size="sm" className="w-full"
-            onClick={() => input && runCheck(input)}>
-            {current ? "Show the lines and the depth" : "Check the points"}
-          </Button>
-        )}
-        <p className="text-xs text-muted-foreground">
-          Saving changed points removes the distances of this deployment, so they are
-          estimated again with the new points.
-        </p>
-      </>,
-    ),
-
-  };
-
-  const back = stepIndex > 0 && (
-    <Button variant="outline" onClick={() => goToStep(STEP_IDS[stepIndex - 1])}>
-      Back
-    </Button>
-  );
-  const footer =
-    step === "check" ? (
-      <>
-        {back}
-        {saved && (
-          <Button variant="ghost" className="text-destructive hover:text-destructive"
-            disabled={remove.isPending} onClick={() => remove.mutate()}>
-            Remove the reference points
-          </Button>
-        )}
-        <span className="flex-1" />
-        <Button variant="outline" disabled={!fit || !hasNext || save.isPending}
-          title={hasNext ? undefined : "This is the last deployment in the table"}
-          onClick={() => save.mutate(true)}>
-          {save.isPending && save.variables ? "Saving..." : "Save and next deployment"}
-        </Button>
-        <Button disabled={!fit || save.isPending} onClick={() => save.mutate(false)}>
-          {save.isPending && !save.variables ? "Saving..." : "Save"}
-        </Button>
-      </>
-    ) : (
-      <>
-        {back}
-        <span className="flex-1" />
-        <Button onClick={() => goToStep(STEP_IDS[stepIndex + 1])}>
-          {step === "camera" ? "This is one camera" : "Next"}
-        </Button>
-      </>
+  // The first card of every picture step, as in the Labels viewers: the
+  // picture on screen.
+  const pictureCard = (extra?: ReactNode) =>
+    file && (
+      <PictureCard filePath={file.file_path} fileType={file.file_type}
+        capturedAt={item?.captured_at_local}>
+        {extra}
+      </PictureCard>
     );
+
+  // The cards of each step: what the state is, then what can be done.
+  // A control that does not apply is disabled, not hidden, so the column
+  // does not jump.
+  const cards: Record<ReferenceStep, ReactNode> = {
+    camera: (
+      <DetailCard title="Deployment">
+        <dl className="space-y-1.5">
+          <Fact label="Folder">
+            {deployment.folderPath ? <StartTruncatedPath path={deployment.folderPath} /> : "None"}
+          </Fact>
+          <Fact label="Site">{deployment.siteName}</Fact>
+          <Fact label="Pictures">{files.length}</Fact>
+          <Fact label="First">
+            {formatCameraDateTime(dated[0]?.captured_at_local ?? null) || "No capture time"}
+          </Fact>
+          <Fact label="Last">
+            {formatCameraDateTime(dated[dated.length - 1]?.captured_at_local ?? null) ||
+              "No capture time"}
+          </Fact>
+          <Fact label="Period">{period}</Fact>
+        </dl>
+      </DetailCard>
+    ),
+
+    reference: (
+      <>
+        {pictureCard(item && <div>{item.empty ? "Empty" : "Not empty"}</div>)}
+        <DetailCard title="Browse">
+          <label className="flex items-center gap-2 text-xs">
+            <Switch checked={onlyCandidates && anyCandidate} disabled={!anyCandidate}
+              onCheckedChange={setOnlyCandidates} />
+            Only empty pictures from around midday
+          </label>
+        </DetailCard>
+      </>
+    ),
+
+    points: (
+      <>
+        {pictureCard()}
+        <DetailCard title="Points">
+          {points.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No points yet.</p>
+          ) : (
+            <div className="space-y-2 text-sm">{pointRows(true)}</div>
+          )}
+        </DetailCard>
+      </>
+    ),
+
+    check: (
+      <>
+        {pictureCard()}
+        <DetailCard title="Fit">
+          <dl className="space-y-1.5">
+            <Fact label="Expected error">
+              {fit ? formatMetres(fit.expected_error_m) : "Not checked"}
+            </Fact>
+          </dl>
+          {fit && <div className="mt-3 space-y-2 text-sm">{pointRows(false)}</div>}
+          {/* A saved reference opens without the layers, and a Check that
+              failed or was refused does not start again by itself. */}
+          <Button variant="outline" size="sm" className="mt-3 w-full"
+            disabled={!checkable || check.isPending || !!current?.result}
+            onClick={() => input && runCheck(input)}>
+            {current && !current.result ? "Show the lines and the depth" : "Check again"}
+          </Button>
+        </DetailCard>
+        <DetailCard title="Layers">
+          <div className="space-y-2">
+            <label className="flex items-center gap-2 text-xs">
+              <Switch checked={showLines} disabled={!pictures} onCheckedChange={setShowLines} />
+              Distance lines, from your points
+            </label>
+            <label className="flex items-center gap-2 text-xs">
+              <Switch checked={showDepth} disabled={!pictures} onCheckedChange={setShowDepth} />
+              Depth as the model sees it, without metres
+            </label>
+          </div>
+        </DetailCard>
+      </>
+    ),
+  };
 
   const loading = stateQuery.isLoading || filesQuery.isLoading;
 
   return (
     <>
-      <Dialog open onOpenChange={(open) => !open && onClose({ next: false })}>
+      <Dialog open onOpenChange={(open) => !open && requestClose()}>
         <DialogContent
-          className="flex flex-col gap-4"
+          // The box itself holds the focus, so the keys work at once: it
+          // needs no ring around the whole dialog for that.
+          className="flex flex-col gap-4 outline-none"
           style={{ width: "95vw", height: "92vh", maxWidth: "95vw", maxHeight: "95vh" }}
           onOpenAutoFocus={(e) => e.preventDefault()}
         >
-          <StepBar
-            steps={[...REFERENCE_STEPS]}
-            current={step}
-            reachable={REFERENCE_STEPS.length - 1}
-            onStepClick={goToStep}
-          />
-          <div className="shrink-0 space-y-1">
-            <DialogTitle>{stepInfo.heading}</DialogTitle>
-            <DialogDescription>
-              {stepInfo.text}
-              {step === "camera" && onSplit && (
-                <>
-                  {" "}
-                  <button type="button" className="text-primary-ink underline underline-offset-4"
-                    onClick={onSplit}>
-                    Split this deployment
-                  </button>
-                </>
-              )}
-            </DialogDescription>
+          {/* 1 and 2. What this is and for which deployment, and the steps. */}
+          {/* The fixed frame, set off from the step under it by one line
+              across the dialog, as the folder run sets off its step bar. */}
+          <div className="-mx-6 grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 border-b px-6 pb-4 pr-14">
+
+            <DialogTitle className="truncate">
+              Reference points
+              <span className="ml-2 text-sm font-normal text-muted-foreground">{deployment.name}</span>
+            </DialogTitle>
+            <div className="w-[36rem] max-w-full">
+              <StepBar
+                steps={[...REFERENCE_STEPS]}
+                current={step}
+                reachable={REFERENCE_STEPS.length - 1}
+                onStepClick={goToStep}
+              />
+            </div>
           </div>
+
+          {/* 3. What this step is for. */}
+          <div className="shrink-0 space-y-1">
+            <h3 className="text-base font-semibold">{stepInfo.heading}</h3>
+            <DialogDescription>{stepInfo.text}</DialogDescription>
+          </div>
+
           {loading ? (
             <div className="flex flex-1 items-center justify-center">
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -690,11 +752,90 @@ function ReferenceEditor({
               This deployment has no photos or videos.
             </p>
           ) : (
-            body[step]
+            <div className="flex min-h-0 flex-1 gap-1">
+              {/* 4. The media. */}
+              <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                {step === "camera" ? collage : viewer}
+              </div>
+              {/* 5 and 6. The step's cards, and its one message under them. */}
+              <div className="-mr-3 flex w-80 shrink-0 flex-col">
+                <div className="scroll-shade min-h-0 flex-1 overflow-y-auto pb-3 [&>div:first-child]:mt-0">
+                  {cards[step]}
+                </div>
+                {message && (
+                  <div className="shrink-0 px-3">
+                    <Callout variant={message.variant} size="compact" hideIcon={message.busy}>
+                      {message.busy && (
+                        <Loader2 className="mr-2 inline h-3.5 w-3.5 animate-spin align-[-2px]" />
+                      )}
+                      {message.text}
+                    </Callout>
+                  </div>
+                )}
+              </div>
+            </div>
           )}
-          <div className="flex shrink-0 items-center gap-2">{footer}</div>
+
+          {/* 7. Back on the left, the one main action on the right. */}
+          <div className="flex shrink-0 items-center gap-2">
+            <Button variant="outline" disabled={stepIndex === 0}
+              onClick={() => goToStep(STEP_IDS[stepIndex - 1])}>
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back
+            </Button>
+            <span className="flex-1" />
+            {step === "check" ? (
+              <>
+                <Button variant="outline" disabled={!canSave || !hasNext}
+                  title={hasNext ? undefined : "This is the last deployment in the table"}
+                  onClick={() => save.mutate(true)}>
+                  Save and next deployment
+                </Button>
+                <Button disabled={!canSave} onClick={mainAction}>
+                  {save.isPending ? "Saving..." : MAIN_ACTION.check}
+                  <Kbd onPrimary>⏎</Kbd>
+                </Button>
+              </>
+            ) : (
+              <>
+                {/* Step 1 is a question, so its buttons are the two answers:
+                    split, or go on. */}
+                {step === "camera" && (
+                  <Button variant="outline" disabled={!onSplit}
+                    title={onSplit ? undefined : "This deployment has no subfolders to split by"}
+                    onClick={onSplit}>
+                    <Scissors className="mr-2 h-4 w-4" />
+                    Split this deployment
+                  </Button>
+                )}
+                <Button onClick={mainAction}>
+                  {MAIN_ACTION[step]}
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                  <Kbd onPrimary>⏎</Kbd>
+                </Button>
+              </>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={confirmClose} onOpenChange={setConfirmClose}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Close without saving?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The changes to the reference points of {deployment.name} are not saved.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep editing</AlertDialogCancel>
+            <AlertDialogAction onClick={() => onClose({ next: false })}>
+              Close without saving
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <ModelSetupDialog
         models={setup ? [setup] : null}
         onClose={(ready) => {
@@ -703,6 +844,16 @@ function ReferenceEditor({
         }}
       />
     </>
+  );
+}
+
+/** One fact in a card: what it is on the left, its value on the right. */
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex justify-between gap-3 text-sm">
+      <dt className="shrink-0 text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 truncate text-right">{children}</dd>
+    </div>
   );
 }
 
