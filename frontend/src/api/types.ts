@@ -1326,6 +1326,7 @@ export interface DistanceFit {
   slope: number;
   intercept: number;
   points: DistancePointFit[];
+  /** Shown as "average error": the mean size of the leave-one-out errors. */
   expected_error_m: number;
 }
 

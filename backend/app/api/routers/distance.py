@@ -73,7 +73,8 @@ def _refuse_while_a_job_runs(db: Session) -> None:
     if job_crud.has_active_jobs(db):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Another job is running. Wait for it to finish, then try again.",
+            # The front end offers "Try again" next to it.
+            detail="Another job is running. Wait for it to finish.",
         )
 
 

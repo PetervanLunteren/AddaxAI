@@ -292,7 +292,7 @@ def test_files_come_oldest_first_without_video_frame_rows(client, db, deployment
 
 
 def test_every_file_says_whether_it_is_empty(client, db, deployment):
-    """The dialog offers "Only empty pictures" and warns about a reference
+    """The dialog offers "Show only empties around midday" and warns about a reference
     frame that shows something, both from this flag."""
     empty = make_file(db, deployment_id=deployment.id, observation_type=BLANK)
     animal = make_file(db, deployment_id=deployment.id, observation_type="animal")

@@ -112,6 +112,10 @@ interface AnnotationCanvasProps {
    *  press that moves more than a few pixels is a pan, not a click. Used
    *  by the distance reference dialog to place points. */
   onImageClick?: (x: number, y: number) => void;
+  /** Keep the zoom and the pan when the file changes. For pictures of one
+   *  camera at one position, where a spot sits at the same place in every
+   *  picture: the distance reference dialog. */
+  keepZoom?: boolean;
   /** Konva nodes drawn above the picture and the boxes, in stage
    *  coordinates (the picture is `width` by `height`), so they follow
    *  zoom and pan. `zoom` lets a line keep its width on screen. They do
@@ -152,6 +156,7 @@ export function AnnotationCanvas({
   zoomFnRef,
   onImageClick,
   overlay,
+  keepZoom,
 }: AnnotationCanvasProps) {
   // Repaint when the project's colour map lands or changes.
   useSpeciesColorsVersion();
@@ -293,9 +298,10 @@ export function AnnotationCanvas({
 
   // Reset zoom when file changes
   useEffect(() => {
+    if (keepZoom) return;
     setZoom(1);
     setStagePos({ x: 0, y: 0 });
-  }, [file.id]);
+  }, [file.id, keepZoom]);
 
   // Update transformer when selection changes
   useEffect(() => {

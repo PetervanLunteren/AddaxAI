@@ -491,7 +491,7 @@ function DistanceSection({
             label="Reference points"
             value={
               reference
-                ? `${reference.points.length}, expected error ${formatMetres(reference.fit.expected_error_m)}`
+                ? `${reference.points.length}, average error ${formatMetres(reference.fit.expected_error_m)}`
                 : <NotSet />
             }
           />

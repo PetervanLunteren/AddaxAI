@@ -4,11 +4,10 @@ import type { DistanceFileItem, DistanceFit, DistancePoint } from "../api/types"
 import {
   browsable,
   checkProgressText,
+  fitWarning,
   formatBoxDistance,
-  mainWarning,
   nextForReference,
   parseMetres,
-  referenceWarnings,
   sameReference,
   spreadOverTime,
   worstPoint,
@@ -33,30 +32,15 @@ function fit(expected: number, errors: number[] = [0.1, -0.2, 0.1]): DistanceFit
   };
 }
 
-describe("referenceWarnings", () => {
-  it("has nothing to say about five points from 2 to 15 m that fit", () => {
-    expect(referenceWarnings(points(2, 5, 8, 12, 15), fit(0.6))).toEqual([]);
+describe("fitWarning", () => {
+  it("warns on an average error above 2 m", () => {
+    expect(fitWarning(fit(2.4))).toMatch(/average error is 2\.4 m/);
   });
 
-  it("warns below five points", () => {
-    const warnings = referenceWarnings(points(2, 8, 12), null);
-    expect(warnings).toHaveLength(1);
-    expect(warnings[0]).toMatch(/^3 points/);
-  });
-
-  it("warns when the points do not reach under 5 m and to 10 m", () => {
-    expect(referenceWarnings(points(5, 6, 8, 12, 15), null)[0]).toMatch(/span/);
-    expect(referenceWarnings(points(2, 3, 4, 6, 9.9), null)[0]).toMatch(/span/);
-  });
-
-  it("warns on an expected error above 2 m, whatever the points", () => {
-    const warnings = referenceWarnings(points(2, 5, 8, 12, 15), fit(2.4));
-    expect(warnings).toEqual([expect.stringMatching(/expected error is 2\.4 m/)]);
-    expect(referenceWarnings(points(2, 5, 8, 12, 15), fit(2))).toEqual([]);
-  });
-
-  it("leaves fewer than three points to the Check button", () => {
-    expect(referenceWarnings(points(2, 12), null)).toEqual([]);
+  it("has nothing to say about a fit within 2 m, or without a fit", () => {
+    expect(fitWarning(fit(2))).toBeNull();
+    expect(fitWarning(fit(0.6))).toBeNull();
+    expect(fitWarning(null)).toBeNull();
   });
 });
 
@@ -228,20 +212,5 @@ describe("spreadOverTime", () => {
   it("spreads over the list when no picture has a capture time", () => {
     const files = Array.from({ length: 9 }, (_, i) => at(`f${i}`, null));
     expect(ids(spreadOverTime(files, 3))).toEqual(["f0", "f4", "f8"]);
-  });
-});
-
-describe("mainWarning", () => {
-  it("is the most serious weakness, or nothing for a good reference", () => {
-    const fit = (error: number): DistanceFit => ({
-      slope: 1,
-      intercept: 0,
-      points: [],
-      expected_error_m: error,
-    });
-    // Three points close together, and a poor fit: the fit is what matters.
-    expect(mainWarning(points(2, 3, 4), fit(3))).toContain("expected error");
-    expect(mainWarning(points(2, 3, 4), fit(0.5))).toContain("span");
-    expect(mainWarning(points(2, 4, 6, 8, 12), fit(0.5))).toBeNull();
   });
 });

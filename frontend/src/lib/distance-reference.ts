@@ -11,56 +11,51 @@ import type {
   DistanceFileItem,
   DistanceFit,
   DistancePicture,
-  DistancePoint,
   DistanceReferenceInput,
 } from "../api/types";
 
 /** The fewest points that can be checked and saved. */
 export const MIN_POINTS = 3;
-/** Fewer points than this get a warning. */
-export const ADVISED_POINTS = 5;
-/** The points should reach below the first and to the second. */
-export const NEAR_M = 5;
-export const FAR_M = 10;
-/** An expected error above this gets a warning. */
+/** An average error above this gets a warning. */
 export const ERROR_WARNING_M = 2;
 /** The range the method works in (`MIN_M`, `MAX_M` in distance.py). */
 export const MIN_M = 1;
 export const MAX_M = 25;
+/** What the TRAPPER docs advise: 5 to 8 distances, such as 2, 5, 10, 15 and
+ *  20 m (section 3 of future-plans/depth-estimation.md). No study tests how
+ *  many are enough, so this is advice in the "Tips" card, not a warning. */
+export const PRACTICE_MIN_POINTS = 5;
+export const PRACTICE_MAX_POINTS = 8;
+export const PRACTICE_NEAR_M = 2;
+export const PRACTICE_FAR_M = 20;
 
-/** One line of advice per weakness, from the mildest to the most serious,
- *  empty for a good reference. */
-export function referenceWarnings(points: DistancePoint[], fit: DistanceFit | null): string[] {
-  const warnings: string[] = [];
-  if (points.length >= MIN_POINTS && points.length < ADVISED_POINTS) {
-    warnings.push(
-      `${points.length} points. ${ADVISED_POINTS} or more make a stronger reference.`,
-    );
-  }
-  const distances = points.map((p) => p.distance_m);
-  if (
-    points.length >= MIN_POINTS &&
-    !(Math.min(...distances) < NEAR_M && Math.max(...distances) >= FAR_M)
-  ) {
-    warnings.push(
-      `The points should span from under ${NEAR_M} m to ${FAR_M} m or more, ` +
-        "or distances outside them are guessed.",
-    );
-  }
-  if (fit && fit.expected_error_m > ERROR_WARNING_M) {
-    warnings.push(
-      `The expected error is ${formatMetres(fit.expected_error_m)}. ` +
-        "Check the typed distances, and move points that sit on trunks or bushes " +
-        "to the ground.",
-    );
-  }
-  return warnings;
-}
+/** What makes a good set of points, shown next to the points before the
+ *  first click. `fitWarning` says afterwards when the result is poor.
+ *
+ *  A point reads a patch of 3 by 3 cells of the depth picture
+ *  (`patch_value` in distance.py), where the papers read a mask or a box
+ *  over the whole reference object. So the click has to land well inside
+ *  something solid. */
+export const POINT_ADVICE = [
+  `At least ${MIN_POINTS} points, but more is better. ` +
+    `Aim for ${PRACTICE_MIN_POINTS} to ${PRACTICE_MAX_POINTS}.`,
+  `Spread them from about ${PRACTICE_NEAR_M} m to ${PRACTICE_FAR_M} m, as far as the view goes. ` +
+    "Distances beyond the farthest point are guessed.",
+  "Click the middle of the person, the sign or another solid object, " +
+    "not thin poles or bushes. Scroll to zoom in.",
+];
 
-/** The most serious weakness alone, for a place that shows one message:
- *  `referenceWarnings` lists them from the mildest to the most serious. */
-export function mainWarning(points: DistancePoint[], fit: DistanceFit | null): string | null {
-  return referenceWarnings(points, fit).at(-1) ?? null;
+/** The warning on a poor fit, or null. The one piece of advice that waits
+ *  for a Check: the count and the spread of the points are in the "Tips"
+ *  card before the first click, and too few or too close together shows
+ *  here, in the average error. */
+export function fitWarning(fit: DistanceFit | null): string | null {
+  if (!fit || fit.expected_error_m <= ERROR_WARNING_M) return null;
+  return (
+    `The average error is ${formatMetres(fit.expected_error_m)}. ` +
+    "Check the typed distances, and move points that sit on thin poles or bushes " +
+    "to something solid."
+  );
 }
 
 /** The point the fit gets most wrong, or null without a fit. */
@@ -90,8 +85,9 @@ function normalise(r: DistanceReferenceInput) {
 }
 
 /** The steps of the reference dialog, in order, each with the heading
- *  and the one sentence the dialog shows for it. One sentence, because
- *  people scan a dialog: what does not fit belongs in the docs. */
+ *  and the caption the dialog shows for it: one sentence, two short ones
+ *  at most, because people scan a dialog. What does not fit belongs in
+ *  the docs. */
 export const REFERENCE_STEPS = [
   {
     id: "camera",
@@ -109,13 +105,13 @@ export const REFERENCE_STEPS = [
     id: "points",
     label: "Points",
     heading: "Mark the reference points",
-    text: "Click the picture where you know the distance and type the metres, on the ground where animals walk.",
+    text: "Click the picture where you know the distance and type the metres, on as many pictures as you need.",
   },
   {
     id: "check",
     label: "Check and save",
     heading: "Check the fit and save",
-    text: "The lines should follow the ground away from the camera, at the distances you know.",
+    text: "Check the depth map and the error table, and save if all looks good. A large error can indicate a mistyped or misplaced point.",
   },
 ] as const;
 export type ReferenceStep = (typeof REFERENCE_STEPS)[number]["id"];

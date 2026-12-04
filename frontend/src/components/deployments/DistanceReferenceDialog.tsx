@@ -36,8 +36,8 @@
  * The rules and the texts of the steps are in `lib/distance-reference.ts`.
  */
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Image as ImageIcon, Loader2, Scissors, X } from "lucide-react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Image as ImageIcon, Loader2, Scissors, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Circle, Group, Image as KonvaImage, Label, Tag, Text } from "react-konva";
 import { toast } from "sonner";
@@ -56,12 +56,13 @@ import { OVERLAY_FONT_FAMILY, PILL_BG } from "../../lib/detection-overlay";
 import {
   MIN_POINTS,
   OVERVIEW_PICTURES,
+  POINT_ADVICE,
   REFERENCE_STEPS,
   browsable,
   checkProgressText,
+  fitWarning,
   isCandidate,
   formatMetres,
-  mainWarning,
   onPicture,
   parseMetres,
   sameReference,
@@ -90,6 +91,7 @@ import { Slider } from "../ui/slider";
 import { StartTruncatedPath } from "../ui/start-truncated-path";
 import { StepBar } from "../ui/step-bar";
 import { Switch } from "../ui/switch";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
 import { AnnotationCanvas } from "../verify/AnnotationCanvas";
 import { FrameThumbnail } from "../verify/FrameThumbnail";
 import { PictureCard } from "../verify/PictureCard";
@@ -126,15 +128,18 @@ interface Checked {
 
 /** The one message a step shows under its cards. */
 interface Message {
-  variant: "error" | "warning" | "info";
+  variant: "error" | "warning";
   text: string;
-  /** Work in progress: a spinner in place of the icon. */
-  busy?: boolean;
+  /** A failed Check: the message offers to try again. */
+  onRetry?: () => void;
 }
 
 const STEP_IDS = REFERENCE_STEPS.map((s) => s.id);
 /** How strongly the depth colours lie over the reference image. */
 const DEPTH_OPACITY = 0.5;
+/** A point's marker: a numbered circle, the same on the picture and in
+ *  the rows of the panel. */
+const MARKER_PX = 22;
 const noop = () => {};
 /** What the main button of each step says: its own action, not "Next". */
 const MAIN_ACTION: Record<ReferenceStep, string> = {
@@ -222,8 +227,13 @@ function ReferenceEditor({
   const fileQuery = useQuery({
     ...fileQueryOptions(item?.id ?? ""),
     enabled: !!item && onPictureStep,
+    placeholderData: keepPreviousData,
   });
   const file = fileQuery.data?.id === item?.id ? fileQuery.data : undefined;
+  // The viewer keeps the last picture until the next one is in, so it is
+  // not swapped for a spinner and keeps its zoom. Everything else waits
+  // for `file`: a click while it loads places no point.
+  const canvasFile = fileQuery.data;
   // A video opens at its cover frame.
   const shownFrame =
     file?.file_type === "video" ? (shownPicture?.frame ?? file.best_frame_number ?? 0) : null;
@@ -232,19 +242,23 @@ function ReferenceEditor({
     [file, shownFrame],
   );
 
+  // Browsing is for steps 2 and 3. Step 4 shows the reference image only:
+  // the Check draws its layers on it, and the other pictures have nothing
+  // to show there. A point's row on step 4 goes back to step 3.
+  const canBrowse = step === "reference" || step === "points";
   const go = useCallback(
     (to: number) => {
       const target = list[Math.max(0, Math.min(list.length - 1, to))];
-      if (target) setShownPicture({ file_id: target.id, frame: null });
+      if (canBrowse && target) setShownPicture({ file_id: target.id, frame: null });
     },
-    [list],
+    [list, canBrowse],
   );
   const stepFrame = useCallback(
     (dir: 1 | -1) => {
-      if (!file || file.file_type !== "video" || shownFrame === null) return;
+      if (!canBrowse || !file || file.file_type !== "video" || shownFrame === null) return;
       setShownPicture({ file_id: file.id, frame: steppedFrame(file, shownFrame, dir) });
     },
-    [file, shownFrame],
+    [canBrowse, file, shownFrame],
   );
 
   // Step 2 has no "use this picture": the picture on screen when the step
@@ -277,7 +291,15 @@ function ReferenceEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [reference, points],
   );
-  const checkable = input !== null && input.points.length >= MIN_POINTS;
+  // Why the points cannot be checked yet, or null. Step 3's main button
+  // says it, and neither that button, Enter nor the step bar goes past it,
+  // so step 4 always has points to check.
+  const notCheckable =
+    points.length < MIN_POINTS
+      ? `Add at least ${MIN_POINTS} points first`
+      : !input
+        ? "Type the metres of every point first"
+        : null;
   const current = checked && input && sameReference(checked.input, input) ? checked : null;
   const fit = current?.fit ?? null;
   const worst = worstPoint(fit);
@@ -286,7 +308,7 @@ function ReferenceEditor({
   const [progress, setProgress] = useState<DistanceCheckProgress | null>(null);
   const [setup, setSetup] = useState<SetupModel | null>(null);
   // What the last Check was started on, so a Check that failed or was
-  // refused is not started again by itself.
+  // refused is not started again by itself: its error offers "Try again".
   const [attempted, setAttempted] = useState<DistanceReferenceInput | null>(null);
   const check = useMutation({
     mutationFn: (body: DistanceReferenceInput) =>
@@ -305,12 +327,14 @@ function ReferenceEditor({
   });
   const runCheck = check.mutate;
 
-  // On the last step a Check starts by itself for points it has not seen.
+  // Step 4 checks by itself whenever it has no result for the points on
+  // screen: new points, and saved ones too, whose fit is stored but whose
+  // layers are not. There is no Check button.
   useEffect(() => {
-    if (step !== "check" || !checkable || !input || current || check.isPending) return;
+    if (step !== "check" || !input || current?.result || check.isPending) return;
     if (attempted && sameReference(attempted, input)) return;
     runCheck(input);
-  }, [step, checkable, input, current, check.isPending, attempted, runCheck]);
+  }, [step, input, current, check.isPending, attempted, runCheck]);
 
   // The variable says whether to go on to the next deployment.
   const save = useMutation<void, Error, boolean>({
@@ -329,7 +353,8 @@ function ReferenceEditor({
       description: err instanceof Error ? err.message : String(err),
     }),
   });
-  const canSave = !!fit && !save.isPending;
+  // Not while a Check runs: the step shows only the wait then.
+  const canSave = !!fit && !save.isPending && !check.isPending;
 
   // Closing asks first when it would lose work, and only then.
   const [confirmClose, setConfirmClose] = useState(false);
@@ -347,21 +372,33 @@ function ReferenceEditor({
 
   // The one main action of the step: the button on the right, and Enter.
   const mainAction = () => {
-    if (step !== "check") goToStep(STEP_IDS[stepIndex + 1]);
-    else if (canSave) save.mutate(false);
+    if (step === "check") {
+      if (canSave) save.mutate(false);
+    } else if (!(step === "points" && notCheckable)) {
+      goToStep(STEP_IDS[stepIndex + 1]);
+    }
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // A window on top of this one has the keys, and so has a field.
       if (setup || confirmClose) return;
       const target = e.target as HTMLElement;
-      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return;
+      const arrow = e.key === "ArrowLeft" || e.key === "ArrowRight";
+      // A point's metres field gives Left and Right to the browsing, so
+      // they keep working right after a click adds a point: the field
+      // closes first, or typing would go to a point on another picture.
+      // Every other key stays the field's.
+      if (target instanceof HTMLInputElement && target.dataset.metres !== undefined && arrow) {
+        target.blur();
+      } else if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+        return;
+      }
       if (e.key === "Enter") {
         // Enter on a focused button is that button's own click.
         if (target instanceof HTMLButtonElement) return;
         e.preventDefault();
         mainAction();
-      } else if (onPictureStep && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      } else if (onPictureStep && arrow) {
         // The slider moves by the arrows itself while it has the focus.
         if (target.getAttribute("role") === "slider") return;
         e.preventDefault();
@@ -374,10 +411,10 @@ function ReferenceEditor({
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  // Two layers over the reference image, for the eye only: the model's
-  // own depth as colours, and the distance lines from the points.
-  const [showDepth, setShowDepth] = useState(true);
-  const [showLines, setShowLines] = useState(true);
+  // The depth map over the reference image, for the eye only: the model's
+  // own depth as colours and the distance lines from the points, on and
+  // off together with one switch.
+  const [showDepthMap, setShowDepthMap] = useState(true);
   const onReference = !!(shown && reference && onPicture(reference, shown));
   // Both belong to the last step.
   const pictures = step === "check" && onReference ? (current?.result ?? null) : null;
@@ -415,33 +452,29 @@ function ReferenceEditor({
       if (points.some((p, i) => p.text !== "" && parsed[i] === null)) {
         return { variant: "error", text: "A distance has to be between 1 and 25 m." };
       }
-      if (points.length < MIN_POINTS) {
-        return { variant: "info", text: `Add at least ${MIN_POINTS} points.` };
-      }
-      if (!input) return { variant: "info", text: "Type the metres of every point." };
-      return warning(mainWarning(input.points, null));
+      // What is still missing is on the main button, which is off until
+      // then, and the advice on good points is in the Tips card.
+      return null;
     }
     if (step === "check") {
-      if (checkError) return { variant: "error", text: checkError };
-      if (check.isPending) return { variant: "info", text: checkProgressText(progress), busy: true };
-      if (!checkable) {
-        return { variant: "info", text: `Give at least ${MIN_POINTS} points a distance first.` };
+      if (checkError) {
+        return { variant: "error", text: checkError, onRetry: () => input && runCheck(input) };
       }
       if (!fit || !input) return null;
       if (saved && !sameReference(saved, input)) {
         return warning("Saving these points removes the distances estimated with the old ones.");
       }
-      return warning(mainWarning(input.points, fit) ?? notEmpty);
+      return warning(fitWarning(fit) ?? notEmpty);
     }
     return null;
   })();
 
   const overlay = ({ width, height, zoom }: { width: number; height: number; zoom: number }) => (
     <>
-      {showDepth && depthImage && (
+      {showDepthMap && depthImage && (
         <KonvaImage image={depthImage} width={width} height={height} opacity={DEPTH_OPACITY} />
       )}
-      {showLines && linesImage && (
+      {showDepthMap && linesImage && (
         <>
           <KonvaImage image={linesImage} width={width} height={height} />
           {pictures?.line_labels.map((label) => (
@@ -454,22 +487,24 @@ function ReferenceEditor({
           ))}
         </>
       )}
+      {/* The points only where they are set. Step 4 shows the result on
+          the reference image; a point's row there goes back to step 3. */}
       {shown &&
-        step !== "reference" &&
+        step === "points" &&
         points.map((p, i) =>
           onPicture(p, shown) ? (
             <Group key={i} x={p.x * width} y={p.y * height} scaleX={1 / zoom} scaleY={1 / zoom}>
-              <Circle radius={11} fill={PILL_BG} stroke="white" strokeWidth={2} />
+              <Circle radius={MARKER_PX / 2} fill={PILL_BG} stroke="white" strokeWidth={2} />
               <Text
                 text={String(i + 1)}
                 fontFamily={OVERLAY_FONT_FAMILY}
                 fontSize={12}
                 fontStyle="bold"
                 fill="white"
-                width={22}
-                height={22}
-                offsetX={11}
-                offsetY={11}
+                width={MARKER_PX}
+                height={MARKER_PX}
+                offsetX={MARKER_PX / 2}
+                offsetY={MARKER_PX / 2}
                 align="center"
                 verticalAlign="middle"
               />
@@ -499,11 +534,13 @@ function ReferenceEditor({
   const viewer = (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       <div className="flex min-h-0 flex-1 select-none items-center justify-center overflow-hidden rounded-lg bg-black/95 p-2">
-        {file ? (
+        {canvasFile ? (
           <AnnotationCanvas
-            file={file}
+            file={canvasFile}
             frameNumber={
-              shownFrame !== null && shownFrame !== file.best_frame_number ? shownFrame : undefined
+              file && shownFrame !== null && shownFrame !== file.best_frame_number
+                ? shownFrame
+                : undefined
             }
             detectionThreshold={1}
             selectedDetectionId={null}
@@ -516,6 +553,7 @@ function ReferenceEditor({
             boxesHidden
             onImageClick={addPoint}
             overlay={overlay}
+            keepZoom
           />
         ) : (
           <Loader2 className="h-5 w-5 animate-spin text-white/60" />
@@ -524,11 +562,11 @@ function ReferenceEditor({
       <div className="flex shrink-0 items-center gap-3 text-sm">
         <div className="flex gap-1">
           <Button variant="ghost" size="icon" className="h-7 w-7" title="Previous (←)"
-            onClick={() => go(index - 1)} disabled={index <= 0}>
+            onClick={() => go(index - 1)} disabled={!canBrowse || index <= 0}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <Button variant="ghost" size="icon" className="h-7 w-7" title="Next (→)"
-            onClick={() => go(index + 1)} disabled={index >= list.length - 1}>
+            onClick={() => go(index + 1)} disabled={!canBrowse || index >= list.length - 1}>
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
@@ -537,7 +575,7 @@ function ReferenceEditor({
           aria-label="Picture"
           min={0}
           max={Math.max(1, list.length - 1)}
-          disabled={list.length < 2}
+          disabled={!canBrowse || list.length < 2}
           value={[Math.max(0, index)]}
           onValueChange={([to]) => go(to)}
         />
@@ -549,11 +587,11 @@ function ReferenceEditor({
         {file?.file_type === "video" && (
           <div className="flex gap-1">
             <Button variant="outline" size="sm" className="h-7" title="Shift + ←"
-              onClick={() => stepFrame(-1)}>
+              disabled={!canBrowse} onClick={() => stepFrame(-1)}>
               Frame back
             </Button>
             <Button variant="outline" size="sm" className="h-7" title="Shift + →"
-              onClick={() => stepFrame(1)}>
+              disabled={!canBrowse} onClick={() => stepFrame(1)}>
               Frame on
             </Button>
           </div>
@@ -562,26 +600,20 @@ function ReferenceEditor({
     </div>
   );
 
+  // One row per point: its marker, its metres, on step 4 its error, and its
+  // buttons on the right. Fixed widths, so the rows read as columns.
   const pointRows = (editable: boolean) =>
     points.map((p, i) => {
       const pointFit = editable ? undefined : fit?.points[i];
       const invalid = p.text !== "" && parsed[i] === null;
       return (
         <div key={i} className="flex items-center gap-2">
-          <span className="w-4 font-semibold">{i + 1}</span>
-          {/* Always there, also for a point on the picture on screen: a
-              button some rows have and others lack reads as noise. */}
-          <Button variant="ghost" size="icon" className="h-7 w-7" title="Go to its picture"
-            onClick={() => {
-              setStep("points");
-              setShownPicture(p);
-            }}>
-            <ImageIcon className="h-4 w-4" />
-          </Button>
+          <PointMarker n={i + 1} />
           {editable ? (
             <Input
               className="h-8 w-16"
               inputMode="decimal"
+              data-metres
               value={p.text}
               autoFocus={i === newPoint}
               aria-invalid={invalid}
@@ -595,19 +627,34 @@ function ReferenceEditor({
               }
             />
           ) : (
-            <span className="w-12 text-right">{p.text}</span>
+            // The unit inside the value, so the heading above is over all of it.
+            <span className="w-16 text-right tabular-nums">{p.text} m</span>
           )}
-          <span className="text-muted-foreground">m</span>
-          <span className={`flex-1 text-xs ${i === worst && !editable ? "text-bad-ink font-semibold" : "text-muted-foreground"}`}>
-            {pointFit &&
-              `fit ${formatMetres(pointFit.fitted_m)}, off ${signed(pointFit.left_out_error_m)}`}
-          </span>
-          {editable && (
-            <Button variant="ghost" size="icon" className="h-7 w-7" title="Remove this point"
-              onClick={() => setPoints((prev) => prev.filter((_, j) => j !== i))}>
-              <X className="h-4 w-4" />
+          {editable && <span className="text-muted-foreground">m</span>}
+          {pointFit && (
+            <span className={`w-16 text-right tabular-nums ${i === worst ? "text-bad-ink font-semibold" : ""}`}>
+              {signed(pointFit.left_out_error_m)}
+            </span>
+          )}
+          <span className="flex-1" />
+          {/* The row's actions, on the right. The first is always there, also
+              for a point on the picture on screen: a button some rows have
+              and others lack reads as noise. */}
+          <div className="flex items-center">
+            <Button variant="ghost" size="icon" className="h-7 w-7" title="Go to its picture"
+              onClick={() => {
+                setStep("points");
+                setShownPicture(p);
+              }}>
+              <ImageIcon className="h-4 w-4" />
             </Button>
-          )}
+            {editable && (
+              <Button variant="ghost" size="icon" className="h-7 w-7" title="Remove this point"
+                onClick={() => setPoints((prev) => prev.filter((_, j) => j !== i))}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            )}
+          </div>
         </div>
       );
     });
@@ -653,7 +700,7 @@ function ReferenceEditor({
           <label className="flex items-center gap-2 text-xs">
             <Switch checked={onlyCandidates && anyCandidate} disabled={!anyCandidate}
               onCheckedChange={setOnlyCandidates} />
-            Only empty pictures from around midday
+            Show only empties around midday
           </label>
         </DetailCard>
       </>
@@ -662,6 +709,13 @@ function ReferenceEditor({
     points: (
       <>
         {pictureCard()}
+        <DetailCard title="Tips">
+          <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
+            {POINT_ADVICE.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </DetailCard>
         <DetailCard title="Points">
           {points.length === 0 ? (
             <p className="text-sm text-muted-foreground">No points yet.</p>
@@ -677,36 +731,40 @@ function ReferenceEditor({
         {pictureCard()}
         <DetailCard title="Fit">
           <dl className="space-y-1.5">
-            <Fact label="Expected error">
+            <Fact label="Average error"
+              title="The average size of the errors below, without their sign">
               {fit ? formatMetres(fit.expected_error_m) : "Not checked"}
             </Fact>
           </dl>
-          {fit && <div className="mt-3 space-y-2 text-sm">{pointRows(false)}</div>}
-          {/* A saved reference opens without the layers, and a Check that
-              failed or was refused does not start again by itself. */}
-          <Button variant="outline" size="sm" className="mt-3 w-full"
-            disabled={!checkable || check.isPending || !!current?.result}
-            onClick={() => input && runCheck(input)}>
-            {current && !current.result ? "Show the lines and the depth" : "Check again"}
-          </Button>
+          {fit && (
+            // A hairline between the summary and the table of points.
+            <div className="mt-3 space-y-2 border-t pt-3 text-sm">
+              {/* Headings over the columns of the rows below: the same
+                  fixed widths, right-aligned like the numbers. */}
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <span style={{ width: MARKER_PX }} />
+                <span className="w-16 text-right">Distance</span>
+                <span className="w-16 text-right"
+                  title="How far the fit misses this point when it is left out">
+                  Error
+                </span>
+              </div>
+              {pointRows(false)}
+            </div>
+          )}
         </DetailCard>
-        <DetailCard title="Layers">
-          <div className="space-y-2">
-            <label className="flex items-center gap-2 text-xs">
-              <Switch checked={showLines} disabled={!pictures} onCheckedChange={setShowLines} />
-              Distance lines, from your points
-            </label>
-            <label className="flex items-center gap-2 text-xs">
-              <Switch checked={showDepth} disabled={!pictures} onCheckedChange={setShowDepth} />
-              Depth as the model sees it, without metres
-            </label>
-          </div>
+        <DetailCard title="Depth map">
+          <label className="flex items-center gap-2 text-xs">
+            <Switch checked={showDepthMap} disabled={!pictures} onCheckedChange={setShowDepthMap} />
+            Show the depth map
+          </label>
         </DetailCard>
       </>
     ),
   };
 
   const loading = stateQuery.isLoading || filesQuery.isLoading;
+  const checking = step === "check" && check.isPending;
 
   return (
     <>
@@ -731,7 +789,7 @@ function ReferenceEditor({
               <StepBar
                 steps={[...REFERENCE_STEPS]}
                 current={step}
-                reachable={REFERENCE_STEPS.length - 1}
+                reachable={notCheckable ? STEP_IDS.indexOf("points") : STEP_IDS.length - 1}
                 onStepClick={goToStep}
               />
             </div>
@@ -752,22 +810,45 @@ function ReferenceEditor({
               This deployment has no photos or videos.
             </p>
           ) : (
-            <div className="flex min-h-0 flex-1 gap-1">
+            <div className="relative flex min-h-0 flex-1 gap-1">
+              {/* Nothing of step 4 means anything before the Check is done,
+                  so the step is only the wait until then. It covers the
+                  step rather than replacing it: the picture stays loaded
+                  underneath and shows with its layers at once. */}
+              {checking && (
+                <div
+                  // -right-3: the panel reaches 3 past the body (its -mr-3).
+                  className="absolute inset-y-0 -right-3 left-0 z-10 flex items-center justify-center bg-background">
+                  <div className="flex w-80 flex-col items-center gap-3 rounded-lg border bg-muted/40 p-6 text-center">
+                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                    <p className="text-sm font-medium">{checkProgressText(progress)}</p>
+                    <p className="text-xs text-muted-foreground">
+                      The model runs on the reference image and on every picture with a point.
+                    </p>
+                  </div>
+                </div>
+              )}
               {/* 4. The media. */}
               <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                 {step === "camera" ? collage : viewer}
               </div>
               {/* 5 and 6. The step's cards, and its one message under them. */}
               <div className="-mr-3 flex w-80 shrink-0 flex-col">
-                <div className="scroll-shade min-h-0 flex-1 overflow-y-auto pb-3 [&>div:first-child]:mt-0">
+                {/* No padding at the bottom: the scroll shade sticks to the
+                    end of the content box, so padding lifted it above the
+                    panel's edge. The message below brings its own space. */}
+                <div className="scroll-shade min-h-0 flex-1 overflow-y-auto [&>div:first-child]:mt-0">
                   {cards[step]}
                 </div>
                 {message && (
-                  <div className="shrink-0 px-3">
-                    <Callout variant={message.variant} size="compact" hideIcon={message.busy}>
-                      {message.busy && (
-                        <Loader2 className="mr-2 inline h-3.5 w-3.5 animate-spin align-[-2px]" />
-                      )}
+                  <div className="shrink-0 px-3 pt-3">
+                    <Callout variant={message.variant} size="compact"
+                      action={message.onRetry && (
+                        <Button variant="outline" size="sm" className="h-7"
+                          onClick={message.onRetry}>
+                          Try again
+                        </Button>
+                      )}>
                       {message.text}
                     </Callout>
                   </div>
@@ -776,8 +857,10 @@ function ReferenceEditor({
             </div>
           )}
 
-          {/* 7. Back on the left, the one main action on the right. */}
-          <div className="flex shrink-0 items-center gap-2">
+          {/* 7. Back on the left, the one main action on the right, under the
+              same hairline as the header, from edge to edge. */}
+          <TooltipProvider delayDuration={100}>
+          <div className="-mx-6 flex shrink-0 items-center gap-2 border-t px-6 pt-4">
             <Button variant="outline" disabled={stepIndex === 0}
               onClick={() => goToStep(STEP_IDS[stepIndex - 1])}>
               <ArrowLeft className="mr-2 h-4 w-4" />
@@ -786,11 +869,12 @@ function ReferenceEditor({
             <span className="flex-1" />
             {step === "check" ? (
               <>
-                <Button variant="outline" disabled={!canSave || !hasNext}
-                  title={hasNext ? undefined : "This is the last deployment in the table"}
-                  onClick={() => save.mutate(true)}>
-                  Save and next deployment
-                </Button>
+                <WhyOff reason={hasNext ? null : "This is the last deployment in the table"}>
+                  <Button variant="outline" disabled={!canSave || !hasNext}
+                    onClick={() => save.mutate(true)}>
+                    Save and next deployment
+                  </Button>
+                </WhyOff>
                 <Button disabled={!canSave} onClick={mainAction}>
                   {save.isPending ? "Saving..." : MAIN_ACTION.check}
                   <Kbd onPrimary>⏎</Kbd>
@@ -801,21 +885,24 @@ function ReferenceEditor({
                 {/* Step 1 is a question, so its buttons are the two answers:
                     split, or go on. */}
                 {step === "camera" && (
-                  <Button variant="outline" disabled={!onSplit}
-                    title={onSplit ? undefined : "This deployment has no subfolders to split by"}
-                    onClick={onSplit}>
-                    <Scissors className="mr-2 h-4 w-4" />
-                    Split this deployment
-                  </Button>
+                  <WhyOff reason={onSplit ? null : "This deployment has no subfolders to split by"}>
+                    <Button variant="outline" disabled={!onSplit} onClick={onSplit}>
+                      <Scissors className="mr-2 h-4 w-4" />
+                      Split this deployment
+                    </Button>
+                  </WhyOff>
                 )}
-                <Button onClick={mainAction}>
-                  {MAIN_ACTION[step]}
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                  <Kbd onPrimary>⏎</Kbd>
-                </Button>
+                <WhyOff reason={step === "points" ? notCheckable : null}>
+                  <Button disabled={step === "points" && !!notCheckable} onClick={mainAction}>
+                    {MAIN_ACTION[step]}
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                    <Kbd onPrimary>⏎</Kbd>
+                  </Button>
+                </WhyOff>
               </>
             )}
           </div>
+          </TooltipProvider>
         </DialogContent>
       </Dialog>
 
@@ -841,19 +928,46 @@ function ReferenceEditor({
         onClose={(ready) => {
           setSetup(null);
           if (ready && input) runCheck(input);
+          else setCheckError("The points can only be checked with the depth model.");
         }}
       />
     </>
   );
 }
 
+/** A button that says why it is off. A disabled button takes no pointer,
+ *  so a `title` on it never shows: the tooltip sits on a span around it,
+ *  as on the Start button of a folder run. */
+function WhyOff({ reason, children }: { reason: string | null; children: ReactNode }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span>{children}</span>
+      </TooltipTrigger>
+      {reason && <TooltipContent>{reason}</TooltipContent>}
+    </Tooltip>
+  );
+}
+
 /** One fact in a card: what it is on the left, its value on the right. */
-function Fact({ label, children }: { label: string; children: ReactNode }) {
+function Fact({ label, title, children }: { label: string; title?: string; children: ReactNode }) {
   return (
     <div className="flex justify-between gap-3 text-sm">
-      <dt className="shrink-0 text-muted-foreground">{label}</dt>
+      <dt className="shrink-0 text-muted-foreground" title={title}>{label}</dt>
       <dd className="min-w-0 truncate text-right">{children}</dd>
     </div>
+  );
+}
+
+/** A point's number in a circle, as the picture draws it. */
+function PointMarker({ n }: { n: number }) {
+  return (
+    <span
+      className="flex shrink-0 items-center justify-center rounded-full border-2 border-white text-xs font-bold text-white"
+      style={{ width: MARKER_PX, height: MARKER_PX, background: PILL_BG }}
+    >
+      {n}
+    </span>
   );
 }
 

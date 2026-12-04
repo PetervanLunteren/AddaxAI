@@ -80,6 +80,10 @@ const TEST_DEPLOYMENTS: { scope: string; path: string }[] = [
     scope: "Depth Mountain Zebra",
     path: "/Users/peter/Downloads/example-data/distance-test-data/5-mountain-zebra",
   },
+  {
+    scope: "Depth Oxford",
+    path: "/Users/peter/Downloads/example-data/distance-test-data/6-oxford",
+  },
 ];
 
 interface FolderSelectorProps {

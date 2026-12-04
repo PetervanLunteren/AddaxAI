@@ -88,8 +88,9 @@ MoGe-2) have not been tested on camera trap images in any paper.
 |---|---|
 | Per image or one map | Per image, in every pipeline and tool (Haucke 2022, AUDIT 2022, Henrich 2024, Raynes 2026, McMurry 2026, Shahabaz 2026, TRAPPER v2) |
 | Relative or metric model | Relative plus calibration. Metric models without calibration are 30 to 70% off on wildlife scenes |
-| Number of reference points | Stated minimum 2 (Haucke, Henrich) or 3 (Shahabaz, TRAPPER). Practice is 5 to 8 distances, for example 2, 5, 10, 15, 20 m. No study tests how many are enough |
-| Reference object | A person or a 30 cm sign. Thin poles fail |
+| Number of reference points | Stated minimum 2 (Haucke, Henrich) or 3 (Shahabaz, TRAPPER). Haucke: the more, the more robust. The TRAPPER docs advise 5 to 8 distances, for example 2, 5, 10, 15, 20 m. No study tests how many are enough |
+| Reference object | A person or a 30 cm sign. Haucke also names trees, rocks and logs. Thin poles fail (source not found again on 2026-12-04, TRAPPER suggests a tripod with flagging tape) |
+| Where the reference is marked | On the object itself: a mask (Haucke) or a box (TRAPPER), with the median depth inside. Nobody marks the ground |
 | Accuracy | About 0.4 to 0.6 m within 10 m, 1 to 2 m from 10 to 20 m, 4 m or more beyond |
 | Night | Only clearly worse for animals beyond flash range |
 | Manual method | Two observers differ by 0.6 to 0.8 m. Manual against an instrument: RMSE 1.2 to 1.7 m |
@@ -229,7 +230,7 @@ and the app's own dialogs):
 | Part | Holds |
 |---|---|
 | Header | "Reference points", the deployment's name, the step bar, close |
-| Step heading | A title and one sentence: people scan, the rest belongs in the docs |
+| Step heading | A title and one sentence, two short ones at most: people scan, the rest belongs in the docs |
 | Media | Step 1 the sheet of pictures, the other steps one picture with arrows and a slider |
 | Panel | Titled cards on the right, as in the Labels viewers: the state first, then what can be done. Also in step 1 (the deployment's folder, site, pictures, dates and period). On the picture steps the first card is the picture on screen, the same card as in the viewers |
 | Message | One place under the cards, one message at a time: the most serious |
@@ -255,7 +256,7 @@ what the Check step shows and cost a click on every deployment.
    The picture on screen when the step is left, by any way out, becomes the reference
    image: there is no "use this picture" button, and no way back to the proposal, which
    is only a sensible start and no better than a person's pick (2026-12-03). The card
-   describes the picture on screen. One switch, "Only empty pictures from around midday",
+   describes the picture on screen. One switch, "Show only empties around midday",
    on by default: the same hours the proposal is taken from, because the app has no sun
    times and "daylight" would promise too much. A warning when the picture shows
    something, and another text when the deployment has no empty picture at all. Replacing
@@ -265,16 +266,41 @@ what the Check step shows and cost a click on every deployment.
    the picture, then type the metres. Points may sit on several pictures, such as a
    person at 5 m and then at 10 m. Every point has a button that goes to its picture,
    always, also when it is the picture on screen: a button only some rows have reads as
-   noise. A point can be removed. The warnings on the number of
-   points and their spread show here.
+   noise. A point can be removed. A fixed card "Tips"
+   says before the first click what to aim for, from section 3: at least 3 points but
+   more is better, aim for 5 to 8, spread from about 2 m to 20 m, and a click in the
+   middle of the person, the sign or another solid object, not on thin poles or bushes,
+   with the hint that scrolling zooms in.
+   That last line is ours: a point reads a patch of 3 by 3 cells of the depth picture,
+   where the papers read a mask or a box, so the click must land well inside something
+   solid. Neither the number of points nor their spread gets a warning (both dropped
+   on 2026-12-04): the card says them, a camera that sees no further than 12 m cannot
+   do better, and too few points or too little spread shows in the average error.
 4. **Check and save.** Check runs the model on the reference image and on every other
-   picture with a point. It starts by itself on entering the step when the points or the
-   reference image changed, and says what it does: loading the model, then "Checking
-   picture 3 of 11". It refuses while another job runs. The fit report: per point the
-   typed distance, the fitted distance and the difference, with the worst one marked,
-   and one overall figure from leaving each point out in turn. The fit is judged here,
-   so the save buttons are here. On the reference image two layers, each with a switch
-   and both on by default. They are for the eye only: nothing is measured from them.
+   picture with a point. It starts by itself whenever the step has no result for the
+   points on screen: new points, and saved ones too, because their fit is stored but
+   their layers are not. There is no Check button: one that is mostly disabled reads as
+   an action that should do something (dropped on 2026-12-04). A Check that fails or is
+   refused does not restart by itself; its error offers "Try again". The step shows the
+   reference image only, with the browsing off, and its caption says so: the other
+   pictures have no layers and no points there, and a point's row goes back to step 3,
+   which is the one step that draws the points. It says what it does: loading the model, then "Checking
+   picture 3 of 11". While it runs, one card with a spinner and that text covers the
+   step's picture and cards, and the save buttons and the arrow keys are off: nothing
+   of the step means anything before the Check is done. The card lies over the step
+   rather than replacing it, so the picture stays loaded and shows with its layers at
+   once. It refuses while another job runs. The fit report: the expected
+   error on top, then one row per point in two columns under the headings Distance
+   and Error: the typed metres and the point's leave-one-out error, with the worst one
+   in red. The average error on top is the mean size of those errors, without their sign ("expected error" until 2026-12-04, stored as `expected_error_m`). The fitted distance of
+   each point (`fitted_m`) is left out: it comes from the fit with all points, so next
+   to the leave-one-out error it gave two numbers that did not add up (2026-12-04).
+   Every point's number is the same circle as its marker on the picture, on steps 3
+   and 4. The fit is judged here,
+   so the save buttons are here. On the reference image two layers, together the depth
+   map, with one switch "Show the depth map", on by default (two switches until
+   2026-12-04: the caption names one depth map, and looking at the bare photo is the
+   one thing to switch for). They are for the eye only: nothing is measured from them.
    - **Distance lines:** white lines from the points, every metre from 2 to 10 m and
      then 15, 20 and 25 m, every fifth metre thicker and labelled. They stop at 25 m,
      because the points cannot tell distances beyond that.
@@ -289,11 +315,13 @@ what the Check step shows and cost a click on every deployment.
    the line from depth to one over the distance is fitted on points near the camera, and
    far away the model's values fall below what that line calls infinitely far.
 
-- **Rules:** fewer than 3 points cannot be checked or saved. From 3 it is allowed, with
-  a warning until there are 5 and until the points span from under 5 m to 10 m or more,
-  and a warning when the expected error is above 2 m. The expected error is the mean
-  size of the leave-one-out errors. The dialog advises to put points on the ground where
-  animals walk.
+- **Rules:** fewer than 3 points cannot be checked or saved. Step 3's main button is off
+  until there are 3 points and every point has its metres, with the reason as its
+  tooltip, and Enter and the step bar do not go past it either. So step 4 always has
+  points to check, and no message tells an empty step what to add: the "Tips" card
+  says it up front. From 3 it is allowed. The one warning on the
+  points is the average error above 2 m, the mean size of the leave-one-out errors. The dialog advises to click solid objects (the "Tips" card
+  of 5.4).
 - **Save** is only offered after a Check of exactly the points on screen, and stores the
   points with that fit. A paired deployment gets no dialog: it is two cameras.
 - **Buttons:** "Save" and "Save and next deployment". Next is the next row of the
@@ -342,7 +370,7 @@ of points then would mix old and new distances.
   the annotated image copies draw the same line. The Labels grid cards do not show it.
 - **Exports:** `distance_m` with one decimal, as the last column of the Detections and
   Frames tables. In the Deployments table, also last, the number of reference points and
-  the expected error, so an analyst can drop badly referenced cameras. Camtrap DP:
+  the average error, so an analyst can drop badly referenced cameras. Camtrap DP:
   `individualPositionRadius` on the media-level rows.
 
 There is no Distances page under Insights. Section 10 says why.
@@ -465,8 +493,8 @@ Done when:
   through the photos with the quick filters, click points, type metres and save.
 - Check shows the error per point, the leave-one-out figure, the distance lines and the
   depth picture.
-- The point rules hold: fewer than 3 points cannot go on, the warnings show until there
-  are 5 points with enough spread.
+- The point rules hold: fewer than 3 points cannot go on, and a warning shows until
+  there are 5 points with enough spread (both dropped in phase 5, see 5.4).
 - Check refuses while another job runs, and offers the model download when it is missing.
 
 Status: done on 2026-12-01. Tested in the browser on a throwaway data folder. The model
@@ -475,9 +503,10 @@ app's own path.
 
 Settled at the start of the phase (2026-12-01):
 
-- Point rules: the minimum stays 3. A warning fires when the expected error is above
-  2 m, next to the count and spread warnings, and the dialog advises points on the
-  ground. The forest stills of phase 1 (3 to 5 points on trunks, 2 to 10 m off) are
+- Point rules: the minimum stays 3. A warning fires when the average error is above
+  2 m, next to the count and spread warnings (both dropped in phase 5), and the dialog advises points on
+  solid objects (first "on the ground", corrected on 2026-12-04: the papers mark the
+  object itself). The forest stills of phase 1 (3 to 5 points on trunks, 2 to 10 m off) are
   what the error warning catches. No point count is tested in the literature.
 - Check returns two pictures of the reference frame from the script: the depth as
   colours and the lines at 5, 10 and 15 m. They are not stored.
@@ -535,7 +564,7 @@ Done when:
 Status: done on 2026-12-02. Settled at the start of the phase: the new columns go last,
 so nothing shifts; a box at the limit reads "25+ m" on the label and 25.0 in the tables;
 the grid cards do not show the distance; the annotated copies do, with no switch; the
-Deployments columns are `distance_reference_points` and `distance_expected_error_m`.
+Deployments columns are `distance_reference_points` and `distance_average_error_m`.
 The label layout now returns its lines as a list, so every renderer draws what it gets
 instead of one branch per line.
 

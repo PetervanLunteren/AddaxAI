@@ -1106,9 +1106,10 @@ _DEPLOYMENTS_HEADERS = [
     "deployment_tags",
     # How far the distances of this deployment can be trusted: the number of
     # reference points and the mean leave-one-out error of their fit, the
-    # "expected error" of the reference dialog. Empty without a reference.
+    # "average error" of the reference dialog (`expected_error_m` inside).
+    # Empty without a reference.
     "distance_reference_points",
-    "distance_expected_error_m",
+    "distance_average_error_m",
 ]
 
 
