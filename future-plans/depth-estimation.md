@@ -373,10 +373,10 @@ of points then would mix old and new distances.
   the average error, so an analyst can drop badly referenced cameras. Camtrap DP:
   `individualPositionRadius` on the media-level rows.
 
-There is no Distances page under Insights. Section 10 says why.
+There is no Distances page under Insights. Section 10.1 says why.
 
 The angle to the animal (`individualPositionAngle`) is left out. It needs the camera's
-field of view, which belongs to the density feature.
+field of view, which the app does not store.
 
 ---
 
@@ -569,7 +569,7 @@ The label layout now returns its lines as a list, so every renderer draws what i
 instead of one branch per line.
 
 Tested in the browser on a throwaway data folder with the test set in
-`~/Desktop/distance-test-data` (Lindenthal camera B, Haucke's demo transect, one forest
+`~/Downloads/example-data/distance-test-data` (Lindenthal camera B, Haucke's demo transect, one forest
 video of Shahabaz): the line on photos, on a video card, per frame while a video plays,
 in the detection viewer and on the weak boxes shown with I, "25+ m" on a far box, a
 moved box losing its line at once, the tables, Camtrap DP and an annotated copy. The
@@ -579,7 +579,7 @@ Lindenthal photos read 1 and 2 m too far against the stereo distance, the known 
 ### Phase 5: Peter's test and the fixes
 
 Peter tests the feature end to end himself, with the test set in
-`~/Desktop/distance-test-data`, and gives his feedback in the terminal. Every fix is
+`~/Downloads/example-data/distance-test-data`, and gives his feedback in the terminal. Every fix is
 discussed first and then built with its tests. No checklist and no feedback file.
 
 Done when:
@@ -591,11 +591,11 @@ Done when:
 
 Built: the user docs with the field protocol (section 9, through `/docs-partner`), the
 new columns in `docs/docs/reference/exports.md`, the final DEVELOPERS.md section, and
-TODO.md brought up to date: the item "DEPTH ESTIMATION" removed, and the Distances page
-added to "DENSITY ESTIMATE FROM DISTANCES".
+TODO.md brought up to date. Its density item was rewritten on 2026-12-04 into
+"DISTANCE SAMPLING HAND-OFF, ONLY WHEN ASKED" (section 10.1).
 
-To check first: that the Frames table gives an analyst what distance sampling needs, a
-distance per animal per analysed frame, because the docs send people there.
+Checked on 2026-12-04: the tables give an analyst what distance sampling needs. Section
+10.1 lists the columns, and what the docs must warn about.
 
 Done when:
 
@@ -662,7 +662,9 @@ with sections 2, 5 and 6 of this file as the design it has to follow.
   where it stops (15 m, the reads-too-far bias, one camera at one position).
 - A field protocol: a person or a sign at 5 to 8 measured distances from 2 to 20 m, one
   photo each, with the camera in its final position.
-- What the distance is for, and that a density estimate is done outside the app for now.
+- What the distance is for, and that a density estimate is done outside the app.
+- A short section "Distance sampling in R": which tables and columns to use, and the four
+  warnings of section 10.1.
 - `docs/docs/reference/exports.md`: the new columns.
 - DEVELOPERS.md: a section on the method and the one rule in 5.6.
 
@@ -670,22 +672,80 @@ with sections 2, 5 and 6 of this file as the design it has to follow.
 
 - The first use builds a 5 GB environment for users who only ran detectors.
 - A run takes about a second per file on a laptop without a GPU.
-- The method reads 0.5 to 1 m too far in our test. The docs must say so, and the density
-  feature has to deal with it.
+- The method reads 0.5 to 1 m too far in our test. The docs must say so, because a camera
+  that reads consistently too far lowers a density estimate.
 - No test on forest trail cameras with measured animal distances. A request for such data
   to the authors of Shahabaz et al. 2026 is unanswered.
 - A camera that moved halfway through a deployment gives wrong distances without a sign.
   Splitting is the remedy.
-- The density estimate itself (animals per square kilometre) is a separate feature, on
-  the TODO list as "DENSITY ESTIMATE FROM DISTANCES". It needs the field of view, the
-  active time in seconds and a snapshot interval, which the app does not store.
+- The app gives no density estimate (animals per square kilometre) and no ready-made
+  file for it. Section 10.1 says why.
 - There is no Distances page. The first design had one: a histogram per species of the
   distance at first detection, one count per independent event. Dropped on 2026-12-02,
-  because that is not the input of any method. Distance sampling uses the distance of
-  every animal at snapshot moments, and the rules the page needed (which box when there
-  are several, what to do with an event without a distance) had nothing behind them. The
-  page is designed together with the density estimate. Until then the distances are on
-  the boxes and in the exports.
+  because the rules it needed (which box when there are several, what to do with an event
+  without a distance) had nothing behind them. The reason given then, that such a
+  histogram is the input of no method, was too strong: it is not the input of distance
+  sampling, which uses every animal at snapshot moments, but it is the input of the
+  effective detection distance and of the detection zone. The page was looked at again on
+  2026-12-04 and dropped together with the export of section 10.1.
+
+### 10.1 What we do not build, and why
+
+Decided on 2026-12-04, after a literature study, a look at how other tools do it and a
+plan that was stopped halfway. Pick this up only when a user asks, and start from what
+they want to see.
+
+- **Setting points and running stay on the Deployments page.** TRAPPER v2 works the same
+  way: calibration belongs to the deployment and the run is an action on the deployments
+  list. No tool gives distance its own menu entry. A page shaped like Process would be a
+  second deployments table for a feature few people use: about 5% of camera trap studies
+  use any density method for unmarked animals.
+- **No density estimate.** Analysis choices move the result by a factor of 2 to 5: the
+  left truncation (23 or 113 hedgehogs per square kilometre with a cut-off 1 m apart,
+  Mason et al. 2022), animals reacting to the camera (0.75 against 0.26 per square
+  kilometre for a duiker), and the interval for photo cameras. The makers of the method
+  say to choose the model by hand. No tool goes from images to a density in a GUI: Agouti
+  and TRAPPER stop at a number per animal, Distance for Windows starts from distances.
+- **No ready-made file for the R package Distance.** Planning it showed that a "ready"
+  file needs rules that are the analyst's to make:
+  - Photos are not videos. For videos an observation is every animal at fixed moments,
+    usually 2 s apart. For photo cameras it is the first photo of each trigger, and the
+    effort needs the mean time between triggers, estimated from the data per camera type
+    (8 to 15 s where the manual said 2 s). A wrong value gave densities 18 to 53% too
+    low, and thinning photos to a fixed grid 87 to 96% too low (Kühl et al. 2023).
+  - A camera that takes a photo and a video per trigger shows the same visit twice.
+  - What a sample is (a deployment or a location), how long a camera worked, and which
+    half-estimated cameras count.
+- **No Insights page.** Without the file it has no job, the status per deployment is
+  already on the Deployments page, and nobody asked for it.
+- **No body size, box area or speed.** All three need the field of view. A distance
+  error of 0.5 to 1 m is 5 to 20% of a body size, where sexes differ by about 8%.
+  Animals travel at 0.1 to 0.3 m/s, so 1 m of depth noise between frames inflates a speed
+  several times. A box area in square metres has no use in the literature.
+
+What an analyst uses today:
+
+| Need | Where it is |
+|---|---|
+| Distance per animal on photos | `distance_m` in the Detections table, with the capture time |
+| Distance per animal per analysed video frame | `distance_m` in the Frames table, with `frame_offset_seconds` and `track_id` |
+| Effort per camera | `trap_nights` in the Deployments table |
+| How good a camera's reference is | `distance_reference_points` and `distance_average_error_m` in the Deployments table |
+| Times for the activity pattern | The Counts table: one row per sequence and species, with its start time |
+| Camtrap DP | `individualPositionRadius` |
+
+Four warnings for the docs section "Distance sampling in R":
+
+1. Photo cameras need the mean time between triggers, not a fixed 2 s (Kühl et al. 2023).
+2. The field of view is not in the tables. In R it is `sample_fraction = angle / 360`,
+   and it must not also be put into the effort.
+3. A camera without detections of a species still needs a row with its effort and an
+   empty distance, or its effort is lost when the data are cut down to one species.
+4. A distance of 25.0 means "25 m or more". Truncate below it, as the papers do at 10 to
+   15 m.
+
+Not read in full: Howe et al. 2017 and Aamir et al. 2025 (blocked). The speed figures
+are a simulation, not a measurement.
 
 ## 11. Sources
 
@@ -712,6 +772,20 @@ with sections 2, 5 and 6 of this file as the design it has to follow.
 - Howe, Buckland, Després-Einspenner, Kühl 2017, Distance sampling with camera traps,
   Methods in Ecology and Evolution.
   https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210x.12790
+- Kühl, Buckland, Henrich, Howe, Heurich 2023, on the snapshot interval for cameras that
+  take photos, Ecology and Evolution 13, e10599.
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC10571013/
+- Howe, Buckland, Després-Einspenner, Kühl 2019, Model selection with overdispersed
+  distance sampling data, Methods in Ecology and Evolution.
+  https://research-repository.st-andrews.ac.uk/handle/10023/18520
+- The camera trap vignette of the R package Distance.
+  https://distancesampling.org/Distance/articles/web-only/CTDS/camera-distill.html
+- Mason et al. 2022, on left truncation in camera trap distance sampling.
+  https://doi.org/10.1002/rse2.272
+- Rowcliffe et al. 2016, Wildlife speed cameras. https://doi.org/10.1002/rse2.17
+- Hofmeester et al. 2017, on the effective detection distance.
+  https://doi.org/10.1002/rse2.25
+- Agouti, density estimation. https://docs.agouti.eu/using/density_estimation.html
 - TRAPPER distance estimation.
   https://trapper-project.readthedocs.io/en/v2/how-to/ai-pipeline/distance-estimation/
 - Lindenthal camera traps. https://lila.science/datasets/lindenthal-camera-traps/
