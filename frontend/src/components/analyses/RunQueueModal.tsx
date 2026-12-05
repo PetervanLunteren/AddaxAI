@@ -39,6 +39,7 @@ import {
   deploymentQueueApi,
   type DeploymentQueueEntry,
 } from "@/api/deployment-queue";
+import { toCsv } from "@/lib/csv";
 import { downloadTextFile } from "@/lib/download";
 import { exportDiagnosticReport } from "@/lib/diagnostic-export";
 
@@ -142,19 +143,11 @@ function buildLogRows(entries: DeploymentQueueEntry[]): LogRow[] {
   return rows;
 }
 
-function csvEscape(value: string): string {
-  if (/[",\r\n]/.test(value)) {
-    return `"${value.replace(/"/g, '""')}"`;
-  }
-  return value;
-}
-
 function formatLogCsv(rows: LogRow[]): string {
-  const header = ["severity", "type", "deployment", "detail"].join(",");
-  const lines = rows.map((r) =>
-    [r.severity, r.type, r.deployment, r.detail].map(csvEscape).join(","),
+  return toCsv(
+    ["severity", "type", "deployment", "detail"],
+    rows.map((r) => [r.severity, r.type, r.deployment, r.detail]),
   );
-  return [header, ...lines].join("\n");
 }
 
 function timestampSuffix(): string {

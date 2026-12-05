@@ -200,7 +200,9 @@ def export_tables(
                     project.name, _TABLE_FILE_NAMES[title], body.format
                 ),
             )
-            export_formats.write_csv(path, headers, rows, delimiter=delimiter)
+            export_formats.write_csv(
+                path, headers, rows, delimiter=delimiter, escape_formulas=True
+            )
             names.append(path.name)
         return names
 

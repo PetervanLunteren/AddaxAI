@@ -5,13 +5,17 @@
  *
  * A cell is quoted only when it has to be: when it holds a comma, a
  * quote or a line break. Null and undefined are empty cells.
+ *
+ * Text that starts with = + - @ a tab or a carriage return gets a ' in
+ * front, so a spreadsheet opens it as text and never runs it as a
+ * formula, like the backend's exports. Numbers stay as they are.
  */
 
 export type CsvCell = string | number | null | undefined;
 
 function cell(value: CsvCell): string {
   if (value === null || value === undefined) return "";
-  const text = String(value);
+  const text = typeof value === "string" && /^[=+\-@\t\r]/.test(value) ? `'${value}` : String(value);
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

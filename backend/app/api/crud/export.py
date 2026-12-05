@@ -23,6 +23,7 @@ Conventions
 
 from __future__ import annotations
 
+import math
 import uuid
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
@@ -1248,7 +1249,7 @@ _BLANK_CAMERA_CELLS = ["", "", "", ""]
 
 def _camera_cells_by_file(
     db: Session, file_ids: list[str]
-) -> dict[str, list[str]]:
+) -> dict[str, list[Any]]:
     """The four camera cells (make, model, temperature, serial) per file id.
 
     Fetched in a separate chunked query rather than through
@@ -1258,7 +1259,7 @@ def _camera_cells_by_file(
     Only the four small strings are kept; files with no stored EXIF are
     simply absent (callers fall back to blanks).
     """
-    cells: dict[str, list[str]] = {}
+    cells: dict[str, list[Any]] = {}
     for chunk in iter_id_chunks(file_ids):
         stmt = select(File.id, File.exif_data).where(File.id.in_(chunk))
         for file_id, blob in db.execute(stmt):
@@ -1269,11 +1270,26 @@ def _camera_cells_by_file(
             # or a Make that is nothing but NULs). Strip NULs and whitespace:
             # bare NULs would land in the CSV verbatim and crash openpyxl
             # (IllegalCharacterError) in the XLSX export.
-            cells[file_id] = [
+            make, model, temperature, serial = (
                 str(blob.get(key) or "").replace("\x00", "").strip()
                 for key in _CAMERA_EXIF_KEYS
-            ]
+            )
+            cells[file_id] = [make, model, _number_or_text(temperature), serial]
     return cells
+
+
+def _number_or_text(text: str) -> Any:
+    """``text`` as a number when it is one, so a temperature below zero is
+    written as a number and not escaped as formula text in a CSV."""
+    for parse in (int, float):
+        try:
+            number = parse(text)
+        except ValueError:
+            continue
+        # "nan" (a camera's unset 0/0) stays text: as a float it is an
+        # empty number cell in the workbook.
+        return number if math.isfinite(number) else text
+    return text
 
 
 def build_files_rows(

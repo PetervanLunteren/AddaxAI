@@ -78,7 +78,9 @@ def _stage_package(
     Returns ``(media rows, thumbnails)``."""
     builder = export_crud.CamtrapDpBuilder(db, project, deployment_ids)
     deps_h, media_h, obs_h = export_crud.camtrap_dp_headers()
-    export_formats.write_csv(staging / "deployments.csv", deps_h, builder.deployments_rows)
+    export_formats.write_csv(
+        staging / "deployments.csv", deps_h, builder.deployments_rows, escape_formulas=False
+    )
 
     total = builder.media_count() if on_thumbnail else 0
     media_dir = staging / "media"

@@ -94,11 +94,13 @@ def write_tables_csv(
     detection_count = export_formats.write_csv(
         detections_path,
         *folder_run_table(*export_crud.build_detection_rows(db, project)),
+        escape_formulas=True,
     )
     summary_path = target_dir / SUMMARY_FILENAME
     summary_count = export_formats.write_csv(
         summary_path,
         *folder_run_table(*export_crud.build_summary_rows(db, project)),
+        escape_formulas=True,
     )
     # One row per species per sequence, the count a person confirmed on the
     # Counts step or else the AI's MaxN.
@@ -106,6 +108,7 @@ def write_tables_csv(
     counts_count = export_formats.write_csv(
         counts_path,
         *folder_run_table(*export_crud.build_observation_rows(db, project)),
+        escape_formulas=True,
     )
     # Same scope as the detections table above, so the two agree: a file
     # whose species columns are empty has no rows in addaxai-detections.csv
@@ -114,6 +117,7 @@ def write_tables_csv(
     files_count = export_formats.write_csv(
         files_path,
         *folder_run_table(*export_crud.build_files_rows(db, project)),
+        escape_formulas=True,
     )
 
     # Every box of the tracks in the detections table, one row per
@@ -129,6 +133,7 @@ def write_tables_csv(
             *folder_run_table(
                 export_crud.FRAMES_HEADERS, export_crud.iter_frames_rows(db, project)
             ),
+            escape_formulas=True,
         )
         frames_paths.append(frames_path)
 
