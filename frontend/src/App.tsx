@@ -175,7 +175,11 @@ function ModelUpdateToast() {
       role="alert"
     >
       <div className="flex items-start gap-3">
-        <div className="flex-1 space-y-3">
+        {/* min-w-0: a flex item is never narrower than its content by
+            default, so the longest model name widened this column past the
+            panel and pushed the Update buttons out of it. With it, the
+            names truncate. */}
+        <div className="min-w-0 flex-1 space-y-3">
           {hasNew && (
             <div>
               <div className="font-semibold text-sm mb-2">
