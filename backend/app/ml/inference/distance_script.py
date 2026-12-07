@@ -131,11 +131,6 @@ class OtherShape(ValueError):
     """A picture that is not the shape of the reference image."""
 
 
-# How far the width over the height of a picture may differ from the
-# reference's and still count as the same shape: rounding of a resize, not
-# 4:3 against 16:9.
-_SHAPE_TOLERANCE = 0.01
-
 
 class Reference:
     """The reference frame with its fit: everything a file is measured against."""
@@ -148,7 +143,7 @@ class Reference:
         total = len({ref_key} | {(p["path"], p["frame"]) for p in job["points"]})
         _report_picture(0, total)
         picture = read_picture(*ref_key)
-        self.shape = picture.width / picture.height
+        self.size = picture.size
         self.raw = model(picture)
         _report_picture(1, total)
 
@@ -193,16 +188,11 @@ class Reference:
         self.far = self.metres >= distance.MAX_M
 
     def same_shape(self, picture: Image.Image) -> Image.Image:
-        """``picture``, or OtherShape when it is not the reference's shape.
-
-        Every picture is squeezed onto the model's one square grid and
-        lined up with the reference cell by cell. That only holds for the
-        same view: a camera's 16:9 video does not show what its 4:3 photo
-        shows, and its distances came out shifted (15% in a test) without
-        any sign of it. The shape is what can be checked; a video of the
-        same shape with a narrower view cannot be told apart.
-        """
-        if abs(picture.width / picture.height - self.shape) > _SHAPE_TOLERANCE * self.shape:
+        """``picture``, or OtherShape when it is not the reference's shape
+        (``distance.same_shape`` says why that matters). The run leaves
+        such files out beforehand; this catches a point picture, and a
+        file whose size the database does not know."""
+        if not distance.same_shape(*picture.size, *self.size):
             raise OtherShape(
                 f"{picture.width} by {picture.height} is another shape than the reference image"
             )
@@ -275,7 +265,7 @@ def write_pictures(raw: np.ndarray, fit: distance.Fit, folder: str) -> list[dict
     the line, as fractions of the picture. A line that is not in the
     picture has no entry.
     """
-    cv2.imwrite(os.path.join(folder, "depth.png"), _depth_picture(raw))
+    _write_png(os.path.join(folder, "depth.png"), _depth_picture(raw))
 
     height, width = raw.shape
     # Enlarged before it becomes metres, so the far limit, where the metres
@@ -319,8 +309,23 @@ def write_pictures(raw: np.ndarray, fit: distance.Fit, folder: str) -> list[dict
     lines = np.zeros((*large.shape, 4), np.uint8)
     lines[dark] = (0, 0, 0, 170)
     lines[white] = (255, 255, 255, 255)
-    cv2.imwrite(os.path.join(folder, "lines.png"), lines)
+    _write_png(os.path.join(folder, "lines.png"), lines)
     return labels
+
+
+def _write_png(path: str, pixels: np.ndarray) -> None:
+    """
+    Write ``pixels`` as a PNG. Not ``cv2.imwrite``: on Windows it cannot
+    open a path with a character outside the system code page, such as the
+    temp folder of a user called José, and returns False without writing
+    or raising. The Check then never succeeded for that user (found on
+    Windows, 2026-12-07). OpenCV encodes, Python writes the file.
+    """
+    encoded, data = cv2.imencode(".png", pixels)
+    if not encoded:
+        raise ValueError(f"cannot encode {os.path.basename(path)}")
+    with open(path, "wb") as f:
+        f.write(data.tobytes())
 
 
 def _measure_video(model: DepthModel, reference: Reference, item: dict) -> dict[str, Any]:

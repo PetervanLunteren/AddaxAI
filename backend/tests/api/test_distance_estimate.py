@@ -61,11 +61,61 @@ def measure(db, *boxes: Detection, metres: float = 7.0) -> None:
 # --- Status ---------------------------------------------------------------
 
 
+def test_a_file_of_another_shape_is_no_work_and_is_counted_apart(client, db, project):
+    """A camera's 16:9 video cannot be measured against its 4:3 photo. It
+    used to keep the deployment "to estimate" for ever, and every run
+    tried it again."""
+    deployment, boxes = referenced(db, project, n_files=2)
+    for box in boxes:
+        box.file.width_px, box.file.height_px = 4000, 3000
+    video = make_file(db, deployment_id=deployment.id, width_px=1920, height_px=1080)
+    make_detection(db, file_id=video.id, confidence=0.9)
+    db.commit()
+
+    assert status(client, project.id, deployment.id) == {
+        "status": "to_estimate",
+        "missing_files": 2,
+        "other_shape_files": 1,
+    }
+    sent = distance_estimate.script_files(db, deployment)
+    assert len(sent) == 2 and video.file_path not in {f["image_path"] for f in sent}
+
+    measure(db, *boxes)
+    assert status(client, project.id, deployment.id) == {
+        "status": "estimated",
+        "missing_files": 0,
+        "other_shape_files": 1,
+    }
+    assert distance_estimate.deployments_to_estimate(db, project.id, [deployment.id]) == []
+
+
+def test_a_resized_copy_and_a_file_of_unknown_size_are_work(client, db, project):
+    """The same shape at another size fits, within the tolerance of a
+    resize. A size the database does not know is left to the script."""
+    deployment, boxes = referenced(db, project, n_files=1)
+    boxes[0].file.width_px, boxes[0].file.height_px = 4000, 3000
+    for width, height in ((2000, 1500), (1333, 1000), (None, None)):
+        other = make_file(db, deployment_id=deployment.id, width_px=width, height_px=height)
+        make_detection(db, file_id=other.id, confidence=0.9)
+    db.commit()
+
+    assert status(client, project.id, deployment.id) == {
+        "status": "to_estimate",
+        "missing_files": 4,
+        "other_shape_files": 0,
+    }
+    assert len(distance_estimate.script_files(db, deployment)) == 4
+
+
 def test_a_deployment_without_points_has_no_status(client, db, project):
     deployment = make_deployment(db, project_id=project.id)
     make_detection(db, file_id=make_file(db, deployment_id=deployment.id).id)
     db.commit()
-    assert status(client, project.id, deployment.id) == {"status": "none", "missing_files": 0}
+    assert status(client, project.id, deployment.id) == {
+        "status": "none",
+        "missing_files": 0,
+        "other_shape_files": 0,
+    }
 
 
 def test_points_without_distances_are_to_estimate(client, db, project):
@@ -73,6 +123,7 @@ def test_points_without_distances_are_to_estimate(client, db, project):
     assert status(client, project.id, deployment.id) == {
         "status": "to_estimate",
         "missing_files": 2,
+        "other_shape_files": 0,
     }
 
 
@@ -82,6 +133,7 @@ def test_every_file_measured_is_estimated(client, db, project):
     assert status(client, project.id, deployment.id) == {
         "status": "estimated",
         "missing_files": 0,
+        "other_shape_files": 0,
     }
 
 
@@ -91,6 +143,7 @@ def test_some_files_measured_is_still_to_estimate_with_the_files_left(client, db
     assert status(client, project.id, deployment.id) == {
         "status": "to_estimate",
         "missing_files": 2,
+        "other_shape_files": 0,
     }
 
 
@@ -119,6 +172,7 @@ def test_a_drawn_box_makes_its_file_to_estimate(client, db, project):
     assert status(client, project.id, deployment.id) == {
         "status": "to_estimate",
         "missing_files": 1,
+        "other_shape_files": 0,
     }
 
 
@@ -201,6 +255,7 @@ def test_saving_other_points_empties_the_distances(client, db, project):
     assert status(client, project.id, deployment.id) == {
         "status": "to_estimate",
         "missing_files": 2,
+        "other_shape_files": 0,
     }
 
 

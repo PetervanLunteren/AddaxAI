@@ -391,6 +391,9 @@ export interface DistanceStatus {
   status: "none" | "to_estimate" | "estimated";
   /** Files with a box that counts and has no distance yet. */
   missing_files: number;
+  /** Files with such a box that are not the shape of the reference image:
+   *  they cannot be measured, and no run takes them. */
+  other_shape_files: number;
 }
 
 export interface DeploymentFileCounts {

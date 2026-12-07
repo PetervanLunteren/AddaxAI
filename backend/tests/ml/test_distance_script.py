@@ -150,6 +150,21 @@ def test_every_picture_of_the_reference_is_reported(script, photo, tmp_path, cap
     assert reported == [f"REFERENCE_PICTURE:{n}/2" for n in (0, 1, 2)]
 
 
+def test_the_pictures_are_written_into_a_folder_with_an_accent(script, photo, tmp_path):
+    """The temp folder of a Windows user called José. ``cv2.imwrite`` wrote
+    nothing there and said nothing, so the Check never succeeded."""
+    folder = tmp_path / "Jos\u00e9"
+    folder.mkdir()
+    script.write_pictures(model(Image.open(photo)), (1.0, 0.0), str(folder))
+    for name in ("depth.png", "lines.png"):
+        assert Image.open(folder / name).size[0] > 0
+
+
+def test_a_picture_that_cannot_be_encoded_raises(script, tmp_path):
+    with pytest.raises((ValueError, cv2.error)):
+        script._write_png(str(tmp_path / "empty.png"), np.zeros((0, 0), np.uint8))
+
+
 def wide_photo(tmp_path) -> str:
     """The same bands, twice as wide: another shape than the reference."""
     path = tmp_path / "wide.jpg"

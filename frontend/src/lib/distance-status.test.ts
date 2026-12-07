@@ -4,25 +4,19 @@ import { distanceStatusLabel, needsDistanceRun, runnableIds } from "./distance-s
 
 describe("distanceStatusLabel", () => {
   it("says so without reference points", () => {
-    expect(distanceStatusLabel({ status: "none", missing_files: 0 })).toBe("Not set");
+    expect(distanceStatusLabel({ status: "none" })).toBe("Not set");
   });
 
-  it("names the status, without counting files", () => {
-    expect(distanceStatusLabel({ status: "to_estimate", missing_files: 40 })).toBe(
-      "Ready to estimate",
-    );
-    expect(distanceStatusLabel({ status: "to_estimate", missing_files: 1 })).toBe(
-      "Ready to estimate",
-    );
-    expect(distanceStatusLabel({ status: "estimated", missing_files: 0 })).toBe("Estimated");
+  it("names the status", () => {
+    expect(distanceStatusLabel({ status: "to_estimate" })).toBe("Ready to estimate");
+    expect(distanceStatusLabel({ status: "estimated" })).toBe("Estimated");
   });
 });
 
 describe("needsDistanceRun", () => {
   it("is true while files are left", () => {
-    expect(needsDistanceRun({ status: "to_estimate", missing_files: 3 })).toBe(true);
-    expect(needsDistanceRun({ status: "estimated", missing_files: 0 })).toBe(false);
-    expect(needsDistanceRun({ status: "none", missing_files: 0 })).toBe(false);
+    expect(needsDistanceRun({ missing_files: 3 })).toBe(true);
+    expect(needsDistanceRun({ missing_files: 0 })).toBe(false);
   });
 });
 

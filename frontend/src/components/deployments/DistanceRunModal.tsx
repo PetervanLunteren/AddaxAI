@@ -156,8 +156,9 @@ export function DistanceRunModal({ projectId }: { projectId: string }) {
               tries again.
               <ul className="mt-2 space-y-0.5">
                 {outcome.result.unread_files.map((f) => (
-                  <li key={f.path} className="break-all">
-                    <span className="font-mono">{f.path}</span>: {f.reason}
+                  // Only the path may break anywhere: the reason is words.
+                  <li key={f.path}>
+                    <span className="break-all font-mono">{f.path}</span>: {f.reason}
                   </li>
                 ))}
                 {outcome.result.failed_files > outcome.result.unread_files.length && (

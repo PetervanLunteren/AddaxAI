@@ -35,6 +35,28 @@ MAX_M = 25.0
 # not the background behind it, high enough to skip a stray near pixel.
 BOX_PERCENTILE = 20
 
+# How far the width over the height of a picture may differ from the
+# reference image's and still count as the same shape: rounding of a
+# resize, not 4:3 against 16:9.
+SHAPE_TOLERANCE = 0.01
+
+
+def same_shape(width: int, height: int, ref_width: int, ref_height: int) -> bool:
+    """
+    Whether a picture has the shape of the reference image.
+
+    Every picture is squeezed onto the model's one square grid and lined
+    up with the reference cell by cell. That only holds for the same view:
+    a camera's 16:9 video does not show what its 4:3 photo shows, and its
+    distances came out shifted (15% in a test) without any sign of it. The
+    shape is what can be checked; a video of the same shape with a
+    narrower view cannot be told apart.
+
+    Written without a division, so the database side can ask the same
+    question in SQL (``crud/distance_estimate._same_shape``).
+    """
+    return abs(width * ref_height - ref_width * height) <= SHAPE_TOLERANCE * ref_width * height
+
 # scikit-learn's RANSACRegressor defaults, which Haucke's code relies on.
 _RANSAC_TRIALS = 100
 _RANSAC_SEED = 42

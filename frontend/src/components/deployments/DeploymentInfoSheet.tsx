@@ -499,6 +499,15 @@ function DistanceSection({
           {status && (
             <Row label="Distances" value={distanceStatusLabel(status)} />
           )}
+          {/* A camera that takes a photo and a video per trigger: only the
+              kind its reference image is can be measured. Said here,
+              because no run takes these files or names them. */}
+          {status && status.other_shape_files > 0 && (
+            <Row
+              label="No distance"
+              value={`${status.other_shape_files} ${status.other_shape_files === 1 ? "file is" : "files are"} not the shape of the reference image`}
+            />
+          )}
           {/* The same buttons as the sheet's own actions at the top. */}
           <div className="grid grid-cols-2 gap-2 pt-1">
             <Button type="button" variant="outline" onClick={onDistance}

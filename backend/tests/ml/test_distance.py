@@ -158,3 +158,11 @@ def test_format_box_distance(metres, text):
     """Whole metres, half rounding up as in the front end's Math.round,
     and the far limit as "or more"."""
     assert D.format_box_distance(metres) == text
+
+
+def test_same_shape_allows_a_resize_and_refuses_another_ratio():
+    assert D.same_shape(4000, 3000, 4000, 3000)
+    assert D.same_shape(2000, 1500, 4000, 3000)
+    assert D.same_shape(1333, 1000, 4000, 3000)  # rounding of a resize
+    assert not D.same_shape(1920, 1080, 4000, 3000)  # 16:9 against 4:3
+    assert not D.same_shape(3000, 4000, 4000, 3000)  # turned on its side

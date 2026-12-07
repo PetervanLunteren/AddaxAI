@@ -257,7 +257,7 @@ export function DeploymentsPage() {
         file_count: 0,
         sequence_count: 0,
         detection_count: 0,
-        distance: { status: "none", missing_files: 0 },
+        distance: { status: "none", missing_files: 0, other_shape_files: 0 },
       };
       const siteName = d.site_id ? (siteMap.get(d.site_id) ?? "Unknown") : "(no site)";
       return {

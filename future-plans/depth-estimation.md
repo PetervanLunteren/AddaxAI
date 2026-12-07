@@ -709,12 +709,22 @@ with sections 2, 5 and 6 of this file as the design it has to follow.
 - A camera that moved halfway through a deployment gives wrong distances without a sign.
   Splitting is the remedy.
 - Every file is measured against the reference image on the model's square grid, so it
-  must show the same view. Since 2026-12-07 a run skips a file whose width over height
-  differs from the reference image's, and the summary names it "not the shape of the
-  reference image". A camera that takes a 4:3 photo and a 16:9 video per trigger
+  must show the same view. A file whose width over height differs from the reference
+  image's (more than 1%) is never a file to estimate: no run takes it, it keeps no
+  distance, and it does not hold the deployment on "Ready to estimate". The deployment
+  sheet says how many such files there are ("No distance: 12 files are not the shape of
+  the reference image"). A camera that takes a 4:3 photo and a 16:9 video per trigger
   therefore gets distances for one of the two only: the kind the reference image is. A
-  test gave the other kind distances 15% off without any sign. A video of the same
-  shape with a narrower view cannot be told apart and is still measured.
+  test gave the other kind distances 15% off without any sign. The rule is one function,
+  `distance.same_shape`, asked in SQL from the sizes the database holds
+  (`crud/distance_estimate._same_shape`) and by the script on the picture itself, for a
+  point picture and for a file of unknown size. A video of the same shape with a
+  narrower view cannot be told apart and is still measured. Until the Windows test of
+  2026-12-07 the script alone skipped such files, so every run tried them again.
+- The script writes the two pictures of a Check with `cv2.imencode` and a plain file
+  write, not `cv2.imwrite`: on Windows that cannot open a path with a character outside
+  the system code page, such as the temp folder of a user called José, and fails
+  without a word. `cv2.imread` has the same flaw and is not used anywhere.
 - The app gives no density estimate (animals per square kilometre) and no ready-made
   file for it. Section 10.1 says why.
 - There is no Distances page. The first design had one: a histogram per species of the
