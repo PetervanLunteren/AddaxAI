@@ -54,11 +54,11 @@ def _answer(
     }
 
 
-def _never(name: str, rank: str, taxon_class: str) -> dict[str, Any]:
+def _never(name: str, taxon_class: str) -> dict[str, Any]:
     raise AssertionError(f"GBIF was asked for {name!r}")
 
 
-def _red_deer(name: str, rank: str, taxon_class: str) -> dict[str, Any]:
+def _red_deer(name: str, taxon_class: str) -> dict[str, Any]:
     return _answer()
 
 
@@ -172,18 +172,18 @@ def test_rows_without_a_name_and_thrown_away_classes_are_not_asked():
     assert [row["taxon_id"] for row in rows] == ["", ""]
 
 
-def test_a_name_is_asked_once_across_files_with_its_rank_and_class():
-    """The rank and class tell the fox genus from the flies called Vulpes."""
-    asked: list[tuple[str, str, str]] = []
+def test_a_name_is_asked_once_across_files_with_its_class():
+    """The class tells the fox genus from the flies called Vulpes."""
+    asked: list[tuple[str, str]] = []
 
-    def fetch(name: str, rank: str, taxon_class: str) -> dict[str, Any]:
-        asked.append((name, rank, taxon_class))
+    def fetch(name: str, taxon_class: str) -> dict[str, Any]:
+        asked.append((name, taxon_class))
         return _answer()
 
-    cache: dict[tuple[str, str, str], dict[str, Any]] = {}
+    cache: dict[tuple[str, str], dict[str, Any]] = {}
     fill_taxon_ids([dict(RED_DEER), dict(RED_DEER)], fetch=fetch, cache=cache)
     fill_taxon_ids([dict(RED_DEER)], fetch=fetch, cache=cache)
-    assert asked == [("Cervus elaphus", "species", "Mammalia")]
+    assert asked == [("Cervus elaphus", "Mammalia")]
 
 
 def test_a_row_to_review_names_the_class_and_the_name():

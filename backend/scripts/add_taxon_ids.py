@@ -19,12 +19,16 @@ has no name and gets no id. The classes the app throws away
 (NON_LABEL_CLASSES) get none either.
 
 Each name is asked once, at GBIF's v2 matcher against the Catalogue of
-Life checklist, restricted to animals. The row's class and rank go with
-the name, because a name alone is often not one taxon: `Vulpes` is the
-fox genus and a subgenus of flies, `Agelaius phoeniceus` a blackbird and
-a mite. Asked without them GBIF refuses to choose, and 43 names as plain
-as `Mustela`, `Gallus` and `Squamata` came back without a match (7
-December 2026). The answer gives an id only when all of this holds:
+Life checklist, restricted to animals. The row's class goes with the
+name, because a name alone is often not one taxon: `Vulpes` is the fox
+genus and a subgenus of flies, `Agelaius phoeniceus` a blackbird and a
+mite. Asked without it GBIF refuses to choose, and 42 names as plain as
+`Mustela`, `Gallus` and `Squamata` came back without a match (7 December
+2026). The row's rank does not go with it. That was tried and made GBIF
+prefer a record of that rank over the accepted one: the domestic goose
+(`Anser anser domesticus`) got a stray subspecies record that Catalogue
+of Life files as a synonym of the domestic duck, where the accepted
+record is a form. The answer gives an id only when all of this holds:
 
 - the match is EXACT. A fuzzy match or a match at a higher rank leaves the
   cell empty.
@@ -90,9 +94,9 @@ CHECKLIST_KEY = "7ddf754f-d193-4cc9-b351-99906754a03b"
 # together with the genus.
 _RANKS_ABOVE_SPECIES = ["class", "order", "family", "genus"]
 
-# (name, rank, class) -> GBIF's answer. The three together are one question.
-Question = tuple[str, str, str]
-Fetch = Callable[[str, str, str], dict[str, Any]]
+# (name, class) -> GBIF's answer. The two together are one question.
+Question = tuple[str, str]
+Fetch = Callable[[str, str], dict[str, Any]]
 Note = tuple[str, str]
 
 
@@ -117,14 +121,9 @@ def scientific_name(row: dict[str, str]) -> tuple[str, str] | None:
     return None
 
 
-def fetch_match(name: str, rank: str, taxon_class: str) -> dict[str, Any]:
-    """Ask GBIF for one name of a rank in a class. A failed request stops the run."""
-    params = {
-        "scientificName": name,
-        "taxonRank": rank.upper(),
-        "kingdom": "Animalia",
-        "checklistKey": CHECKLIST_KEY,
-    }
+def fetch_match(name: str, taxon_class: str) -> dict[str, Any]:
+    """Ask GBIF for one name in a class. A failed request stops the run."""
+    params = {"scientificName": name, "kingdom": "Animalia", "checklistKey": CHECKLIST_KEY}
     if taxon_class:
         params["class"] = taxon_class
     query = urllib.parse.urlencode(params)
@@ -198,7 +197,7 @@ def fill_taxon_ids(
         if stated is None or is_non_label(row.get("model_class")):
             continue
         name, rank = stated
-        question = (name, rank, (row.get("class") or "").strip().capitalize())
+        question = (name, (row.get("class") or "").strip().capitalize())
         if question not in answers:
             answers[question] = fetch(*question)
         row[TAXON_ID_COLUMN], note = judge(row, name, rank, answers[question])
