@@ -23,7 +23,7 @@ only ever means "not estimated".
 
 from __future__ import annotations
 
-from sqlalchemy import func, select, update
+from sqlalchemy import ColumnElement, func, select, update
 from sqlalchemy.orm import Session
 
 from app.api.crud.ordering import file_time_order
@@ -38,7 +38,7 @@ from app.models import Deployment, Detection, File, Project
 _MEDIA = ("image", "video")
 
 
-def _counts_and_empty(threshold):
+def _counts_and_empty(threshold: float) -> ColumnElement[bool]:
     """A box that counts and has no distance yet."""
     return (
         threshold_or_verified(threshold)

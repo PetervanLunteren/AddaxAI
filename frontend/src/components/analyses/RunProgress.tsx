@@ -64,7 +64,7 @@ export function RunProgress({
 
       {isWaiting && (
         <div className="flex items-center gap-3">
-          <Loader2 className="h-5 w-5 animate-spin" style={{ color: '#0f6064' }} />
+          <Loader2 className="h-5 w-5 animate-spin text-primary-ink" />
           <span className="text-sm font-medium">{message || "Initializing..."}</span>
         </div>
       )}

@@ -49,7 +49,7 @@ export function StepBar<Id extends string>({
               className={cn(
                 "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors",
                 isCurrent && "bg-primary text-primary-foreground",
-                isDone && "bg-primary/20 text-primary",
+                isDone && "bg-primary/20 text-primary-ink",
                 !isCurrent &&
                   !isDone &&
                   "bg-muted text-muted-foreground",
@@ -79,7 +79,7 @@ export function StepBar<Id extends string>({
 
         // Steps take their natural width and the connectors flex to
         // fill the gaps, so the first chip sits at the left edge and the
-        // last at the right edge — the row spans the full content width.
+        // last at the right edge: the row spans the full content width.
         return (
           <Fragment key={step.id}>
             {index > 0 && (

@@ -212,7 +212,7 @@ function drawOverlayFrame(
     ctx.fillStyle = PILL_BG;
     ctx.fill();
 
-    // Text — every line shares one font, regular white.
+    // Text: every line shares one font, regular white.
     ctx.font = `${FONT * scale}px ${OVERLAY_FONT_FAMILY}`;
     ctx.fillStyle = "white";
     pill.lines.forEach((text, line) => {

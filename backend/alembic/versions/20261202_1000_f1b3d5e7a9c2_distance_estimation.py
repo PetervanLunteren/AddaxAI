@@ -32,7 +32,7 @@ _COLUMNS = (
 )
 
 
-def _columns(bind, table: str) -> set[str]:
+def _columns(bind: sa.engine.Connection, table: str) -> set[str]:
     return {c["name"] for c in sa.inspect(bind).get_columns(table)}
 
 

@@ -13,8 +13,10 @@ model subprocesses (no ``app.*`` on the path), so it imports nothing.
 
 from __future__ import annotations
 
+from types import ModuleType
 
-def pick_device(torch_module) -> str:
+
+def pick_device(torch_module: ModuleType) -> str:
     """``"cuda"``, ``"mps"`` or ``"cpu"``, the first one available."""
     if torch_module.cuda.is_available():
         return "cuda"

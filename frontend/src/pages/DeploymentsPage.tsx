@@ -643,7 +643,7 @@ export function DeploymentsPage() {
                       {/* A status only: cells in this table show, the row
                           menu and the selection bar act. A paired deployment
                           is two cameras and cannot have reference points. */}
-                      {dep.paired_cameras ? "\u2014" : distanceStatusLabel(dep.distance)}
+                      {dep.paired_cameras ? "-" : distanceStatusLabel(dep.distance)}
                     </TableCell>
                     <TableCell className="text-muted-foreground max-w-[300px] truncate">
                       {dep.notes ? (dep.notes.length > 50 ? `${dep.notes.slice(0, 50)}\u2026` : dep.notes) : "\u2014"}

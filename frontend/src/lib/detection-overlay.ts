@@ -5,9 +5,11 @@
  * visual styling stays consistent across both views.
  */
 
+import { formatConfidencePct } from "./confidence";
 import { getDetectionColor } from "./detection-utils";
 import { formatBoxDistance } from "./distance-reference";
 import { resolveSpeciesName } from "./species-name-mode";
+import { capitalize } from "./utils";
 import type { DetectionResponse } from "../api/types";
 
 // ── Layout constants ──────────────────────────────────────────────
@@ -108,20 +110,17 @@ export interface PillLayout {
   color: string;
 }
 
-const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-const percent = (score: number) => `${(score * 100).toFixed(0)}%`;
-
 /** The y of line `i` of a pill, in pill units, from the pill's top. */
 export function lineY(i: number): number {
   return PILL_PAD_Y + i * (FONT + LINE_GAP);
 }
 
 export function computePillLayout(detection: DetectionResponse): PillLayout {
-  const lines = [`${capitalise(detection.category)} ${percent(detection.confidence)}`];
+  const lines = [`${capitalize(detection.category)} ${formatConfidencePct(detection.confidence)}`];
   if (detection.label) {
     const name = resolveSpeciesName(detection) || detection.label;
     lines.push(
-      `${capitalise(name)} ${percent(detection.label_confidence ?? detection.confidence)}`,
+      `${capitalize(name)} ${formatConfidencePct(detection.label_confidence ?? detection.confidence)}`,
     );
   }
   if (detection.distance_m != null) lines.push(formatBoxDistance(detection.distance_m));
