@@ -156,7 +156,10 @@ export function labelChips(
   if (labels.length <= 2) {
     return labels.map((id) => ({
       key: `label-${id}`,
-      label: displayLabels?.[id] ?? id,
+      // A label the project no longer has (its last box was relabelled
+      // while the filter was on) has no name. Same words as the Labels
+      // field, never the internal id.
+      label: displayLabels?.[id] ?? "1 label",
       onRemove: () => setLabels(labels.filter((s) => s !== id)),
     }));
   }

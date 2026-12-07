@@ -7,6 +7,7 @@
 import { X } from "lucide-react";
 import type { EmptyFilter, SequenceFilterParams } from "../../api/types";
 import { Badge } from "../ui/badge";
+import { labelChips } from "../plots/InsightsFilterChips";
 
 /** True when any user filter is set on these params. Shared by every
  *  verify tab so the chip row and "no results" copy stay in sync with
@@ -54,13 +55,6 @@ interface FilterChipsProps {
   /** Override the verification chip wording (the Counts page uses
    *  "Confirmed" / "Unconfirmed"; defaults to "Verified" / "Unverified"). */
   verificationLabels?: Record<string, string>;
-}
-
-/** Format a raw label ID for display (e.g. "artiodactyla:unspecified" -> "Artiodactyla"). */
-function formatLabel(raw: string, displayLabels?: Record<string, string>): string {
-  if (displayLabels?.[raw]) return displayLabels[raw];
-  const name = raw.replace(/:unspecified$/, "").replace(/_/g, " ");
-  return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
 const VERIFICATION_LABELS: Record<string, string> = {
@@ -140,27 +134,12 @@ export function FilterChips({
     });
   }
 
-  // Label chips
-  if (filters.labels?.length) {
-    if (filters.labels.length <= 2) {
-      for (const lbl of filters.labels) {
-        chips.push({
-          key: `label-${lbl}`,
-          label: formatLabel(lbl, displayLabels),
-          onRemove: () => {
-            const next = filters.labels!.filter((s) => s !== lbl);
-            onChange({ ...filters, labels: next.length ? next : undefined });
-          },
-        });
-      }
-    } else {
-      chips.push({
-        key: "labels",
-        label: `${filters.labels.length} labels`,
-        onRemove: () => onChange({ ...filters, labels: undefined }),
-      });
-    }
-  }
+  // Label chips, the same ones the Insights pages show
+  chips.push(
+    ...labelChips(filters.labels, displayLabels, (next) =>
+      onChange({ ...filters, labels: next.length ? next : undefined }),
+    ),
+  );
 
   // Verification chip
   if (filters.verification && filters.verification !== verificationDefault) {
