@@ -1,0 +1,44 @@
+---
+sidebar_position: 8
+title: Estimate distances
+---
+
+# Estimate distances
+
+AddaxAI can estimate how far each animal is from the camera, in metres. You tell it the distance of a few spots in the camera's view, once per deployment, and it works out the distance of every box from there. The numbers show on the boxes and go into the exports.
+
+This works in projects, not in folder runs. The first time, the app asks to download a depth model.
+
+## What you need
+
+A deployment whose camera stayed in one place and pointed one way. If it was moved, [split the deployment](../understanding/how-a-project-is-organised.mdx#how-many-deployments-is-one-camera) first, so each part has one view.
+
+You also need a few spots in that view of which you know the distance to the camera, 5 to 8 of them, from about 2 m to 20 m. The usual way is to measure them when you set up the camera: walk away from it with a tape and let it photograph you at each distance.
+
+## Set the reference points
+
+1. On the Deployments page, open the three-dot menu of a deployment and click Reference points. Or click the deployment and use the button in its info panel.
+2. Camera: check that it's one camera at one position.
+3. Reference image: pick a picture that shows the whole scene and how it is built up, without animals. No shadows, fog or blur: the clearer the better. The app proposes one.
+4. Points: click a spot you know and type its distance. The points can be on different pictures. In a video, press <kbd>Shift</kbd>+<kbd>←</kbd> or <kbd>→</kbd> to step through the frames.
+5. Check and save: look whether the depth map makes sense, with near things near and far things far, and check the error per point in the table. Then click Save.
+
+An error in red means that point doesn't fit the others. You can still go back, change a point and see what it does to the average error. "Save and next deployment" saves and opens the next deployment in the table.
+
+## Estimate
+
+Select one or more deployments in the table and click Estimate distances. They run one after the other, so you can set the points of all your deployments first and estimate them in one go. For one deployment, the three-dot menu has the same action. Without a graphics card, count on about a second per photo. A video takes longer, because every checked frame gets its own distance.
+
+The Distance column shows where each deployment stands: Not set, Ready to estimate or Estimated. New files, or a box you moved or drew, put a deployment back on Ready to estimate. A new run only does what is missing.
+
+## See the distances
+
+The distance is on the label of each box when you open a file on the Labels page, and in the picture copies you export. "25+ m" means 25 m or more. In the tables it is the column `distance_m`: see [exports](../reference/exports.md#detections).
+
+## How good the numbers are
+
+These are estimates. The average error on the last step of the reference points says how far off to expect them for that camera. The method works from 1 to 25 m and gets less exact the further away the animal is. In our own test it read 0.5 to 1 m too far.
+
+## Distance sampling in R
+
+AddaxAI stops at the distance per animal. It doesn't estimate density, because that takes choices only you can make. The [exports](../reference/exports.md) hold what a camera trap distance sampling analysis needs: `distance_m` per box in the Detections table, and per frame in the Frames table, and `trap_nights` per camera in the Deployments table. A distance of 25.0 means 25 m or more, so truncate below it.

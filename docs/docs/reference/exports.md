@@ -130,6 +130,7 @@ One row per card on the Labels page, including the ones you marked false. For a 
 | `track_duration_seconds` | Seconds from the first to the last of those frames. An animal seen on one frame reads 0. Empty when the video has no known frame rate |
 | `bbox_x`, `bbox_y` | Top left corner of the box, 0 to 1 |
 | `bbox_width`, `bbox_height` | Size of the box, 0 to 1 |
+| `distance_m` | Estimated distance from the camera to the animal, in metres. 25.0 means 25 m or more. Empty when not estimated. See [estimate distances](../guides/estimate-distances.mdx) |
 
 The `track_` columns are empty for photos.
 
@@ -148,7 +149,7 @@ Every box of every animal in the Detections table, one row per checked video fra
 | `frame_time`, `frame_offset_seconds` | When the frame is: camera-local time, and seconds into the video |
 | `is_representative` | TRUE on the box that stands for the animal, the one its Detections row shows |
 
-Group by `file_id` and `track_id` to follow one animal through a video.
+Group by `file_id` and `track_id` to follow one animal through a video. `distance_m` is the distance on that frame.
 
 ## Files
 
@@ -200,6 +201,8 @@ One row per camera period. This is your effort table.
 | `deployment_start` | First day of the period |
 | `deployment_end` | Last day, empty if the camera is still out |
 | `trap_nights` | How long the camera was out: the days from its first file to its last, counting both ends. Not the number of days that produced photos. See [how trap nights are counted](../understanding/trap-nights.md) |
+| `distance_reference_points` | Number of reference points set for [distance estimation](../guides/estimate-distances.mdx). Empty when none |
+| `distance_average_error_m` | How far off the distances of this camera are on average, in metres, as shown when the points were saved |
 | `deployment_notes` | Your notes on this deployment |
 | `deployment_tags` | Your tags on this deployment |
 
@@ -252,6 +255,8 @@ A photo whose only animal is a species you left out of the species selection kee
 For models that predict below species level (adult or juvenile fox, for example), `scientificName` always carries the real species name. The variant goes into `lifeStage` (adult, subadult, juvenile) or `sex` (female, male) when it fits those fields, and into `observationComments` otherwise.
 
 What you set on the Counts page goes into the same fields: `sex`, `lifeStage` and `behavior` per row, and your note on the sequence into `observationComments` of each of its rows. Unknown stays empty. A favourite file gets `favorite` set to true in the media table.
+
+An estimated distance goes into `individualPositionRadius`, in metres. It stays empty at 25 m or more, because that is a limit and not a distance.
 
 A video is one media row, and each animal the AI followed through it is one media-level observation: `eventStart` and `eventEnd` are the seconds the animal was on screen, the box is the one from the frame it was seen best on, `individualID` names the animal within the video (the file's id and its `track_id`; it is the AI following one animal through one video, not a recognised individual, so an animal that leaves and comes back gets a new one), and `observationTags` carries the frame numbers (`frameStart`, `frameEnd`, `bboxFrame`, `frameRate`), since the standard has no field for them. The event-level row per species carries the count, MaxN or your own number, with `countMethod:MaxN` and the file and frame the MaxN was made on in its tags.
 
