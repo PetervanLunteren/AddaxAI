@@ -1697,6 +1697,8 @@ bird,aves,,,,
 
 **`taxon_id` is the Catalogue of Life id of the scientific name the row states**, written as `col:T56G`. Every model has it. `scripts/resolve_taxonomy_gbif.py` writes it for a new model and `scripts/add_taxon_ids.py` adds it to a file that exists, both through `fill_taxon_ids`, and the docstring of `add_taxon_ids.py` holds the rules. The three that matter when reading a file: the name comes from the rank columns and never from `model_class`, only an exact match at GBIF gives an id, and a synonym keeps the id of its own name (the mouflon does not get the id of the sheep). So an empty cell means "no exact match" or "no taxon" (vehicle, empty), not "forgotten". A new version of a model starts without names per language and ids when its file is built from scratch: run `add_taxon_ids.py` on it and copy the names from the previous version by `model_class`.
 
+**Three ids in SpeciesNet's file are written by hand.** `military sand-dragon` (`col:6BMNS`), `australian ibis` (`col:7C9X4`) and `malagasy turtle dove` (`col:477T2`) have a misspelt scientific name that comes from SpeciesNet's own labels file, so the name stays and the lookup finds no exact match. Each carries the id of the correctly spelt species. A run with `--redo` on that file empties them, and a file regenerated from the labels starts without them: put them back by hand.
+
 #### 2. Taxonomic rollup entries
 
 When taxonomic rollup is enabled and a detection's top-1 confidence is below threshold, confidences are summed up the taxonomy tree. If a higher-level taxon (e.g. "felidae" at family level) crosses the threshold, `Detection.label` is set to that taxon name.
