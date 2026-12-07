@@ -321,6 +321,7 @@ def test_non_label_classes_get_an_empty_row_without_asking_gbif(monkeypatch):
         "genus": "",
         "species": "",
         "variant": "",
+        "taxon_id": "",
     }
     assert warning is None
 
@@ -424,6 +425,7 @@ def test_hand_written_row_skips_gbif_entirely(monkeypatch):
         "genus": "neogale",
         "species": "vison",
         "variant": "",
+        "taxon_id": "",
     }
     assert "hand-written" in warning
 

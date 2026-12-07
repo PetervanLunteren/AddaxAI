@@ -1689,6 +1689,14 @@ bird,aves,,,,
 
 `populate_taxonomy_from_csv(model_id, csv_path, db)` reads this file and inserts one row per line. The `model_class` column becomes `label_taxonomy.name`. Entries with only partial taxonomy (e.g. "bird" with just `class=aves`) get `level="class"`.
 
+**The file has more columns than the app reads.** After `species` come `variant` (see "The variant rank"), then for some models species names per language (`common_name_fr`, `common_name_nl`), and `taxon_id`. The app reads by column name and ignores the last two kinds. AddaxAI Connect reads them, and writes `taxon_id` to `taxonID` in its Camtrap DP export. What every file has to keep true, because three readers depend on it (the app, Connect, and `docs/scripts/fetch-species.mjs`, which takes the first column by position):
+
+- `model_class` is the first column, and a new column goes after the existing ones.
+- UTF-8 without a byte order mark. The app reads with `utf-8`, and a mark makes it skip every row without an error.
+- Every row has all its fields, and no field holds a line break.
+
+**`taxon_id` is the Catalogue of Life id of the scientific name the row states**, written as `col:T56G`. Every model has it. `scripts/resolve_taxonomy_gbif.py` writes it for a new model and `scripts/add_taxon_ids.py` adds it to a file that exists, both through `fill_taxon_ids`, and the docstring of `add_taxon_ids.py` holds the rules. The three that matter when reading a file: the name comes from the rank columns and never from `model_class`, only an exact match at GBIF gives an id, and a synonym keeps the id of its own name (the mouflon does not get the id of the sheep). So an empty cell means "no exact match" or "no taxon" (vehicle, empty), not "forgotten". A new version of a model starts without names per language and ids when its file is built from scratch: run `add_taxon_ids.py` on it and copy the names from the previous version by `model_class`.
+
 #### 2. Taxonomic rollup entries
 
 When taxonomic rollup is enabled and a detection's top-1 confidence is below threshold, confidences are summed up the taxonomy tree. If a higher-level taxon (e.g. "felidae" at family level) crosses the threshold, `Detection.label` is set to that taxon name.
