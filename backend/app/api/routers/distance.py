@@ -17,12 +17,14 @@ and the other jobs hold the graphics chip or the database.
 """
 
 import json
-from collections.abc import Iterator
+import threading
+from collections.abc import AsyncIterator
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
+from starlette.concurrency import iterate_in_threadpool
 
 from app.api.crud import distance_estimate
 from app.api.crud import distance_reference as reference_crud
@@ -128,7 +130,10 @@ def _check_response(result: distance_model.CheckResult) -> DistanceCheckResponse
 
 @router.post("/check")
 def check_reference(
-    deployment_id: str, body: DistanceReferenceInput, db: Session = Depends(get_db)
+    deployment_id: str,
+    body: DistanceReferenceInput,
+    request: Request,
+    db: Session = Depends(get_db),
 ) -> StreamingResponse:
     """
     Fit the points with the depth model and draw the reference frame.
@@ -138,7 +143,11 @@ def check_reference(
     (0 of 0 while the model loads), when the model is loaded (0 of 11) and
     after every picture, then
     ``{"type": "result", ...DistanceCheckResponse}``, or
-    ``{"type": "error", "message": ...}`` when the script fails.
+    ``{"type": "error", "message": ...}`` when the Check fails, whatever
+    the cause, so the dialog can always say why.
+
+    A request the browser drops (the dialog closed, or left step 4) ends
+    the script at once: the model does not run on for nobody.
 
     Refused before the stream starts, with a status code: while a job runs
     (the model would compete with it for the graphics chip and the memory),
@@ -157,17 +166,30 @@ def check_reference(
     except distance_model.DepthModelMissing as missing:
         raise _model_setup_required(missing) from None
 
-    def events() -> Iterator[str]:
+    # Set when this stream ends, however it ends, and the script ends with
+    # it. The server does not end the stream of a dropped request by
+    # itself (measured: the script ran on to its end), so the stream asks
+    # after every step whether anyone still listens.
+    stop = threading.Event()
+
+    async def events() -> AsyncIterator[str]:
         try:
-            for step in distance_model.check_reference(job):
+            async for step in iterate_in_threadpool(distance_model.check_reference(job, stop)):
+                if await request.is_disconnected():
+                    break
                 if isinstance(step, distance_model.CheckProgress):
                     event = {"type": "progress", "done": step.done, "total": step.total}
                 else:
                     event = {"type": "result", **_check_response(step).model_dump()}
                 yield json.dumps(event) + "\n"
-        except RuntimeError as err:
-            logger.error(f"Distance check failed for deployment {deployment_id}: {err}")
+        except Exception as err:
+            # Every failure, not only the script's own: a script that
+            # cannot start or a full disk ended the stream without a word,
+            # and the dialog could only say "network error".
+            logger.exception(f"Distance check failed for deployment {deployment_id}")
             yield json.dumps({"type": "error", "message": f"The check failed: {err}"}) + "\n"
+        finally:
+            stop.set()
 
     return StreamingResponse(events(), media_type="application/x-ndjson")
 

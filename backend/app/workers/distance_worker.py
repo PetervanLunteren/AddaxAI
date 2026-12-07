@@ -76,7 +76,8 @@ def save_batch(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def unread_file(line: dict[str, Any], folder: str | None) -> dict[str, str]:
     """A failed line as the end summary names it: the path from the
     deployment's folder on, and the reason in plain words. One rule, not
-    a reading of the script's error text: gone, partly read, or unread."""
+    a reading of the script's error text: gone, another shape than the
+    reference image, partly read, or unread."""
     path = line["path"]
     shown = (
         os.path.join(os.path.basename(folder), os.path.relpath(path, folder))
@@ -85,6 +86,8 @@ def unread_file(line: dict[str, Any], folder: str | None) -> dict[str, str]:
     )
     if not os.path.exists(path):
         reason = "file not found"
+    elif line.get("other_shape"):
+        reason = "not the shape of the reference image"
     elif line.get("distances"):
         reason = "some frames could not be read"
     else:

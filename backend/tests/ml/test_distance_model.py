@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import sys
 import textwrap
+import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -201,4 +203,38 @@ def test_a_check_nobody_listens_to_ends_its_script(stub):
     """The browser went away mid-Check: closing the stream kills the script."""
     steps = distance_model.check_reference({"hang": True})
     next(steps)
+    started = time.monotonic()
     steps.close()  # returns only once the script is gone
+    assert time.monotonic() - started < 10  # the stub would sleep for 60 s
+
+
+def test_a_stopped_check_ends_while_it_waits_for_the_script(stub):
+    """The stop event ends the script from another thread, while this one
+    is blocked on the script's next line: how a dropped request ends it."""
+    stop = threading.Event()
+    steps = distance_model.check_reference({"hang": True}, stop)
+    next(steps)
+    threading.Timer(0.3, stop.set).start()
+    started = time.monotonic()
+    with pytest.raises(RuntimeError):
+        list(steps)
+    assert time.monotonic() - started < 10  # the stub would sleep for 60 s
+
+
+def test_the_last_words_skip_progress_markers_and_empty_lines():
+    said = [
+        "ValueError: cannot read frame 12",
+        "REFERENCE_PICTURE:1/3",
+        "Distance: 50%|#| 1/2",
+        "  ",
+        "",
+    ]
+    assert distance_model._last_words(said) == "ValueError: cannot read frame 12"
+    assert "without a message" in distance_model._last_words(["COMPUTE_DEVICE:cpu", ""])
+
+
+def test_a_failing_script_leaves_its_output_in_the_log(stub, caplog):
+    with pytest.raises(RuntimeError):
+        list(distance_model.check_reference({"fail": True}))
+    assert "Distance script failed (returncode=1)" in caplog.text
+    assert "Traceback (most recent call last):" in caplog.text

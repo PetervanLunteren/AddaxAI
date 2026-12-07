@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   VERIFY_SETTLE_MS,
   invalidateAfterDetectionAction,
+  invalidateAfterReferenceChange,
   invalidateAfterVerify,
 } from "./invalidate-label-queries";
 
@@ -140,4 +141,27 @@ describe("invalidateAfterDetectionAction", () => {
       }
     },
   );
+});
+
+describe("invalidateAfterReferenceChange", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("refetches the reference, the status and every query a box is drawn from", async () => {
+    const keys = [
+      ["distance-reference", "d1"],
+      ["deployment-stats", PROJECT],
+      ["file", "f1"],
+      ["sequence", "s1"],
+      ["sequences", PROJECT],
+    ];
+    const other = [["distance-reference", "d2"], ["labels-progress", PROJECT]];
+    const { client, fetches } = await clientWith([...keys, ...other]);
+
+    invalidateAfterReferenceChange(client, "d1");
+    await vi.advanceTimersByTimeAsync(0);
+
+    for (const key of keys) expect(fetches.get(JSON.stringify(key))).toBe(2);
+    for (const key of other) expect(fetches.get(JSON.stringify(key))).toBe(1);
+  });
 });

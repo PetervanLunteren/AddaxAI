@@ -34,16 +34,19 @@ export const distanceApi = {
     api.get<DistanceFileItem[]>(`${base(deploymentId)}/files`),
 
   /** Fit the points with the depth model: seconds, or longer with points
-   * on many pictures. `onProgress` hears how far it is. */
+   * on many pictures. `onProgress` hears how far it is. Aborting `signal`
+   * ends the request, and the backend then ends the model's script. */
   check: (
     deploymentId: string,
     body: DistanceReferenceInput,
     onProgress: (progress: DistanceCheckProgress) => void,
+    signal: AbortSignal,
   ) =>
     streamNdjson<DistanceCheckResponse, DistanceCheckProgress>(
       `${base(deploymentId)}/check`,
       body,
       onProgress,
+      signal,
     ),
 
   save: (deploymentId: string, body: DistanceReference) =>

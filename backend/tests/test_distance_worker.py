@@ -174,6 +174,10 @@ def test_the_reason_is_gone_partly_read_or_unread(tmp_path):
     assert worker.unread_file({"path": str(there), "error": "e"}, str(folder)) == {
         "path": "cam-1/day/a.jpg", "reason": "could not be read",
     }
+    shaped = {"path": str(there), "error": "e", "other_shape": True}
+    assert worker.unread_file(shaped, str(folder))["reason"] == (
+        "not the shape of the reference image"
+    )
     partly = {"path": str(there), "distances": {"d": 6.0}, "error": "frames not read: 3"}
     assert worker.unread_file(partly, str(folder))["reason"] == "some frames could not be read"
     # Without a folder, the file name alone.

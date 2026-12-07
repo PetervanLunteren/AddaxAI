@@ -39,6 +39,7 @@ from app.ml.manifest_manager import ManifestManager
 from app.ml.model_storage import ModelStorage
 from app.ml.progress import format_device_name, parse_tqdm_metrics
 from app.utils.subprocess_env import clean_python_env
+from app.utils.subprocess_runner import StreamedResult, log_subprocess_failure
 
 # The one depth model, from the `dep` category of models.json.
 DEPTH_MODEL_ID = "DPT-HYBRID-MIDAS"
@@ -129,7 +130,9 @@ def _start(job: dict[str, Any], work: Path, **popen: Any) -> subprocess.Popen:
     )
 
 
-def check_reference(job: dict[str, Any]) -> Iterator[CheckProgress | CheckResult]:
+def check_reference(
+    job: dict[str, Any], stop: threading.Event | None = None
+) -> Iterator[CheckProgress | CheckResult]:
     """
     Fit ``job``'s reference points (the script's job, no files) and draw
     the reference. Yields a CheckProgress when the script starts (0 of 0:
@@ -137,7 +140,13 @@ def check_reference(job: dict[str, Any]) -> Iterator[CheckProgress | CheckResult
     every picture, then the CheckResult. Raises DepthModelMissing before
     anything runs, and RuntimeError with the script's last words when it
     fails or takes longer than CHECK_TIMEOUT_S.
+
+    Setting ``stop`` ends the script at once, from any thread: the caller
+    does so when nobody waits for the answer any more. Closing the
+    generator is not enough for that, because it only takes effect between
+    two steps and the script is not asked for the next one by then.
     """
+    stop = stop or threading.Event()
     with tempfile.TemporaryDirectory(prefix="addaxai-distance-") as folder:
         work = Path(folder)
         process = _start(
@@ -148,15 +157,17 @@ def check_reference(job: dict[str, Any]) -> Iterator[CheckProgress | CheckResult
             bufsize=1,
         )
         # A stuck script prints nothing, so the loop below would wait for
-        # ever: the timer ends it.
+        # ever. One watcher ends the script when it takes too long or when
+        # ``stop`` is set, whichever comes first.
         timed_out = threading.Event()
 
-        def stop() -> None:
-            timed_out.set()
-            process.kill()
+        def watch() -> None:
+            if not stop.wait(CHECK_TIMEOUT_S):
+                timed_out.set()
+            if process.poll() is None:
+                process.kill()
 
-        timer = threading.Timer(CHECK_TIMEOUT_S, stop)
-        timer.start()
+        threading.Thread(target=watch, daemon=True).start()
         tail: deque[str] = deque(maxlen=200)
         try:
             yield CheckProgress(0, 0)
@@ -168,16 +179,14 @@ def check_reference(job: dict[str, Any]) -> Iterator[CheckProgress | CheckResult
             process.stderr.close()
             process.wait()
         finally:
-            timer.cancel()
-            # A caller that stops listening (the browser went away) ends
-            # the script with it.
-            if process.poll() is None:
-                process.kill()
-                process.wait()
+            # Ends the watcher, and with it a script that still runs: the
+            # caller stopped listening, or this side failed.
+            stop.set()
+            process.wait()
         if timed_out.is_set():
             raise RuntimeError(f"The check took longer than {CHECK_TIMEOUT_S} s")
         if process.returncode != 0:
-            raise RuntimeError(_last_words("".join(tail)))
+            raise _failure(process, tail)
 
         lines = (work / "result.jsonl").read_text(encoding="utf-8").splitlines()
         yield CheckResult(
@@ -234,7 +243,7 @@ def estimate(
         if is_cancel_requested(job_id):
             raise JobCancelledError()
         if process.returncode != 0:
-            raise RuntimeError(_last_words("".join(tail)))
+            raise _failure(process, tail)
 
 
 class _ResultReader:
@@ -278,8 +287,32 @@ def png_data_url(png: bytes) -> str:
     return "data:image/png;base64," + base64.b64encode(png).decode("ascii")
 
 
-def _last_words(stderr: str) -> str:
+def _failure(process: subprocess.Popen, tail: deque[str]) -> RuntimeError:
+    """The error of a script that ended badly: what it last said, for the
+    user. Its output and exit code go to the log first, because one line
+    seldom tells why a script was killed or crashed."""
+    lines = "".join(tail).splitlines()
+    words = _last_words(lines)
+    log_subprocess_failure(
+        "Distance script",
+        [str(arg) for arg in process.args],
+        StreamedResult(returncode=process.returncode, last_line=words, output_tail=lines),
+    )
+    return RuntimeError(words)
+
+
+# What the script prints for this side to read, not for a person.
+_MARKERS = ("Distance:", "COMPUTE_DEVICE:", "REFERENCE_PICTURE:")
+
+
+def _last_words(lines: list[str]) -> str:
     """The exception line of a traceback, which says what went wrong
-    ("ValueError: cannot read frame 12 of ..."), or the last line."""
-    lines = [line for line in stderr.strip().splitlines() if not line.startswith("Distance:")]
-    return lines[-1] if lines else "The distance script failed without a message"
+    ("ValueError: cannot read frame 12 of ..."), or the last line that is
+    not empty and not a progress marker. tqdm ends its bar with a carriage
+    return, which reads as an empty last line."""
+    said = [
+        line.strip()
+        for line in lines
+        if line.strip() and not line.strip().startswith(_MARKERS)
+    ]
+    return said[-1] if said else "The distance script ended without a message"

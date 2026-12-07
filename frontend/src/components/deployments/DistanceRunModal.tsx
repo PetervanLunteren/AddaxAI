@@ -41,6 +41,14 @@ interface DistanceResult {
   failed_deployments: { deployment_id: string; error: string }[];
 }
 
+const NO_RESULT: DistanceResult = {
+  deployments: 0,
+  files: 0,
+  failed_files: 0,
+  unread_files: [],
+  failed_deployments: [],
+};
+
 type Outcome =
   | { kind: "completed"; result: DistanceResult }
   | { kind: "failed"; message: string }
@@ -82,8 +90,10 @@ export function DistanceRunModal({ projectId }: { projectId: string }) {
   };
   const progress = useTaskProgress({
     taskId: jobId,
+    // A run from before the backend sent its result to a late window has
+    // none: every field then has its empty value, and nothing is undefined.
     onComplete: (data) =>
-      ended({ kind: "completed", result: data as unknown as DistanceResult }),
+      ended({ kind: "completed", result: { ...NO_RESULT, ...(data as Partial<DistanceResult>) } }),
     onError: (message) => ended({ kind: "failed", message }),
     onCancelled: () => ended({ kind: "cancelled" }),
   });

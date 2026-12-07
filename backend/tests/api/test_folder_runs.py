@@ -687,6 +687,26 @@ def test_rerun_resets_data(client, db):
     )
 
 
+def test_rerun_is_refused_before_the_wipe_while_a_job_runs(client, db):
+    """The analysis after a re-run is refused while a job runs, so the
+    re-run itself is: otherwise the results are wiped and nothing starts."""
+    from app.models import Deployment
+    from tests.conftest import make_deployment, make_job
+
+    run_id = client.post(
+        "/api/folder-runs", json={"source_folder": "/tmp/rerun-busy"}
+    ).json()["project"]["id"]
+    make_deployment(db, project_id=run_id, folder_path="/tmp/rerun-busy")
+    make_job(db, status="running")
+
+    resp = client.post(f"/api/folder-runs/{run_id}/rerun")
+
+    assert resp.status_code == 409
+    assert "Another job is running" in resp.json()["detail"]
+    db.expire_all()
+    assert db.query(Deployment).filter_by(project_id=run_id).count() == 1
+
+
 def test_rerun_404_for_unknown_run(client):
     resp = client.post("/api/folder-runs/does-not-exist/rerun")
     assert resp.status_code == 404

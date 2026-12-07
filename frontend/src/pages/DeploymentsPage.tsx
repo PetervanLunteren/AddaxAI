@@ -217,6 +217,10 @@ export function DeploymentsPage() {
     queryKey: ["deployment-stats", projectId],
     queryFn: () => deploymentsApi.getBulkStats(projectId!),
     enabled: !!projectId,
+    // Fetched on every visit: the distance status in it changes with any
+    // box that is moved, drawn or verified on another page, and a fresh
+    // "Estimated" kept the run switched off for a deployment with work.
+    staleTime: 0,
   });
 
   const { data: sites } = useQuery({

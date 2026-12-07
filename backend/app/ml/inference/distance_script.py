@@ -127,6 +127,16 @@ def _report_picture(done: int, total: int) -> None:
     print(f"REFERENCE_PICTURE:{done}/{total}", file=sys.stderr, flush=True)
 
 
+class OtherShape(ValueError):
+    """A picture that is not the shape of the reference image."""
+
+
+# How far the width over the height of a picture may differ from the
+# reference's and still count as the same shape: rounding of a resize, not
+# 4:3 against 16:9.
+_SHAPE_TOLERANCE = 0.01
+
+
 class Reference:
     """The reference frame with its fit: everything a file is measured against."""
 
@@ -137,7 +147,9 @@ class Reference:
         # other picture that holds a point.
         total = len({ref_key} | {(p["path"], p["frame"]) for p in job["points"]})
         _report_picture(0, total)
-        self.raw = model(read_picture(*ref_key))
+        picture = read_picture(*ref_key)
+        self.shape = picture.width / picture.height
+        self.raw = model(picture)
         _report_picture(1, total)
 
         # A point on another picture is first lined up with the reference.
@@ -146,7 +158,8 @@ class Reference:
         for point in job["points"]:
             key = (point["path"], point["frame"])
             if key not in lined_up:
-                lined_up[key] = distance.align(model(read_picture(*key)), self.raw)
+                picture = self.same_shape(read_picture(*key))
+                lined_up[key] = distance.align(model(picture), self.raw)
                 _report_picture(len(lined_up), total)
             values.append(distance.patch_value(lined_up[key], point["x"], point["y"]))
             distances.append(point["distance_m"])
@@ -179,9 +192,25 @@ class Reference:
         self.metres = distance.to_metres(self.raw, self.fit)
         self.far = self.metres >= distance.MAX_M
 
+    def same_shape(self, picture: Image.Image) -> Image.Image:
+        """``picture``, or OtherShape when it is not the reference's shape.
+
+        Every picture is squeezed onto the model's one square grid and
+        lined up with the reference cell by cell. That only holds for the
+        same view: a camera's 16:9 video does not show what its 4:3 photo
+        shows, and its distances came out shifted (15% in a test) without
+        any sign of it. The shape is what can be checked; a video of the
+        same shape with a narrower view cannot be told apart.
+        """
+        if abs(picture.width / picture.height - self.shape) > _SHAPE_TOLERANCE * self.shape:
+            raise OtherShape(
+                f"{picture.width} by {picture.height} is another shape than the reference image"
+            )
+        return picture
+
     def measure(self, model: DepthModel, picture: Image.Image, boxes: list[dict]) -> dict:
         """Distance per detection id for the boxes on one picture."""
-        raw = model(picture)
+        raw = model(self.same_shape(picture))
         metres = distance.to_metres(distance.align(raw, self.raw, self.far), self.fit)
         return {
             box["detection_id"]: _rounded(distance.box_distance(metres, box["bbox"]))
@@ -331,6 +360,8 @@ def run(job: dict[str, Any], model: DepthModel, write: Write) -> None:
                 line = {"path": path, "distances": reference.measure(model, picture, item["boxes"])}
             else:
                 line = _measure_video(model, reference, item)
+        except OtherShape as e:
+            line = {"path": path, "error": str(e), "other_shape": True}
         except Exception as e:  # noqa: BLE001 - one bad file must not end the run
             line = {"path": path, "error": f"{type(e).__name__}: {e}"}
         write(line)

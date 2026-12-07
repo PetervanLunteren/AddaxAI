@@ -103,7 +103,16 @@ def _settle_job_after_restart(job_id: str) -> dict | None:
                 "job_id": job_id,
                 "success": True,
                 "message": "Job completed (reconnected after restart)",
-                "data": {},
+                # What the job stored as its result is what its window got
+                # live. A window that connects late builds its summary from
+                # it, and without it the distance run's window crashed.
+                "data": job.result or {},
+            }
+        if job and job.status == "cancelled":
+            return {
+                "type": "cancelled",
+                "job_id": job_id,
+                "message": "Job was cancelled",
             }
         if job and job.status == "failed":
             return {

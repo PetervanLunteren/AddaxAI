@@ -69,6 +69,7 @@ import {
   worstPoint,
   type ReferenceStep,
 } from "../../lib/distance-reference";
+import { invalidateAfterReferenceChange } from "../../lib/invalidate-label-queries";
 import { steppedFrame } from "../../lib/track-utils";
 import { ModelSetupDialog } from "../models/ModelSetupDialog";
 import {
@@ -322,22 +323,38 @@ function ReferenceEditor({
   // What the last Check was started on, so a Check that failed or was
   // refused is not started again by itself: its error offers "Try again".
   const [attempted, setAttempted] = useState<DistanceReferenceInput | null>(null);
+  // One Check at a time, and none that nobody looks at: a Check loads the
+  // depth model, and step 4 starts one by itself. It is stopped by a new
+  // Check, by leaving step 4 and by closing the dialog.
+  const checkAbort = useRef<AbortController | null>(null);
   const check = useMutation({
-    mutationFn: (body: DistanceReferenceInput) =>
-      distanceApi.check(deploymentId, body, setProgress),
+    mutationFn: (body: DistanceReferenceInput) => {
+      checkAbort.current?.abort();
+      checkAbort.current = new AbortController();
+      return distanceApi.check(deploymentId, body, setProgress, checkAbort.current.signal);
+    },
     onMutate: (body) => {
       setCheckError(null);
       setProgress(null);
       setAttempted(body);
     },
     onSuccess: (result, body) => setChecked({ input: body, fit: result.fit, result }),
-    onError: (err) => {
+    onError: (err, body) => {
+      // A stopped Check is not a failed one: step 4 may start it again.
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setAttempted((was) => (was === body ? null : was));
+        return;
+      }
       const model = modelSetupRequired(err);
       if (model) setSetup(model);
       else setCheckError(err instanceof Error ? err.message : String(err));
     },
   });
   const runCheck = check.mutate;
+  useEffect(() => {
+    if (step !== "check") checkAbort.current?.abort();
+  }, [step]);
+  useEffect(() => () => checkAbort.current?.abort(), []);
 
   // Step 4 checks by itself whenever it has no result for the points on
   // screen: new points, and saved ones too, whose fit is stored but whose
@@ -352,10 +369,7 @@ function ReferenceEditor({
   const save = useMutation<void, Error, boolean>({
     mutationFn: () => distanceApi.save(deploymentId, { ...input!, fit: fit! }),
     onSuccess: (_, next) => {
-      // Saving other points empties distances, which the status on the
-      // Deployments page counts.
-      void queryClient.invalidateQueries({ queryKey: ["distance-reference", deploymentId] });
-      void queryClient.invalidateQueries({ queryKey: ["deployment-stats"] });
+      invalidateAfterReferenceChange(queryClient, deploymentId);
       toast.success("Reference points saved", {
         description: next
           ? undefined
@@ -808,11 +822,17 @@ function ReferenceEditor({
     <>
       <Dialog open onOpenChange={(open) => !open && requestClose()}>
         <DialogContent
-          // The box itself holds the focus, so the keys work at once: it
-          // needs no ring around the whole dialog for that.
+          // The box itself takes the focus, not its first button, so the
+          // keys work at once and no control shows a ring. Left to itself
+          // the focus stays on whatever opened the dialog: the row menu's
+          // button, where Enter opened that menu again behind the dialog.
+          // It needs no ring around the whole dialog for that.
           className="flex flex-col gap-4 outline-none"
           style={{ width: "95vw", height: "92vh", maxWidth: "95vw", maxHeight: "95vh" }}
-          onOpenAutoFocus={(e) => e.preventDefault()}
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            (e.currentTarget as HTMLElement).focus();
+          }}
         >
           {/* 1 and 2. What this is and for which deployment, and the steps. */}
           {/* The fixed frame, set off from the step under it by one line

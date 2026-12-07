@@ -21,6 +21,7 @@ import type { DistanceStatus } from "../../api/types";
 import { formatMetres } from "../../lib/distance-reference";
 import { distanceStatusLabel, needsDistanceRun } from "../../lib/distance-status";
 import { formatCameraDateTime } from "../../lib/datetime";
+import { invalidateAfterReferenceChange } from "../../lib/invalidate-label-queries";
 import { isElectron } from "../../lib/platform";
 import { resolveSpeciesName } from "../../lib/species-name-mode";
 import { describeRatePer100 } from "../../lib/trap-night-rate";
@@ -465,8 +466,7 @@ function DistanceSection({
   const remove = useMutation({
     mutationFn: () => distanceApi.remove(deploymentId),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["distance-reference", deploymentId] });
-      void queryClient.invalidateQueries({ queryKey: ["deployment-stats"] });
+      invalidateAfterReferenceChange(queryClient, deploymentId);
       toast.success("Reference points removed");
       setConfirmRemove(false);
     },

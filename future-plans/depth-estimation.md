@@ -708,6 +708,13 @@ with sections 2, 5 and 6 of this file as the design it has to follow.
   to the authors of Shahabaz et al. 2026 is unanswered.
 - A camera that moved halfway through a deployment gives wrong distances without a sign.
   Splitting is the remedy.
+- Every file is measured against the reference image on the model's square grid, so it
+  must show the same view. Since 2026-12-07 a run skips a file whose width over height
+  differs from the reference image's, and the summary names it "not the shape of the
+  reference image". A camera that takes a 4:3 photo and a 16:9 video per trigger
+  therefore gets distances for one of the two only: the kind the reference image is. A
+  test gave the other kind distances 15% off without any sign. A video of the same
+  shape with a narrower view cannot be told apart and is still measured.
 - The app gives no density estimate (animals per square kilometre) and no ready-made
   file for it. Section 10.1 says why.
 - There is no Distances page. The first design had one: a histogram per species of the

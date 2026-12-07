@@ -249,7 +249,7 @@ def test_a_failed_check_says_why(client, db, deployment):
     photo = make_file(db, deployment_id=deployment.id)
     db.commit()
 
-    def failing(_job):
+    def failing(_job, _stop=None):
         yield distance_model.CheckProgress(0, 0)
         raise RuntimeError("ValueError: cannot read frame 12")
 
@@ -260,6 +260,41 @@ def test_a_failed_check_says_why(client, db, deployment):
     last = events(response)[-1]
     assert last["type"] == "error"
     assert "cannot read frame 12" in last["message"]
+
+
+def test_a_check_that_fails_outside_the_script_says_why_too(client, db, deployment):
+    """A script that cannot start is no RuntimeError. The stream used to
+    end without a last line, and the dialog said "network error"."""
+    photo = make_file(db, deployment_id=deployment.id)
+    db.commit()
+
+    def failing(_job, _stop=None):
+        yield distance_model.CheckProgress(0, 0)
+        raise PermissionError("cannot run the environment's python")
+
+    with patch(INSTALLED), patch(CHECK, side_effect=failing):
+        response = check_points(client, deployment.id, photo.id)
+
+    last = events(response)[-1]
+    assert last["type"] == "error"
+    assert "cannot run the environment's python" in last["message"]
+
+
+def test_the_end_of_the_stream_stops_the_script(client, db, deployment):
+    """The route sets the stop event when its stream ends, which is what
+    ends the script of a request the browser dropped."""
+    photo = make_file(db, deployment_id=deployment.id)
+    db.commit()
+    seen = []
+
+    def checking(_job, stop=None):
+        seen.append(stop)
+        yield distance_model.CheckProgress(0, 0)
+
+    with patch(INSTALLED), patch(CHECK, side_effect=checking):
+        check_points(client, deployment.id, photo.id)
+
+    assert seen[0].is_set()
 
 
 def test_a_missing_model_is_found_before_anything_runs(tmp_path):

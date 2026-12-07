@@ -793,6 +793,14 @@ def rerun_folder_run(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Folder run with id '{run_id}' not found",
         )
+    # The analysis that follows is refused while a job runs
+    # (``deployment_queue.process_queue``). Refused here too, before the
+    # wipe, or the results would be gone with nothing to replace them.
+    if job_crud.has_active_jobs(db):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Another job is running. Wait for it to finish, then run the analysis.",
+        )
 
     # Timed so a slow re-run can be attributed from the log alone. The
     # reset covers both the DB wipe and the on-disk .addaxai cleanup, and

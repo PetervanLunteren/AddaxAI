@@ -150,6 +150,38 @@ def test_every_picture_of_the_reference_is_reported(script, photo, tmp_path, cap
     assert reported == [f"REFERENCE_PICTURE:{n}/2" for n in (0, 1, 2)]
 
 
+def wide_photo(tmp_path) -> str:
+    """The same bands, twice as wide: another shape than the reference."""
+    path = tmp_path / "wide.jpg"
+    Image.fromarray(np.hstack([band_image(), band_image()])).save(path, quality=100)
+    return str(path)
+
+
+def test_a_file_of_another_shape_is_skipped_and_says_so(script, photo, tmp_path):
+    """A camera's video is not its photo's view: lined up cell by cell with
+    the reference it got distances that were off, without any sign."""
+    wide = wide_photo(tmp_path)
+    lines = run(script, job(photo, [photo_file(wide, 2), photo_file(photo, 2)]))
+    assert lines[1]["path"] == wide and lines[1]["other_shape"] is True
+    assert "another shape than the reference image" in lines[1]["error"]
+    assert "distances" not in lines[1]
+    assert lines[2]["distances"]["d"] == pytest.approx(metres(100), abs=0.05)
+
+
+def test_a_reference_point_on_a_picture_of_another_shape_stops_the_run(script, photo, tmp_path):
+    the_job = job(photo, [])
+    the_job["points"][1]["path"] = wide_photo(tmp_path)
+    with pytest.raises(script.OtherShape, match="another shape than the reference image"):
+        run(script, the_job)
+
+
+def test_a_resized_copy_of_the_same_shape_is_measured(script, photo, tmp_path):
+    small = tmp_path / "small.jpg"
+    Image.open(photo).resize((SIZE // 2, SIZE // 2), Image.NEAREST).save(small, quality=100)
+    lines = run(script, job(photo, [photo_file(str(small), 2)]))
+    assert "error" not in lines[1]
+
+
 @pytest.fixture
 def video(tmp_path) -> str:
     path = tmp_path / "clip.mp4"

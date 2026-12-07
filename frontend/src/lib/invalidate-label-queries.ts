@@ -117,6 +117,23 @@ export function invalidateAfterDetectionAction(
 }
 
 /**
+ * Refresh what saving or removing a deployment's reference points changes:
+ * the reference itself, the status on the Deployments page, and the
+ * distance on every box, which the server emptied. The boxes are drawn
+ * from the file and sequence queries, and without those an opened picture
+ * showed its old distance for the five minutes a query stays fresh.
+ */
+export function invalidateAfterReferenceChange(
+  queryClient: QueryClient,
+  deploymentId: string,
+): void {
+  void queryClient.invalidateQueries({ queryKey: ["distance-reference", deploymentId] });
+  void queryClient.invalidateQueries({ queryKey: ["deployment-stats"] });
+  void queryClient.invalidateQueries({ queryKey: ["file"] });
+  void queryClient.invalidateQueries({ predicate: isSequenceFamilyQuery });
+}
+
+/**
  * Refetch everything a custom-label create / edit / delete touches.
  *
  * Renaming or re-ranking a custom label rewrites the stored name, scientific
