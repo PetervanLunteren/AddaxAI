@@ -42,3 +42,11 @@ These are estimates. The average error on the last step of the reference points 
 ## Distance sampling in R
 
 AddaxAI stops at the distance per animal. It doesn't estimate density, because that takes choices only you can make. The [exports](../reference/exports.md) hold what a camera trap distance sampling analysis needs: `distance_m` per box in the Detections table, and per frame in the Frames table, and `trap_nights` per camera in the Deployments table. A distance of 25.0 means 25 m or more, so truncate below it.
+
+## Method
+
+The method is that of Haucke et al. (2022), with DPT-Hybrid (Ranftl et al. 2021) as the depth model. Howe et al. (2017) describes distance sampling with camera traps.
+
+- Haucke, T., Kühl, H. S., Hoyer, J., & Steinhage, V. (2022). Overcoming the distance estimation bottleneck in estimating animal abundance with camera traps. Ecological Informatics, 68, 101536. [doi.org/10.1016/j.ecoinf.2021.101536](https://doi.org/10.1016/j.ecoinf.2021.101536)
+- Ranftl, R., Bochkovskiy, A., & Koltun, V. (2021). Vision Transformers for Dense Prediction. ICCV 2021, 12159–12168. [doi.org/10.1109/iccv48922.2021.01196](https://doi.org/10.1109/iccv48922.2021.01196)
+- Howe, E. J., Buckland, S. T., Després-Einspenner, M.-L., & Kühl, H. S. (2017). Distance sampling with camera traps. Methods in Ecology and Evolution, 8(11), 1558–1565. [doi.org/10.1111/2041-210x.12790](https://doi.org/10.1111/2041-210x.12790)
