@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import useBrokenLinks from "@docusaurus/useBrokenLinks";
 import styles from "./styles.module.css";
 
 // Collapsible FAQ rows that stay linkable.
@@ -33,6 +34,10 @@ interface FaqItemProps {
 export function FaqItem({ id, q, summary, children }: FaqItemProps): ReactNode {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDetailsElement>(null);
+
+  // Docusaurus only knows the anchors that components report while they
+  // render. Without this, every link to a question counts as broken.
+  useBrokenLinks().collectAnchor(id);
 
   // Open when the page loads at this item, and when the hash changes
   // later (in-page links, browser back). Scrolling is left to the
