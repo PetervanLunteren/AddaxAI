@@ -46,6 +46,7 @@ const PHASE_ORDER = [
   "saving",
   "postprocessing",
   "embedding",
+  "distance",
   "finalize",
 ] as const;
 
@@ -298,6 +299,17 @@ interface AnalysisProgressProps {
    * where there is no concept of multiple deployments.
    */
   hideDeploymentHeader?: boolean;
+  /**
+   * The rows to show, for a run that is not an analysis (the distance
+   * run). Without it the rows follow the deployment context.
+   */
+  rows?: PhaseRowSpec[];
+}
+
+/** One phase row: its label and the phase name the worker emits. */
+export interface PhaseRowSpec {
+  label: string;
+  phase: PhaseName;
 }
 
 /**
@@ -314,6 +326,7 @@ export function AnalysisProgress({
   deploymentContext,
   message,
   hideDeploymentHeader = false,
+  rows,
 }: AnalysisProgressProps) {
   // One toggle for the whole block, and it must be declared before the
   // early return below or the hook count changes with the props.
@@ -328,7 +341,7 @@ export function AnalysisProgress({
   const showDeploymentHeader =
     !hideDeploymentHeader && deploymentContext.totalDeployments > 1;
 
-  const phases = [
+  const phases = rows ?? ([
     deploymentContext.videoCount > 0 && {
       label: "Video detection",
       phase: "video_detection",
@@ -377,7 +390,7 @@ export function AnalysisProgress({
       label: "Embedding",
       phase: "embedding",
     },
-  ].filter(Boolean) as { label: string; phase: string }[];
+  ].filter(Boolean) as PhaseRowSpec[]);
 
   return (
     <div className="border rounded-lg p-4">

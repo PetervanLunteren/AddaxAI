@@ -49,6 +49,9 @@ class DetectionResponse(BaseModel):
     # Required like the two above: a missing value must fail here, not
     # arrive as undefined and read as "untracked".
     track_id: str | None
+    # Metres from the camera, the third line of the box label. Null when not
+    # estimated, MAX_M (25) for "25 m or more". Required for the same reason.
+    distance_m: float | None
 
     class Config:
         from_attributes = True

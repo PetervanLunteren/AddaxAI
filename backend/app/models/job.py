@@ -30,6 +30,7 @@ JobType = Literal[
     "media_export",
     "package_export",
     "package_import",
+    "distance_estimation",
 ]
 JobStatus = Literal["pending", "running", "completed", "failed", "cancelled"]
 

@@ -184,3 +184,29 @@ def test_a_blocked_network_passes_through_untouched(model_dir: Path) -> None:
 
     # And like every other failure, nothing on disk is touched.
     assert (model_dir / "manifest.json").exists()
+
+
+def test_depth_model_needs_its_transformers_config(tmp_path: Path) -> None:
+    """
+    The depth model loads through `transformers.from_pretrained`, which
+    reads config.json and preprocessor_config.json next to the weights.
+    Weights alone are not an install: Prepare must fetch the rest.
+    """
+    models_dir = tmp_path / "models"
+    model_dir = models_dir / "dep" / "TEST-v1"
+    model_dir.mkdir(parents=True)
+    (model_dir / "weights.pt").write_bytes(b"w")
+    manifest = _manifest(model_category="depth")
+    storage = ModelStorage(models_dir=models_dir)
+
+    assert storage.check_weights_ready(manifest) is False
+    (model_dir / "config.json").write_text("{}")
+    assert storage.check_weights_ready(manifest) is False
+    (model_dir / "preprocessor_config.json").write_text("{}")
+    assert storage.check_weights_ready(manifest) is True
+
+
+def test_unknown_category_is_refused(tmp_path: Path) -> None:
+    """A category without a folder in CATEGORY_DIRS fails loudly."""
+    with pytest.raises(ValueError, match="Unknown model category"):
+        ModelStorage(models_dir=tmp_path).check_weights_ready(_manifest(model_category="nope"))

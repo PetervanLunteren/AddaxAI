@@ -172,10 +172,11 @@ def _build_golden_project(db):
         exif_data={"Make": "Reconyx\x00", "Model": "HC500", "AmbientTemperature": 14},
         favorited=True,
     )
-    fox_box("fox-strong", fox_img, 0.93, bbox_x=0.11, bbox_y=0.21)
+    fox_box("fox-strong", fox_img, 0.93, bbox_x=0.11, bbox_y=0.21, distance_m=12.34)
     fox_box("fox-weak", fox_img, 0.31)  # below threshold, unverified
     fox_img2 = image("fox-2", dep_a, t.replace(minute=16))
-    fox_box("fox-2", fox_img2, 0.81)
+    # At the far limit: "25 m or more", no Camtrap DP radius.
+    fox_box("fox-2", fox_img2, 0.81, distance_m=25.0)
     box(
         "fox-2-person", fox_img2, 0.77, category="person", label="person",
         scientific_name="Person", common_name="Person",
@@ -215,7 +216,24 @@ def _build_golden_project(db):
         label_taxonomy_id=rat.id, classification_method="human", verified=True,
     )
 
-    image("empty", dep_a, t.replace(day=5), verified=True)
+    empty = image("empty", dep_a, t.replace(day=5), verified=True)
+    # Deployment A has distance reference points; B and C have none.
+    dep_a.distance_reference = {
+        "reference": {"file_id": empty.id, "frame": None},
+        "points": [
+            {"file_id": empty.id, "frame": None, "x": 0.5, "y": y, "distance_m": d}
+            for y, d in ((0.9, 3.0), (0.7, 6.0), (0.5, 12.0), (0.4, 18.0))
+        ],
+        "fit": {
+            "slope": 0.1,
+            "intercept": 0.02,
+            "points": [
+                {"fitted_m": d + e, "left_out_error_m": e}
+                for d, e in ((3.0, 0.2), (6.0, -0.4), (12.0, 0.9), (18.0, -1.555))
+            ],
+            "expected_error_m": 0.76375,
+        },
+    }
     image("no-date", dep_a, None).captured_at_local = None
     rejected = image("rejected", dep_a, t.replace(day=6))
     box(
@@ -237,8 +255,8 @@ def _build_golden_project(db):
 
     vid = video("walk", dep_b, t.replace(day=7), best=3, frame_rate=10.0)
     walk_fox = track("walk-fox", vid, 1, 1, 5, 3, 3)
-    fox_box("vid-f1", vid, 0.7, frame_number=1, track_id=walk_fox.id)
-    fox_box("vid-f3", vid, 0.9, frame_number=3, track_id=walk_fox.id)
+    fox_box("vid-f1", vid, 0.7, frame_number=1, track_id=walk_fox.id, distance_m=5.55)
+    fox_box("vid-f3", vid, 0.9, frame_number=3, track_id=walk_fox.id, distance_m=6.07)
     fox_box("vid-f5", vid, 0.8, frame_number=5, track_id=walk_fox.id)
     second_fox = track("walk-fox-2", vid, 2, 3, 3, 3, 1)
     fox_box("vid-f3b", vid, 0.6, frame_number=3, bbox_x=0.5, track_id=second_fox.id)

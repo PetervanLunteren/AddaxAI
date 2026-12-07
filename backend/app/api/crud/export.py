@@ -37,10 +37,12 @@ from sqlalchemy.sql.elements import ColumnElement
 from app.api.crud.export_formats import slugify
 from app.api.crud.independent_events import independent_events, speaks_for
 from app.api.crud.ordering import detection_order_in_file, file_time_order
+from app.api.schemas.distance import DistanceReference
 from app.core.logging_config import get_logger
 from app.core.observation_attributes import LIFE_STAGES, SEXES
 from app.db.sql_params import iter_id_chunks
 from app.ml.detection_visibility import is_representative, on_visible_frame
+from app.ml.inference.distance import MAX_M
 from app.ml.label_exclusion import (
     is_non_label,
     is_wildlife,
@@ -217,11 +219,17 @@ _TRACK_SPAN_HEADERS = [
 # clip, and whether its box is the track's representative (the frame the
 # AI saw the animal best on, the row the Detections table shows).
 _FRAME_HEADERS = ["frame_time", "frame_offset_seconds", "is_representative"]
-# The normalized [0,1] box, last in both tables.
+# The normalized [0,1] box, in both tables.
 _BBOX_HEADERS = ["bbox_x", "bbox_y", "bbox_width", "bbox_height"]
+# Metres from the camera to what is in the box, one decimal, last in both
+# tables so that no older column moved when it came. Empty when not
+# estimated; MAX_M (25.0) means "25 m or more", the far limit of the method.
+_DISTANCE_HEADERS = ["distance_m"]
 
-_FLAT_DETECTION_HEADERS = _DETECTION_HEAD + _TRACK_SPAN_HEADERS + _BBOX_HEADERS
-FRAMES_HEADERS = _DETECTION_HEAD + _FRAME_HEADERS + _BBOX_HEADERS
+_FLAT_DETECTION_HEADERS = (
+    _DETECTION_HEAD + _TRACK_SPAN_HEADERS + _BBOX_HEADERS + _DISTANCE_HEADERS
+)
+FRAMES_HEADERS = _DETECTION_HEAD + _FRAME_HEADERS + _BBOX_HEADERS + _DISTANCE_HEADERS
 
 # CamTrap-DP 1.0 table schemas mandate all columns in a fixed order,
 # even optional ones (the frictionless validator flags omitted columns
@@ -806,6 +814,7 @@ def _detection_rows(
                     + _frame_track_cells(detection)
                     + _track_span_cells(detection, file_obj, tz_name)
                     + _bbox_cells(detection)
+                    + _distance_cells(detection)
                 )
 
 
@@ -880,6 +889,7 @@ def iter_frames_rows(
                     + _frame_track_cells(detection)
                     + _frame_cells(detection, file_obj, tz_name)
                     + _bbox_cells(detection)
+                    + _distance_cells(detection)
                 )
 
 
@@ -1002,6 +1012,20 @@ def _bbox_cells(detection: Detection) -> list[Any]:
     ]
 
 
+def _distance_cells(detection: Detection) -> list[Any]:
+    """The distance, ``_DISTANCE_HEADERS`` wide: metres, one decimal."""
+    return [_round_or_blank(detection.distance_m, 1)]
+
+
+def _camtrap_radius(detection: Detection) -> float | str:
+    """``individualPositionRadius``: the box's distance in metres, one
+    decimal. Blank when not estimated, and at the far limit, which is
+    "MAX_M or more" and not a distance a density analysis may use."""
+    if detection.distance_m is None or detection.distance_m >= MAX_M:
+        return ""
+    return round(detection.distance_m, 1)
+
+
 # ---------------------------------------------------------------------------
 # Deployments rows (one row per deployment, the location / effort table)
 # ---------------------------------------------------------------------------
@@ -1080,7 +1104,21 @@ _DEPLOYMENTS_HEADERS = [
     "paired_cameras",
     "deployment_notes",
     "deployment_tags",
+    # How far the distances of this deployment can be trusted: the number of
+    # reference points and the mean leave-one-out error of their fit, the
+    # "average error" of the reference dialog (`expected_error_m` inside).
+    # Empty without a reference.
+    "distance_reference_points",
+    "distance_average_error_m",
 ]
+
+
+def _distance_reference_cells(dep: Deployment) -> list[Any]:
+    """The two distance columns of a Deployments row."""
+    if dep.distance_reference is None:
+        return ["", ""]
+    reference = DistanceReference.model_validate(dep.distance_reference)
+    return [len(reference.points), round(reference.fit.expected_error_m, 2)]
 
 
 def build_deployments_rows(
@@ -1125,6 +1163,7 @@ def build_deployments_rows(
                 "true" if dep.paired_cameras else "false",
                 dep.notes or "",
                 _format_tags(dep.tags),
+                *_distance_reference_cells(dep),
             ]
         )
 
@@ -2269,7 +2308,7 @@ class CamtrapDpBuilder:
                     sex,                                   # sex (enum)
                     "",                                    # behavior
                     individual,                            # individualID
-                    "",                                    # individualPositionRadius
+                    _camtrap_radius(detection),            # individualPositionRadius
                     "",                                    # individualPositionAngle
                     "",                                    # individualSpeed
                     round(detection.bbox_x, 6),            # bboxX

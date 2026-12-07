@@ -113,7 +113,6 @@ import { toast } from "sonner";
 import { detectionsApi } from "../../api/detections";
 import { fileQueryOptions, filesApi } from "../../api/files";
 import { projectQueryOptions } from "../../api/projects";
-import { formatCameraDate, formatCameraTime } from "../../lib/datetime";
 import {
   fileMaxNMarkers,
   frameBoxes,
@@ -142,7 +141,7 @@ import { labelMajority } from "./label-majority";
 import { LabelPicker, type PinnedOption } from "./LabelPicker";
 import { DetailCard, VerifyDetailShell } from "./VerifyDetailShell";
 import { SignOffDialog } from "./SignOffDialog";
-import { FileLocation } from "./FileLocation";
+import { PictureCard } from "./PictureCard";
 import { UNDO_KBD } from "./shortcuts";
 import type { UndoStack } from "./useUndoStack";
 import { mergeSnapshots } from "../../lib/undo-snapshot";
@@ -1242,21 +1241,7 @@ export function FileDetailModal({
       }
       details={
         <>
-          <DetailCard title={item.file_type === "video" ? "Video" : "Image"}>
-            <div className="space-y-0.5 text-xs text-muted-foreground">
-              <FileLocation filePath={item.file_path} />
-              <div>
-                {captured ? (
-                  <>
-                    {formatCameraDate(captured, { day: "numeric", month: "short", year: "numeric" }, "en-GB")}{" "}
-                    {formatCameraTime(captured, { hour: "2-digit", minute: "2-digit" }, "en-GB")}
-                  </>
-                ) : (
-                  "No capture time"
-                )}
-              </div>
-            </div>
-          </DetailCard>
+          <PictureCard filePath={item.file_path} fileType={item.file_type} capturedAt={captured} />
 
           {/* Everything you can do to the picture, in one card so the
               column reads as cards throughout. In the Detections bar's

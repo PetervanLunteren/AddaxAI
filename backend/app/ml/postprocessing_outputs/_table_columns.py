@@ -51,6 +51,9 @@ OMITTED_COLUMNS = frozenset(
         "deployment_tags",
         "trap_nights",
         "notes",
+        # Distance estimation needs reference points per deployment, which
+        # a folder run has no place for.
+        "distance_m",
     }
 )
 

@@ -114,6 +114,7 @@ track_crop_filename = _load_sibling("scoring").track_crop_filename
 _crop_box = _load_sibling("crop_box")
 _botsort = _load_sibling("botsort")
 write_json_verified = _load_sibling("verified_json").write_json_verified
+pick_device = _load_sibling("torch_device").pick_device
 
 # --- SharkTrack's BoT-SORT association parameters (tracker_3fps.yaml) ------
 # The confidence floors are not here: they come in on the command line
@@ -163,15 +164,11 @@ def make_tracker(fps: float, high: float, low: float, frame_width: int):
 
 
 def _device() -> str:
-    """cuda, else Apple's MPS, else cpu. The app's GPU guard hides an
-    unsupported CUDA device through CUDA_VISIBLE_DEVICES before we start."""
+    """cuda:0, else Apple's MPS, else cpu (`torch_device.pick_device`)."""
     import torch
 
-    if torch.cuda.is_available():
-        return "cuda:0"
-    if torch.backends.mps.is_available():
-        return "mps"
-    return "cpu"
+    device = pick_device(torch)
+    return "cuda:0" if device == "cuda" else device
 
 
 class _Detector:

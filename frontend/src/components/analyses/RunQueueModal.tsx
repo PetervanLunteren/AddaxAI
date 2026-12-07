@@ -34,7 +34,7 @@ import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { NextStepRow } from "@/components/ui/next-step-row";
 import { useTaskProgress } from "@/hooks/useTaskProgress";
-import { AnalysisProgress } from "./AnalysisProgress";
+import { RunProgress } from "./RunProgress";
 import {
   deploymentQueueApi,
   type DeploymentQueueEntry,
@@ -406,12 +406,6 @@ export function RunQueueModal({
 
   const hasJob = Boolean(jobId);
   const isWaitingForJob = !hasError && !isComplete && !hasCancelled && !hasJob;
-  const isProcessing =
-    !isComplete && !hasError && !hasCancelled && hasJob && !isCancelling;
-
-  // Phase order + per-phase progress logic moved to AnalysisProgress.tsx.
-
-  const showSpinner = isWaitingForJob;
 
   const handleClose = async () => {
     if (isClosing) return;
@@ -440,9 +434,6 @@ export function RunQueueModal({
   };
 
   const inTerminalState = isComplete || hasError || hasCancelled;
-  // Actively analysing: not finished, not stopping, not still preparing.
-  // Drives the advisory info bar below.
-  const isRunning = !inTerminalState && !isCancelling && !isWaitingForJob;
   const completedEntries = runEntries.filter((e) => e.status === "completed");
   const successCount = completedEntries.length;
   const completedImageTotal = completedEntries.reduce(
@@ -744,54 +735,17 @@ export function RunQueueModal({
             )}
 
           {!inTerminalState && (
-            <>
-              {isRunning && (
-                <Callout variant="info">
-                  This window stays open until the analysis finishes, so the
-                  rest of AddaxAI is on pause for now. It is resource
-                  intensive, so avoid other heavy tasks while it runs. Perfect
-                  moment to step outside and do some birding. Press Cancel to
-                  stop processing and return to AddaxAI.
-                </Callout>
-              )}
-
-              {showSpinner && (
-                <div className="flex items-center gap-3">
-                  <Loader2 className="h-5 w-5 animate-spin" style={{ color: '#0f6064' }} />
-                  <span className="text-sm font-medium">{message || "Initializing..."}</span>
-                </div>
-              )}
-
-              {isCancelling && (
-                <div className="flex items-center gap-3 rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-amber-900 dark:text-warning-ink">
-                  <Loader2 className="h-4 w-4 animate-spin shrink-0" />
-                  <span className="text-sm font-medium">
-                    {mode === "folder-run"
-                      ? "Stopping the analysis..."
-                      : "Stopping the current deployment..."}
-                  </span>
-                </div>
-              )}
-
-              {!showSpinner && (
-                <AnalysisProgress
-                  phase={phase}
-                  phaseProgress={phaseProgress}
-                  metrics={metrics}
-                  computeDevice={computeDevice}
-                  deploymentContext={deploymentContext}
-                  message={message}
-                />
-              )}
-
-              {isProcessing && !isConnected && (
-                <div className="bg-warning-subtle border border-warning-border rounded-lg p-3">
-                  <p className="text-xs text-warning-ink">
-                    <strong>Connecting to progress updates...</strong>
-                  </p>
-                </div>
-              )}
-            </>
+            <RunProgress
+              progress={{ message, phase, phaseProgress, isConnected, deploymentContext, metrics, computeDevice }}
+              isWaiting={isWaitingForJob}
+              isCancelling={isCancelling}
+              runName="analysis"
+              stoppingText={
+                mode === "folder-run"
+                  ? "Stopping the analysis..."
+                  : "Stopping the current deployment..."
+              }
+            />
           )}
         </div>
 

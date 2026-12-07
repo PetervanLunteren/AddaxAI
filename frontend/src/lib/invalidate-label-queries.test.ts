@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   VERIFY_SETTLE_MS,
   invalidateAfterDetectionAction,
+  invalidateAfterReferenceChange,
   invalidateAfterVerify,
 } from "./invalidate-label-queries";
 
@@ -124,5 +125,43 @@ describe("invalidateAfterDetectionAction", () => {
     invalidateAfterDetectionAction(client, PROJECT, "change", false);
     await vi.advanceTimersByTimeAsync(0);
     for (const key of keys) expect(fetched(fetches, key)).toBe(2);
+  });
+
+  it.each(["change", "verify"] as const)(
+    "a %s marks the Files tab's data stale without fetching it",
+    async (kind) => {
+      const files = [["file", "f1", "cards"], ["labels-files", PROJECT, { skip: 0 }]];
+      const { client, fetches } = await clientWith(files);
+      invalidateAfterDetectionAction(client, PROJECT, kind, true);
+      await vi.advanceTimersByTimeAsync(VERIFY_SETTLE_MS);
+      for (const key of files) {
+        expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+        // Fetched once, when mounted: the tab fetches anew when it opens.
+        expect(fetched(fetches, key)).toBe(1);
+      }
+    },
+  );
+});
+
+describe("invalidateAfterReferenceChange", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("refetches the reference, the status and every query a box is drawn from", async () => {
+    const keys = [
+      ["distance-reference", "d1"],
+      ["deployment-stats", PROJECT],
+      ["file", "f1"],
+      ["sequence", "s1"],
+      ["sequences", PROJECT],
+    ];
+    const other = [["distance-reference", "d2"], ["labels-progress", PROJECT]];
+    const { client, fetches } = await clientWith([...keys, ...other]);
+
+    invalidateAfterReferenceChange(client, "d1");
+    await vi.advanceTimersByTimeAsync(0);
+
+    for (const key of keys) expect(fetches.get(JSON.stringify(key))).toBe(2);
+    for (const key of other) expect(fetches.get(JSON.stringify(key))).toBe(1);
   });
 });

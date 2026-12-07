@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 
 from app.api.crud import deployment as crud_deployment
 from app.api.crud import deployment_split as crud_split
+from app.api.crud import distance_estimate
 from app.api.crud import site as crud_site
 from app.api.schemas.deployment import (
     BulkRelinkRequest,
@@ -31,6 +32,7 @@ from app.api.schemas.deployment import (
     DeploymentStatsOnly,
     DeploymentUpdate,
     DeploymentWithStats,
+    DistanceStatus,
     FolderPreviewResponse,
     GPSCoordinates,
     GroupBrokenGroup,
@@ -296,11 +298,13 @@ def get_bulk_stats(
     """
     Get file/sequence/detection counts for all deployments in a project.
 
-    Returns a dict keyed by deployment ID with stats for each.
+    Returns a dict keyed by deployment ID with stats for each, and the
+    distance status of every deployment that has reference points.
     """
     raw = crud_deployment.get_bulk_deployment_stats(db, project_id)
+    distances = distance_estimate.status_by_deployment(db, project_id)
     return {
-        dep_id: DeploymentStatsOnly(**stats)
+        dep_id: DeploymentStatsOnly(**stats, distance=distances.get(dep_id, DistanceStatus()))
         for dep_id, stats in raw.items()
     }
 

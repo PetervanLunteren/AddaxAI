@@ -2,6 +2,7 @@
 
 from unittest.mock import patch
 
+import pytest
 from sqlalchemy.orm import sessionmaker
 
 from app.models import Job
@@ -196,3 +197,36 @@ def test_reconcile_without_stuck_entries_keeps_zero_file_deployments(db, tmp_pat
 
     assert reconcile_interrupted_jobs(db) == 0
     assert db.get(Deployment, dep.id) is not None
+
+
+class TestALateWindow:
+    """A window that connects after the process forgot the job gets its
+    outcome from the database (`websocket._settle_job_after_restart`)."""
+
+    @pytest.fixture
+    def settle(self, db, monkeypatch):
+        from app.api.routers import websocket
+
+        # The function closes its session; the test keeps using this one.
+        monkeypatch.setattr(db, "close", lambda: None)
+        monkeypatch.setattr(websocket, "get_db", lambda: iter([db]))
+        return websocket._settle_job_after_restart
+
+    def test_a_completed_job_comes_with_its_stored_result(self, db, settle):
+        result = {"deployments": 1, "files": 19, "failed_deployments": []}
+        job = make_job(db, job_type="distance_estimation", status="completed", result=result)
+
+        message = settle(job.id)
+
+        assert message["type"] == "complete"
+        assert message["data"] == result
+
+    def test_a_completed_job_without_a_result_gets_an_empty_one(self, db, settle):
+        job = make_job(db, status="completed")
+
+        assert settle(job.id)["data"] == {}
+
+    def test_a_cancelled_job_says_so(self, db, settle):
+        job = make_job(db, status="cancelled")
+
+        assert settle(job.id)["type"] == "cancelled"

@@ -60,6 +60,34 @@ const TEST_DEPLOYMENTS: { scope: string; path: string }[] = [
     scope: "ENA24",
     path: "/Users/peter/Downloads/example-data/ena24",
   },
+  {
+    scope: "Depth Lindenthal",
+    path: "/Users/peter/Downloads/example-data/distance-test-data/1-lindenthal",
+  },
+  {
+    scope: "Depth Haucke",
+    path: "/Users/peter/Downloads/example-data/distance-test-data/2-haucke-forest",
+  },
+  {
+    scope: "Depth Shahabaz",
+    path: "/Users/peter/Downloads/example-data/distance-test-data/3-shahabaz-forest",
+  },
+  {
+    scope: "Depth Kgalagadi",
+    path: "/Users/peter/Downloads/example-data/distance-test-data/4-kgalagadi",
+  },
+  {
+    scope: "Depth Mountain Zebra",
+    path: "/Users/peter/Downloads/example-data/distance-test-data/5-mountain-zebra",
+  },
+  {
+    scope: "Depth Oxford",
+    path: "/Users/peter/Downloads/example-data/distance-test-data/6-oxford",
+  },
+  {
+    scope: "Depth Deer park",
+    path: "/Users/peter/Downloads/example-data/distance-test-data/7-socrates-deer-park",
+  },
 ];
 
 interface FolderSelectorProps {

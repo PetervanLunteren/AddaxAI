@@ -382,6 +382,18 @@ export interface DeploymentStatsOnly {
   file_count: number;
   sequence_count: number;
   detection_count: number;
+  distance: DistanceStatus;
+}
+
+/** Where a deployment stands with distance estimation. The rules are in
+ * backend/app/api/crud/distance_estimate.py. */
+export interface DistanceStatus {
+  status: "none" | "to_estimate" | "estimated";
+  /** Files with a box that counts and has no distance yet. */
+  missing_files: number;
+  /** Files with such a box that are not the shape of the reference image:
+   *  they cannot be measured, and no run takes them. */
+  other_shape_files: number;
 }
 
 export interface DeploymentFileCounts {
@@ -532,6 +544,9 @@ export interface DetectionResponse {
    * track a box drawn on a clip gets; null for images and untracked
    * videos. A verdict on any box of a track reaches them all. */
   track_id: string | null;
+  /** Metres from the camera, the third line of the box label. Null when
+   * not estimated; 25 (`MAX_M`) means "25 m or more". */
+  distance_m: number | null;
 }
 
 /** One detection a tracker followed through a video: an animal, a
@@ -1215,6 +1230,13 @@ export interface MissingModel {
   needs_env: boolean;
 }
 
+/** A model to set up, and what its setup will do: what the setup window
+ * takes, for a project's models and for the depth model alike. */
+export type SetupModel = Pick<
+  MissingModel,
+  "model_id" | "friendly_name" | "emoji" | "needs_weights" | "needs_env"
+>;
+
 export interface ProjectModelReadiness {
   ready: boolean;
   missing: MissingModel[];
@@ -1274,4 +1296,77 @@ export interface DeploymentImportRow {
   tags: Record<string, string>;
   image_count: number;
   video_count: number;
+}
+
+// --- Distance estimation: the reference of a deployment ---------------
+// Mirrors backend/app/api/schemas/distance.py.
+
+/** A photo (`frame` null) or one frame of a video. */
+export interface DistancePicture {
+  file_id: string;
+  frame: number | null;
+}
+
+/** A spot at a known distance, as fractions of the picture. */
+export interface DistancePoint extends DistancePicture {
+  x: number;
+  y: number;
+  distance_m: number;
+}
+
+export interface DistanceReferenceInput {
+  reference: DistancePicture;
+  points: DistancePoint[];
+}
+
+export interface DistancePointFit {
+  fitted_m: number;
+  /** Fitted minus known when the other points have to predict this one. */
+  left_out_error_m: number;
+}
+
+export interface DistanceFit {
+  slope: number;
+  intercept: number;
+  points: DistancePointFit[];
+  /** Shown as "average error": the mean size of the leave-one-out errors. */
+  expected_error_m: number;
+}
+
+export interface DistanceReference extends DistanceReferenceInput {
+  fit: DistanceFit;
+}
+
+/** Where to write the distance of a line of the lines picture: a point
+ *  on the line, as fractions of the picture. */
+export interface DistanceLineLabel {
+  distance_m: number;
+  x: number;
+  y: number;
+}
+
+export interface DistanceCheckResponse {
+  fit: DistanceFit;
+  line_labels: DistanceLineLabel[];
+  /** PNG data URLs on the depth model's grid, to stretch over the photo:
+   *  the model's depth as colours, without metres, and the distance lines
+   *  from the points. */
+  depth_picture: string;
+  lines_picture: string;
+}
+
+export interface DistanceReferenceState {
+  reference: DistanceReference | null;
+  proposed: DistancePicture | null;
+  paired_cameras: boolean;
+}
+
+export interface DistanceFileItem {
+  id: string;
+  file_type: "image" | "video";
+  captured_at_local: string | null;
+  /** Nothing on it, as the analysis sees it. */
+  empty: boolean;
+  /** Taken in the hours the app proposes a reference frame from. */
+  midday: boolean;
 }

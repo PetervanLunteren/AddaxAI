@@ -7,14 +7,22 @@
 import { useState, useMemo, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
-import { Search, MoreVertical, Pencil, Trash2, ArrowUp, ArrowDown, Tent, AlertTriangle, Plus, Info, Scissors } from "lucide-react";
+import { Search, MoreVertical, Pencil, Trash2, ArrowUp, ArrowDown, Tent, AlertTriangle, Plus, Info, Scissors, Ruler, Crosshair } from "lucide-react";
+import { toast } from "sonner";
 import { deploymentsApi } from "../api/deployments";
+import { distanceApi, modelSetupRequired } from "../api/distance";
 import { sitesApi } from "../api/sites";
 import { basename } from "../lib/path-utils";
-import type { DeploymentResponse, DeploymentStatsOnly } from "../api/types";
+import type {
+  DeploymentResponse,
+  DeploymentStatsOnly,
+  DistanceStatus,
+  SetupModel,
+} from "../api/types";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
+import { Checkbox } from "../components/ui/checkbox";
 import {
   Table,
   TableBody,
@@ -30,6 +38,8 @@ import {
   DropdownMenuTrigger,
 } from "../components/ui/dropdown-menu";
 import { FilterBar, type FilterFieldDef, type FilterValues } from "../components/ui/filter-bar";
+import { SelectAllCheckbox } from "../components/ui/select-all-checkbox";
+import { TableSelectionBar } from "../components/ui/table-selection-bar";
 import { TagPills } from "../components/ui/tag-pills";
 import {
   Tooltip,
@@ -37,9 +47,11 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "../components/ui/tooltip";
+import { WhyOff } from "../components/ui/why-off";
 import { filtersFromSearchParams, filtersToSearchParams, NO_SITE_SENTINEL, type FilterSchema } from "../lib/filter-url";
 import { formatShortDate } from "../lib/datetime";
 import { DeploymentInfoSheet } from "../components/deployments/DeploymentInfoSheet";
+import { DistanceReferenceDialog } from "../components/deployments/DistanceReferenceDialog";
 import { EditDeploymentDialog } from "../components/deployments/EditDeploymentDialog";
 import {
   DeleteDeploymentDialog,
@@ -50,7 +62,12 @@ import {
   type SplitDeploymentTarget,
 } from "../components/deployments/SplitDeploymentDialog";
 import { RelinkGroupBanner } from "../components/deployments/RelinkGroupBanner";
+import { ModelSetupDialog } from "../components/models/ModelSetupDialog";
+import { useDistanceRun } from "../lib/distance-run";
+import { nextForReference } from "../lib/distance-reference";
+import { distanceStatusLabel, needsDistanceRun, runnableIds } from "../lib/distance-status";
 import { isBrokenDeployment } from "../hooks/useBrokenDeployments";
+import { useBulkSelection } from "../hooks/useBulkSelection";
 
 type SortField =
   | "folder"
@@ -106,6 +123,7 @@ interface DeploymentRow extends DeploymentResponse {
   file_count: number;
   sequence_count: number;
   detection_count: number;
+  distance: DistanceStatus;
 }
 
 function SortIcon({ field, sortField, sortDir }: { field: SortField; sortField: SortField; sortDir: SortDir }) {
@@ -142,7 +160,32 @@ export function DeploymentsPage() {
   const [deletingDeployment, setDeletingDeployment] = useState<DeleteDeploymentTarget | null>(null);
   const [splittingDeployment, setSplittingDeployment] = useState<SplitDeploymentTarget | null>(null);
   const [infoDeploymentId, setInfoDeploymentId] = useState<string | null>(null);
+  // The deployment whose reference points of distance estimation are open.
+  const [distanceDialogId, setDistanceDialogId] = useState<string | null>(null);
   const queryClient = useQueryClient();
+
+  // The rows ticked for an action on many deployments at once.
+
+  // Distance runs: one deployment (its row menu or its sheet) or the
+  // selection (the bar above the table), through one function. A missing
+  // depth model opens its setup, and the run starts when it is ready.
+  // Answers whether the run started.
+  const openDistanceRun = useDistanceRun((state) => state.open);
+  const [setupModel, setSetupModel] = useState<{ model: SetupModel; deploymentIds: string[] } | null>(null);
+  const startEstimate = async (deploymentIds: string[]): Promise<boolean> => {
+    try {
+      const { job_id } = await distanceApi.estimate(projectId!, deploymentIds);
+      openDistanceRun(job_id);
+      return true;
+    } catch (err) {
+      const model = modelSetupRequired(err);
+      if (model) setSetupModel({ model, deploymentIds });
+      else toast.error("Could not start the distance estimation", {
+        description: err instanceof Error ? err.message : String(err),
+      });
+      return false;
+    }
+  };
 
   // Deep link support: `?info=<id>` auto-opens the info sheet for a
   // specific deployment (used by the queue's "already a deployment"
@@ -173,6 +216,10 @@ export function DeploymentsPage() {
     queryKey: ["deployment-stats", projectId],
     queryFn: () => deploymentsApi.getBulkStats(projectId!),
     enabled: !!projectId,
+    // Fetched on every visit: the distance status in it changes with any
+    // box that is moved, drawn or verified on another page, and a fresh
+    // "Estimated" kept the run switched off for a deployment with work.
+    staleTime: 0,
   });
 
   const { data: sites } = useQuery({
@@ -209,6 +256,7 @@ export function DeploymentsPage() {
         file_count: 0,
         sequence_count: 0,
         detection_count: 0,
+        distance: { status: "none", missing_files: 0, other_shape_files: 0 },
       };
       const siteName = d.site_id ? (siteMap.get(d.site_id) ?? "Unknown") : "(no site)";
       return {
@@ -218,6 +266,7 @@ export function DeploymentsPage() {
         file_count: stats.file_count,
         sequence_count: stats.sequence_count,
         detection_count: stats.detection_count,
+        distance: stats.distance,
       };
     });
   }, [deployments, bulkStats, siteMap]);
@@ -303,6 +352,13 @@ export function DeploymentsPage() {
 
     return result;
   }, [rows, siteIds, dateFrom, dateTo, search, tagKeysFilter, sortField, sortDir]);
+
+  // A selection holds visible rows only (`useBulkSelection`), so the count
+  // and the run are over what the table shows.
+  const visibleIds = useMemo(() => filtered.map((r) => r.id), [filtered]);
+  const selection = useBulkSelection<string>(visibleIds);
+  const selectedCount = selection.selected.size;
+  const toEstimate = runnableIds(filtered, selection.selected);
 
   // Re-stat every folder when this page opens, then refresh the list.
   //
@@ -464,6 +520,39 @@ export function DeploymentsPage() {
           </div>
         )}
 
+        {/* The actions on the selected rows. An action runs on the rows it
+            applies to and skips the rest, and its count says how many. */}
+        {selectedCount > 0 && (
+          <TableSelectionBar
+            selected={selectedCount}
+            total={filtered.length}
+            noun="deployments"
+            onClear={selection.clear}
+          >
+            <TooltipProvider delayDuration={100}>
+              <WhyOff
+                reason={
+                  toEstimate.length > 0
+                    ? null
+                    : "None of the selected deployments has distances to estimate"
+                }
+              >
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={toEstimate.length === 0}
+                  onClick={async () => {
+                    if (await startEstimate(toEstimate)) selection.clear();
+                  }}
+                >
+                  <Ruler className="mr-2 h-4 w-4" />
+                  Estimate distances ({toEstimate.length})
+                </Button>
+              </WhyOff>
+            </TooltipProvider>
+          </TableSelectionBar>
+        )}
+
         {isLoading ? (
           <div className="text-center py-12 text-muted-foreground">Loading deployments...</div>
         ) : filtered.length > 0 ? (
@@ -471,6 +560,16 @@ export function DeploymentsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-10">
+                    <div className="flex items-center justify-center">
+                      <SelectAllCheckbox
+                        visibleIds={filtered.map((d) => d.id)}
+                        selected={selection.selected}
+                        onToggle={selection.setMany}
+                        ariaLabel="Select all deployments"
+                      />
+                    </div>
+                  </TableHead>
                   <TableHead className={headClass} onClick={() => toggleSort("folder")}>
                     Folder<SortIcon field="folder" sortField={sortField} sortDir={sortDir} />
                   </TableHead>
@@ -483,6 +582,7 @@ export function DeploymentsPage() {
                   <TableHead className={headClass} onClick={() => toggleSort("file_count")}>
                     Files<SortIcon field="file_count" sortField={sortField} sortDir={sortDir} />
                   </TableHead>
+                  <TableHead>Distance</TableHead>
                   <TableHead className={headClass} onClick={() => toggleSort("notes")}>
                     Notes<SortIcon field="notes" sortField={sortField} sortDir={sortDir} />
                   </TableHead>
@@ -499,6 +599,16 @@ export function DeploymentsPage() {
                     onClick={() => setInfoDeploymentId(dep.id)}
                     className="cursor-pointer"
                   >
+                    {/* Ticking a row must not open its info sheet. */}
+                    <TableCell className="w-10" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center justify-center">
+                        <Checkbox
+                          aria-label={`Select ${dep.folder_basename}`}
+                          checked={selection.selected.has(dep.id)}
+                          onCheckedChange={() => selection.toggle(dep.id)}
+                        />
+                      </div>
+                    </TableCell>
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-2">
                         {isBrokenDeployment(dep) && (
@@ -531,6 +641,12 @@ export function DeploymentsPage() {
                       {formatPeriod(dep.start_date_local, dep.end_date_local)}
                     </TableCell>
                     <TableCell className="text-muted-foreground tabular-nums">{dep.file_count}</TableCell>
+                    <TableCell className="text-muted-foreground whitespace-nowrap">
+                      {/* A status only: cells in this table show, the row
+                          menu and the selection bar act. A paired deployment
+                          is two cameras and cannot have reference points. */}
+                      {dep.paired_cameras ? "-" : distanceStatusLabel(dep.distance)}
+                    </TableCell>
                     <TableCell className="text-muted-foreground max-w-[300px] truncate">
                       {dep.notes ? (dep.notes.length > 50 ? `${dep.notes.slice(0, 50)}\u2026` : dep.notes) : "\u2014"}
                     </TableCell>
@@ -562,6 +678,20 @@ export function DeploymentsPage() {
                           >
                             <Scissors className="mr-2 h-4 w-4" />
                             Split
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => setDistanceDialogId(dep.id)}
+                            disabled={dep.paired_cameras}
+                          >
+                            <Crosshair className="mr-2 h-4 w-4" />
+                            Reference points
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => void startEstimate([dep.id])}
+                            disabled={!needsDistanceRun(dep.distance)}
+                          >
+                            <Ruler className="mr-2 h-4 w-4" />
+                            Estimate distances
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="text-destructive"
@@ -605,6 +735,9 @@ export function DeploymentsPage() {
         <EditDeploymentDialog
           deployment={editingDeployment}
           projectId={projectId}
+          hasReferencePoints={
+            rows.find((r) => r.id === editingDeployment.id)?.distance.status !== "none"
+          }
           open={!!editingDeployment}
           onOpenChange={(open) => !open && setEditingDeployment(null)}
           onSplit={() => {
@@ -653,6 +786,16 @@ export function DeploymentsPage() {
             });
           }
         }}
+        onDistance={() => {
+          setDistanceDialogId(infoDeploymentId);
+          setInfoDeploymentId(null);
+        }}
+        distanceStatus={rows.find((r) => r.id === infoDeploymentId)?.distance ?? null}
+        onEstimate={() => {
+          if (!infoDeploymentId) return;
+          setInfoDeploymentId(null);
+          void startEstimate([infoDeploymentId]);
+        }}
         onDelete={() => {
           if (!infoDeploymentId) return;
           const row = rows.find((r) => r.id === infoDeploymentId);
@@ -667,6 +810,42 @@ export function DeploymentsPage() {
         }}
       />
 
+      <DistanceReferenceDialog
+        deploymentId={distanceDialogId}
+        deployment={(() => {
+          const row = filtered.find((d) => d.id === distanceDialogId);
+          return {
+            name: row?.folder_basename ?? "",
+            folderPath: row?.folder_path ?? null,
+            siteName: row?.site_name ?? "",
+          };
+        })()}
+        hasNext={!!distanceDialogId && nextForReference(filtered, distanceDialogId) !== null}
+        onSplit={(() => {
+          const dep = distanceDialogId ? deploymentsById.get(distanceDialogId) : undefined;
+          if (!dep?.folder_path) return undefined;
+          return () => {
+            setDistanceDialogId(null);
+            setSplittingDeployment({ id: dep.id, folder_path: dep.folder_path });
+          };
+        })()}
+        onClose={({ next }) => {
+          // "Save and next deployment": the next row of the table as it is
+          // sorted and filtered now.
+          setDistanceDialogId(
+            next && distanceDialogId ? nextForReference(filtered, distanceDialogId) : null,
+          );
+        }}
+      />
+
+      <ModelSetupDialog
+        models={setupModel ? [setupModel.model] : null}
+        onClose={(ready) => {
+          const pending = setupModel;
+          setSetupModel(null);
+          if (ready && pending) void startEstimate(pending.deploymentIds);
+        }}
+      />
     </div>
   );
 }

@@ -195,6 +195,7 @@ def test_export_detections_csv_happy_path(client, db):
         "track_start_frame", "track_end_frame", "track_frame_count",
         "track_start_time", "track_end_time", "track_duration_seconds",
         "bbox_x", "bbox_y", "bbox_width", "bbox_height",
+        "distance_m",
     ]
     cls_i = headers.index("classification_label")
     cat_i = headers.index("detection_category")

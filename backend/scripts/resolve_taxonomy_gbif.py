@@ -13,9 +13,11 @@ shapes the legacy repos publish.
 Output (consumed by app.ml.taxonomic_rollup.load_taxonomy_lookup and
 app.ml.taxonomy_db.populate_taxonomy_from_csv):
 
-    model_class,class,order,family,genus,species
+    model_class,class,order,family,genus,species,variant,taxon_id
 
-All values lowercase, empty when unknown. The species column holds the
+All values lowercase, empty when unknown, except `taxon_id`: the Catalogue
+of Life id of the scientific name the finished row states ("col:T56G"),
+looked up by add_taxon_ids.py, which holds the rules. The species column holds the
 name minus its leading genus, so "Panthera pardus" -> "pardus" and the
 subspecies "Panthera pardus saxicolor" -> "pardus saxicolor". That
 matches what is already shipped (see SAH-DRY-ADS-v1 and TKM-ADS-v1).
@@ -143,10 +145,13 @@ from pathlib import Path
 # classes the pipeline throws away, so they get an empty taxonomy by
 # design and must never be sent to GBIF.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from add_taxon_ids import TAXON_ID_COLUMN, fill_taxon_ids  # noqa: E402
+
 from app.ml.label_exclusion import NON_LABEL_CLASSES  # noqa: E402
 
 WEBUI_HEADER = [
     "model_class", "class", "order", "family", "genus", "species", "variant",
+    TAXON_ID_COLUMN,
 ]
 RANKS = ["class", "order", "family", "genus", "species"]
 
@@ -586,6 +591,11 @@ def main(argv: list[str] | None = None) -> int:
         rows.append(row)
         if warning:
             warnings.append((entry.model_class, warning))
+
+    # The id belongs to the name the finished row states, so it is looked
+    # up last, also for hand-written rows.
+    print("Looking up taxon ids", file=sys.stderr)
+    warnings.extend(fill_taxon_ids(rows))
 
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)

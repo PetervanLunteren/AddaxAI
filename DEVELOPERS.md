@@ -1550,6 +1550,65 @@ This used to `shutil.rmtree` the whole directory. That was written in December 2
 
 Pinned by `tests/ml/test_download_cleanup.py` and the retry tests in `tests/ml/test_hf_downloader.py`.
 
+## Distance estimation
+
+Work in progress on the branch `distance-estimation`. The design and the phases are in `future-plans/depth-estimation.md`. Built so far: the method, the reference points of a deployment, the run that gives boxes a distance, and where the distance shows. Still to come: Peter's own test with its fixes, and the user docs. There is no Distances page under Insights; section 10 of the design file says why.
+
+The method is Haucke et al. 2022 as implemented in their own code (https://github.com/timmh/distance-estimation, MIT), so the app can cite it:
+
+1. A depth model (DPT-Hybrid, `Intel/dpt-hybrid-midas` through `transformers`) gives each photo or video frame a picture of relative depth.
+2. That picture is lined up with the depth picture of one empty reference frame of the same camera, by a robust straight line (RANSAC) over every pixel the reference does not put at the far limit.
+3. Points at a known distance on the reference turn its depth into metres, by a straight line to one over the distance.
+4. A box's distance is the 20th percentile of the metres inside it, kept between 1 and 25 m. A box at 25 m gets none.
+
+Two files, both in `ml/inference/` so the script can import its sibling:
+
+- `distance.py` is the maths, numpy only and without a model. It works on the model's own 384 by 384 grid, with boxes and points as fractions. The RANSAC is a numpy copy of scikit-learn's `RANSACRegressor`, which Haucke uses and which env-pytorch does not have; `tests/ml/test_distance.py` checks it against stored scikit-learn answers.
+- `distance_script.py` runs in env-pytorch: JSON in, one JSON line per file out, so a caller can save as it goes. A file that cannot be read or lined up gets an error line and the run goes on. A setup that cannot work (model, reference, fewer than two points) stops it.
+
+With `pictures_dir` in its job the script also draws two pictures of the reference frame (`write_pictures`), on the model's grid, which the front end stretches over the photo. They are for the eye only, nothing is measured from them. `depth.png` is the model's own output as colours, relative to that picture and without metres, with the sky transparent: it covers the whole scene and does not depend on the points. `lines.png` is the distances from the points as white lines with a dark edge (`LINE_DISTANCES`: 2 to 10 m, then 15, 20 and 25 m). The lines stop at the far limit because the metres do: the fit runs from the model's output to one over the distance, on points near the camera, and far ground falls below what it calls infinitely far. Labels are not drawn into the picture, which is stretched: the script returns a point per labelled line (`line_labels`) and the front end writes the text.
+
+**The depth model is a catalog category.** `models.json` has a fourth list, `dep`, with the one model (`DPT-HYBRID-MIDAS`, env `pytorch`). Every category and its folder are listed once, in `CATEGORY_DIRS` (`ml/schemas/model_manifest.py`). The loader, the storage paths and the catalog sync all read it. No list route serves `dep`, so the model is in no picker, and the catalog sync does not announce it as a new model. It counts as installed only with `config.json` and `preprocessor_config.json` next to the weights, because `transformers` loads from those. `ml/inference/distance_model.py` finds it and runs a Check.
+
+**The reference of a deployment** is one JSON value, `Deployment.distance_reference`: the reference frame, the points and the fit report of their Check (shape in `api/schemas/distance.py`). The routes are in `api/routers/distance.py`, the rules in `api/crud/distance_reference.py`:
+
+- Files are named by id, not path. A package import and a relink rewrite `files.file_path`, but not paths inside JSON.
+- A video frame is named by the video and a frame number. A photo has no frame number.
+- At least 3 points, because the leave-one-out error needs 3. A paired deployment is refused, because it is two cameras.
+- Save stores the fit the front end got from Check. The front end offers Save only after a Check of exactly these points. The backend can only check that the fit has one row per point: computing the fit again would load the model a second time.
+- Check answers with a stream of lines (NDJSON, read by `lib/ndjson-stream.ts`, the same reader as the Labels sort): progress while the model loads and after every picture, then the result or an error. `distance_model.check_reference` yields those steps from the script's `REFERENCE_PICTURE:` lines, and ends the script when the browser stops listening or after `CHECK_TIMEOUT_S`. Everything that refuses a Check does so before the stream starts, with a status code. It is refused with a 409 while any job runs. When the model or its environment is missing, it answers 409 with `error_kind: "model_setup_required"` and what is missing (`needs_weights`, `needs_env`). `ModelSetupDialog` then lists what the setup will do and downloads only after "Set up". It is the one setup window of the app: a project's missing models go through it too (`ModelSetupRequiredDialog` only decides when to ask), one model after the other, on the shared "Preparing model" screen. The Check or the run follows by itself when the setup is done.
+- A split does not copy the reference. A child deployment starts without one.
+
+**The reference dialog** (`DistanceReferenceDialog.tsx`) is four steps: Camera (one camera at one position? with 16 pictures spread over the deployment, `spreadOverTime`), Reference image, Points, Check and save. Every step has the same parts in the same places: header with the deployment's name and the step bar, the step's heading with a short caption, the media, a panel of `DetailCard`s (the cards of the Labels viewers) that starts, on every picture step, with the picture on screen in `PictureCard`, the card the Files and Detections viewers share, one message slot under them, and a footer with Back and the one main action, which Enter also does, with an outline alternative next to it on steps 1 (split) and 4 (save and next). The steps and their texts are one list, `REFERENCE_STEPS` in `lib/distance-reference.ts`. Step 1 shows the sheet of pictures, the other three one large picture. The design and its reasons are in section 5.4 of the design file. What the code has to keep true:
+
+- Every step is clickable at any time. There is no gate to maintain: a step that lacks something says so.
+- The reference image is the picture on screen when step 2 is left, by any way out (`goToStep`). The step opens on the saved one or on the app's proposal (`propose_reference`), and warns when the picture is not empty and when going on would replace a saved one. The file list carries `empty` and `midday` per picture for that and for the "Show only empties around midday" switch; `midday` uses the hours of the proposal (`_DAYLIGHT_HOURS`), so the two cannot disagree.
+- On the Check step a Check starts by itself whenever there is no result for the points on screen, saved points included (their fit is stored, their layers are not). There is no Check button. `attempted` remembers what the last Check was started on, so one that failed or was refused (the model setup was cancelled) does not start again in a loop: its error message offers "Try again". The Check step shows the reference image only (`canBrowse`), and only the Points step draws the points.
+- One message at a time: the step's most serious one (no warning on the points: the advice is the fixed "Tips" card, and how good they are is the error table of step 4). A control that does not apply is disabled, not hidden, so the panel does not jump.
+- Closing asks only when the draft differs from how it opened. Remove is in the deployment's info sheet, behind a confirmation, because it also removes the distances.
+- The step bar is `ui/step-bar.tsx`, shared with the folder run. It only draws; which steps are reachable is the caller's rule.
+- "Save and next deployment" goes to the next row of the table as sorted and filtered (`nextForReference`), skipping paired deployments. Estimating is not in the dialog: the Deployments page does it for one deployment or for all.
+
+**The run** gives every box that counts a distance, in `detections.distance_m`. One rule decides what needs one: a box without a distance still needs one. There is no list of pending work and no version per box. The rules are in `api/crud/distance_estimate.py`:
+
+- A box counts when it passes `threshold_or_verified`, on every analysed frame of a video. A file to estimate holds at least one such box without a distance, and the run sends all boxes of that file without one, also the weak ones.
+- A box at the far limit stores 25.0, read as "25 m or more", so NULL only ever means "not estimated".
+- A distance is emptied where it stops being true: a moved box (`crud/detection.update_detection`), other reference points or a removed reference (`crud/distance_reference`), a split (`crud/deployment_split`). A drawn box and a re-analysed deployment start without one. Re-analysis makes a new deployment row, so the reference points are lost with it.
+- The status per deployment (`none`, `to_estimate`, `estimated`) and the number of files to estimate come from one query, on `bulk-stats`, only for deployments with a reference. The number is not shown: it decides which deployments "Estimate distances" runs. Until 2026-12-04 a fourth status, "12 files to estimate", told a deployment with some distances from one without any; for the user both ask for the same run.
+
+`POST /api/projects/{project_id}/distances/estimate` starts the job `distance_estimation` (`workers/distance_worker.py`) for a list of deployment ids: one from a row menu or the sheet, or the selection of the Deployments table. Those without files to estimate are skipped (`deployments_to_estimate`), so a selection may be mixed; the page shows how many will run (`runnableIds` in `lib/distance-status.ts`). It answers 422 when none has work. One script process per deployment. `distance_model.estimate` reads the script's result file while it grows and hands over batches of 25 files, which the worker saves and commits, so Cancel keeps what is done and the next run does the rest. A file the script cannot read keeps empty boxes and is counted in the summary, which names the first ten (`LISTED_FILES`) with a plain reason: "file not found", "some frames could not be read" or "could not be read". The reason follows one rule on the file (`unread_file`: is it on disk, did some frames give distances), not a reading of the script's error text, which stays in the log.
+
+The progress window is `DistanceRunModal`, in the project layout, so it blocks every project page and comes back after a reload. Its running part, `RunProgress`, is shared with the analysis window.
+
+Starting an analysis, a distance run, a Check, and saving or removing reference points are all refused with a 409 while any job runs (`has_active_jobs`). After a reload a run may go on with no window open yet, and these would compete for the graphics chip or change what the run reads.
+
+**Where the distance shows.** One text rule, "12 m" in whole metres and "25+ m" at the far limit, written twice: `formatBoxDistance` (`frontend/src/lib/distance-reference.ts`) and `format_box_distance` (`ml/inference/distance.py`). Both round half a metre up, so the two cannot disagree on 12.5.
+
+- The box label. `computePillLayout` (`lib/detection-overlay.ts`) returns the label as `lines`: the category, the species when there is one, the distance when there is one. Every renderer (Konva, SVG, 2D canvas) draws each line at `lineY(i)` and decides nothing else, and the annotated image copies build the same list in `_compute_pill_layout`. A new line is one entry there, not a branch in five renderers. The Labels grid cards do not show the distance, so the grid payload does not carry it.
+- The exports. `distance_m` with one decimal is the last column of Detections and Frames, 25.0 meaning 25 m or more and empty meaning not estimated. Deployments ends with `distance_reference_points` and `distance_average_error_m` (the dialog's "average error", stored as `expected_error_m` in the fit). All three were appended, so no column moved. Camtrap DP writes the distance as `individualPositionRadius` on the per-box media rows, empty at the far limit, because "25 m or more" is not a distance a density analysis may use. Folder runs drop `distance_m` through `OMITTED_COLUMNS`.
+
+**Checking the accuracy.** `scripts/check_distance_accuracy.py` runs the script on a test set with measured distances and prints the error per camera, light and distance range. The test set is not in the repo; the docstring describes its layout. Run it after any change to the model or `distance.py` and compare with the regression figure in section 4 of the design file (Lindenthal camera B: 0.90 m mean error by day, 0.86 m at night, within 15 m).
+
 ## Creating a custom classification model
 
 To add a new classification model to AddaxAI, create an `inference.py` file in your model's directory that implements the `ModelInference` class.
@@ -1629,6 +1688,16 @@ bird,aves,,,,
 ```
 
 `populate_taxonomy_from_csv(model_id, csv_path, db)` reads this file and inserts one row per line. The `model_class` column becomes `label_taxonomy.name`. Entries with only partial taxonomy (e.g. "bird" with just `class=aves`) get `level="class"`.
+
+**The file has more columns than the app reads.** After `species` come `variant` (see "The variant rank"), then for some models species names per language (`common_name_fr`, `common_name_nl`), and `taxon_id`. The app reads by column name and ignores the last two kinds. AddaxAI Connect reads them, and writes `taxon_id` to `taxonID` in its Camtrap DP export. What every file has to keep true, because three readers depend on it (the app, Connect, and `docs/scripts/fetch-species.mjs`, which takes the first column by position):
+
+- `model_class` is the first column, and a new column goes after the existing ones.
+- UTF-8 without a byte order mark. The app reads with `utf-8`, and a mark makes it skip every row without an error.
+- Every row has all its fields, and no field holds a line break.
+
+**`taxon_id` is the Catalogue of Life id of the scientific name the row states**, written as `col:T56G`. Every model has it. `scripts/resolve_taxonomy_gbif.py` writes it for a new model and `scripts/add_taxon_ids.py` adds it to a file that exists, both through `fill_taxon_ids`, and the docstring of `add_taxon_ids.py` holds the rules. The three that matter when reading a file: the name comes from the rank columns and never from `model_class`, only an exact match at GBIF gives an id, and a synonym keeps the id of its own name (the mouflon does not get the id of the sheep). So an empty cell means "no exact match" or "no taxon" (vehicle, empty), not "forgotten". A new version of a model starts without names per language and ids when its file is built from scratch: run `add_taxon_ids.py` on it and copy the names from the previous version by `model_class`.
+
+**Three ids in SpeciesNet's file are written by hand.** `military sand-dragon` (`col:6BMNS`), `australian ibis` (`col:7C9X4`) and `malagasy turtle dove` (`col:477T2`) have a misspelt scientific name that comes from SpeciesNet's own labels file, so the name stays and the lookup finds no exact match. Each carries the id of the correctly spelt species. A run with `--redo` on that file empties them, and a file regenerated from the labels starts without them: put them back by hand.
 
 #### 2. Taxonomic rollup entries
 

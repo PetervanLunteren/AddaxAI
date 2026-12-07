@@ -22,6 +22,7 @@ from app.core.logging_config import get_logger
 from app.core.subprocess_group import popen_group
 from app.ml.environment_manager import EnvironmentManager
 from app.ml.gpu_guard import cuda_guard_overrides
+from app.ml.progress import format_device_name, parse_tqdm_metrics
 from app.ml.schemas.model_manifest import ModelManifest
 from app.utils.subprocess_env import clean_python_env
 
@@ -169,7 +170,7 @@ class EmbeddingModel:
                 # Parse compute device (printed once during init)
                 if line.startswith("COMPUTE_DEVICE:") and progress_callback:
                     device_type = line.split(":", 1)[1].strip()
-                    device_name = _format_device_name(device_type)
+                    device_name = format_device_name(device_type)
                     progress_callback(
                         "Computing embeddings...",
                         0.0,
@@ -179,7 +180,7 @@ class EmbeddingModel:
 
                 # Parse tqdm progress
                 if progress_callback and "%" in line:
-                    metrics = _parse_tqdm_metrics(line)
+                    metrics = parse_tqdm_metrics(line)
                     if metrics:
                         progress = (
                             metrics["current"] / metrics["total"] if metrics["total"] > 0 else 0.0
@@ -214,63 +215,3 @@ class EmbeddingModel:
 
         logger.info(f"Embedding complete: {embedded_count} detections embedded")
         return embedded_count
-
-
-def _format_device_name(device_type: str) -> str:
-    """Convert device type string to user-friendly name."""
-    device_type = device_type.lower()
-    if "mps" in device_type:
-        return "GPU (Apple Silicon)"
-    if "cuda" in device_type:
-        return "GPU (NVIDIA)"
-    return "CPU"
-
-
-def _parse_tqdm_metrics(line: str) -> dict | None:
-    """
-    Parse tqdm metrics from stderr line.
-
-    Expected format: "N%|...| current/total [elapsed<remaining, rate unit/s]"
-
-    Returns:
-        Dict with {current, total, elapsed, remaining, rate, unit, raw_line}
-        or None if parsing fails.
-    """
-    try:
-        metrics: dict = {"raw_line": line}
-
-        # Extract current/total
-        progress_match = re.search(r"(\d+)/(\d+)", line)
-        if progress_match:
-            metrics["current"] = int(progress_match.group(1))
-            metrics["total"] = int(progress_match.group(2))
-        else:
-            return None
-
-        # Extract rate: "N.Ncrop/s" or "Ns/crop"
-        rate_match = re.search(r"(\d+\.?\d*)([\w]+)/s", line)
-        if rate_match:
-            metrics["rate"] = float(rate_match.group(1))
-            metrics["unit"] = rate_match.group(2)
-        else:
-            inverse_match = re.search(r"(\d+\.?\d*)s/([\w]+)", line)
-            if inverse_match:
-                time_per_item = float(inverse_match.group(1))
-                if time_per_item > 0:
-                    metrics["rate"] = 1.0 / time_per_item
-                    metrics["unit"] = inverse_match.group(2)
-
-        # Extract elapsed time
-        time_match = re.search(r"\[(\d{2}:\d{2}(?::\d{2})?)<", line)
-        if time_match:
-            metrics["elapsed"] = time_match.group(1)
-
-        # Extract remaining time
-        remaining_match = re.search(r"<(\d{2}:\d{2}(?::\d{2})?)", line)
-        if remaining_match:
-            metrics["remaining"] = remaining_match.group(1)
-
-        return metrics
-
-    except (ValueError, IndexError, AttributeError):
-        return None

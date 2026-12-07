@@ -7,9 +7,17 @@ from pathlib import Path
 from sqlalchemy import func, select
 
 from app.api.crud.deployment_split import split_deployment as crud_split_deployment
-from app.models import Deployment, DeploymentQueue, File, Sequence, SequenceObservation
+from app.models import (
+    Deployment,
+    DeploymentQueue,
+    Detection,
+    File,
+    Sequence,
+    SequenceObservation,
+)
 from tests.conftest import (
     make_deployment,
+    make_detection,
     make_file,
     make_job,
     make_project,
@@ -303,6 +311,12 @@ def test_split_creates_children_and_removes_parent(client, db, tmp_path):
     original_id = d.id
     parent_project_id = d.project_id
     parent_site_id = d.site_id
+    # Any stored reference: a reference only holds for one camera at one
+    # position, so a child must start without one, and without the
+    # distances it made.
+    d.distance_reference = {"reference": {"file_id": files[0].id, "frame": None}}
+    measured = make_detection(db, file_id=files[0].id, distance_m=7.0).id
+    db.commit()
 
     resp = client.post(
         f"/api/deployments/{d.id}/split", json={"depth": 1}
@@ -352,9 +366,11 @@ def test_split_creates_children_and_removes_parent(client, db, tmp_path):
         assert child.camera_offsets == {}
         # A child is one subfolder, so the parent's pairing does not carry.
         assert child.paired_cameras is False
+        assert child.distance_reference is None
         assert child.folder_status == "valid"
         assert child.start_date_local == date(2024, 1, 5)
         assert child.end_date_local == date(2024, 1, 5)
+    assert db.get(Detection, measured).distance_m is None
 
 
 def test_split_inherits_no_site_from_parent(client, db, tmp_path):

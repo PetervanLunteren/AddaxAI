@@ -19,7 +19,7 @@ from app.core.config import get_settings
 from app.core.logging_config import get_logger
 from app.ml.hf_downloader import hf_auth_headers
 from app.ml.model_storage import find_stale_files
-from app.ml.schemas.model_manifest import resolve_hf_repo
+from app.ml.schemas.model_manifest import CATEGORY_DIRS, resolve_hf_repo
 
 logger = get_logger(__name__)
 
@@ -64,6 +64,13 @@ def merge_catalogs(bundled: dict[str, Any], remote: dict[str, Any]) -> dict[str,
             by_id[entry["model_id"]] = {**by_id.get(entry["model_id"], {}), **entry}
         merged["models"][model_type] = list(by_id.values())
     return merged
+
+
+def _counts(catalog: dict[str, Any]) -> str:
+    """The number of catalog entries per category, for the log."""
+    return ", ".join(
+        f"{len(catalog['models'].get(t, []))} {t}" for t in CATEGORY_DIRS.values()
+    )
 
 
 def _validate_catalog(catalog: Any) -> dict[str, Any] | None:
@@ -173,13 +180,7 @@ class ModelCatalogUpdater:
 
             catalog = _validate_catalog(json.loads(data))
             if catalog is not None:
-                det_count = len(catalog['models']['det'])
-                cls_count = len(catalog['models']['cls'])
-                emb_count = len(catalog["models"].get("emb", []))
-                logger.info(
-                    f"Fetched catalog: {det_count} det, "
-                    f"{cls_count} cls, {emb_count} emb models"
-                )
+                logger.info(f"Fetched catalog: {_counts(catalog)}")
                 bundled = self._bundled_catalog(quiet=True)
                 return merge_catalogs(bundled, catalog) if bundled else catalog
 
@@ -213,11 +214,12 @@ class ModelCatalogUpdater:
         Scan local models directory and return existing model IDs.
 
         Returns:
-            Dict with 'det' and 'cls' keys, values are sets of model_ids
+            Dict with one key per category folder (det, cls, ...), values
+            are sets of model_ids
         """
-        local_models: dict[str, set[str]] = {"det": set(), "cls": set(), "emb": set()}
+        local_models: dict[str, set[str]] = {t: set() for t in CATEGORY_DIRS.values()}
 
-        for model_type in ["det", "cls", "emb"]:
+        for model_type in local_models:
             type_dir = self.models_dir / model_type
             if not type_dir.exists():
                 continue
@@ -227,9 +229,8 @@ class ModelCatalogUpdater:
                     local_models[model_type].add(model_dir.name)
 
         logger.debug(
-            f"Found {len(local_models['det'])} local det models, "
-            f"{len(local_models['cls'])} local cls models, "
-            f"{len(local_models['emb'])} local emb models"
+            "Found local models: "
+            + ", ".join(f"{len(ids)} {t}" for t, ids in local_models.items())
         )
         return local_models
 
@@ -426,14 +427,20 @@ class ModelCatalogUpdater:
             # on a fresh install, and not allowed offline.
             check_upstream = not is_fresh_install and not self.offline
 
-            for model_type in ["det", "cls", "emb"]:
+            for model_type in CATEGORY_DIRS.values():
                 for manifest_data in catalog["models"].get(model_type, []):
                     state = self.write_manifest(model_type, manifest_data)
 
-                    if state == "created" and not is_fresh_install:
+                    if (
+                        state == "created"
+                        and not is_fresh_install
+                        and model_type != CATEGORY_DIRS["depth"]
+                    ):
                         # Surface as "new model" toast on existing
                         # installs only. Fresh installs just want the
-                        # catalog to populate silently.
+                        # catalog to populate silently. The depth model
+                        # is no news: nobody picks it, distance
+                        # estimation offers it when it is needed.
                         result["new_models"].append(
                             {
                                 "model_id": manifest_data["model_id"],
@@ -483,13 +490,9 @@ class ModelCatalogUpdater:
             if is_fresh_install:
                 # On first launch every entry is "created"; no point
                 # listing them; the setup wizard handles weight downloads.
-                total_entries = sum(
-                    len(catalog["models"].get(t, []))
-                    for t in ("det", "cls", "emb")
-                )
                 logger.info(
                     f"Model catalog sync complete: catalog initialized "
-                    f"({total_entries} entries)"
+                    f"({_counts(catalog)})"
                 )
             else:
                 logger.info(

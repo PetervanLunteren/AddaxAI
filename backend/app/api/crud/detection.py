@@ -238,6 +238,9 @@ def update_detection(db: Session, detection_id: str, update: DetectionUpdate) ->
         value = getattr(update, field)
         if value is not None:
             setattr(detection, field, value)
+            # A moved box needs a new distance: the next run fills it
+            # (`api/crud/distance_estimate.py`).
+            detection.distance_m = None
     track = detection.track
     if (
         track is not None

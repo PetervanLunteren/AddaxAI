@@ -156,3 +156,28 @@ async def test_hf_is_asked_once_per_installed_model(
         await _sync(updater)
 
     assert mock_info.call_count == 1
+
+
+async def test_a_new_depth_model_is_not_announced(
+    updater: ModelCatalogUpdater, tmp_path: Path
+) -> None:
+    """
+    A new classifier on an existing install is news. The depth model is
+    not: nobody picks it, distance estimation offers it when needed.
+    """
+    _install(tmp_path / "models", with_weights=True)
+    depth = {**ENTRY, "model_id": "DEPTH-v1"}
+    new_cls = {**ENTRY, "model_id": "NEW-CLS-v1"}
+    catalog = {"models": {"det": [], "cls": [ENTRY, new_cls], "emb": [], "dep": [depth]}}
+
+    with (
+        patch.object(updater, "fetch_catalog", return_value=catalog),
+        patch.object(updater, "download_taxonomy"),
+        patch("app.ml.catalog_updater.find_stale_files", return_value=None),
+        patch("app.ml.environment_manager.EnvironmentManager") as mock_env,
+    ):
+        mock_env.return_value.check_yaml_drift.return_value = False
+        result = await updater.sync()
+
+    assert [m["model_id"] for m in result["new_models"]] == ["NEW-CLS-v1"]
+    assert (tmp_path / "models" / "dep" / "DEPTH-v1" / "manifest.json").is_file()

@@ -282,6 +282,13 @@ export function FilesTab({
     // until the new one lands, dimmed, with the spinner in the toolbar
     // saying why. Same as the Counts grid (`VerifyView`).
     placeholderData: (prev) => prev,
+    // The list waits for the viewer to close (`closeViewer`): a refetch
+    // while it is open takes signed-off files out from under it, and the
+    // viewer then shows a file further on that the next Enter signs off
+    // unseen. A stale list would otherwise refetch when the window is
+    // shown again or the network returns.
+    refetchOnWindowFocus: openIndex === null,
+    refetchOnReconnect: openIndex === null,
   });
 
   // Warm the next page while this one is being worked: its list row,

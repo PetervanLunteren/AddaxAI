@@ -19,6 +19,27 @@ ModelRegion = Literal[
     "global", "africa", "americas", "asia", "europe", "oceania"
 ]
 
+# Every model category and the folder under models_dir (and the key in
+# models.json) that holds it. The one list of categories: the loader, the
+# storage paths and the catalog sync all read it, so a new category is
+# one line here.
+CATEGORY_DIRS: dict[str, str] = {
+    "detection": "det",
+    "classification": "cls",
+    "embedding": "emb",
+    # The depth model of distance estimation. One fixed model with no
+    # picker: no list route serves this category.
+    "depth": "dep",
+}
+
+
+def category_dir(category: str | None) -> str:
+    """The models_dir folder of a manifest's `model_category`."""
+    if category not in CATEGORY_DIRS:
+        raise ValueError(f"Unknown model category: {category!r}")
+    return CATEGORY_DIRS[category]
+
+
 # HuggingFace org that hosts the model repos. A manifest may override the
 # repo with an explicit `hf_repo`; everything else follows the convention
 # `<DEFAULT_HF_ORG>/<model_id>`.
@@ -62,7 +83,7 @@ class ModelManifest(BaseModel):
         None  # Unused legacy field, kept for backward compatibility with existing manifests
     )
     model_category: str | None = (
-        None  # "detection"/"classification"/"embedding" - set during loading
+        None  # a key of CATEGORY_DIRS, set during loading
     )
 
     # Environment & Model Files

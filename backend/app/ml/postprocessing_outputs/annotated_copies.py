@@ -65,6 +65,7 @@ from app import __version__ as APP_VERSION
 from app.api.crud.label_colors import assign_label_colors
 from app.core.confidence import format_confidence_pct
 from app.core.logging_config import get_logger
+from app.ml.inference.distance import format_box_distance
 from app.ml.inference.image_io import (
     EXIF_ORIENTATION_TAG,
     exif_rotation,
@@ -287,9 +288,10 @@ def _text_width(draw: ImageDraw.ImageDraw, text: str, font) -> int:
 
 @dataclass
 class _PillLayout:
-    category_text: str
-    label_text: str
-    has_label: bool
+    # One entry per line: the category, then the species when the box has
+    # one, then the distance when it has one. As ``lines`` of
+    # ``computePillLayout`` in ``frontend/src/lib/detection-overlay.ts``.
+    lines: list[str]
     pill_width: int
     pill_height: int
     color: tuple[int, int, int]
@@ -319,39 +321,27 @@ def _compute_pill_layout(
     name_mode: str,
     colors: Mapping[str, str],
 ) -> _PillLayout:
-    """Pill geometry for one detection, sized by ``m``. Two-line when a
-    species label is present, single-line otherwise. Both lines share
-    one font."""
-    color = detection_color(detection.label, detection.category, colors)
-    has_label = bool(detection.label)
-    category_text = (
+    """Pill geometry for one detection, sized by ``m``: one line for the
+    category, one for the species when there is a label, one for the
+    distance when there is one. Every line shares one font."""
+    lines = [
         f"{detection.category.capitalize()} "
         f"{format_confidence_pct(detection.confidence)}"
-    )
-    if has_label:
+    ]
+    if detection.label:
         species_name = _pill_name(detection, name_mode)
-        label_text = (
+        lines.append(
             f"{species_name[:1].upper()}{species_name[1:]} "
             f"{format_confidence_pct(detection.label_confidence or detection.confidence)}"
         )
-        pill_height = (
-            m.pad_y + m.font + m.line_gap + m.font + m.pad_y
-        )
-        w1 = _text_width(draw, category_text, font)
-        w2 = _text_width(draw, label_text, font)
-        pill_width = m.text_start_x + max(w1, w2) + m.pad_x
-    else:
-        label_text = ""
-        pill_height = m.pad_y + m.font + m.pad_y
-        tw = _text_width(draw, category_text, font)
-        pill_width = m.text_start_x + tw + m.pad_x
+    if detection.distance_m is not None:
+        lines.append(format_box_distance(detection.distance_m))
+    widest = max(_text_width(draw, text, font) for text in lines)
     return _PillLayout(
-        category_text=category_text,
-        label_text=label_text,
-        has_label=has_label,
-        pill_width=pill_width,
-        pill_height=pill_height,
-        color=color,
+        lines=lines,
+        pill_width=m.text_start_x + widest + m.pad_x,
+        pill_height=2 * m.pad_y + len(lines) * m.font + (len(lines) - 1) * m.line_gap,
+        color=detection_color(detection.label, detection.category, colors),
     )
 
 
@@ -402,19 +392,12 @@ def _draw_one(
         fill=PILL_BG_RGBA,
     )
 
-    # Both lines share one font, full white. Two lines when a species
-    # label is present, one (the category) otherwise.
+    # Every line shares one font, full white.
     text_x = pill_x + m.text_start_x
-    draw.text(
-        (text_x, pill_y + m.pad_y),
-        pill.category_text,
-        fill=(*WHITE, 255),
-        font=font,
-    )
-    if pill.has_label:
+    for line, text in enumerate(pill.lines):
         draw.text(
-            (text_x, pill_y + m.pad_y + m.font + m.line_gap),
-            pill.label_text,
+            (text_x, pill_y + m.pad_y + line * (m.font + m.line_gap)),
+            text,
             fill=(*WHITE, 255),
             font=font,
         )

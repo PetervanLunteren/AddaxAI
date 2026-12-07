@@ -10,14 +10,31 @@
  * for Verify (filtered by this deployment's site) and Dashboard.
  */
 
-import { useQuery } from "@tanstack/react-query";
-import { FolderOpen, Pencil, Scissors, Trash2 } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+import { FolderOpen, Pencil, Play, Ruler, Scissors, Trash2 } from "lucide-react";
 
 import { deploymentsApi, type DeploymentInfo } from "../../api/deployments";
+import { distanceApi } from "../../api/distance";
+import type { DistanceStatus } from "../../api/types";
+import { formatMetres } from "../../lib/distance-reference";
+import { distanceStatusLabel, needsDistanceRun } from "../../lib/distance-status";
 import { formatCameraDateTime } from "../../lib/datetime";
+import { invalidateAfterReferenceChange } from "../../lib/invalidate-label-queries";
 import { isElectron } from "../../lib/platform";
 import { resolveSpeciesName } from "../../lib/species-name-mode";
 import { describeRatePer100 } from "../../lib/trap-night-rate";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../ui/alert-dialog";
 import { Button } from "../ui/button";
 import {
   IdWithCopy,
@@ -46,6 +63,12 @@ interface DeploymentInfoSheetProps {
   onSplit?: () => void;
   /** Opens the Delete confirmation for this deployment. Parent closes the sheet. */
   onDelete?: () => void;
+  /** Opens the reference points of distance estimation. Parent closes the sheet. */
+  onDistance?: () => void;
+  /** The deployment's distance status, from the Deployments page's stats. */
+  distanceStatus?: DistanceStatus | null;
+  /** Starts a distance run for this deployment. Parent closes the sheet. */
+  onEstimate?: () => void;
 }
 
 export function DeploymentInfoSheet({
@@ -55,6 +78,9 @@ export function DeploymentInfoSheet({
   onEdit,
   onSplit,
   onDelete,
+  onDistance,
+  distanceStatus,
+  onEstimate,
 }: DeploymentInfoSheetProps) {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["deployments", deploymentId, "info"],
@@ -129,13 +155,33 @@ export function DeploymentInfoSheet({
             Could not load deployment info.
           </p>
         )}
-        {data && <InfoBody info={data} />}
+        {data && deploymentId && (
+          <InfoBody
+            info={data}
+            deploymentId={deploymentId}
+            onDistance={onDistance}
+            distanceStatus={distanceStatus ?? null}
+            onEstimate={onEstimate}
+          />
+        )}
       </SheetContent>
     </Sheet>
   );
 }
 
-function InfoBody({ info }: { info: DeploymentInfo }) {
+function InfoBody({
+  info,
+  deploymentId,
+  onDistance,
+  distanceStatus,
+  onEstimate,
+}: {
+  info: DeploymentInfo;
+  deploymentId: string;
+  onDistance?: () => void;
+  distanceStatus: DistanceStatus | null;
+  onEstimate?: () => void;
+}) {
   const firstLast =
     info.first_captured_at_local && info.last_captured_at_local
       ? `${formatCameraDateTime(info.first_captured_at_local)} to ${formatCameraDateTime(info.last_captured_at_local)}`
@@ -157,6 +203,15 @@ function InfoBody({ info }: { info: DeploymentInfo }) {
         <Row label="Paired cameras" value={info.paired_cameras ? "Yes" : "No"} />
         <Row label="Site" value={info.site_name} />
       </Section>
+
+      <Separator />
+
+      <DistanceSection
+        deploymentId={deploymentId}
+        status={distanceStatus}
+        onDistance={onDistance}
+        onEstimate={onEstimate}
+      />
 
       <Separator />
 
@@ -385,3 +440,122 @@ function DeploymentWarningsSection({
   );
 }
 
+
+/** The reference points of distance estimation: how many, how good, the
+ *  status of the distances, and the ways to set points and estimate. A
+ *  paired deployment is two cameras, which one reference cannot hold, so
+ *  it is told to split instead. */
+function DistanceSection({
+  deploymentId,
+  status,
+  onDistance,
+  onEstimate,
+}: {
+  deploymentId: string;
+  status: DistanceStatus | null;
+  onDistance?: () => void;
+  onEstimate?: () => void;
+}) {
+  const queryClient = useQueryClient();
+  const { data } = useQuery({
+    queryKey: ["distance-reference", deploymentId],
+    queryFn: () => distanceApi.getReference(deploymentId),
+  });
+  // Removing takes the distances with it, so it asks first.
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const remove = useMutation({
+    mutationFn: () => distanceApi.remove(deploymentId),
+    onSuccess: () => {
+      invalidateAfterReferenceChange(queryClient, deploymentId);
+      toast.success("Reference points removed");
+      setConfirmRemove(false);
+    },
+    onError: (err) =>
+      toast.error("Could not remove the reference points", {
+        description: err instanceof Error ? err.message : String(err),
+      }),
+  });
+  if (!data) return null;
+  const reference = data.reference;
+
+  return (
+    <Section title="Distance">
+      {data.paired_cameras ? (
+        <p className="text-sm text-muted-foreground">
+          Distance estimation needs one camera at one position. Split this deployment
+          to set reference points per camera.
+        </p>
+      ) : (
+        <>
+          <Row
+            label="Reference points"
+            value={
+              // A count, so none is 0: "n/a" would say it does not apply.
+              reference
+                ? `${reference.points.length}, average error ${formatMetres(reference.fit.expected_error_m)}`
+                : "0"
+            }
+          />
+          {status && (
+            <Row label="Distances" value={distanceStatusLabel(status)} />
+          )}
+          {/* A camera that takes a photo and a video per trigger: only the
+              kind its reference image is can be measured. Said here,
+              because no run takes these files or names them. */}
+          {status && status.other_shape_files > 0 && (
+            <Row
+              label="No distance"
+              value={`${status.other_shape_files} ${status.other_shape_files === 1 ? "file is" : "files are"} not the shape of the reference image`}
+            />
+          )}
+          {/* The same buttons as the sheet's own actions at the top. */}
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <Button type="button" variant="outline" onClick={onDistance}
+              disabled={!onDistance}>
+              <Ruler className="mr-2 h-4 w-4" />
+              {reference ? "Edit reference points" : "Set reference points"}
+            </Button>
+            {onEstimate && status && needsDistanceRun(status) && (
+              <Button type="button" variant="outline" onClick={onEstimate}>
+                <Play className="mr-2 h-4 w-4" />
+                Estimate distances
+              </Button>
+            )}
+            {reference && (
+              <Button type="button" variant="outline"
+                className="text-destructive hover:text-destructive"
+                onClick={() => setConfirmRemove(true)}>
+                <Trash2 className="mr-2 h-4 w-4" />
+                Remove reference points
+              </Button>
+            )}
+          </div>
+          <AlertDialog open={confirmRemove} onOpenChange={setConfirmRemove}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Remove the reference points?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This also removes the distances of this deployment, because they were
+                  estimated with these points.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={(e) => {
+                    e.preventDefault();
+                    remove.mutate();
+                  }}
+                  disabled={remove.isPending}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                  {remove.isPending ? "Removing..." : "Remove"}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </>
+      )}
+    </Section>
+  );
+}

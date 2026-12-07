@@ -30,6 +30,9 @@ def test_omitted_columns_is_the_documented_set():
         "deployment_id", "deployment_start", "deployment_end", "deployment_tags",
         "trap_nights",
         "notes",
+        # Distance estimation needs reference points, which only a
+        # project's deployments have.
+        "distance_m",
     }
 
 

@@ -43,6 +43,7 @@ import { TagsEditor } from "../ui/tags-editor";
 import { AddSiteModal } from "../analyses/AddSiteModal";
 import { DatetimeOffsetModal } from "../analyses/DatetimeOffsetModal";
 import { PairedCamerasCheckbox } from "../analyses/PairedCamerasCheckbox";
+import { invalidateAfterReferenceChange } from "../../lib/invalidate-label-queries";
 import { SiteSelector } from "../analyses/SiteSelector";
 
 interface EditDeploymentDialogProps {
@@ -53,6 +54,9 @@ interface EditDeploymentDialogProps {
   /** Opens the Split dialog for the same deployment. Parent is expected to
    * close this Edit dialog before opening the Split one. */
   onSplit?: () => void;
+  /** Whether the deployment has reference points for distance estimation.
+   *  Pairing its cameras removes them, and the dialog says so first. */
+  hasReferencePoints: boolean;
 }
 
 export function EditDeploymentDialog({
@@ -61,6 +65,7 @@ export function EditDeploymentDialog({
   open,
   onOpenChange,
   onSplit,
+  hasReferencePoints,
 }: EditDeploymentDialogProps) {
   const queryClient = useQueryClient();
 
@@ -130,6 +135,10 @@ export function EditDeploymentDialog({
     queryClient.invalidateQueries({ queryKey: ["sequences"] });
     queryClient.invalidateQueries({ queryKey: ["files"] });
     queryClient.invalidateQueries({ queryKey: ["statistics"] });
+    // Pairing removed the reference points and the distances with them.
+    if (hasReferencePoints && pairedChanged) {
+      invalidateAfterReferenceChange(queryClient, deployment.id);
+    }
   };
 
   const updateMutation = useMutation({
@@ -251,6 +260,14 @@ export function EditDeploymentDialog({
                 <Callout variant="warning" size="compact">
                   Saving regroups this deployment's sequences. Confirmed
                   counts stay only on sequences whose files stay together.
+                </Callout>
+              )}
+              {/* Paired cameras never hold reference points or distances:
+                  two views, and one reference image fits one. */}
+              {hasReferencePoints && pairedCameras && !deployment.paired_cameras && (
+                <Callout variant="warning" size="compact">
+                  Saving also removes the reference points and the distances of
+                  this deployment. Paired cameras cannot have them.
                 </Callout>
               )}
             </div>

@@ -36,6 +36,7 @@ function box(id: string, over: Partial<DetectionResponse> = {}): DetectionRespon
     verified: false,
     verified_at_utc: null,
     track_id: null,
+    distance_m: null,
     ...over,
   };
 }

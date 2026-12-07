@@ -36,8 +36,7 @@ import {
   roundedRectPath,
   computePillLayout,
   placePill,
-  PILL_PAD_Y,
-  LINE_GAP,
+  lineY,
   FONT,
   OVERLAY_FONT_FAMILY,
   TEXT_START_X,
@@ -109,7 +108,23 @@ interface AnnotationCanvasProps {
     resetZoom: () => void;
     getZoom: () => number;
   } | null>;
+  /** A click on the picture, as fractions of it, origin top left. A
+   *  press that moves more than a few pixels is a pan, not a click. Used
+   *  by the distance reference dialog to place points. */
+  onImageClick?: (x: number, y: number) => void;
+  /** Keep the zoom and the pan when the file changes. For pictures of one
+   *  camera at one position, where a spot sits at the same place in every
+   *  picture: the distance reference dialog. */
+  keepZoom?: boolean;
+  /** Konva nodes drawn above the picture and the boxes, in stage
+   *  coordinates (the picture is `width` by `height`), so they follow
+   *  zoom and pan. `zoom` lets a line keep its width on screen. They do
+   *  not take the pointer. */
+  overlay?: (stage: { width: number; height: number; zoom: number }) => React.ReactNode;
 }
+
+/** How far a press may move, in screen pixels, and still be a click. */
+const CLICK_SLOP_PX = 4;
 
 interface DrawingBox {
   x: number;
@@ -139,6 +154,9 @@ export function AnnotationCanvas({
   showAllBoxes,
   exportFnRef,
   zoomFnRef,
+  onImageClick,
+  overlay,
+  keepZoom,
 }: AnnotationCanvasProps) {
   // Repaint when the project's colour map lands or changes.
   useSpeciesColorsVersion();
@@ -211,7 +229,9 @@ export function AnnotationCanvas({
 
       const scaleX = containerWidth / naturalWidth;
       const scaleY = containerHeight / naturalHeight;
-      const scale = Math.min(scaleX, scaleY, 1);
+      // Fit, also upward: a small photo (848 px) kept its own size and
+      // left the stage, and so the zoom, a small box in a large viewer.
+      const scale = Math.min(scaleX, scaleY);
 
       setStageSize({
         width: naturalWidth * scale,
@@ -278,9 +298,10 @@ export function AnnotationCanvas({
 
   // Reset zoom when file changes
   useEffect(() => {
+    if (keepZoom) return;
     setZoom(1);
     setStagePos({ x: 0, y: 0 });
-  }, [file.id]);
+  }, [file.id, keepZoom]);
 
   // Update transformer when selection changes
   useEffect(() => {
@@ -531,11 +552,18 @@ export function AnnotationCanvas({
     setStagePos(newPos);
   };
 
+  // Where a press that may be a click began, in screen pixels.
+  const clickStartRef = useRef<{ x: number; y: number } | null>(null);
+
   // Mouse handlers for drawing and panning
   const handleMouseDown = (e: Konva.KonvaEventObject<PointerEvent>) => {
     const target = e.target;
     const isEmptyArea =
       target === stageRef.current || target.className === "Image";
+    clickStartRef.current =
+      onImageClick && !drawMode && isEmptyArea
+        ? { x: e.evt.clientX, y: e.evt.clientY }
+        : null;
 
     if (drawMode) {
       const pos = getStagePointerPos();
@@ -583,7 +611,20 @@ export function AnnotationCanvas({
     setDrawingBox({ x: start.x, y: start.y, width: pos.x - start.x, height: pos.y - start.y });
   };
 
-  const handleMouseUp = () => {
+  const handleMouseUp = (e: Konva.KonvaEventObject<PointerEvent>) => {
+    const clickStart = clickStartRef.current;
+    clickStartRef.current = null;
+    if (
+      clickStart &&
+      onImageClick &&
+      Math.hypot(e.evt.clientX - clickStart.x, e.evt.clientY - clickStart.y) <= CLICK_SLOP_PX
+    ) {
+      const pos = getStagePointerPos();
+      if (pos) {
+        const fraction = (v: number, max: number) => Math.min(1, Math.max(0, v / max));
+        onImageClick(fraction(pos.x, stageSize.width), fraction(pos.y, stageSize.height));
+      }
+    }
     if (isPanning) {
       setIsPanning(false);
       return;
@@ -812,24 +853,17 @@ export function AnnotationCanvas({
                       fill={PILL_BG}
                       cornerRadius={BBOX_CORNER_RADIUS}
                     />
-                    <Text
-                      x={TEXT_START_X}
-                      y={PILL_PAD_Y}
-                      text={pill.categoryText}
-                      fill="white"
-                      fontSize={FONT}
-                      fontFamily={OVERLAY_FONT_FAMILY}
-                    />
-                    {pill.hasLabel && (
+                    {pill.lines.map((text, line) => (
                       <Text
+                        key={line}
                         x={TEXT_START_X}
-                        y={PILL_PAD_Y + FONT + LINE_GAP}
-                        text={pill.labelText}
+                        y={lineY(line)}
+                        text={text}
                         fill="white"
                         fontSize={FONT}
                         fontFamily={OVERLAY_FONT_FAMILY}
                       />
-                    )}
+                    ))}
                   </Group>
                 </Group>
               );
@@ -927,24 +961,17 @@ export function AnnotationCanvas({
                     fill={PILL_BG}
                     cornerRadius={BBOX_CORNER_RADIUS}
                   />
-                  <Text
-                    x={TEXT_START_X}
-                    y={PILL_PAD_Y}
-                    text={pill.categoryText}
-                    fill="white"
-                    fontSize={FONT}
-                    fontFamily={OVERLAY_FONT_FAMILY}
-                  />
-                  {pill.hasLabel && (
+                  {pill.lines.map((text, line) => (
                     <Text
+                      key={line}
                       x={TEXT_START_X}
-                      y={PILL_PAD_Y + FONT + LINE_GAP}
-                      text={pill.labelText}
+                      y={lineY(line)}
+                      text={text}
                       fill="white"
                       fontSize={FONT}
                       fontFamily={OVERLAY_FONT_FAMILY}
                     />
-                  )}
+                  ))}
                 </Group>
               </React.Fragment>
             );
@@ -985,6 +1012,12 @@ export function AnnotationCanvas({
             anchorSize={8}
           />
         </Layer>
+
+        {overlay && (
+          <Layer listening={false}>
+            {overlay({ width: stageSize.width, height: stageSize.height, zoom })}
+          </Layer>
+        )}
       </Stage>
       </div>
     </div>

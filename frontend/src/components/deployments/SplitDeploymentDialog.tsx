@@ -112,7 +112,8 @@ export function SplitDeploymentDialog({
             basically what you collect on one SD card pickup. If your folder
             mixes several of those, split it along the folder hierarchy so
             each child is a clean single deployment. The original images and
-            videos stay where they are on disk.
+            videos stay where they are on disk. Reference points and
+            distances for distance estimation are not kept.
           </DialogDescription>
         </DialogHeader>
 

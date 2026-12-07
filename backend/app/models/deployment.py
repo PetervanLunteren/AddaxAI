@@ -132,6 +132,18 @@ class Deployment(Base):
     # cleanly with nothing to flag.
     warnings: Mapped[list | None] = mapped_column(JSON, nullable=True)
 
+    # Distance estimation: the reference frame, the reference points and
+    # their fit report, written whole by the distance reference routes
+    # (`api/crud/distance_reference.py`, shape in
+    # `api/schemas/distance.py`). Files are named by id, not path, so a
+    # relink or a package import keeps them. NULL = no reference points.
+    # Not copied by a split: a child deployment starts without one.
+    # `none_as_null`: removing the reference must store SQL NULL, not the
+    # JSON text "null", because the distance status filters on IS NOT NULL.
+    distance_reference: Mapped[dict | None] = mapped_column(
+        JSON(none_as_null=True), nullable=True
+    )
+
     created_at_utc: Mapped[datetime] = mapped_column(
         UtcDateTime, nullable=False, default=lambda: datetime.now(UTC)
     )

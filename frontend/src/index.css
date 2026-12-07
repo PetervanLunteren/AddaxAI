@@ -162,7 +162,10 @@ html, body {
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
     --border: 0 0% 20%;               /* #333333 */
-    --input: 0 0% 14.1%;              /* #242424 */
+    /* Above --border on purpose: outline buttons have the page colour
+       inside, so this border is all that shows them. At 14.1% they
+       vanished on sheets and dialogs (reported 2026-12-02). */
+    --input: 0 0% 25%;                /* #404040 */
     --ring: 183 38% 56%;              /* #66b6ba, teal ink */
 
     --primary-ink: #66b6ba;

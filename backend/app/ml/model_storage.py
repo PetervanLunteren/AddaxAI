@@ -21,7 +21,7 @@ from app.core.config import get_settings
 from app.core.job_cancellation import JobCancelledError
 from app.core.logging_config import get_logger
 from app.ml.hf_downloader import HuggingFaceRepoDownloader, NetworkBlockedError
-from app.ml.schemas.model_manifest import ModelManifest, resolve_hf_repo
+from app.ml.schemas.model_manifest import ModelManifest, category_dir, resolve_hf_repo
 from app.utils.fs_remove import safe_rmtree
 
 logger = get_logger(__name__)
@@ -251,12 +251,7 @@ class ModelStorage:
         Returns:
             True if all required files are present, False if download needed
         """
-        # Model is in models/det/{model_id}/ or models/cls/{model_id}/
-        # Use model_category (set by ManifestManager based on directory) to determine path
-        model_type = {"detection": "det", "classification": "cls", "embedding": "emb"}[
-            manifest.model_category
-        ]
-        model_path = self.models_dir / model_type / manifest.model_id
+        model_path = self._model_dir(manifest)
         model_file = model_path / manifest.model_fname
 
         if not model_file.exists():
@@ -269,7 +264,21 @@ class ModelStorage:
         if manifest.torch_hub_model and not (model_path / "hubconf.py").is_file():
             return False
 
+        # The depth model loads through `transformers.from_pretrained`,
+        # which reads its architecture and its preprocessing from these
+        # two files next to the weights.
+        if manifest.model_category == "depth" and not all(
+            (model_path / name).is_file()
+            for name in ("config.json", "preprocessor_config.json")
+        ):
+            return False
+
         return True
+
+    def _model_dir(self, manifest: ModelManifest) -> Path:
+        """models/<category folder>/<model_id>/, from the `model_category`
+        ManifestManager sets by the folder it loaded the manifest from."""
+        return self.models_dir / category_dir(manifest.model_category) / manifest.model_id
 
     def download_weights(
         self,
@@ -297,12 +306,7 @@ class ModelStorage:
             RuntimeError: If download fails
             JobCancelledError: If cancelled via should_cancel
         """
-        # Model is in models/det/{model_id}/ or models/cls/{model_id}/
-        # Use model_category (set by ManifestManager based on directory) to determine path
-        model_type = {"detection": "det", "classification": "cls", "embedding": "emb"}[
-            manifest.model_category
-        ]
-        model_path = self.models_dir / model_type / manifest.model_id
+        model_path = self._model_dir(manifest)
 
         # Skip if already downloaded.
         if self.check_weights_ready(manifest):
@@ -438,16 +442,12 @@ class ModelStorage:
             manifest: Model manifest
 
         Returns:
-            Path to model directory (models/det/{model_id}/ or models/cls/{model_id}/)
+            Path to model directory (models/<category folder>/{model_id}/)
 
         Raises:
             FileNotFoundError: If model not downloaded
         """
-        # Use model_category (set by ManifestManager based on directory) to determine path
-        model_type = {"detection": "det", "classification": "cls", "embedding": "emb"}[
-            manifest.model_category
-        ]
-        model_path = self.models_dir / model_type / manifest.model_id
+        model_path = self._model_dir(manifest)
         if not model_path.exists():
             raise FileNotFoundError(
                 f"Model {manifest.model_id} not found at {model_path}. "
@@ -489,11 +489,7 @@ class ModelStorage:
         Returns:
             Size in MB or None if not downloaded
         """
-        # Use model_category (set by ManifestManager based on directory) to determine path
-        model_type = {"detection": "det", "classification": "cls", "embedding": "emb"}[
-            manifest.model_category
-        ]
-        model_path = self.models_dir / model_type / manifest.model_id
+        model_path = self._model_dir(manifest)
         if not model_path.exists():
             return None
 

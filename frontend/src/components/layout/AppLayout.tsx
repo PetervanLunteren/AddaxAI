@@ -9,6 +9,7 @@ import { SidebarCollapseContext } from "./sidebar-context";
 import { DeploymentHealthToast } from "./DeploymentHealthToast";
 import { RouteErrorBoundary } from "./RouteErrorBoundary";
 import { ModelSetupRequiredDialog } from "../models/ModelSetupRequiredDialog";
+import { DistanceRunModal } from "../deployments/DistanceRunModal";
 import { cn } from "../../lib/utils";
 import { useLabelColors } from "../../hooks/useLabelColors";
 
@@ -54,6 +55,9 @@ export function AppLayout() {
       </main>
       <DeploymentHealthToast />
       {projectId && <ModelSetupRequiredDialog projectId={projectId} />}
+      {/* Here, not on the Deployments page, so a running distance run
+          blocks every project page, also after a reload. */}
+      {projectId && <DistanceRunModal projectId={projectId} />}
     </div>
   );
 }
