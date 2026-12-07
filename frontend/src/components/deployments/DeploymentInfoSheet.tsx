@@ -490,28 +490,30 @@ function DistanceSection({
           <Row
             label="Reference points"
             value={
+              // A count, so none is 0: "n/a" would say it does not apply.
               reference
                 ? `${reference.points.length}, average error ${formatMetres(reference.fit.expected_error_m)}`
-                : <NotSet />
+                : "0"
             }
           />
-          {status && distanceStatusLabel(status) && (
+          {status && (
             <Row label="Distances" value={distanceStatusLabel(status)} />
           )}
-          <div className="flex flex-wrap gap-2 pt-1">
-            <Button type="button" variant="outline" size="sm" onClick={onDistance}
+          {/* The same buttons as the sheet's own actions at the top. */}
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <Button type="button" variant="outline" onClick={onDistance}
               disabled={!onDistance}>
               <Ruler className="mr-2 h-4 w-4" />
               {reference ? "Edit reference points" : "Set reference points"}
             </Button>
             {onEstimate && status && needsDistanceRun(status) && (
-              <Button type="button" variant="outline" size="sm" onClick={onEstimate}>
+              <Button type="button" variant="outline" onClick={onEstimate}>
                 <Play className="mr-2 h-4 w-4" />
                 Estimate distances
               </Button>
             )}
             {reference && (
-              <Button type="button" variant="outline" size="sm"
+              <Button type="button" variant="outline"
                 className="text-destructive hover:text-destructive"
                 onClick={() => setConfirmRemove(true)}>
                 <Trash2 className="mr-2 h-4 w-4" />

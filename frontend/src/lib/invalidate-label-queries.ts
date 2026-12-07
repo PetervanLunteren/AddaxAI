@@ -80,7 +80,8 @@ export function invalidateAfterVerify(
 
 /**
  * Refresh the counts after an action on detections or files, by what it
- * changed. A verify waits for the clicks to stop (`invalidateAfterVerify`).
+ * changed, on either tab of the Labels page. A verify waits for the clicks
+ * to stop (`invalidateAfterVerify`).
  * A change of label refreshes at once: it can add or remove a species, so
  * the filter options, the label counts, the progress, the cohorts and the
  * sequence queries all move. The sequence queries go first, so the filter
@@ -95,6 +96,16 @@ export function invalidateAfterDetectionAction(
   kind: DetectionActionKind,
   verifiedFilterOn: boolean,
 ): void {
+  // The other tab's data: the Files tab draws its cards from the file
+  // queries and its list. Marked stale only, not refetched: the tab that
+  // acted refreshes what it shows itself, and the other one fetches anew
+  // when it opens. Without this the Files tab showed the old boxes for up
+  // to the five minutes a query stays fresh.
+  void queryClient.invalidateQueries({ queryKey: ["file"], refetchType: "none" });
+  void queryClient.invalidateQueries({
+    queryKey: ["labels-files", projectId],
+    refetchType: "none",
+  });
   if (kind === "verify") {
     invalidateAfterVerify(queryClient, projectId, verifiedFilterOn);
     return;

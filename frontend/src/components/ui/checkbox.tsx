@@ -6,6 +6,8 @@ interface CheckboxProps {
   indeterminate?: boolean;
   disabled?: boolean;
   className?: string;
+  /** For a checkbox without a visible label, such as one in a table row. */
+  "aria-label"?: string;
 }
 
 export function Checkbox({
@@ -14,6 +16,7 @@ export function Checkbox({
   indeterminate,
   disabled = false,
   className,
+  "aria-label": ariaLabel,
 }: CheckboxProps) {
   const ref = React.useRef<HTMLInputElement>(null);
 
@@ -33,6 +36,7 @@ export function Checkbox({
     <input
       ref={ref}
       type="checkbox"
+      aria-label={ariaLabel}
       checked={checked}
       disabled={disabled}
       onChange={(e) => onCheckedChange(e.target.checked)}

@@ -68,28 +68,28 @@ def test_a_deployment_without_points_has_no_status(client, db, project):
     assert status(client, project.id, deployment.id) == {"status": "none", "missing_files": 0}
 
 
-def test_points_without_distances_are_points_set(client, db, project):
+def test_points_without_distances_are_to_estimate(client, db, project):
     deployment, _ = referenced(db, project)
     assert status(client, project.id, deployment.id) == {
-        "status": "points_set",
+        "status": "to_estimate",
         "missing_files": 2,
     }
 
 
-def test_every_file_measured_is_up_to_date(client, db, project):
+def test_every_file_measured_is_estimated(client, db, project):
     deployment, boxes = referenced(db, project)
     measure(db, *boxes)
     assert status(client, project.id, deployment.id) == {
-        "status": "up_to_date",
+        "status": "estimated",
         "missing_files": 0,
     }
 
 
-def test_some_files_measured_is_out_of_date_with_the_files_left(client, db, project):
+def test_some_files_measured_is_still_to_estimate_with_the_files_left(client, db, project):
     deployment, boxes = referenced(db, project, n_files=3)
     measure(db, boxes[0])
     assert status(client, project.id, deployment.id) == {
-        "status": "out_of_date",
+        "status": "to_estimate",
         "missing_files": 2,
     }
 
@@ -99,7 +99,7 @@ def test_a_far_box_counts_as_measured(client, db, project):
     distance_estimate.save_distances(db, {boxes[0].id: None, boxes[1].id: 4.0})
     db.refresh(boxes[0])
     assert boxes[0].distance_m == MAX_M
-    assert status(client, project.id, deployment.id)["status"] == "up_to_date"
+    assert status(client, project.id, deployment.id)["status"] == "estimated"
 
 
 def test_a_box_below_the_threshold_needs_no_distance(client, db, project):
@@ -107,17 +107,17 @@ def test_a_box_below_the_threshold_needs_no_distance(client, db, project):
     measure(db, *boxes)
     make_detection(db, file_id=make_file(db, deployment_id=deployment.id).id, confidence=0.2)
     db.commit()
-    assert status(client, project.id, deployment.id)["status"] == "up_to_date"
+    assert status(client, project.id, deployment.id)["status"] == "estimated"
 
 
-def test_a_drawn_box_makes_its_file_out_of_date(client, db, project):
+def test_a_drawn_box_makes_its_file_to_estimate(client, db, project):
     deployment, boxes = referenced(db, project)
     measure(db, *boxes)
     # A drawn box is a new verified row without a distance.
     make_detection(db, file_id=boxes[0].file_id, confidence=1.0, verified=True)
     db.commit()
     assert status(client, project.id, deployment.id) == {
-        "status": "out_of_date",
+        "status": "to_estimate",
         "missing_files": 1,
     }
 
@@ -199,7 +199,7 @@ def test_saving_other_points_empties_the_distances(client, db, project):
     body["points"][0]["distance_m"] = 3.0
     assert client.put(ref_url(deployment.id), json=body).status_code == 204
     assert status(client, project.id, deployment.id) == {
-        "status": "points_set",
+        "status": "to_estimate",
         "missing_files": 2,
     }
 
@@ -280,30 +280,46 @@ def test_script_files_groups_a_videos_boxes_by_frame(db, project):
     ]
 
 
-def test_deployments_to_estimate_skips_the_done_ones(db, project):
+def test_deployments_to_estimate_keeps_only_the_ones_with_work(db, project):
     todo, _ = referenced(db, project)
     done, done_boxes = referenced(db, project)
     measure(db, *done_boxes)
-    make_deployment(db, project_id=project.id)  # no points
+    no_points = make_deployment(db, project_id=project.id)
     db.commit()
-    assert distance_estimate.deployments_to_estimate(db, project.id) == [todo.id]
-    assert distance_estimate.deployments_to_estimate(db, project.id, done.id) == []
+    everything = [todo.id, done.id, no_points.id, "not-a-deployment"]
+    assert distance_estimate.deployments_to_estimate(db, project.id, everything) == [todo.id]
+    assert distance_estimate.deployments_to_estimate(db, project.id, [done.id]) == []
+
+
+def test_deployments_to_estimate_runs_in_table_order_not_selection_order(db, project):
+    first, _ = referenced(db, project)
+    second, _ = referenced(db, project)
+    first.folder_path, second.folder_path = "/data/a", "/data/b"
+    db.commit()
+    picked = distance_estimate.deployments_to_estimate(db, project.id, [second.id, first.id])
+    assert picked == [first.id, second.id]
+
+
+def test_deployments_of_another_project_are_never_run(db, project):
+    other = make_project(db)
+    theirs, _ = referenced(db, other)
+    assert distance_estimate.deployments_to_estimate(db, project.id, [theirs.id]) == []
 
 
 # --- Starting a run -------------------------------------------------------
 
 
-def estimate(client, project_id: str, deployment_id: str | None = None):
-    body = {} if deployment_id is None else {"deployment_id": deployment_id}
+def estimate(client, project_id: str, *deployment_ids: str):
+    body = {"deployment_ids": list(deployment_ids)}
     return client.post(f"/api/projects/{project_id}/distances/estimate", json=body)
 
 
-def test_estimate_starts_a_job_for_the_deployments_to_estimate(client, db, project):
+def test_estimate_starts_a_job_for_the_selected_deployments_with_work(client, db, project):
     todo, _ = referenced(db, project)
-    _, done_boxes = referenced(db, project)
+    done, done_boxes = referenced(db, project)
     measure(db, *done_boxes)
     with patch(INSTALLED), patch(REGISTER) as register:
-        response = estimate(client, project.id)
+        response = estimate(client, project.id, todo.id, done.id)
 
     assert response.status_code == 200
     job = db.get(Job, response.json()["job_id"])
@@ -313,18 +329,18 @@ def test_estimate_starts_a_job_for_the_deployments_to_estimate(client, db, proje
 
 
 def test_estimate_refuses_while_a_job_runs(client, db, project):
-    referenced(db, project)
+    deployment, _ = referenced(db, project)
     make_job(db, status="running")
     db.commit()
     with patch(INSTALLED), patch(REGISTER):
-        assert estimate(client, project.id).status_code == 409
+        assert estimate(client, project.id, deployment.id).status_code == 409
 
 
 def test_estimate_asks_for_the_model_setup(client, db, project):
-    referenced(db, project)
+    deployment, _ = referenced(db, project)
     missing = distance_model.DepthModelMissing(needs_weights=False, needs_env=True)
     with patch(INSTALLED, side_effect=missing), patch(REGISTER) as register:
-        response = estimate(client, project.id)
+        response = estimate(client, project.id, deployment.id)
     assert response.status_code == 409
     detail = response.json()["detail"]
     assert detail["error_kind"] == "model_setup_required"
@@ -336,5 +352,6 @@ def test_estimate_with_nothing_to_do_is_refused(client, db, project):
     deployment, boxes = referenced(db, project)
     measure(db, *boxes)
     with patch(INSTALLED), patch(REGISTER):
-        assert estimate(client, project.id).status_code == 422
         assert estimate(client, project.id, deployment.id).status_code == 422
+        # An empty selection is not a request the page can make.
+        assert estimate(client, project.id).status_code == 422

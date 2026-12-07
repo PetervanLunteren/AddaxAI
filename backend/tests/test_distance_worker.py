@@ -10,6 +10,7 @@ tests/ml/test_distance_model.py.
 from __future__ import annotations
 
 import asyncio
+import os
 from typing import Any
 from unittest.mock import AsyncMock
 
@@ -124,6 +125,7 @@ def test_a_run_saves_every_box_and_reports_the_counts(db, run):
         "deployments": 1,
         "files": 3,
         "failed_files": 0,
+        "unread_files": [],
         "failed_deployments": [],
     }
 
@@ -144,6 +146,38 @@ def test_an_unreadable_file_keeps_empty_boxes_and_is_counted(db, run):
     assert distances(db, boxes) == [None, 6.0, 6.0]
     data = sent.send_complete.call_args.kwargs["data"]
     assert (data["files"], data["failed_files"]) == (2, 1)
+    # Named for the summary: the test files do not exist on disk.
+    assert data["unread_files"] == [
+        {"path": os.path.basename(boxes[0].path), "reason": "file not found"}
+    ]
+
+
+def test_only_the_first_files_are_named(db, run):
+    deployment, boxes = referenced(db, n_files=worker.LISTED_FILES + 2)
+    sent = run([deployment], FakeScript(unreadable=[b.path for b in boxes]))
+
+    data = sent.send_complete.call_args.kwargs["data"]
+    assert data["failed_files"] == worker.LISTED_FILES + 2
+    assert len(data["unread_files"]) == worker.LISTED_FILES
+
+
+def test_the_reason_is_gone_partly_read_or_unread(tmp_path):
+    folder = tmp_path / "cam-1"
+    (folder / "day").mkdir(parents=True)
+    there = folder / "day" / "a.jpg"
+    there.write_bytes(b"x")
+    gone = str(folder / "b.jpg")
+
+    assert worker.unread_file({"path": gone, "error": "e"}, str(folder)) == {
+        "path": "cam-1/b.jpg", "reason": "file not found",
+    }
+    assert worker.unread_file({"path": str(there), "error": "e"}, str(folder)) == {
+        "path": "cam-1/day/a.jpg", "reason": "could not be read",
+    }
+    partly = {"path": str(there), "distances": {"d": 6.0}, "error": "frames not read: 3"}
+    assert worker.unread_file(partly, str(folder))["reason"] == "some frames could not be read"
+    # Without a folder, the file name alone.
+    assert worker.unread_file({"path": gone, "error": "e"}, None)["path"] == "b.jpg"
 
 
 def test_a_cancel_keeps_what_was_saved_and_a_rerun_does_the_rest(db, run):

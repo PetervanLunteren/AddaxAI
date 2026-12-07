@@ -23,8 +23,6 @@ only ever means "not estimated".
 
 from __future__ import annotations
 
-from typing import Literal
-
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
@@ -80,38 +78,28 @@ def status_by_deployment(db: Session, project_id: str) -> dict[str, DistanceStat
             .group_by(File.deployment_id)
         ).all()
     )
-    measured = set(
-        db.execute(
-            select(File.deployment_id)
-            .join(Detection, Detection.file_id == File.id)
-            .where(File.deployment_id.in_(referenced), Detection.distance_m.isnot(None))
-            .distinct()
-        ).scalars()
-    )
-
-    def status(deployment_id: str) -> DistanceStatus:
-        files = missing.get(deployment_id, 0)
-        state: Literal["points_set", "up_to_date", "out_of_date"]
-        if files == 0:
-            state = "up_to_date"
-        elif deployment_id in measured:
-            state = "out_of_date"
-        else:
-            state = "points_set"
-        return DistanceStatus(status=state, missing_files=files)
-
-    return {deployment_id: status(deployment_id) for deployment_id in ids}
+    # One question for the user: does a run have work here? Whether some
+    # distances exist already changes nothing about what to do next.
+    return {
+        deployment_id: DistanceStatus(
+            status="to_estimate" if missing.get(deployment_id, 0) else "estimated",
+            missing_files=missing.get(deployment_id, 0),
+        )
+        for deployment_id in ids
+    }
 
 
 def deployments_to_estimate(
-    db: Session, project_id: str, deployment_id: str | None = None
+    db: Session, project_id: str, deployment_ids: list[str]
 ) -> list[str]:
-    """The deployments of the project with files to estimate, in the order
-    of the Deployments page (folder path), or only ``deployment_id``."""
+    """Those of ``deployment_ids`` that have files to estimate, in the
+    order of the Deployments page (folder path). The rest are skipped: a
+    selection may hold deployments without points or already estimated,
+    and ids of another project are never run."""
     statuses = status_by_deployment(db, project_id)
-    todo = {i for i, s in statuses.items() if s.missing_files > 0}
-    if deployment_id is not None:
-        return [deployment_id] if deployment_id in todo else []
+    todo = {
+        i for i in deployment_ids if i in statuses and statuses[i].missing_files > 0
+    }
     rows = db.execute(
         select(Deployment.id)
         .where(Deployment.id.in_(todo))

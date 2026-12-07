@@ -16,8 +16,6 @@ import type {
 
 /** The fewest points that can be checked and saved. */
 export const MIN_POINTS = 3;
-/** An average error above this gets a warning. */
-export const ERROR_WARNING_M = 2;
 /** The range the method works in (`MIN_M`, `MAX_M` in distance.py). */
 export const MIN_M = 1;
 export const MAX_M = 25;
@@ -30,7 +28,9 @@ export const PRACTICE_NEAR_M = 2;
 export const PRACTICE_FAR_M = 20;
 
 /** What makes a good set of points, shown next to the points before the
- *  first click. `fitWarning` says afterwards when the result is poor.
+ *  first click. Afterwards step 4 shows how good they are: the average
+ *  error and the error per point, without a warning, because how large an
+ *  error a study can live with is the user's call (dropped 2026-12-04).
  *
  *  A point reads a patch of 3 by 3 cells of the depth picture
  *  (`patch_value` in distance.py), where the papers read a mask or a box
@@ -44,19 +44,6 @@ export const POINT_ADVICE = [
   "Click the middle of the person, the sign or another solid object, " +
     "not thin poles or bushes. Scroll to zoom in.",
 ];
-
-/** The warning on a poor fit, or null. The one piece of advice that waits
- *  for a Check: the count and the spread of the points are in the "Tips"
- *  card before the first click, and too few or too close together shows
- *  here, in the average error. */
-export function fitWarning(fit: DistanceFit | null): string | null {
-  if (!fit || fit.expected_error_m <= ERROR_WARNING_M) return null;
-  return (
-    `The average error is ${formatMetres(fit.expected_error_m)}. ` +
-    "Check the typed distances, and move points that sit on thin poles or bushes " +
-    "to something solid."
-  );
-}
 
 /** The point the fit gets most wrong, or null without a fit. */
 export function worstPoint(fit: DistanceFit | null): number | null {

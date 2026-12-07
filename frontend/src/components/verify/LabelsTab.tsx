@@ -107,9 +107,9 @@ import type {
   VerifySort,
 } from "../../api/types";
 import {
+  invalidateAfterDetectionAction,
   invalidateAfterVerify,
   invalidateLabelQueries,
-  isSequenceFamilyQuery,
   type DetectionActionKind,
 } from "../../lib/invalidate-label-queries";
 
@@ -957,10 +957,9 @@ export function LabelsTab({
    *  singleton inside an otherwise-intact cohort. Strip the ids
    *  instead, matching what the cohort divider's Accept button does.
    *
-   *  Also refreshes the counts the action moved, whichever path it came
-   *  from. A verify (`kind` "verify") moves only the verified counts, and
-   *  waits for the clicks to stop (`invalidateAfterVerify`); a relabel
-   *  ("change") refreshes the progress, cohorts and sequence queries at once.
+   *  Also refreshes what the action moved, whichever path it came from,
+   *  through the helper the Files tab uses too
+   *  (`invalidateAfterDetectionAction`), so neither tab can go stale.
    */
   const applyDetectionAction = useCallback(
     (
@@ -991,22 +990,7 @@ export function LabelsTab({
           idSet.has(d.detection_id) ? patch(d) : d,
         );
       }
-      if (kind === "verify") {
-        invalidateAfterVerify(queryClient, projectId, verificationFilter !== "all");
-        return;
-      }
-      queryClient.invalidateQueries({ queryKey: ["cohorts", projectId] });
-      // The page's progress bar counts photos, and verifying the last
-      // box on one flips File.verified server-side. Its key does not
-      // start with "sequence", so the predicate below never reaches it: it
-      // needs saying explicitly, or the bar only moves on a reload.
-      queryClient.invalidateQueries({
-        queryKey: ["labels-progress", projectId],
-      });
-      // Relabelling rebuilds the sequence's observations server-side (and
-      // cascades up to File.verified / sequence verification), so the
-      // Counts page and the filter options need every sequence query.
-      queryClient.invalidateQueries({ predicate: isSequenceFamilyQuery });
+      invalidateAfterDetectionAction(queryClient, projectId, kind, verificationFilter !== "all");
     },
     [lblSort, openTrack, patchLocalDetections, projectId, queryClient, verificationFilter],
   );
@@ -1093,10 +1077,9 @@ export function LabelsTab({
         neighbor_top_scientific_name: null,
         verified: true,
       }), before, "change");
-      invalidateLabelQueries(queryClient);
       advanceSelectionAfter(ids);
     },
-    [applyUndoableAction, advanceSelectionAfter, queryClient]
+    [applyUndoableAction, advanceSelectionAfter]
   );
 
   // Bulk-relabel a cohort straight from the divider button — no
@@ -1131,10 +1114,9 @@ export function LabelsTab({
               }
             : prev,
         );
-        queryClient.invalidateQueries({ queryKey: ["cohorts", projectId] });
-        invalidateLabelQueries(queryClient);
-        // The Counts page reflects the rebuilt observations.
-        queryClient.invalidateQueries({ predicate: isSequenceFamilyQuery });
+        invalidateAfterDetectionAction(
+          queryClient, projectId, "change", verificationFilter !== "all",
+        );
         toast.success(
           `Relabelled ${cohort.count} label${
             cohort.count === 1 ? "" : "s"
@@ -1144,7 +1126,7 @@ export function LabelsTab({
         toast.error(err instanceof Error ? err.message : "Relabel failed");
       }
     },
-    [projectId, queryClient, undo],
+    [projectId, queryClient, undo, verificationFilter],
   );
 
   // Dismiss a whole cohort straight from the divider button — no confirm
@@ -1224,10 +1206,9 @@ export function LabelsTab({
         neighbor_top_scientific_name: null,
         verified: true,
       }), before, "change");
-      invalidateLabelQueries(queryClient);
       advanceSelectionAfter(ids);
     },
-    [applyUndoableAction, advanceSelectionAfter, queryClient]
+    [applyUndoableAction, advanceSelectionAfter]
   );
 
   const handleMarkFalse = useCallback(
@@ -1257,10 +1238,9 @@ export function LabelsTab({
         neighbor_top_scientific_name: null,
         verified: true,
       }), before, "change");
-      invalidateLabelQueries(queryClient);
       advanceSelectionAfter(ids);
     },
-    [applyUndoableAction, advanceSelectionAfter, queryClient]
+    [applyUndoableAction, advanceSelectionAfter]
   );
 
   const handleMarkUnknown = useCallback(

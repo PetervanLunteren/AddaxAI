@@ -6,21 +6,31 @@
 
 import type { DistanceStatus } from "../api/types";
 
-/** The status as words, or null for a deployment without reference points. */
-export function distanceStatusLabel({ status, missing_files }: DistanceStatus): string | null {
+/** The status as words. Plain text wherever it shows: the actions are in
+ *  the row menu, the selection bar and the sheet. */
+export function distanceStatusLabel({ status }: DistanceStatus): string {
   switch (status) {
     case "none":
-      return null;
-    case "points_set":
+      return "Not set";
+    case "to_estimate":
       return "Ready to estimate";
-    case "up_to_date":
+    case "estimated":
       return "Estimated";
-    case "out_of_date":
-      return `${missing_files} ${missing_files === 1 ? "file" : "files"} to estimate`;
   }
 }
 
 /** Whether a run has work to do on this deployment. */
 export function needsDistanceRun(status: DistanceStatus): boolean {
   return status.missing_files > 0;
+}
+
+/** The selected deployments a run would take: those with work. The rest
+ *  of a selection is skipped, so a user can select freely. `rows` is every
+ *  deployment, not only the ones a filter shows, so hidden selected rows
+ *  count and a deleted deployment drops out. */
+export function runnableIds(
+  rows: { id: string; distance: DistanceStatus }[],
+  selected: ReadonlySet<string>,
+): string[] {
+  return rows.filter((r) => selected.has(r.id) && needsDistanceRun(r.distance)).map((r) => r.id);
 }

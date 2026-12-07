@@ -57,10 +57,13 @@ Look in `src/components/ui/` before building anything. These are mandatory for t
 | Filters above a list or chart | `FilterBar`, at most five fields | a filter row of your own |
 | Help for a form field | an inline caption with `FieldHeader` | an (i) tooltip |
 | A download on an Insights page | `DownloadMenu` | a bare download button |
+| Selecting rows in a table, for an action on many rows | `useBulkSelection`, `SelectAllCheckbox` and `TableSelectionBar` | selection state or a bar of your own |
+| A disabled button that says why | `WhyOff` around it | a `title` on the button, which never shows |
 
 `Callout` is not for field validation (`FormMessage`), short-lived toasts (sonner) or status badges.
 
 - **Card help.** Every dashboard and insights card has a short subtitle that says what it shows. A card gets an (i) popover (`DashboardAboutPopover`) only when its numbers rest on a method the reader needs to trust them, such as what an observation is or what "verified" counts. Never add an (i) that repeats the subtitle.
+- **Actions on selected rows** run on the rows they apply to and skip the rest, so a user can select freely. The button says how many it will run, "Estimate distances (3)", counted over the whole selection and not only the rows a filter shows. With none to run it is off, with the reason in `WhyOff`. An action on one row goes in that row's menu, disabled and not hidden when it does not apply. The selection is cleared once the action has started.
 - **Forms** use React Hook Form with a Zod schema. Turn an empty string into `undefined` for optional fields, because the backend expects a missing value, not an empty one.
 - **Icons** are Lucide: `h-4 w-4` in buttons, `h-6 w-6` in headers.
 - **New primitives** are copied from [ui.shadcn.com](https://ui.shadcn.com) and adapted.

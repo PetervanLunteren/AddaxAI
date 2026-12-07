@@ -184,11 +184,27 @@ Projects only. Folder runs do not get it, and folder-run exports do not get the 
 
 On the Deployments page:
 
-- A "Distance" column, always shown, with a status per deployment. The cell opens the
-  reference dialog: "Set points" for a deployment without points, the status otherwise.
-  A paired deployment shows a dash, because it cannot have points.
-- A page action "Estimate distances" that runs every deployment that has reference points
-  and has files to estimate, one after the other in one run.
+- A "Distance" column, always shown, with a status per deployment as plain text. A
+  paired deployment shows a dash, because it cannot have points. Until 2026-12-07 the
+  cell was a link to the reference dialog ("Set points" without points, the status
+  otherwise). It was the only cell in the table that acted, and "Ready to estimate" as
+  a link read as "click to estimate". Now cells show and the row menu, the selection
+  bar and the sheet act: the row menu has "Reference points" and "Estimate distances".
+- A checkbox per row, and one in the header that selects the rows the filter shows.
+  While rows are selected, a bar above the table offers "Estimate distances (3)": it
+  runs the selected deployments that have files to estimate, one after the other in one
+  run, and skips the rest. The number says how many it will run, selected rows hidden by
+  a filter included, and with nothing to run the button is off and says why. The run
+  clears the selection.
+- "Estimate distances" in the menu of each row, off when that deployment has nothing to
+  estimate.
+
+  Until 2026-12-04 this was one button in the page header that ran every deployment with
+  work. It acted on rows the user could not see beforehand and ignored the filter, which
+  was hard to explain. Select, then act is the usual pattern (NN/g on data tables, IBM
+  Carbon's batch actions). The selection pieces are shared (`useBulkSelection`,
+  `SelectAllCheckbox`, `TableSelectionBar`), ported from AddaxAI Connect, and are the
+  ones issue #142 (bulk delete) asks for.
 - In the deployment sheet a "Distance" section with the status, the fit figures, a button
   that opens the reference dialog and a button that runs this deployment.
 
@@ -196,13 +212,17 @@ Status of a deployment:
 
 | Status | Meaning |
 |---|---|
-| Set points | No reference points yet |
-| Ready to estimate | Reference points saved, no box has a distance yet. Also after the points changed, because that empties the distances |
+| Not set | No reference points yet |
+| Ready to estimate | Reference points saved, and some files hold a box that counts without a distance: new points, new or moved boxes, a cancelled run, or a file a run could not read |
 | Estimated | Every box that counts has a distance |
-| 12 files to estimate | Some files hold a box that counts without a distance, with the number of files |
 
-The status counts files, not boxes, so it shows the same number as the progress bar of
-a run. A video holds one box per analysed frame, so a box count says little.
+Until 2026-12-04 there was a fourth status, "12 files to estimate", for a deployment with
+some distances. It was merged into "Ready to estimate": both ask for the same run, and the
+run summary says how many files it did and which it could not read. The number of files
+to estimate is still computed, in files rather than boxes, to decide which deployments
+"Estimate distances" runs. A file that cannot be read keeps its deployment on "Ready to
+estimate", and every run tries it again: right for a moved file, which is measured once it
+is back, and accepted for a damaged one, which is rare.
 
 ### 5.3 One camera at one position
 
@@ -262,7 +282,12 @@ what the Check step shows and cost a click on every deployment.
    something, and another text when the deployment has no empty picture at all. Replacing
    a saved reference image is warned about on the last step, before Save, where it takes
    effect.
-3. **Points.** Starts on the reference image, with every picture to browse. One click on
+3. **Points.** Starts on the picture of the first point, or without points on the first
+   picture of the deployment, with every picture to browse. Photos of a person with a sign
+   at measured distances are taken when the camera is set up, so they are at the start;
+   a point on any picture is lined up with the reference image, so natural objects can be
+   clicked there too. Until 2026-12-04 the step started on the reference image, usually in
+   the middle of the deployment, where the points rarely are. One click on
    the picture, then type the metres. Points may sit on several pictures, such as a
    person at 5 m and then at 10 m. Every point has a button that goes to its picture,
    always, also when it is the picture on screen: a button only some rows have reads as
@@ -319,9 +344,14 @@ what the Check step shows and cost a click on every deployment.
   until there are 3 points and every point has its metres, with the reason as its
   tooltip, and Enter and the step bar do not go past it either. So step 4 always has
   points to check, and no message tells an empty step what to add: the "Tips" card
-  says it up front. From 3 it is allowed. The one warning on the
-  points is the average error above 2 m, the mean size of the leave-one-out errors. The dialog advises to click solid objects (the "Tips" card
-  of 5.4).
+  says it up front. From 3 it is allowed, and nothing warns about
+  the points. Step 4 shows the average error, the mean size of the leave-one-out
+  errors, and the error per point with the worst in red, and its caption says a large
+  error can mean a mistyped or misplaced point. A warning above 2 m was dropped on
+  2026-12-04: it repeated the caption and the table, the 2 m was our own choice and not
+  a rule, and a high error is not always a mistake (guessed distances, a scene the
+  model reads badly), so a yellow warning blamed the user. The dialog advises to click
+  solid objects (the "Tips" card of 5.4).
 - **Save** is only offered after a Check of exactly the points on screen, and stores the
   points with that fit. A paired deployment gets no dialog: it is two cameras.
 - **Buttons:** "Save" and "Save and next deployment". Next is the next row of the
@@ -437,7 +467,7 @@ field of view, which the app does not store.
 | Reference dialog | New, on `AnnotationCanvas` in read-only mode with a point layer. `getStagePointerPos` already turns a click into image coordinates. Its steps are drawn by the folder run's step bar, made shared (`ui/step-bar.tsx`) |
 | Picture list | The deployment's pictures in time order, each with whether it is empty (`File.observation_type`) |
 | Box label | A third line in `computePillLayout` (`lib/detection-overlay.ts`), which feeds both the canvas label and the SVG label |
-| Deployments page | The column that opens the dialog, the sheet section, the page action |
+| Deployments page | The column that opens the dialog, the sheet section, the row selection with its bar, the row menu action |
 
 ### 6.5 Exports
 
@@ -504,7 +534,7 @@ app's own path.
 Settled at the start of the phase (2026-12-01):
 
 - Point rules: the minimum stays 3. A warning fires when the average error is above
-  2 m, next to the count and spread warnings (both dropped in phase 5), and the dialog advises points on
+  2 m, next to the count and spread warnings (all three dropped in phase 5), and the dialog advises points on
   solid objects (first "on the ground", corrected on 2026-12-04: the papers mark the
   object itself). The forest stills of phase 1 (3 to 5 points on trunks, 2 to 10 m off) are
   what the error warning catches. No point count is tested in the literature.

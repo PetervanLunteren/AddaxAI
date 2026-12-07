@@ -9,7 +9,9 @@ done. The next run continues by itself, because the boxes left are still
 empty (`api/crud/distance_estimate.py`).
 
 A deployment that fails is noted and the run goes on with the next one.
-A file the script cannot read keeps its empty boxes and is counted.
+A file the script cannot read keeps its empty boxes and is counted, and
+the first `LISTED_FILES` are named in the result with a plain reason, so
+the end summary can say which ones without sending anyone to a log.
 
 No `refresh_query_statistics` afterwards, unlike the analysis: the job
 writes one column that no index holds, so the statistics do not change.
@@ -18,6 +20,7 @@ writes one column that no index holds, so the statistics do not change.
 from __future__ import annotations
 
 import asyncio
+import os
 from typing import Any
 
 from app.api.crud import distance_estimate
@@ -36,11 +39,14 @@ logger = get_logger(__name__)
 
 # The phase the progress window shows as the "Distance" row.
 PHASE = "distance"
+# How many files that could not be measured the result names; the rest
+# are only counted. A long list says no more than a short one.
+LISTED_FILES = 10
 
 
-def build_job(deployment_id: str) -> tuple[dict[str, Any], int]:
+def build_job(deployment_id: str) -> tuple[dict[str, Any], int, str | None]:
     """The script's job for one deployment, with its own session (it runs
-    in a thread), and the number of files in it."""
+    in a thread), the number of files in it, and the deployment's folder."""
     with get_session_factory()() as db:
         deployment = db.get(Deployment, deployment_id)
         if deployment is None or deployment.distance_reference is None:
@@ -48,23 +54,42 @@ def build_job(deployment_id: str) -> tuple[dict[str, Any], int]:
         reference = DistanceReference.model_validate(deployment.distance_reference)
         job = script_job(db, deployment, reference)
         job["files"] = distance_estimate.script_files(db, deployment)
-        return job, len(job["files"])
+        return job, len(job["files"]), deployment.folder_path
 
 
-def save_batch(lines: list[dict[str, Any]]) -> tuple[int, int]:
+def save_batch(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Save one batch of the script's file lines with its own session (it
-    runs in the executor thread). Returns the files measured and the files
-    that failed: a line with an error, wholly or for some video frames."""
+    runs in the executor thread). Returns the lines that failed: a line
+    with an error, wholly or for some video frames."""
     distances: dict[str, float | None] = {}
-    failed = 0
+    failed = []
     for line in lines:
         distances.update(line.get("distances", {}))
         if "error" in line:
-            failed += 1
+            failed.append(line)
             logger.warning(f"Distance: {line['path']}: {line['error']}")
     with get_session_factory()() as db:
         distance_estimate.save_distances(db, distances)
-    return len(lines) - failed, failed
+    return failed
+
+
+def unread_file(line: dict[str, Any], folder: str | None) -> dict[str, str]:
+    """A failed line as the end summary names it: the path from the
+    deployment's folder on, and the reason in plain words. One rule, not
+    a reading of the script's error text: gone, partly read, or unread."""
+    path = line["path"]
+    shown = (
+        os.path.join(os.path.basename(folder), os.path.relpath(path, folder))
+        if folder and path.startswith(folder)
+        else os.path.basename(path)
+    )
+    if not os.path.exists(path):
+        reason = "file not found"
+    elif line.get("distances"):
+        reason = "some frames could not be read"
+    else:
+        reason = "could not be read"
+    return {"path": shown, "reason": reason}
 
 
 async def _estimate_deployment(
@@ -91,12 +116,14 @@ async def _estimate_deployment(
         )
 
     def save(lines: list[dict[str, Any]]) -> None:
-        measured, failed = save_batch(lines)
-        result["files"] += measured
-        result["failed_files"] += failed
+        failed = save_batch(lines)
+        result["files"] += len(lines) - len(failed)
+        result["failed_files"] += len(failed)
+        room = LISTED_FILES - len(result["unread_files"])
+        result["unread_files"] += [unread_file(line, folder) for line in failed[:room]]
 
     report("Loading the depth model...", 0.0, {})
-    script, files = await asyncio.to_thread(build_job, deployment_id)
+    script, files, folder = await asyncio.to_thread(build_job, deployment_id)
     if files:
         await loop.run_in_executor(
             None, lambda: distance_model.estimate(script, job_id, report, save)
@@ -116,6 +143,7 @@ async def process_distance_job(job_id: str) -> None:
             "deployments": 0,
             "files": 0,
             "failed_files": 0,
+            "unread_files": [],
             "failed_deployments": [],
         }
 

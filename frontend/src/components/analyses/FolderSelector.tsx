@@ -84,6 +84,10 @@ const TEST_DEPLOYMENTS: { scope: string; path: string }[] = [
     scope: "Depth Oxford",
     path: "/Users/peter/Downloads/example-data/distance-test-data/6-oxford",
   },
+  {
+    scope: "Depth Deer park",
+    path: "/Users/peter/Downloads/example-data/distance-test-data/7-socrates-deer-park",
+  },
 ];
 
 interface FolderSelectorProps {

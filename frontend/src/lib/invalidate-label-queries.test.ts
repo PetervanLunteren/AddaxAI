@@ -125,4 +125,19 @@ describe("invalidateAfterDetectionAction", () => {
     await vi.advanceTimersByTimeAsync(0);
     for (const key of keys) expect(fetched(fetches, key)).toBe(2);
   });
+
+  it.each(["change", "verify"] as const)(
+    "a %s marks the Files tab's data stale without fetching it",
+    async (kind) => {
+      const files = [["file", "f1", "cards"], ["labels-files", PROJECT, { skip: 0 }]];
+      const { client, fetches } = await clientWith(files);
+      invalidateAfterDetectionAction(client, PROJECT, kind, true);
+      await vi.advanceTimersByTimeAsync(VERIFY_SETTLE_MS);
+      for (const key of files) {
+        expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+        // Fetched once, when mounted: the tab fetches anew when it opens.
+        expect(fetched(fetches, key)).toBe(1);
+      }
+    },
+  );
 });

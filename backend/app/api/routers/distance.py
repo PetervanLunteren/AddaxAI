@@ -21,7 +21,7 @@ from collections.abc import Iterator
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.crud import distance_estimate
@@ -198,9 +198,10 @@ estimate_router = APIRouter(prefix="/api/projects/{project_id}/distances", tags=
 
 
 class EstimateRequest(BaseModel):
-    """One deployment, or None for every deployment with files to estimate."""
+    """The deployments to run: one from a row, or a selection of the
+    table. Those without files to estimate are skipped."""
 
-    deployment_id: str | None = None
+    deployment_ids: list[str] = Field(min_length=1)
 
 
 class EstimateStarted(BaseModel):
@@ -215,8 +216,8 @@ def estimate_distances(
     Start a distance job. The progress comes over the job's WebSocket, and
     the job starts when the window sends "ready", as for an analysis.
 
-    Answers 422 when no deployment has files to estimate, and 409 while a
-    job runs or when the depth model needs setting up.
+    Answers 422 when none of the deployments has files to estimate, and 409
+    while a job runs or when the depth model needs setting up.
     """
     if db.get(Project, project_id) is None:
         raise HTTPException(
@@ -229,7 +230,7 @@ def estimate_distances(
     except distance_model.DepthModelMissing as missing:
         raise _model_setup_required(missing) from None
     deployment_ids = distance_estimate.deployments_to_estimate(
-        db, project_id, body.deployment_id
+        db, project_id, body.deployment_ids
     )
     if not deployment_ids:
         raise HTTPException(

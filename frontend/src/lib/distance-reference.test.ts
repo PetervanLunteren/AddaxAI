@@ -4,7 +4,6 @@ import type { DistanceFileItem, DistanceFit, DistancePoint } from "../api/types"
 import {
   browsable,
   checkProgressText,
-  fitWarning,
   formatBoxDistance,
   nextForReference,
   parseMetres,
@@ -31,18 +30,6 @@ function fit(expected: number, errors: number[] = [0.1, -0.2, 0.1]): DistanceFit
     expected_error_m: expected,
   };
 }
-
-describe("fitWarning", () => {
-  it("warns on an average error above 2 m", () => {
-    expect(fitWarning(fit(2.4))).toMatch(/average error is 2\.4 m/);
-  });
-
-  it("has nothing to say about a fit within 2 m, or without a fit", () => {
-    expect(fitWarning(fit(2))).toBeNull();
-    expect(fitWarning(fit(0.6))).toBeNull();
-    expect(fitWarning(null)).toBeNull();
-  });
-});
 
 describe("worstPoint", () => {
   it("is the largest error either way", () => {

@@ -51,11 +51,12 @@ export const distanceApi = {
 
   remove: (deploymentId: string) => api.delete<void>(base(deploymentId)),
 
-  /** Start a distance run for one deployment, or for every deployment
-   * with files to estimate. The progress comes over the job's WebSocket. */
-  estimate: (projectId: string, deploymentId?: string) =>
+  /** Start a distance run for these deployments: one from a row, or a
+   * selection of the table. Those without files to estimate are skipped.
+   * The progress comes over the job's WebSocket. */
+  estimate: (projectId: string, deploymentIds: string[]) =>
     api.post<{ job_id: string }>(`/api/projects/${projectId}/distances/estimate`, {
-      deployment_id: deploymentId ?? null,
+      deployment_ids: deploymentIds,
     }),
 };
 

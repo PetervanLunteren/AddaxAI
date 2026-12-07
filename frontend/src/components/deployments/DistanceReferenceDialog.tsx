@@ -38,7 +38,7 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Image as ImageIcon, Loader2, Scissors, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Circle, Group, Image as KonvaImage, Label, Tag, Text } from "react-konva";
 import { toast } from "sonner";
 
@@ -60,7 +60,6 @@ import {
   REFERENCE_STEPS,
   browsable,
   checkProgressText,
-  fitWarning,
   isCandidate,
   formatMetres,
   onPicture,
@@ -91,7 +90,8 @@ import { Slider } from "../ui/slider";
 import { StartTruncatedPath } from "../ui/start-truncated-path";
 import { StepBar } from "../ui/step-bar";
 import { Switch } from "../ui/switch";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
+import { TooltipProvider } from "../ui/tooltip";
+import { WhyOff } from "../ui/why-off";
 import { AnnotationCanvas } from "../verify/AnnotationCanvas";
 import { FrameThumbnail } from "../verify/FrameThumbnail";
 import { PictureCard } from "../verify/PictureCard";
@@ -262,16 +262,28 @@ function ReferenceEditor({
   );
 
   // Step 2 has no "use this picture": the picture on screen when the step
-  // is left, by any way out, becomes the reference image. Every picture
-  // step then starts on it.
+  // is left, by any way out, becomes the reference image. Steps 2 and 4
+  // then start on it. Step 3 starts where the points are, or else at the
+  // start of the deployment: photos of a person with a sign at measured
+  // distances are taken when the camera is set up, and a point needs no
+  // particular picture, because each is lined up with the reference image.
+  // The viewer's zoom, which it keeps from picture to picture.
+  const zoom = useRef<{ resetZoom: () => void; zoomIn: () => void; zoomOut: () => void; getZoom: () => number } | null>(null);
   const goToStep = useCallback(
     (to: ReferenceStep) => {
       const next = step === "reference" && shown ? shown : reference;
       if (next !== reference) setReference(next);
       setStep(to);
-      if (next) setShownPicture(next);
+      const first = points[0] ?? (files[0] && { file_id: files[0].id, frame: null });
+      const start = to === "points" && first
+        ? { file_id: first.file_id, frame: first.frame ?? null }
+        : next;
+      if (start) setShownPicture(start);
+      // Step 4 is judged on the whole picture, and people come to it
+      // zoomed in from clicking points.
+      if (to === "check") zoom.current?.resetZoom();
     },
-    [step, shown, reference],
+    [step, shown, reference, points, files],
   );
   const stepIndex = STEP_IDS.indexOf(step);
   const stepInfo = REFERENCE_STEPS[stepIndex];
@@ -345,7 +357,9 @@ function ReferenceEditor({
       void queryClient.invalidateQueries({ queryKey: ["distance-reference", deploymentId] });
       void queryClient.invalidateQueries({ queryKey: ["deployment-stats"] });
       toast.success("Reference points saved", {
-        description: next ? undefined : "Estimate the distances on the Deployments page.",
+        description: next
+          ? undefined
+          : "To estimate the distances, select the deployment in the table.",
       });
       onClose({ next });
     },
@@ -364,6 +378,10 @@ function ReferenceEditor({
   };
 
   const [newPoint, setNewPoint] = useState<number | null>(null);
+  // Where the slider's thumb is while it is dragged. The picture only
+  // follows on release: every picture on the way would be a full-size
+  // download, and for a video a frame the backend decodes.
+  const [dragged, setDragged] = useState<number | null>(null);
   const addPoint = (x: number, y: number) => {
     if (!shown || step !== "points") return;
     setNewPoint(points.length);
@@ -378,8 +396,18 @@ function ReferenceEditor({
       goToStep(STEP_IDS[stepIndex + 1]);
     }
   };
+  // The control the mouse last pressed. A click leaves the focus on it, and
+  // Enter would then press it again: flip the switch back, go Back once
+  // more, step another picture. Enter is the step's main action here, as
+  // the main button shows, so only a control reached with Tab keeps Enter
+  // for itself. Space still presses the focused control either way.
+  const clicked = useRef<Element | null>(null);
   useEffect(() => {
+    const onPointer = (e: PointerEvent) => {
+      clicked.current = (e.target as Element).closest("button");
+    };
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab") clicked.current = null;
       // A window on top of this one has the keys, and so has a field.
       if (setup || confirmClose) return;
       const target = e.target as HTMLElement;
@@ -394,8 +422,8 @@ function ReferenceEditor({
         return;
       }
       if (e.key === "Enter") {
-        // Enter on a focused button is that button's own click.
-        if (target instanceof HTMLButtonElement) return;
+        // Enter on a button reached with Tab is that button's own click.
+        if (target instanceof HTMLButtonElement && target !== clicked.current) return;
         e.preventDefault();
         mainAction();
       } else if (onPictureStep && arrow) {
@@ -408,7 +436,11 @@ function ReferenceEditor({
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointer, true);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointer, true);
+    };
   });
 
   // The depth map over the reference image, for the eye only: the model's
@@ -464,7 +496,8 @@ function ReferenceEditor({
       if (saved && !sameReference(saved, input)) {
         return warning("Saving these points removes the distances estimated with the old ones.");
       }
-      return warning(fitWarning(fit) ?? notEmpty);
+      // How good the fit is shows in the error table, not as a warning.
+      return warning(notEmpty);
     }
     return null;
   })();
@@ -554,6 +587,7 @@ function ReferenceEditor({
             onImageClick={addPoint}
             overlay={overlay}
             keepZoom
+            zoomFnRef={zoom}
           />
         ) : (
           <Loader2 className="h-5 w-5 animate-spin text-white/60" />
@@ -576,12 +610,16 @@ function ReferenceEditor({
           min={0}
           max={Math.max(1, list.length - 1)}
           disabled={!canBrowse || list.length < 2}
-          value={[Math.max(0, index)]}
-          onValueChange={([to]) => go(to)}
+          value={[dragged ?? Math.max(0, index)]}
+          onValueChange={([to]) => setDragged(to)}
+          onValueCommit={([to]) => {
+            setDragged(null);
+            go(to);
+          }}
         />
-        <span className="shrink-0 text-xs text-muted-foreground">
-          {index + 1} of {list.length}
-          {item && `, ${formatCameraDateTime(item.captured_at_local) || "no capture time"}`}
+        {/* The position only: the picture card says when it was taken. */}
+        <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+          {(dragged ?? index) + 1} of {list.length}
           {shownFrame !== null && `, frame ${shownFrame}`}
         </span>
         {file?.file_type === "video" && (
@@ -932,20 +970,6 @@ function ReferenceEditor({
         }}
       />
     </>
-  );
-}
-
-/** A button that says why it is off. A disabled button takes no pointer,
- *  so a `title` on it never shows: the tooltip sits on a span around it,
- *  as on the Start button of a folder run. */
-function WhyOff({ reason, children }: { reason: string | null; children: ReactNode }) {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span>{children}</span>
-      </TooltipTrigger>
-      {reason && <TooltipContent>{reason}</TooltipContent>}
-    </Tooltip>
   );
 }
 

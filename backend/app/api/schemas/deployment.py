@@ -138,10 +138,10 @@ class DistanceStatus(BaseModel):
     """Where a deployment stands with distance estimation. The rules are in
     `api/crud/distance_estimate.py`."""
 
-    # none: no reference points. points_set: points saved, no distance yet.
-    # up_to_date: no file to estimate. out_of_date: some distances, and
-    # files to estimate.
-    status: Literal["none", "points_set", "up_to_date", "out_of_date"] = "none"
+    # none: no reference points. to_estimate: points saved and files to
+    # estimate, whether some distances exist or none. estimated: no file
+    # to estimate.
+    status: Literal["none", "to_estimate", "estimated"] = "none"
     # Files with a box that counts and has no distance: the unit of work a
     # run counts in its progress bar.
     missing_files: int = 0

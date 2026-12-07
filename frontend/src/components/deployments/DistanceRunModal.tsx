@@ -35,6 +35,9 @@ interface DistanceResult {
   deployments: number;
   files: number;
   failed_files: number;
+  /** The first of the failed files, from the deployment's folder on, with
+   *  the reason in plain words. The rest are only counted. */
+  unread_files: { path: string; reason: string }[];
   failed_deployments: { deployment_id: string; error: string }[];
 }
 
@@ -138,8 +141,21 @@ export function DistanceRunModal({ projectId }: { projectId: string }) {
           )}
           {outcome?.kind === "completed" && outcome.result.failed_files > 0 && (
             <Callout variant="warning">
-              {plural(outcome.result.failed_files, "file")} could not be read. They keep no
-              distance, and the next run tries them again. The log names them.
+              {plural(outcome.result.failed_files, "file")} could not be measured and{" "}
+              {outcome.result.failed_files === 1 ? "keeps" : "keep"} no distance. The next run
+              tries again.
+              <ul className="mt-2 space-y-0.5">
+                {outcome.result.unread_files.map((f) => (
+                  <li key={f.path} className="break-all">
+                    <span className="font-mono">{f.path}</span>: {f.reason}
+                  </li>
+                ))}
+                {outcome.result.failed_files > outcome.result.unread_files.length && (
+                  <li>
+                    and {outcome.result.failed_files - outcome.result.unread_files.length} more
+                  </li>
+                )}
+              </ul>
             </Callout>
           )}
           {outcome?.kind === "completed" &&
