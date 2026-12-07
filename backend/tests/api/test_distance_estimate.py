@@ -61,6 +61,40 @@ def measure(db, *boxes: Detection, metres: float = 7.0) -> None:
 # --- Status ---------------------------------------------------------------
 
 
+def test_pairing_the_cameras_removes_the_points_and_the_distances(client, db, project, tmp_path):
+    """One rule: paired cameras never hold reference points or distances.
+    Two cameras are two views, and one reference image fits one. Before,
+    the points stayed, the table offered a run and the run failed."""
+    for camera in ("camA", "camB"):  # pairing needs media in two subfolders
+        (tmp_path / camera).mkdir()
+        (tmp_path / camera / "a.jpg").write_bytes(b"x")
+    deployment, boxes = referenced(db, project)
+    deployment.folder_path = str(tmp_path)
+    measure(db, *boxes)
+
+    response = client.patch(f"/api/deployments/{deployment.id}", json={"paired_cameras": True})
+
+    assert response.status_code == 200, response.text
+    db.expire_all()
+    assert deployment.distance_reference is None
+    assert all(box.distance_m is None for box in boxes)
+    assert status(client, project.id, deployment.id)["status"] == "none"
+    assert distance_estimate.deployments_to_estimate(db, project.id, [deployment.id]) == []
+
+
+def test_unpairing_keeps_what_another_change_set(client, db, project):
+    """Only turning pairing on removes the points: any other edit of the
+    deployment leaves them."""
+    deployment, boxes = referenced(db, project)
+    measure(db, *boxes)
+
+    client.patch(f"/api/deployments/{deployment.id}", json={"notes": "moved the camera strap"})
+
+    db.expire_all()
+    assert deployment.distance_reference is not None
+    assert all(box.distance_m == 7.0 for box in boxes)
+
+
 def test_a_file_of_another_shape_is_no_work_and_is_counted_apart(client, db, project):
     """A camera's 16:9 video cannot be measured against its 4:3 photo. It
     used to keep the deployment "to estimate" for ever, and every run

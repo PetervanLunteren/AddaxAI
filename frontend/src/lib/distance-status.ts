@@ -25,9 +25,7 @@ export function needsDistanceRun(status: Pick<DistanceStatus, "missing_files">):
 }
 
 /** The selected deployments a run would take: those with work. The rest
- *  of a selection is skipped, so a user can select freely. `rows` is every
- *  deployment, not only the ones a filter shows, so hidden selected rows
- *  count and a deleted deployment drops out. */
+ *  of a selection is skipped, so a user can select freely. */
 export function runnableIds(
   rows: { id: string; distance: Pick<DistanceStatus, "missing_files"> }[],
   selected: ReadonlySet<string>,

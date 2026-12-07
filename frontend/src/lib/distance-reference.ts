@@ -9,7 +9,6 @@
 
 import type {
   DistanceFileItem,
-  DistanceFit,
   DistancePicture,
   DistanceReferenceInput,
 } from "../api/types";
@@ -45,16 +44,18 @@ export const POINT_ADVICE = [
     "not thin poles or bushes. Scroll to zoom in.",
 ];
 
-/** The point the fit gets most wrong, or null without a fit. */
-export function worstPoint(fit: DistanceFit | null): number | null {
-  if (!fit || fit.points.length === 0) return null;
-  let worst = 0;
-  fit.points.forEach((p, i) => {
-    if (Math.abs(p.left_out_error_m) > Math.abs(fit.points[worst].left_out_error_m)) {
-      worst = i;
-    }
-  });
-  return worst;
+/** An error stands out in the table when it is past both of these: more
+ *  than a metre, and more than this share of the point's own distance. Two
+ *  metres off at 18 m is this method on a far point; two metres off at 3 m
+ *  is a mistyped or misplaced point. A judgment, not a figure from the
+ *  papers. */
+export const LARGE_ERROR_M = 1;
+export const LARGE_ERROR_SHARE = 0.3;
+
+/** Whether a point's error is large enough to look at the point again. */
+export function isLargeError(distanceM: number, errorM: number): boolean {
+  const size = Math.abs(errorM);
+  return size > LARGE_ERROR_M && size > LARGE_ERROR_SHARE * distanceM;
 }
 
 /** Whether two sets of points and reference frames are the same, so a

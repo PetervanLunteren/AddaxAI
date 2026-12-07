@@ -186,8 +186,44 @@ def test_a_file_of_another_shape_is_skipped_and_says_so(script, photo, tmp_path)
 def test_a_reference_point_on_a_picture_of_another_shape_stops_the_run(script, photo, tmp_path):
     the_job = job(photo, [])
     the_job["points"][1]["path"] = wide_photo(tmp_path)
-    with pytest.raises(script.OtherShape, match="another shape than the reference image"):
+    with pytest.raises(
+        script.OtherShape,
+        match=r"wide\.jpg is not the shape of the reference image\. Remove its point\.",
+    ):
         run(script, the_job)
+
+
+def test_a_point_picture_of_another_shape_ends_main_with_the_sentence_alone(
+    script, photo, tmp_path, monkeypatch, capsys
+):
+    """The dialog shows the script's last words: a sentence that names the
+    picture, without a traceback or a class name."""
+    the_job = job(photo, [])
+    the_job["points"][1]["path"] = wide_photo(tmp_path)
+    job_file = tmp_path / "job.json"
+    job_file.write_text(json.dumps(the_job))
+    monkeypatch.setattr(script, "load_model", lambda _dir: (model, "cpu"))
+    monkeypatch.setattr(
+        sys, "argv",
+        ["x", "--input", str(job_file), "--output", str(tmp_path / "o.jsonl"), "--model-dir", "m"],
+    )
+    with pytest.raises(SystemExit) as stopped:
+        script.main()
+    assert stopped.value.code == (
+        "wide.jpg is not the shape of the reference image. Remove its point."
+    )
+
+
+def test_progress_counts_pictures_so_a_video_moves_the_bar_per_frame(
+    script, photo, video, capsys
+):
+    """A few long clips stood at 0% for most of a run when the bar counted
+    files. A photo is one picture, a video one per frame with a box, read
+    or not."""
+    frames = {str(n): [{"detection_id": f"f{n}", "bbox": band_box(1)}] for n in (1, 2, 4, 99)}
+    run(script, job(photo, [photo_file(photo, 2), {"video_path": video, "frames": frames}]))
+    last = capsys.readouterr().err.replace("\r", "\n").strip().splitlines()[-1]
+    assert "5/5" in last and "picture" in last
 
 
 def test_a_resized_copy_of_the_same_shape_is_measured(script, photo, tmp_path):

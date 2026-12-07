@@ -73,9 +73,16 @@ def save(db: Session, deployment: Deployment, reference: DistanceReference) -> N
 
 def delete(db: Session, deployment: Deployment) -> None:
     """Remove the reference and the distances it made."""
+    remove(db, deployment)
+    db.commit()
+
+
+def remove(db: Session, deployment: Deployment) -> None:
+    """``delete`` without the commit, for a caller that is in the middle of
+    its own change: a deployment that turns into paired cameras
+    (``crud/deployment.update_deployment``)."""
     clear_distances(db, deployment.id)
     deployment.distance_reference = None
-    db.commit()
 
 
 def _same_points(old: DistanceReferenceInput, new: DistanceReferenceInput) -> bool:
@@ -178,6 +185,10 @@ def _middle(first: datetime, last: datetime) -> str:
     return (first + (last - first) / 2).replace(microsecond=0).isoformat(" ")
 
 
+# One rule: a deployment of paired cameras never holds reference points or
+# distances. Two cameras are two views, and one reference image fits one.
+# Saving points on one is refused here, and pairing a deployment that has
+# them removes them (``remove``), so the two can never exist together.
 def _refuse_paired(deployment: Deployment) -> None:
     if deployment.paired_cameras:
         raise DistanceReferenceError(

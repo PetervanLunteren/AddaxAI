@@ -209,6 +209,13 @@ def update_deployment(
             db, db_deployment, delta, path_prefix=prefix, shift_sequences=False
         )
 
+    if paired_changed and db_deployment.paired_cameras and db_deployment.distance_reference:
+        # Paired cameras never hold reference points or distances
+        # (`crud/distance_reference`). The Edit dialog says so beforehand.
+        from app.api.crud import distance_reference
+
+        distance_reference.remove(db, db_deployment)
+
     if paired_changed or camera_deltas:
         from app.api.crud.sequence import generate_sequences_for_deployment
 

@@ -1,22 +1,37 @@
 /**
  * The rows a user ticked in a table, for actions on many rows at once.
  *
- * The set survives filter, sort and search changes, so rows the filter
- * hides stay selected: a page that acts on the selection must count and
- * name what it will touch from the set, not from what is on screen. The
- * header checkbox only flips the rows the filter shows (`setMany` with
- * their ids). A page clears the selection once its action has started or
- * succeeded, so the bar disappears.
+ * A selection holds visible rows only: what you see is what you act on. A
+ * row that a filter or a search hides, or that is deleted, leaves the
+ * selection and does not come back when the filter is cleared. Gmail and
+ * GitHub do the same. Sorting changes nothing. A page clears the selection
+ * once its action has started or succeeded, so the bar disappears.
+ *
+ * Until 2026-12-07 hidden rows stayed selected and an action ran on them
+ * unseen, with only a count on the button to say so.
  *
  * Shared by every table with row selection, with `SelectAllCheckbox` and
- * `TableSelectionBar` (`components/ui/`). The same three pieces as in
- * AddaxAI Connect.
+ * `TableSelectionBar` (`components/ui/`).
  */
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
-export function useBulkSelection<K = string>() {
+/** `selected` without the ids that are not in `visible`; the same set when
+ *  nothing is dropped, so React sees no change. */
+export function keepVisible<K>(selected: Set<K>, visible: readonly K[]): Set<K> {
+  const shown = new Set(visible);
+  const kept = [...selected].filter((id) => shown.has(id));
+  return kept.length === selected.size ? selected : new Set(kept);
+}
+
+/** `visibleIds`: the ids of the rows the table shows now, in any order. Pass
+ *  a memoised array, or the selection is pruned on every render. */
+export function useBulkSelection<K = string>(visibleIds: readonly K[]) {
   const [selected, setSelected] = useState<Set<K>>(new Set());
+
+  useEffect(() => {
+    setSelected((prev) => keepVisible(prev, visibleIds));
+  }, [visibleIds]);
 
   const toggle = useCallback((id: K) => {
     setSelected((prev) => {

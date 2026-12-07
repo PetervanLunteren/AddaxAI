@@ -54,6 +54,8 @@ import type {
 import { formatCameraDateTime } from "../../lib/datetime";
 import { OVERLAY_FONT_FAMILY, PILL_BG } from "../../lib/detection-overlay";
 import {
+  MAX_M,
+  MIN_M,
   MIN_POINTS,
   OVERVIEW_PICTURES,
   POINT_ADVICE,
@@ -66,7 +68,7 @@ import {
   parseMetres,
   sameReference,
   spreadOverTime,
-  worstPoint,
+  isLargeError,
   type ReferenceStep,
 } from "../../lib/distance-reference";
 import { invalidateAfterReferenceChange } from "../../lib/invalidate-label-queries";
@@ -311,11 +313,10 @@ function ReferenceEditor({
     points.length < MIN_POINTS
       ? `Add at least ${MIN_POINTS} points first`
       : !input
-        ? "Type the metres of every point first"
+        ? `Give every point a distance between ${MIN_M} and ${MAX_M} m`
         : null;
   const current = checked && input && sameReference(checked.input, input) ? checked : null;
   const fit = current?.fit ?? null;
-  const worst = worstPoint(fit);
 
   const [checkError, setCheckError] = useState<string | null>(null);
   const [progress, setProgress] = useState<DistanceCheckProgress | null>(null);
@@ -496,7 +497,7 @@ function ReferenceEditor({
     if (step === "reference") return warning(notEmpty);
     if (step === "points") {
       if (points.some((p, i) => p.text !== "" && parsed[i] === null)) {
-        return { variant: "error", text: "A distance has to be between 1 and 25 m." };
+        return { variant: "error", text: `A distance has to be between ${MIN_M} and ${MAX_M} m.` };
       }
       // What is still missing is on the main button, which is off until
       // then, and the advice on good points is in the Tips card.
@@ -684,7 +685,7 @@ function ReferenceEditor({
           )}
           {editable && <span className="text-muted-foreground">m</span>}
           {pointFit && (
-            <span className={`w-16 text-right tabular-nums ${i === worst ? "text-bad-ink font-semibold" : ""}`}>
+            <span className={`w-16 text-right tabular-nums ${isLargeError(parseMetres(p.text) ?? 0, pointFit.left_out_error_m) ? "text-bad-ink font-semibold" : ""}`}>
               {signed(pointFit.left_out_error_m)}
             </span>
           )}

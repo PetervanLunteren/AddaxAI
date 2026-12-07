@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { DistanceFileItem, DistanceFit, DistancePoint } from "../api/types";
+import type { DistanceFileItem, DistancePoint } from "../api/types";
 import {
   browsable,
   checkProgressText,
@@ -9,7 +9,7 @@ import {
   parseMetres,
   sameReference,
   spreadOverTime,
-  worstPoint,
+  isLargeError,
 } from "./distance-reference";
 
 function points(...metres: number[]): DistancePoint[] {
@@ -22,22 +22,14 @@ function points(...metres: number[]): DistancePoint[] {
   }));
 }
 
-function fit(expected: number, errors: number[] = [0.1, -0.2, 0.1]): DistanceFit {
-  return {
-    slope: 1,
-    intercept: 0,
-    points: errors.map((e) => ({ fitted_m: 5, left_out_error_m: e })),
-    expected_error_m: expected,
-  };
-}
-
-describe("worstPoint", () => {
-  it("is the largest error either way", () => {
-    expect(worstPoint(fit(1, [0.5, -1.5, 1.0]))).toBe(1);
-  });
-
-  it("is null without a fit", () => {
-    expect(worstPoint(null)).toBeNull();
+describe("isLargeError", () => {
+  it("needs more than a metre and more than 30% of the distance", () => {
+    expect(isLargeError(15, 10)).toBe(true);
+    expect(isLargeError(3, -2)).toBe(true); // the sign does not matter
+    expect(isLargeError(18, 5)).toBe(false); // 28%: a far point being a far point
+    expect(isLargeError(8, -1.3)).toBe(false);
+    expect(isLargeError(2, 0.9)).toBe(false); // 45%, but under a metre
+    expect(isLargeError(6, 0.2)).toBe(false);
   });
 });
 

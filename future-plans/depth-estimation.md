@@ -193,9 +193,12 @@ On the Deployments page:
 - A checkbox per row, and one in the header that selects the rows the filter shows.
   While rows are selected, a bar above the table offers "Estimate distances (3)": it
   runs the selected deployments that have files to estimate, one after the other in one
-  run, and skips the rest. The number says how many it will run, selected rows hidden by
-  a filter included, and with nothing to run the button is off and says why. The run
-  clears the selection.
+  run, and skips the rest. The number says how many it will run, and with nothing to
+  run the button is off and says why. The run clears the selection. A selection holds
+  visible rows only: a row that a filter or a search hides leaves it and does not come
+  back when the filter is cleared, as in Gmail and GitHub, so a run never takes a row
+  the user cannot see. Until 2026-12-07 hidden rows stayed selected and were counted
+  on the button.
 - "Estimate distances" in the menu of each row, off when that deployment has nothing to
   estimate.
 
@@ -316,8 +319,12 @@ what the Check step shows and cost a click on every deployment.
    rather than replacing it, so the picture stays loaded and shows with its layers at
    once. It refuses while another job runs. The fit report: the expected
    error on top, then one row per point in two columns under the headings Distance
-   and Error: the typed metres and the point's leave-one-out error, with the worst one
-   in red. The average error on top is the mean size of those errors, without their sign ("expected error" until 2026-12-04, stored as `expected_error_m`). The fitted distance of
+   and Error: the typed metres and the point's leave-one-out error. An error is red
+   only when it is large: more than 1 m and more than 30% of the point's own distance
+   (`isLargeError`), because 2 m off at 18 m is this method on a far point and 2 m off
+   at 3 m is a misplaced or mistyped point. Both figures are our judgment, not from the
+   papers. Until 2026-12-07 the worst point was always red, also at +0.2 m, which read
+   as a warning when nothing was wrong. The average error on top is the mean size of those errors, without their sign ("expected error" until 2026-12-04, stored as `expected_error_m`). The fitted distance of
    each point (`fitted_m`) is left out: it comes from the fit with all points, so next
    to the leave-one-out error it gave two numbers that did not add up (2026-12-04).
    Every point's number is the same circle as its marker on the picture, on steps 3
@@ -346,7 +353,7 @@ what the Check step shows and cost a click on every deployment.
   points to check, and no message tells an empty step what to add: the "Tips" card
   says it up front. From 3 it is allowed, and nothing warns about
   the points. Step 4 shows the average error, the mean size of the leave-one-out
-  errors, and the error per point with the worst in red, and its caption says a large
+  errors, and the error per point, red when it is large, and its caption says a large
   error can mean a mistyped or misplaced point. A warning above 2 m was dropped on
   2026-12-04: it repeated the caption and the table, the 2 m was our own choice and not
   a rule, and a high error is not always a mistake (guessed distances, a scene the
@@ -354,6 +361,12 @@ what the Check step shows and cost a click on every deployment.
   solid objects (the "Tips" card of 5.4).
 - **Save** is only offered after a Check of exactly the points on screen, and stores the
   points with that fit. A paired deployment gets no dialog: it is two cameras.
+- **Paired cameras never hold reference points or distances.** Two cameras are two
+  views, and one reference image fits one. Saving points on a paired deployment is
+  refused, and pairing a deployment that has points removes them and its distances;
+  the Edit dialog says so before the save. Until 2026-12-07 the points stayed after
+  pairing: the table showed a dash, the selection bar still offered a run, and the run
+  failed.
 - **Buttons:** "Save" and "Save and next deployment". Next is the next row of the
   Deployments table as it is sorted and filtered, skipping paired deployments. Estimating
   is not offered in the dialog: it is done on the Deployments page, for one deployment

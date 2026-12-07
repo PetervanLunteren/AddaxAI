@@ -165,7 +165,6 @@ export function DeploymentsPage() {
   const queryClient = useQueryClient();
 
   // The rows ticked for an action on many deployments at once.
-  const selection = useBulkSelection<string>();
 
   // Distance runs: one deployment (its row menu or its sheet) or the
   // selection (the bar above the table), through one function. A missing
@@ -271,10 +270,6 @@ export function DeploymentsPage() {
       };
     });
   }, [deployments, bulkStats, siteMap]);
-  // What the selection holds now, counted over every deployment and not
-  // only the rows a filter shows: a hidden selected row is still acted on.
-  const selectedCount = rows.filter((r) => selection.selected.has(r.id)).length;
-  const toEstimate = runnableIds(rows, selection.selected);
 
   // Filter and sort
   const filtered = useMemo(() => {
@@ -357,6 +352,13 @@ export function DeploymentsPage() {
 
     return result;
   }, [rows, siteIds, dateFrom, dateTo, search, tagKeysFilter, sortField, sortDir]);
+
+  // A selection holds visible rows only (`useBulkSelection`), so the count
+  // and the run are over what the table shows.
+  const visibleIds = useMemo(() => filtered.map((r) => r.id), [filtered]);
+  const selection = useBulkSelection<string>(visibleIds);
+  const selectedCount = selection.selected.size;
+  const toEstimate = runnableIds(filtered, selection.selected);
 
   // Re-stat every folder when this page opens, then refresh the list.
   //
@@ -523,7 +525,7 @@ export function DeploymentsPage() {
         {selectedCount > 0 && (
           <TableSelectionBar
             selected={selectedCount}
-            total={rows.length}
+            total={filtered.length}
             noun="deployments"
             onClear={selection.clear}
           >
@@ -733,6 +735,9 @@ export function DeploymentsPage() {
         <EditDeploymentDialog
           deployment={editingDeployment}
           projectId={projectId}
+          hasReferencePoints={
+            rows.find((r) => r.id === editingDeployment.id)?.distance.status !== "none"
+          }
           open={!!editingDeployment}
           onOpenChange={(open) => !open && setEditingDeployment(null)}
           onSplit={() => {

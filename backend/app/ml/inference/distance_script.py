@@ -132,6 +132,12 @@ class OtherShape(ValueError):
 
 
 
+def _picture_name(path: str, frame: int | None) -> str:
+    """A picture as a person knows it: the file name, and the frame of a video."""
+    name = os.path.basename(path)
+    return name if frame is None else f"{name}, frame {frame}"
+
+
 class Reference:
     """The reference frame with its fit: everything a file is measured against."""
 
@@ -153,7 +159,15 @@ class Reference:
         for point in job["points"]:
             key = (point["path"], point["frame"])
             if key not in lined_up:
-                picture = self.same_shape(read_picture(*key))
+                try:
+                    picture = self.same_shape(read_picture(*key))
+                except OtherShape:
+                    # For the person who placed the point: which picture,
+                    # and what to do about it.
+                    raise OtherShape(
+                        f"{_picture_name(*key)} is not the shape of the reference image. "
+                        "Remove its point."
+                    ) from None
                 lined_up[key] = distance.align(model(picture), self.raw)
                 _report_picture(len(lined_up), total)
             values.append(distance.patch_value(lined_up[key], point["x"], point["y"]))
@@ -328,7 +342,15 @@ def _write_png(path: str, pixels: np.ndarray) -> None:
         f.write(data.tobytes())
 
 
-def _measure_video(model: DepthModel, reference: Reference, item: dict) -> dict[str, Any]:
+def _pictures(item: dict) -> int:
+    """How many pictures the model sees for a file: one for a photo, one
+    per frame with a box for a video."""
+    return 1 if "image_path" in item else len(item["frames"])
+
+
+def _measure_video(
+    model: DepthModel, reference: Reference, item: dict, tick: Callable[[], None]
+) -> dict[str, Any]:
     path = item["video_path"]
     frames = {int(n): boxes for n, boxes in item["frames"].items()}
     cap = open_video(path)
@@ -340,6 +362,7 @@ def _measure_video(model: DepthModel, reference: Reference, item: dict) -> dict[
         for number, picture in iter_wanted_frames(cap, set(frames), path):
             distances.update(reference.measure(model, picture, frames[number]))
             read.add(number)
+            tick()
     finally:
         cap.release()
     line: dict[str, Any] = {"path": path, "distances": distances}
@@ -357,19 +380,28 @@ def run(job: dict[str, Any], model: DepthModel, write: Write) -> None:
     if job.get("pictures_dir"):
         report["line_labels"] = write_pictures(reference.raw, reference.fit, job["pictures_dir"])
     write(report)
-    for item in tqdm(job["files"], desc="Distance", unit="file", file=sys.stderr):
+    # Progress counts pictures, not files: a video is hundreds of frames,
+    # and a deployment of a few long clips stood at 0% for most of its run.
+    files = job["files"]
+    bar = tqdm(total=sum(map(_pictures, files)), desc="Distance", unit="picture", file=sys.stderr)
+    for item in files:
         path = item.get("image_path") or item["video_path"]
+        done_after = bar.n + _pictures(item)
         try:
             if "image_path" in item:
                 picture = read_picture(path, None)
                 line = {"path": path, "distances": reference.measure(model, picture, item["boxes"])}
             else:
-                line = _measure_video(model, reference, item)
+                line = _measure_video(model, reference, item, lambda: bar.update(1))
         except OtherShape as e:
             line = {"path": path, "error": str(e), "other_shape": True}
         except Exception as e:  # noqa: BLE001 - one bad file must not end the run
             line = {"path": path, "error": f"{type(e).__name__}: {e}"}
+        # The file's line goes out before its last tick, so the reader finds
+        # it at that tick. The bar also counts pictures that were not read.
         write(line)
+        bar.update(done_after - bar.n)
+    bar.close()
 
 
 def main() -> None:
@@ -390,7 +422,11 @@ def main() -> None:
             out.write(json.dumps(line) + "\n")
             out.flush()
 
-        run(job, model, write)
+        try:
+            run(job, model, write)
+        except OtherShape as e:
+            # A sentence for the dialog, not a traceback with a class name.
+            sys.exit(str(e))
 
 
 if __name__ == "__main__":
