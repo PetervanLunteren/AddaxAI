@@ -3,6 +3,7 @@ sidebar_position: 8
 title: Estimate distances
 ---
 
+import AppShot from "@site/src/components/AppShot";
 import TutorialVideo from "@site/src/components/TutorialVideo";
 
 # Estimate distances
@@ -10,6 +11,8 @@ import TutorialVideo from "@site/src/components/TutorialVideo";
 AddaxAI can estimate how far each animal is from the camera, in metres. You tell it the distance of a few spots in the camera's view, once per deployment, and it works out the distance of every box from there. The numbers show on the boxes and go into the exports.
 
 This works in projects, not in folder runs. The first time, the app asks to download a depth model.
+
+<AppShot name="distanceCheck" />
 
 ## Video tutorial
 
@@ -38,6 +41,8 @@ Select one or more deployments in the table and click Estimate distances. They r
 The Distance column shows where each deployment stands: Not set, Ready to estimate or Estimated. New files, or a box you moved or drew, put a deployment back on Ready to estimate. A new run only does what is missing.
 
 ## See the distances
+
+<AppShot name="distanceLabel" />
 
 The distance is on the label of each box when you open a file on the Labels page, and in the picture copies you export. "25+ m" means 25 m or more. In the tables it is the column `distance_m`: see [exports](../reference/exports.md#detections).
 

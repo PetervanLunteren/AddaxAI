@@ -121,6 +121,14 @@ export const shots: Record<string, Shot> = {
     src: "https://github.com/user-attachments/assets/93a86aac-0b93-403c-b49c-b4d2b3f61775",
     alt: "Folder run finished: open the output folder, or turn it into a project",
   },
+  distanceCheck: {
+    src: "https://github.com/user-attachments/assets/d8a22355-3bba-4a89-b79b-24bcd4b773cf",
+    alt: "Reference points, Check and save: depth map with distance lines and the error per point",
+  },
+  distanceLabel: {
+    src: "https://github.com/user-attachments/assets/7cd1f544-e655-40d1-afca-c4f415a66ba9",
+    alt: "A photo on the Labels page with a box labelled Person 83%, 16 m",
+  },
 };
 
 // True when a slot has no real image wired in yet (all are live now, but the
