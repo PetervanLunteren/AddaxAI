@@ -40,6 +40,14 @@ def env_path(env_manager: EnvironmentManager) -> Path:
     return path
 
 
+@pytest.fixture(autouse=True)
+def no_retry_pause(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The pause before the second try is real time; skip it here."""
+    monkeypatch.setattr(
+        "app.ml.environment_manager._BOOT_PROBE_RETRY_PAUSE_SECONDS", 0
+    )
+
+
 class _Result:
     def __init__(self, returncode: int, stderr: bytes = b""):
         self.returncode = returncode
@@ -80,12 +88,57 @@ def test_probe_success_is_valid(
 def test_probe_nonzero_exit_is_invalid(
     env_manager: EnvironmentManager, env_path: Path
 ) -> None:
-    """A completed probe with a non-zero exit is a provably broken env."""
+    """A probe that exits non-zero twice in a row is a provably broken env."""
     with patch(
         "app.ml.environment_manager.subprocess.run",
         return_value=_Result(1, stderr=b"ModuleNotFoundError: select"),
-    ):
+    ) as run:
         assert env_manager._validate_env(env_path) is False
+    assert run.call_count == 2
+
+
+@pytest.mark.parametrize(
+    "first_try",
+    [_Result(3221225477), OSError("file in use by another process")],
+    ids=["native crash", "cannot start"],
+)
+def test_one_failed_probe_is_not_a_broken_env(
+    env_manager: EnvironmentManager, env_path: Path, first_try: object
+) -> None:
+    """
+    A healthy env's probe can fail once: on one machine it died with an
+    access violation five times in ten weeks and passed seconds later
+    each time (field report 2026-11-23). A False verdict lets
+    get_or_create_env rebuild a multi-GB env, so one failure gets a
+    second try before the env reads as broken.
+    """
+    with patch(
+        "app.ml.environment_manager.subprocess.run",
+        side_effect=[first_try, _Result(0)],
+    ) as run:
+        assert env_manager._validate_env(env_path) is True
+    assert run.call_count == 2
+
+
+def test_probe_runs_in_the_clean_env(
+    env_manager: EnvironmentManager,
+    env_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    The probe must see what the workers see, and a native crash must
+    leave its stack: its stderr tail was empty in the field report that
+    led to the retry, so nothing said what had crashed.
+    """
+    monkeypatch.setenv("PYTHONPATH", "/somewhere/foreign")
+    with patch(
+        "app.ml.environment_manager.subprocess.run",
+        return_value=_Result(0),
+    ) as run:
+        env_manager._validate_env(env_path)
+    env = run.call_args.kwargs["env"]
+    assert env["PYTHONFAULTHANDLER"] == "1"
+    assert "PYTHONPATH" not in env
 
 
 def test_probe_timeout_is_valid(
@@ -100,16 +153,18 @@ def test_probe_timeout_is_valid(
     with patch(
         "app.ml.environment_manager.subprocess.run",
         side_effect=subprocess.TimeoutExpired(cmd="python", timeout=10),
-    ):
+    ) as run:
         assert env_manager._validate_env(env_path) is True
+    assert run.call_count == 1
 
 
 def test_probe_oserror_is_invalid(
     env_manager: EnvironmentManager, env_path: Path
 ) -> None:
-    """A python.exe that cannot even launch is a broken env."""
+    """A python.exe that cannot launch, twice in a row, is a broken env."""
     with patch(
         "app.ml.environment_manager.subprocess.run",
         side_effect=OSError("exec format error"),
-    ):
+    ) as run:
         assert env_manager._validate_env(env_path) is False
+    assert run.call_count == 2

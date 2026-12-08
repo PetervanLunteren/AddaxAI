@@ -75,6 +75,10 @@ _BOOT_PROBE_SCRIPT = (
     "import encodings, select, unicodedata, ssl, ctypes, socket, zlib, hashlib"
 )
 
+# Pause before the probe's second try. Long enough for whatever tripped
+# the first one to pass, and only ever paid after a failure.
+_BOOT_PROBE_RETRY_PAUSE_SECONDS = 1.0
+
 
 class TlsRevocationCheckError(RuntimeError):
     """Windows could not check certificate revocation for a download server.
@@ -1163,44 +1167,64 @@ class EnvironmentManager:
         `from unicodedata import ...`.
 
         Returns False when the env is provably broken: missing binary,
-        probe cannot launch, or the probe ran and exited non-zero. A
-        timeout returns True: a genuinely broken env fails in
-        milliseconds, while antivirus scanning makes python.exe on a
-        healthy env take 10+ seconds to start (observed repeatedly on
-        the same field machine). Treating slow as broken is what lets
-        `get_or_create_env` wipe and rebuild a healthy multi-GB env.
+        or the probe failed twice in a row (it cannot launch, or it ran
+        and exited non-zero). A timeout returns True: a genuinely broken
+        env fails in milliseconds, while antivirus scanning makes
+        python.exe on a healthy env take 10+ seconds to start (observed
+        repeatedly on the same field machine). Treating slow as broken
+        is what lets `get_or_create_env` wipe and rebuild a healthy
+        multi-GB env.
+
+        One failure is not proof either, for the same reason. A healthy
+        env's probe died with an access violation five times in ten
+        weeks on one machine and passed seconds later each time (field
+        report 2026-11-23). A broken env fails both tries.
         """
         python_path = self._get_python_path(env_path)
         if not python_path.exists():
             return False
 
+        failure = self._boot_probe_failure(python_path)
+        if failure is None:
+            return True
+        logger.warning(f"Boot probe at {env_path} {failure}; trying once more")
+        time.sleep(_BOOT_PROBE_RETRY_PAUSE_SECONDS)
+        failure = self._boot_probe_failure(python_path)
+        if failure is None:
+            logger.info(f"Boot probe at {env_path} passed on the second try")
+            return True
+        logger.warning(f"Boot probe at {env_path} {failure}; the env reads as broken")
+        return False
+
+    def _boot_probe_failure(self, python_path: Path) -> str | None:
+        """
+        Run the boot probe once. Returns None when it passed or timed
+        out, else what went wrong, worded to follow "Boot probe at X".
+
+        Runs under `clean_python_env()` like every other env python, so
+        the probe sees what the workers see and a native crash leaves
+        its stack in stderr instead of only an exit code.
+        """
         try:
             result = subprocess.run(
                 [str(python_path), "-c", _BOOT_PROBE_SCRIPT],
                 capture_output=True,
                 timeout=10,
+                env=clean_python_env(),
             )
         except subprocess.TimeoutExpired:
             logger.warning(
-                f"Boot probe timed out for env at {env_path}; "
+                f"Boot probe timed out for {python_path}; "
                 f"treating as valid (slow machine, not a broken env)"
             )
-            return True
+            return None
         except OSError as e:
-            logger.warning(
-                f"Boot probe failed for env at {env_path}: {e}"
-            )
-            return False
+            return f"could not start: {e}"
 
         if result.returncode != 0:
             stderr_tail = (result.stderr or b"").decode(errors="replace")[-500:]
-            logger.warning(
-                f"Boot probe at {env_path} exited with "
-                f"{result.returncode}; stderr tail: {stderr_tail}"
-            )
-            return False
-
-        return True
+            return f"exited with {result.returncode}; stderr tail: {stderr_tail}"
+        return None
 
     def check_yaml_drift(self, env_name: str) -> bool | None:
         """
