@@ -153,6 +153,7 @@ export function collectIssues(result: SaveOutputsResult): string[] {
     ...(result.annotated_copies?.errors ?? []),
     ...(result.recognition_json?.errors ?? []),
     ...(result.csv?.errors ?? []),
+    ...(result.tsv?.errors ?? []),
     ...(result.xlsx?.errors ?? []),
     ...(result.run_readme?.errors ?? []),
   ];

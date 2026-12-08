@@ -50,18 +50,18 @@ function refreshAfterThreshold(queryClient: QueryClient, runId: string): void {
 
 export type { MediaFormHandles } from "./useMediaOptions";
 
-export type SpreadsheetFormat = "csv" | "xlsx";
+export type SpreadsheetFormat = "csv" | "tsv" | "xlsx";
 
 export interface ExportState {
   enabled: boolean;
   /** The files + detections tables. One output with a format, not two
-   * outputs: CSV and XLSX hold the same tables, so two checkboxes read
-   * as two datasets. The format and the threshold hang off this row as
+   * outputs: CSV, TSV and XLSX hold the same tables, so a checkbox each
+   * reads as separate datasets. The format and the threshold hang off this row as
    * its children, which is what makes clear they govern the tables and
    * not the recognition JSON beside them. */
   spreadsheet: boolean;
   format: SpreadsheetFormat;
-  /** Also write the frames table (a CSV file or an Excel sheet) when the
+  /** Also write the frames table (a CSV or TSV file, or an Excel sheet) when the
    * run holds a video. Off by default (see lib/export-prefs). */
   includeFrames: boolean;
   recognitionJson: boolean;
@@ -307,11 +307,15 @@ export function useSaveOutputsForm({
       ...media.requestFields,
       separate_folders: media.separate.enabled,
       // The backend still takes one flag per format, so the picker maps
-      // onto the two booleans here and no worker code has to change.
+      // onto those booleans here.
       csv:
         exportOpts.enabled &&
         exportOpts.spreadsheet &&
         exportOpts.format === "csv",
+      tsv:
+        exportOpts.enabled &&
+        exportOpts.spreadsheet &&
+        exportOpts.format === "tsv",
       xlsx:
         exportOpts.enabled &&
         exportOpts.spreadsheet &&

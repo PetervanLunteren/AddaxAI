@@ -136,7 +136,7 @@ export interface PersistedSaveOutputsSettings {
   /** The spreadsheet output and its format. Written since the two
    * separate CSV / XLSX checkboxes became one row with a picker. */
   spreadsheet?: boolean;
-  format?: "csv" | "xlsx";
+  format?: "csv" | "tsv" | "xlsx";
   /** Add the frames table to the spreadsheet. Absent in older objects: off. */
   includeFrames?: boolean;
   /** Written by versions before that change. Still read so an existing

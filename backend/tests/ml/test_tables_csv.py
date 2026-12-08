@@ -512,3 +512,57 @@ def test_frames_table_has_one_row_per_box_and_counts_toward_row_count(db, tmp_pa
     assert not (target / FRAMES_FILENAME).exists()
     assert len(without.output_paths) == 4
     assert without.row_count == 3
+
+
+def test_tsv_writes_the_same_tables_tab_separated(db, tmp_path):
+    """``file_format="tsv"``: the same five tables with the same cells as
+    the CSV write of the same run, tab-separated, in ``.tsv`` files."""
+    project = make_project(db, name="tsv-basic")
+    dep = make_deployment(db, project_id=project.id)
+    clip = make_file(
+        db,
+        deployment_id=dep.id,
+        file_path=_write_placeholder(tmp_path / "src" / "CLIP.mp4"),
+        file_type="video",
+        file_format="mp4",
+        frame_rate=30.0,
+        best_frame_number=0,
+        observation_type="animal",
+    )
+    track = make_track(db, file_id=clip.id, track_key=4, start_frame=0, end_frame=30,
+                       representative_frame_number=0)
+    for frame in (0, 30):
+        make_detection(db, file_id=clip.id, frame_number=frame, track_id=track.id,
+                       category="animal", confidence=0.9, label="dog",
+                       bbox_x=0.1, bbox_y=0.1, bbox_width=0.2, bbox_height=0.2)
+
+    as_csv = write_tables_csv(db, project.id, tmp_path / "csv", include_frames=True)
+    as_tsv = write_tables_csv(
+        db, project.id, tmp_path / "tsv", include_frames=True, file_format="tsv"
+    )
+
+    assert as_tsv.row_count == as_csv.row_count
+    assert sorted(p.name for p in (tmp_path / "tsv").iterdir()) == [
+        "addaxai-counts.tsv",
+        "addaxai-detections.tsv",
+        "addaxai-files.tsv",
+        "addaxai-frames.tsv",
+        "addaxai-summary.tsv",
+    ]
+    for csv_path, tsv_path in zip(as_csv.output_paths, as_tsv.output_paths, strict=True):
+        assert Path(tsv_path).name == Path(csv_path).with_suffix(".tsv").name
+        with open(csv_path, newline="", encoding="utf-8") as f:
+            csv_rows = list(csv.reader(f))
+        with open(tsv_path, newline="", encoding="utf-8") as f:
+            tsv_rows = list(csv.reader(f, delimiter="\t"))
+        assert tsv_rows == csv_rows
+        assert len(tsv_rows[0]) > 1
+
+
+def test_unknown_file_format_is_refused(db, tmp_path):
+    project = make_project(db, name="bad-format")
+    with pytest.raises(KeyError):
+        write_tables_csv(
+            db, project.id, tmp_path / "out", include_frames=False, file_format="xls"
+        )
+    assert not (tmp_path / "out").exists()

@@ -28,6 +28,7 @@ const MODULE_LABELS: Record<string, string> = {
   annotated_copies: "Writing annotated copies",
   recognition_json: "Writing recognition JSON",
   csv: "Writing CSV",
+  tsv: "Writing TSV",
   xlsx: "Writing XLSX",
   run_readme: "Writing run details",
 };

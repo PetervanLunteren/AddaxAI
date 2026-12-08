@@ -191,7 +191,7 @@ def export_tables(
             )
             export_formats.write_xlsx_multi(sheets, path)
             return [path.name]
-        delimiter = "," if body.format == "csv" else "\t"
+        delimiter = export_formats.TEXT_DELIMITERS[body.format]
         names = []
         for title, headers, rows in sheets:
             path = export_formats.unique_export_path(

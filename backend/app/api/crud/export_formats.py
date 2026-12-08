@@ -143,6 +143,10 @@ def escape_formula(value: Any) -> Any:
     return value
 
 
+# The text formats and their delimiter. The key is also the file suffix.
+TEXT_DELIMITERS = {"csv": ",", "tsv": "\t"}
+
+
 @contextmanager
 def csv_writer(
     path: Path, headers: list[str], *, delimiter: str = ","

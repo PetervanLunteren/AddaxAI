@@ -224,7 +224,8 @@ export interface SaveOutputsRequest {
   anonymise?: boolean;
   recognition_json?: boolean;
   csv?: boolean;
-  /** With `csv` or `xlsx`, also write the frames table when the run holds a video. */
+  tsv?: boolean;
+  /** With `csv`, `tsv` or `xlsx`, also write the frames table when the run holds a video. */
   include_frames?: boolean;
   xlsx?: boolean;
   /** Write the addaxai-run-info.txt run manifest. Omitted by older
@@ -262,6 +263,7 @@ export interface SaveOutputsResult {
   annotated_copies?: AnnotatedCopiesResult;
   recognition_json?: RecognitionJsonResult;
   csv?: ObservationsCsvResult;
+  tsv?: ObservationsCsvResult;
   xlsx?: ObservationsXlsxResult;
   run_readme?: RunReadmeResult;
 }

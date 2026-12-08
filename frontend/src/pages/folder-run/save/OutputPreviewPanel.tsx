@@ -190,16 +190,18 @@ function buildTree({
 
   if (exportOpts?.enabled) {
     if (exportOpts.spreadsheet) {
-      if (exportOpts.format === "csv") {
-        files.push({ name: "addaxai-summary.csv" });
-        files.push({ name: "addaxai-counts.csv" });
-        files.push({ name: "addaxai-files.csv" });
-        files.push({ name: "addaxai-detections.csv" });
+      if (exportOpts.format === "xlsx") {
+        files.push({ name: "addaxai-spreadsheet.xlsx" });
+      } else {
+        // CSV and TSV: one file per table, the format is the suffix.
+        const ext = exportOpts.format;
+        files.push({ name: `addaxai-summary.${ext}` });
+        files.push({ name: `addaxai-counts.${ext}` });
+        files.push({ name: `addaxai-files.${ext}` });
+        files.push({ name: `addaxai-detections.${ext}` });
         // Written only when asked and the run holds a video (tables_csv.py).
         if (exportOpts.includeFrames && (!preview || preview.video_count > 0))
-          files.push({ name: "addaxai-frames.csv" });
-      } else {
-        files.push({ name: "addaxai-spreadsheet.xlsx" });
+          files.push({ name: `addaxai-frames.${ext}` });
       }
     }
     if (exportOpts.recognitionJson)

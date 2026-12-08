@@ -492,6 +492,7 @@ export function ExportBody({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="csv">CSV, one file per table</SelectItem>
+                <SelectItem value="tsv">TSV, one file per table</SelectItem>
                 <SelectItem value="xlsx">
                   Excel, one sheet per table
                 </SelectItem>

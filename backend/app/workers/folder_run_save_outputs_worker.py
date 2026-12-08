@@ -25,7 +25,7 @@ shared ``OutputContext`` knows where each file ended up, then
 ``annotated_copies`` reads those placements and writes the
 combined-effect image into each one. Media copies land under the
 ``addaxai-media`` subfolder of the output dir; the loose data exports
-(``addaxai-*.csv`` / ``.xlsx`` / ``.json`` / ``.txt``) go at the
+(``addaxai-*.csv`` / ``.tsv`` / ``.xlsx`` / ``.json`` / ``.txt``) go at the
 output root, which defaults to the source folder itself.
 
 The job's ``result`` payload mirrors the per-module dataclass dicts so
@@ -91,6 +91,7 @@ _MODULE_ORDER: tuple[str, ...] = (
     "annotated_copies",
     "recognition_json",
     "csv",
+    "tsv",
     "xlsx",
     "run_readme",
 )
@@ -101,6 +102,7 @@ _MODULE_LABELS: dict[str, str] = {
     "annotated_copies": "Writing annotated copies",
     "recognition_json": "Writing recognition JSON",
     "csv": "Writing CSV",
+    "tsv": "Writing TSV",
     "xlsx": "Writing XLSX",
     "run_readme": "Writing run details",
 }
@@ -232,6 +234,8 @@ async def process_save_outputs_job(job_id: str) -> None:
             active_modules.append("recognition_json")
         if payload.get("csv"):
             active_modules.append("csv")
+        if payload.get("tsv"):
+            active_modules.append("tsv")
         if payload.get("xlsx"):
             active_modules.append("xlsx")
         # Run-info manifest (addaxai-run-info.txt). Controlled by the Save
@@ -389,12 +393,14 @@ async def process_save_outputs_job(job_id: str) -> None:
                         output_root,
                         deployment_id=deployment.id,
                     ).to_dict()
-                if m == "csv":
+                # The module id is the file format.
+                if m in ("csv", "tsv"):
                     return write_tables_csv(
                         db,
                         project.id,
                         output_root,
                         include_frames=bool(payload.get("include_frames")),
+                        file_format=m,
                     ).to_dict()
                 if m == "xlsx":
                     return write_tables_xlsx(

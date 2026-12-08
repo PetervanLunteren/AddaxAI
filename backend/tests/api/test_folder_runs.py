@@ -888,8 +888,9 @@ def test_the_frames_table_is_written_only_when_asked(
     client, db, tmp_path, monkeypatch
 ):
     """The Save step's "Include the frames table", through the endpoint
-    and the worker, for both formats: a run holding a video writes
-    ``addaxai-frames.csv`` or a Frames sheet only with ``include_frames``."""
+    and the worker, for every format: a run holding a video writes
+    ``addaxai-frames.csv``, ``addaxai-frames.tsv`` or a Frames sheet only
+    with ``include_frames``."""
     from openpyxl import load_workbook
 
     source = tmp_path / "src"
@@ -916,10 +917,11 @@ def test_the_frames_table_is_written_only_when_asked(
         _run_save_worker(db, monkeypatch, resp.json()["job_id"])
         return out
 
-    without = save("csv", False)
-    assert (without / "addaxai-files.csv").is_file()
-    assert not (without / "addaxai-frames.csv").exists()
-    assert (save("csv", True) / "addaxai-frames.csv").is_file()
+    for fmt in ("csv", "tsv"):
+        without = save(fmt, False)
+        assert (without / f"addaxai-files.{fmt}").is_file()
+        assert not (without / f"addaxai-frames.{fmt}").exists()
+        assert (save(fmt, True) / f"addaxai-frames.{fmt}").is_file()
 
     def sheets(out: Path) -> list[str]:
         return load_workbook(out / "addaxai-spreadsheet.xlsx", read_only=True).sheetnames
