@@ -99,7 +99,7 @@ One row per species per [sequence](../understanding/detections-events-observatio
 
 ## Detections
 
-One row per card on the Labels page, including the ones you marked false. For a photo that is one box; for a video it is one animal the AI followed. Use it when you care about individual boxes or animals. Blank files do not appear here.
+One row per card on the Labels page, including the ones you marked false and the ones the species model called blank. For a photo that is one box; for a video it is one animal the AI followed. Use it when you care about individual boxes or animals. A file without a card does not appear here.
 
 | Column | Meaning |
 |---|---|
@@ -170,7 +170,7 @@ One row per photo or video, whether or not anything was found.
 | `camera_model` | Camera model, from EXIF `Model`, read once during analysis |
 | `ambient_temperature` | Temperature at capture, from EXIF `AmbientTemperature`, read once during analysis. The standard says degrees Celsius, but camera trap thermometers are rough, so treat it as indicative |
 | `camera_serial` | The camera's serial number, from EXIF `BodySerialNumber`, read once during analysis. Useful to confirm which physical camera took the file |
-| `observation_type` | What the file holds, taken from its strongest box: the one you verified yourself, or else the one the detector scored highest. For a video the boxes are its animals, one per track, whatever frame each was seen best on. The value is whatever the detector called it, so animal, person or vehicle for MegaDetector, or blank when no box passed |
+| `observation_type` | What the file holds, taken from its strongest box: the one you verified yourself, or else the one the detector scored highest. For a video the boxes are its animals, one per track, whatever frame each was seen best on. The value is whatever the detector called it, so animal, person or vehicle for MegaDetector, or blank when no box passed. A box labelled blank or false detection, by the species model or by you, does not pass: see [how labels get cleaned up](../understanding/label-cleanup.md). The Detections table still has its row, with the detector's score |
 | `detection_confidence` | How sure the detector was there is something there, for that same box. A verified box counts whatever its score, so this can sit below your [counting threshold](../understanding/confidence-and-verification.md) |
 | `classification_label` | The species of that same strongest box, not the most confident species on the file. Empty for a person, a vehicle, or an animal that was never classified |
 | `classification_confidence` | Score for that species. Always 1.0 when a human set the label. Empty when there is no species |
@@ -183,7 +183,7 @@ One row per photo or video, whether or not anything was found.
 | `is_flagged` | TRUE if you flagged the file for review on the Labels page |
 | `notes` | Your own notes |
 
-`observation_type` is the only place "blank" appears. Use it to count empty files.
+Use `observation_type` to count empty files. In the Detections table, blank can be a `classification_label`: a box the species model set aside.
 
 ## Deployments
 
