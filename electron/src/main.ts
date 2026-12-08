@@ -338,6 +338,54 @@ function httpGetJson(path: string, timeoutMs: number): Promise<unknown> {
 }
 
 /**
+ * Write one line into backend.log, through the endpoint the front end
+ * logs through. The main process has no log file of its own and its
+ * console is not in a diagnostics bundle, so this is how a decision
+ * made here (a quit, an answer to the quit question) ends up where a
+ * bug report can show it. Never rejects: a backend that is down means
+ * the line is lost, and nothing may wait on that.
+ */
+function logToBackend(message: string): Promise<void> {
+  console.log(`[Electron] ${message}`);
+  const http = require('http');
+  const body = JSON.stringify({
+    logs: [
+      {
+        timestamp: new Date().toISOString(),
+        level: 'info',
+        message: `[Electron] ${message}`,
+      },
+    ],
+  });
+  return new Promise((resolve) => {
+    const req = http.request(
+      {
+        hostname: '127.0.0.1',
+        port: BACKEND_PORT,
+        path: '/api/logs',
+        method: 'POST',
+        family: 4, // Force IPv4
+        timeout: 2000,
+        headers: {
+          'Content-Type': 'application/json',
+          'Content-Length': Buffer.byteLength(body),
+        },
+      },
+      (res: any) => {
+        res.resume();
+        res.on('end', () => resolve());
+      },
+    );
+    req.on('error', () => resolve());
+    req.on('timeout', () => {
+      req.destroy();
+      resolve();
+    });
+    req.end(body);
+  });
+}
+
+/**
  * One GET to /health. Resolves the parsed JSON body on a 200, or null,
  * which `isAddaxaiHealth` rejects either way.
  */
@@ -692,23 +740,34 @@ function setKeepAwake(active: boolean): void {
   }
 }
 
+/**
+ * Ask the backend whether it is doing long work right now: true, false,
+ * or null when it did not answer. The one definition of "working", for
+ * the keep-awake poll and for the question before a quit.
+ */
+async function backendIsWorking(timeoutMs: number): Promise<boolean | null> {
+  const [jobs, setup, prepares] = await Promise.all([
+    httpGetJson('/api/jobs?status=running', timeoutMs),
+    httpGetJson('/api/setup/status', timeoutMs),
+    httpGetJson('/api/ml/prepares/active', timeoutMs),
+  ]);
+  // The jobs read is the canary for "did the backend answer": it is
+  // the one endpoint that always exists and returns an array.
+  if (!Array.isArray(jobs)) return null;
+  const installing =
+    (setup as { install_in_progress?: boolean } | null)
+      ?.install_in_progress === true;
+  const preparing =
+    ((prepares as { count?: number } | null)?.count ?? 0) > 0;
+  return jobs.length > 0 || installing || preparing;
+}
+
 function startKeepAwakePolling(): void {
   setInterval(async () => {
-    const [jobs, setup, prepares] = await Promise.all([
-      httpGetJson('/api/jobs?status=running', 5000),
-      httpGetJson('/api/setup/status', 5000),
-      httpGetJson('/api/ml/prepares/active', 5000),
-    ]);
-    // The jobs read is the canary for "did the backend answer": it is
-    // the one endpoint that always exists and returns an array.
-    if (Array.isArray(jobs)) {
+    const working = await backendIsWorking(5000);
+    if (working !== null) {
       keepAwakeMissedPolls = 0;
-      const installing =
-        (setup as { install_in_progress?: boolean } | null)
-          ?.install_in_progress === true;
-      const preparing =
-        ((prepares as { count?: number } | null)?.count ?? 0) > 0;
-      setKeepAwake(jobs.length > 0 || installing || preparing);
+      setKeepAwake(working);
     } else if (
       keepAwakeBlockerId !== null &&
       ++keepAwakeMissedPolls >= KEEP_AWAKE_MAX_MISSES
@@ -980,6 +1039,23 @@ async function createWindow(): Promise<void> {
     } else {
       console.log(`[Electron] Blocked navigation to non-web URL: ${url}`);
     }
+  });
+
+  // Outside macOS, closing the window quits the app. Send that through
+  // app.quit() while the window still exists, so the question in
+  // before-quit has a window to come back to when the answer is "keep
+  // running".
+  mainWindow.on('close', (event) => {
+    if (process.platform !== 'darwin' && !isQuitting) {
+      event.preventDefault();
+      app.quit();
+    }
+  });
+
+  // A page with a beforeunload guard (a running folder run, an export)
+  // would hold the window open after the user already chose to quit.
+  mainWindow.webContents.on('will-prevent-unload', (event) => {
+    if (isQuitting) event.preventDefault();
   });
 
   mainWindow.on('closed', () => {
@@ -1706,12 +1782,54 @@ app.on('activate', () => {
 // second pass through. If the process is killed before this runs
 // (SIGKILL, panic, OOM, power loss), the sentinel stays absent and the
 // next launch detects the crash.
+//
+// Quitting stops whatever the backend is doing, so a quit while it
+// works is asked about first. The check is made fresh, not read from
+// the keep-awake poll, whose answer is up to 30 seconds old: a run
+// closed right after its start is the case to catch. A backend that
+// does not answer has no work to lose, so the quit goes ahead. Both
+// the question and the quit leave a line in backend.log, which is how
+// a report tells a run the user stopped from one the machine stopped.
 let isQuitting = false;
+let askingToQuit = false;
+
+async function confirmQuit(): Promise<boolean> {
+  if ((await backendIsWorking(2000)) !== true) return true;
+  await logToBackend('Quit asked while the backend is working; asking the user');
+  const options: Electron.MessageBoxOptions = {
+    type: 'warning',
+    buttons: ['Keep running', 'Quit'],
+    defaultId: 0,
+    cancelId: 0,
+    title: 'AddaxAI is still working',
+    message: 'AddaxAI is still working',
+    detail:
+      'Quitting now stops the work that is running, such as an ' +
+      'analysis, an export or a download.',
+  };
+  const { response } = mainWindow
+    ? await dialog.showMessageBox(mainWindow, options)
+    : await dialog.showMessageBox(options);
+  const quit = response === 1;
+  await logToBackend(
+    quit ? 'The user chose to quit' : 'The user chose to keep running',
+  );
+  return quit;
+}
+
 app.on('before-quit', (event) => {
   if (isQuitting) return;
   event.preventDefault();
-  isQuitting = true;
-  void gracefulShutdown().then(() => app.quit());
+  if (askingToQuit) return;
+  askingToQuit = true;
+  void confirmQuit().then(async (quit) => {
+    askingToQuit = false;
+    if (!quit) return;
+    isQuitting = true;
+    await logToBackend('Quitting: stopping the backend');
+    await gracefulShutdown();
+    app.quit();
+  });
 });
 
 // Handle uncaught errors

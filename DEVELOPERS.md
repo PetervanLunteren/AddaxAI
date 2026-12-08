@@ -574,6 +574,14 @@ Native dialogs cannot be driven from Playwright, so `dialog.showOpenDialog` / `s
 
 Note that `npm run build` only typechecks `src/`; Playwright transpiles the specs without typechecking them.
 
+## Quitting while the backend works
+
+Quitting stops the backend and whatever it is doing, so `before-quit` in `electron/src/main.ts` asks first when `backendIsWorking()` says yes: "Keep running" or "Quit". That function is the one definition of working (running jobs, the setup install, model downloads) and the keep-awake poll uses it too. The quit asks it fresh, because the poll's answer is up to 30 seconds old and a run closed right after its start is the case to catch. A backend that does not answer has no work to lose, so the quit goes ahead.
+
+Outside macOS the window's `close` is sent through `app.quit()`, so the window still exists when the answer is "Keep running". Restore and relaunch use `app.exit()` and are never asked.
+
+The question, the answer and every quit leave a line in `backend.log` through `logToBackend`, marked `[Electron]`. The main process has no log of its own in a diagnostics bundle, and without these lines a run the user stopped and a run the machine stopped look the same: the log just ends. A log that ends without `Quitting: stopping the backend` was not a normal quit. Why: a user's overnight runs died five times with nothing in the report to say how (2026-11-23). Pinned by `electron/tests/quit-confirm.spec.ts`.
+
 ## Detection threshold and verified override
 
 Three confidence values exist and must not be confused:
