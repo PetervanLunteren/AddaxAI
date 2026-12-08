@@ -1,0 +1,3 @@
+# The export snapshots are compared byte for byte, line ends included.
+# Git must not convert them on a Windows checkout.
+backend/tests/data/export_golden/* -text
