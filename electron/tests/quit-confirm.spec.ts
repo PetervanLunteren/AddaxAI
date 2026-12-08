@@ -4,7 +4,9 @@
  * Quitting stops the backend and whatever it is doing, so a quit while
  * it works is asked about first. The whole path lives in the main
  * process (a fresh read of the backend, a native dialog, the quit), so
- * only running the app proves it. Nothing here touches `~/AddaxAI`.
+ * only running the app proves it. So does the record of how a session
+ * ended, which the next launch writes into backend.log. Nothing here
+ * touches `~/AddaxAI`.
  */
 
 import { test, expect } from '@playwright/test';
@@ -100,4 +102,41 @@ test('a quit with nothing running asks nothing', async () => {
   const closed = app.waitForEvent('close');
   await quit(app).catch(() => undefined);
   await closed;
+});
+
+function backendLog(): string {
+  return fs.readFileSync(path.join(userDataDir, 'logs', 'backend.log'), 'utf8');
+}
+
+test('the next launch logs how the previous session ended', async () => {
+  const db = makeHealthyDb(userDataDir);
+  const sentinel = path.join(userDataDir, '.last-shutdown-clean');
+
+  // Launched before, and no sentinel: the previous session just stopped.
+  fs.writeFileSync(path.join(userDataDir, '.last-launch-status.json'), '{}');
+  let app = await launchLoaded(db);
+  await expect
+    .poll(backendLog, { timeout: 15_000 })
+    .toContain('Previous session ended without a clean shutdown');
+
+  // Windows ending the session writes the sentinel itself, and then the
+  // process is killed with no quit.
+  await app.evaluate(({ BrowserWindow }) => {
+    for (const win of BrowserWindow.getAllWindows()) win.emit('session-end');
+  });
+  expect(fs.readFileSync(sentinel, 'utf8')).toMatch(/^session-end /);
+  const killed = new Promise((resolve) => app.process().once('exit', resolve));
+  app.process().kill('SIGKILL');
+  await killed;
+
+  app = await launchLoaded(db);
+  await expect
+    .poll(backendLog, { timeout: 15_000 })
+    .toContain('Previous session was ended by Windows');
+
+  // A quit says so too.
+  const closed = app.waitForEvent('close');
+  await quit(app).catch(() => undefined);
+  await closed;
+  expect(fs.readFileSync(sentinel, 'utf8')).toMatch(/^quit /);
 });

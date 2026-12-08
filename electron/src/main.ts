@@ -185,9 +185,11 @@ app.on('second-instance', (_event, argv) => {
 });
 
 // Crash sentinel pair:
-//   .last-shutdown-clean  — written by Electron on graceful exit; absence
-//                            on next launch implies the previous run
-//                            crashed (OOM / SIGKILL / panic / power loss).
+//   .last-shutdown-clean  — written by Electron on graceful exit, and
+//                            when Windows ends the session; its content
+//                            says which. Absence on next launch implies
+//                            the previous run crashed (OOM / SIGKILL /
+//                            panic / power loss).
 //   .last-launch-status.json — snapshot we write at startup capturing
 //                            "was the previous shutdown clean?". The
 //                            backend (and frontend banner via the
@@ -222,6 +224,21 @@ const DB_WIPE_MARKER = path.join(USER_DATA_DIR, '.wipe-db-on-next-launch');
 // dir shows the neutral message rather than a wrong "first launch" claim.
 let isFirstLaunch = false;
 
+// How the previous session ended, read from the sentinel's content: a
+// quit of ours, Windows ending the session (shutdown, restart, sign-out),
+// or nothing at all (crash, kill, power loss). Logged once the backend
+// is up, so backend.log keeps one line per launch: LAUNCH_STATUS only
+// ever describes the latest one. Null on a first launch.
+const PREVIOUS_SHUTDOWN_LINES = {
+  quit: 'Previous session ended by a quit',
+  'session-end':
+    'Previous session was ended by Windows (shutdown, restart or sign-out)',
+  unclean:
+    'Previous session ended without a clean shutdown (crash, kill or power loss)',
+};
+type ShutdownKind = keyof typeof PREVIOUS_SHUTDOWN_LINES;
+let previousShutdown: ShutdownKind | null = null;
+
 function snapshotPreviousShutdown(): void {
   try {
     fs.mkdirSync(path.dirname(LAUNCH_STATUS), { recursive: true });
@@ -236,11 +253,20 @@ function snapshotPreviousShutdown(): void {
     isFirstLaunch = !haveLaunchedBefore;
     const wasClean = fs.existsSync(SHUTDOWN_SENTINEL);
     const previousShutdownClean = !haveLaunchedBefore || wasClean;
+    if (wasClean) {
+      // A sentinel from before the content had a meaning holds only a
+      // timestamp, and those were all quits.
+      const how = fs.readFileSync(SHUTDOWN_SENTINEL, 'utf8');
+      previousShutdown = how.startsWith('session-end') ? 'session-end' : 'quit';
+    } else if (haveLaunchedBefore) {
+      previousShutdown = 'unclean';
+    }
     fs.writeFileSync(
       LAUNCH_STATUS,
       JSON.stringify(
         {
           previous_shutdown_clean: previousShutdownClean,
+          previous_shutdown: previousShutdown,
           current_launch_at: new Date().toISOString(),
         },
         null,
@@ -267,10 +293,14 @@ function snapshotPreviousShutdown(): void {
   }
 }
 
-function writeShutdownSentinel(): void {
+function writeShutdownSentinel(how: 'quit' | 'session-end'): void {
   try {
     fs.mkdirSync(path.dirname(SHUTDOWN_SENTINEL), { recursive: true });
-    fs.writeFileSync(SHUTDOWN_SENTINEL, new Date().toISOString(), 'utf8');
+    fs.writeFileSync(
+      SHUTDOWN_SENTINEL,
+      `${how} ${new Date().toISOString()}`,
+      'utf8',
+    );
   } catch (e) {
     console.error('[Electron] Failed to write shutdown sentinel:', e);
   }
@@ -817,7 +847,7 @@ async function stopBackend(): Promise<void> {
  */
 async function gracefulShutdown(): Promise<void> {
   await stopBackend();
-  writeShutdownSentinel();
+  writeShutdownSentinel('quit');
 }
 
 /**
@@ -1052,6 +1082,14 @@ async function createWindow(): Promise<void> {
     }
   });
 
+  // Windows is ending the session (shutdown, restart, sign-out) and kills
+  // the app without a before-quit. Say so in the sentinel while there is
+  // still time, so the next launch can tell this from a crash. Windows
+  // only; a synchronous write, because nothing after this is guaranteed.
+  mainWindow.on('session-end', () => {
+    writeShutdownSentinel('session-end');
+  });
+
   // A page with a beforeunload guard (a running folder run, an export)
   // would hold the window open after the user already chose to quit.
   mainWindow.webContents.on('will-prevent-unload', (event) => {
@@ -1179,6 +1217,10 @@ async function startBackendAndLoad(route = ''): Promise<void> {
       return;
     }
     await ensureBackend();
+    if (previousShutdown !== null) {
+      void logToBackend(PREVIOUS_SHUTDOWN_LINES[previousShutdown]);
+      previousShutdown = null;
+    }
     await loadApp(route);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

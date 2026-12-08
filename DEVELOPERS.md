@@ -580,7 +580,11 @@ Quitting stops the backend and whatever it is doing, so `before-quit` in `electr
 
 Outside macOS the window's `close` is sent through `app.quit()`, so the window still exists when the answer is "Keep running". Restore and relaunch use `app.exit()` and are never asked.
 
-The question, the answer and every quit leave a line in `backend.log` through `logToBackend`, marked `[Electron]`. The main process has no log of its own in a diagnostics bundle, and without these lines a run the user stopped and a run the machine stopped look the same: the log just ends. A log that ends without `Quitting: stopping the backend` was not a normal quit. Why: a user's overnight runs died five times with nothing in the report to say how (2026-11-23). Pinned by `electron/tests/quit-confirm.spec.ts`.
+The question, the answer and every quit leave a line in `backend.log` through `logToBackend`, marked `[Electron]`. The main process has no log of its own in a diagnostics bundle, and without these lines a run the user stopped and a run the machine stopped look the same: the log just ends. A log that ends without `Quitting: stopping the backend` was not a normal quit. Why: a user's overnight runs died five times with nothing in the report to say how (2026-11-23).
+
+The log ending without a quit line still leaves two cases: Windows ended the session (shutdown, restart, sign-out), or the app died hard (crash, kill, power loss). Windows gives no `before-quit`, only `session-end` on the window, so that handler writes the shutdown sentinel `.last-shutdown-clean` itself, with `session-end` as its content where a quit writes `quit`. The next launch reads it in `snapshotPreviousShutdown`, puts `previous_shutdown` (`quit`, `session-end` or `unclean`) into `.last-launch-status.json`, and logs one line once the backend is up: `Previous session ended by a quit`, `... was ended by Windows ...` or `... without a clean shutdown ...`. The line is the record, because the JSON only ever describes the latest launch. A session ended by Windows therefore counts as a clean shutdown: the app did not crash. Electron 34 gives no reason with `session-end`, so shutdown and sign-out read the same.
+
+Pinned by `electron/tests/quit-confirm.spec.ts`.
 
 ## Detection threshold and verified override
 
