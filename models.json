@@ -674,6 +674,24 @@
         "domain": "camera_trap"
       },
       {
+        "model_id": "PYR-CTFC-v2-1",
+        "friendly_name": "Pyrenees (PyrVision)",
+        "emoji": "🏔️",
+        "env": "ultralytics",
+        "model_fname": "pyrvision.pt",
+        "boxes_from": "self",
+        "class_mapping": {"0": "common genet", "1": "cow", "2": "roe deer", "3": "wildcat", "4": "european hare", "5": "pyrenean chamois", "6": "wild boar", "7": "red fox", "8": "european badger", "9": "red deer", "10": "red squirrel", "11": "brown bear", "12": "person", "13": "fallow deer", "14": "dog", "15": "horse", "16": "wolf", "17": "vehicle", "18": "marten", "19": "european rabbit"},
+        "description": "PyrVision is an Artificial Intelligence model developed at the Forest Science and Technology Centre of Catalonia in collaboration with the Computer Vision Center. It is capable of automatically detecting most of the mammals present in the Pyrenees. PyrVision has been trained with more than 50k images from government agencies and volunteers from the Pyrenees area. All images have been manually labelled and revised by qualified technicians. It recognises 18 mammals, plus people and vehicles. The model is made for the Pyrenees and may work less well in other regions. The developers use a confidence of 0.6 for black and white images and 0.8 for colour images. You can set this in the project settings. Technically, PyrVision is an object detection model with species as its classes. It finds the animals and names them in one step. That is why AddaxAI lists it as a classification model, and no separate detection model runs.",
+        "description_short": "18 mammals • 50k+ images • February 2026",
+        "developer": "Forest Science and Technology Centre of Catalonia (CTFC), with the Computer Vision Center",
+        "release_date": "2026-02",
+        "min_app_version": "7.26.0",
+        "region": "europe",
+        "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+        "info_url": "https://github.com/ArnauCampanera/PyrVision",
+        "domain": "camera_trap"
+      },
+      {
         "model_id": "EUR-DF-v1-4",
         "friendly_name": "Deepfaune v1.4",
         "emoji": "🇪🇺",

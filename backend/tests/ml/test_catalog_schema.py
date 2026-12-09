@@ -287,7 +287,7 @@ def test_example_images_are_few_and_credited() -> None:
 # run in env-ultralytics behind the licence step (app/ml/agpl_acceptance.py).
 ULTRALYTICS_MODELS = {
     "MD1000-LARCH-0-0", "MD1000-SORREL-0-0", "SHARKTRACK-1-0",
-    "NAM-ADS-v1", "NZI-ADS-v1", "TKM-ADS-v1",
+    "NAM-ADS-v1", "NZI-ADS-v1", "TKM-ADS-v1", "PYR-CTFC-v2-1",
 }
 
 
