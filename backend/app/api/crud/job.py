@@ -13,7 +13,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.schemas.job import JobCreate, JobUpdate
+from app.core.logging_config import get_logger
 from app.models.job import Job
+
+logger = get_logger(__name__)
 
 
 def get_jobs(
@@ -127,6 +130,30 @@ def update_job_status(db: Session, job_id: str, status: str) -> Job | None:
     from app.api.schemas.job import JobUpdate
 
     return update_job(db, job_id, JobUpdate(status=status))
+
+
+def fail_job(db: Session, job_id: str, error: str) -> None:
+    """End a job as failed and store why. Every worker's failure handler
+    calls this, so the rules about a failed job live here once.
+
+    The rollback comes first: when the work died inside a flush the
+    session refuses every further statement until it is rolled back, and
+    the job would stay "running" until the next start of the app, where
+    `has_active_jobs` blocks a project import all that time.
+
+    The reason goes on the row, not only to the live WebSocket: after a
+    reload or a restart it is all the user and a diagnostics bundle have.
+
+    Never raises. The caller is already handling a failure and still has
+    to tell the socket, so a database that cannot take this write either
+    is logged, and `reconcile_interrupted_jobs` settles the row at the
+    next start.
+    """
+    try:
+        db.rollback()
+        update_job(db, job_id, JobUpdate(status="failed", error=error))
+    except Exception:
+        logger.exception(f"Could not mark job {job_id} as failed")
 
 
 def reconcile_interrupted_jobs(db: Session) -> int:

@@ -258,12 +258,7 @@ async def process_re_embedding_job(job_id: str) -> None:
 
     except Exception as e:
         logger.error(f"Re-embedding job {job_id} failed: {e}", exc_info=True)
-
-        try:
-            job_crud.update_job_status(db, job_id, "failed")
-        except Exception:
-            pass
-
+        job_crud.fail_job(db, job_id, str(e))
         await ws_manager.send_error(job_id, str(e))
 
     finally:

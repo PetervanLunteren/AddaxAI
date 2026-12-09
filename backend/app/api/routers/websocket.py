@@ -118,7 +118,9 @@ def _settle_job_after_restart(job_id: str) -> dict | None:
             return {
                 "type": "error",
                 "job_id": job_id,
-                "message": "Job failed (reconnected after restart)",
+                # The reason the worker stored (`fail_job`), which the
+                # live socket got when it happened.
+                "message": job.error or "Job failed (reconnected after restart)",
             }
         if job and job.status == "running":
             job_crud.update_job_status(db, job_id, "failed")

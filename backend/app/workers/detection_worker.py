@@ -1447,10 +1447,9 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
             logger.error(
                 f"Batch job {job_id}: all {failed} deployment(s) failed"
             )
-            job_crud.update_job_status(db, job_id, "failed")
-            await ws_manager.send_error(
-                job_id, f"All {failed} deployment(s) failed."
-            )
+            message = f"All {failed} deployment(s) failed."
+            job_crud.fail_job(db, job_id, message)
+            await ws_manager.send_error(job_id, message)
             return
 
         # Update postprocessing settings hash
@@ -1533,7 +1532,9 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
 
     except Exception as e:
         logger.error(f"Batch job {job_id} failed: {e}", exc_info=True)
-        job_crud.update_job_status(db, job_id, "failed")
+        # Rolls back first, so the placeholder and queue cleanup below
+        # work on a usable session.
+        job_crud.fail_job(db, job_id, str(e))
 
         # Roll back the in-flight placeholder deployment, mirroring the
         # JobCancelledError handler. Without
@@ -1643,7 +1644,7 @@ async def process_deployment_analysis(job_id: str) -> None:
         # Update job status
         try:
             db = next(get_db())
-            job_crud.update_job_status(db, job_id, "failed")
+            job_crud.fail_job(db, job_id, str(e))
 
             # Update queue entry if this job was from queue
             # Need to re-fetch job to get queue_entry_id

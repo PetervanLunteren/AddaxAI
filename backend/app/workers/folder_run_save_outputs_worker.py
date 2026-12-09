@@ -471,17 +471,7 @@ async def process_save_outputs_job(job_id: str) -> None:
         logger.exception(
             f"folder_run_save_outputs job {job_id} failed: {e}"
         )
-        # Persist the message on the job row, not only on the live
-        # WebSocket: after a reload or restart the failed run's error
-        # text is all the user (and a diagnostics bundle) has.
-        try:
-            from app.api.schemas.job import JobUpdate
-
-            job_crud.update_job(
-                db, job_id, JobUpdate(status="failed", error=str(e))
-            )
-        except Exception:
-            pass
+        job_crud.fail_job(db, job_id, str(e))
         await ws_manager.send_error(job_id, str(e))
     finally:
         clear_cancel(job_id)

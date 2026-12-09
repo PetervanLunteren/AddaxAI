@@ -3,10 +3,12 @@
 from unittest.mock import patch
 
 import pytest
+from sqlalchemy.exc import IntegrityError, PendingRollbackError
 from sqlalchemy.orm import sessionmaker
 
+from app.api.crud.job import fail_job, has_active_jobs, update_job_status
 from app.models import Job
-from tests.conftest import make_job, make_project
+from tests.conftest import make_file, make_job, make_project
 
 
 def test_list_jobs_empty(client):
@@ -230,3 +232,54 @@ class TestALateWindow:
         job = make_job(db, status="cancelled")
 
         assert settle(job.id)["type"] == "cancelled"
+
+    def test_a_failed_job_comes_with_its_stored_reason(self, db, settle):
+        job = make_job(db, status="failed", error="Project not found")
+
+        message = settle(job.id)
+
+        assert message["type"] == "error"
+        assert message["message"] == "Project not found"
+
+    def test_a_failed_job_without_a_reason_still_says_it_failed(self, db, settle):
+        job = make_job(db, status="failed")
+
+        assert settle(job.id)["message"] == "Job failed (reconnected after restart)"
+
+
+class TestFailJob:
+    """`fail_job` is how every worker ends a failed job."""
+
+    def test_it_stores_the_status_and_the_reason(self, db):
+        job = make_job(db, status="running")
+        db.commit()
+
+        fail_job(db, job.id, "Project not found")
+
+        db.rollback()  # what survives the worker closing its session
+        stored = db.get(Job, job.id)
+        assert (stored.status, stored.error) == ("failed", "Project not found")
+        assert stored.completed_at_utc is not None
+
+    def test_a_job_whose_work_died_in_a_flush_does_not_stay_running(self, db):
+        """A failed flush leaves the session refusing every statement until
+        it is rolled back. Five workers wrote the status without one and
+        swallowed the error, so the job stayed "running" and
+        `has_active_jobs` blocked a project import until the next start."""
+        job_id = make_job(db, status="running").id
+        db.commit()
+        with pytest.raises(IntegrityError):
+            make_file(db, deployment_id="no-such-deployment")
+        with pytest.raises(PendingRollbackError):
+            update_job_status(db, job_id, "failed")
+
+        fail_job(db, job_id, "FOREIGN KEY constraint failed")
+
+        db.rollback()
+        stored = db.get(Job, job_id)
+        assert (stored.status, stored.error) == ("failed", "FOREIGN KEY constraint failed")
+        assert not has_active_jobs(db)
+
+    def test_it_does_not_raise_when_the_write_fails(self, db):
+        with patch("app.api.crud.job.update_job", side_effect=RuntimeError("locked")):
+            fail_job(db, "some-job", "the reason")

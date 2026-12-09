@@ -101,8 +101,7 @@ async def _run_job(
         await ws_manager.send_cancelled(job_id, "Export cancelled")
     except Exception as e:
         logger.error(f"Package job {job_id} failed: {e}", exc_info=True)
-        db.rollback()
-        job_crud.update_job(db, job_id, JobUpdate(status="failed", error=str(e)))
+        job_crud.fail_job(db, job_id, str(e))
         await ws_manager.send_error(job_id, str(e))
     finally:
         clear_cancel(job_id)
