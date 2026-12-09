@@ -31,16 +31,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { TypeToConfirmDialog } from "@/components/ui/type-to-confirm-dialog";
 import { deploymentQueueApi } from "@/api/deployment-queue";
 import { deploymentsApi } from "@/api/deployments";
 import { Label } from "@/components/ui/label";
@@ -114,49 +105,6 @@ export function AddDeploymentCard({ projectId }: AddDeploymentCardProps) {
     queryFn: () => deploymentsApi.list({ projectId }),
   });
 
-  // Add to queue mutation
-  const addToQueue = useMutation({
-    mutationFn: (data: {
-      folder_path: string;
-      site_id: string | null;
-      video_count: number;
-      image_count: number;
-      datetime_offset_seconds: number | null;
-      use_file_mtime_fallback: boolean;
-      paired_cameras: boolean;
-      camera_offsets: Record<string, number>;
-      notes: string | null;
-      tags: Record<string, string>;
-    }) =>
-      deploymentQueueApi.create({
-        project_id: projectId,
-        folder_path: data.folder_path,
-        site_id: data.site_id,
-        video_count: data.video_count,
-        image_count: data.image_count,
-        datetime_offset_seconds: data.datetime_offset_seconds || null,
-        use_file_mtime_fallback: data.use_file_mtime_fallback,
-        paired_cameras: data.paired_cameras,
-        camera_offsets: data.camera_offsets,
-        notes: data.notes,
-        tags: data.tags,
-      }),
-    onSuccess: () => {
-      // Refresh queue
-      queryClient.invalidateQueries({ queryKey: ["deployment-queue", projectId] });
-
-      // Clear form
-      setFolderPath(null);
-      setSiteId(null);
-      setDatetimeOffsetSeconds(0);
-      setFileMtimeChecked(false);
-      setPairedCameras(false);
-      setCameraOffsets({});
-      setNotes("");
-      setTags({});
-    },
-  });
-
   // Validation
   const hasFiles = scanResult && scanResult.total_count > 0;
   // Only send the opt-in while the scan still reports no capture dates.
@@ -201,14 +149,15 @@ export function AddDeploymentCard({ projectId }: AddDeploymentCardProps) {
     );
   }
 
-  // Reprocess: delete the existing deployment (cascades away its files,
-  // detections, sequences, observations and verifications), then queue the
-  // folder again. Sequential; if the delete fails nothing is queued.
-  const reprocess = useMutation({
-    mutationFn: async () => {
-      if (!blockingDeployment || !folderPath || !scanResult) return;
-      await deploymentsApi.delete(blockingDeployment.id);
-      await deploymentQueueApi.create({
+  // One mutation for both submits. For a folder that is already a
+  // deployment the request names that deployment, and the backend deletes it
+  // only after every check on the new entry has passed. The delete used to
+  // be a request of its own, sent first: a refused entry then left the user
+  // without the old results and without a new run.
+  const addToQueue = useMutation({
+    mutationFn: () => {
+      if (!folderPath || !scanResult) throw new Error("Select a folder");
+      return deploymentQueueApi.create({
         project_id: projectId,
         folder_path: folderPath,
         site_id: siteId,
@@ -220,10 +169,10 @@ export function AddDeploymentCard({ projectId }: AddDeploymentCardProps) {
         camera_offsets: pairedCameras ? cameraOffsets : {},
         notes: notes.trim() || null,
         tags,
+        replace_deployment_id: blockingDeployment?.id,
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["deployments", projectId] });
       queryClient.invalidateQueries({ queryKey: ["deployment-queue", projectId] });
       setConfirmReprocess(false);
       setFolderPath(null);
@@ -235,39 +184,30 @@ export function AddDeploymentCard({ projectId }: AddDeploymentCardProps) {
       setNotes("");
       setTags({});
     },
+    // Also after a failure: the card says whether the folder is a deployment,
+    // and that has to be what the database holds now.
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: ["deployments", projectId] }),
   });
 
-  // One error slot for both submit paths, shown as a callout above the
-  // button (no window.alert: it blocks the page and cannot be styled or
-  // read back by tests). The mutation objects own the state; dismiss
-  // resets them, and picking another folder clears it too.
-  const submitError = addToQueue.error ?? reprocess.error;
-  const clearSubmitError = () => {
-    addToQueue.reset();
-    reprocess.reset();
-  };
+  // The submit error, shown as a callout above the button (no window.alert:
+  // it blocks the page and cannot be styled or read back by tests). The
+  // mutation owns the state; dismiss resets it, and picking another folder
+  // clears it too. A refused reprocess shows it in its confirm dialog as well.
+  const submitError = addToQueue.error;
+  const clearSubmitError = () => addToQueue.reset();
 
   const handleSubmit = () => {
     if (!folderPath || !scanResult) return;
 
     // Already a deployment: confirm the overwrite before reprocessing.
     if (blockingDeployment) {
+      clearSubmitError(); // the dialog must not open on an earlier refusal
       setConfirmReprocess(true);
       return;
     }
 
-    addToQueue.mutate({
-      folder_path: folderPath,
-      site_id: siteId,
-      video_count: scanResult.video_count,
-      image_count: scanResult.image_count,
-      datetime_offset_seconds: datetimeOffsetSeconds || null,
-      use_file_mtime_fallback: useFileMtimeFallback,
-      paired_cameras: pairedCameras,
-      camera_offsets: pairedCameras ? cameraOffsets : {},
-      notes: notes.trim() || null,
-      tags,
-    });
+    addToQueue.mutate();
   };
 
   const handleSiteCreated = (newSiteId: string) => {
@@ -447,7 +387,7 @@ export function AddDeploymentCard({ projectId }: AddDeploymentCardProps) {
                 <div className="w-full">
                   <Button
                     onClick={handleSubmit}
-                    disabled={!isValid || addToQueue.isPending || reprocess.isPending}
+                    disabled={!isValid || addToQueue.isPending}
                     className="w-full"
                     size="lg"
                   >
@@ -498,34 +438,27 @@ export function AddDeploymentCard({ projectId }: AddDeploymentCardProps) {
         />
       )}
 
-      {/* Reprocess confirmation */}
-      <AlertDialog open={confirmReprocess} onOpenChange={setConfirmReprocess}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Reprocess this folder?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This folder is already in the database. Processing it again
-              overwrites the previous predictions, including any verifications,
-              count confirmations and distance reference points. This cannot be
-              undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={reprocess.isPending}>
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={(e) => {
-                e.preventDefault();
-                reprocess.mutate();
-              }}
-              disabled={reprocess.isPending}
-            >
-              {reprocess.isPending ? "Reprocessing..." : "Overwrite and reprocess"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* Reprocess confirmation. A refusal is shown inside it, and trying
+          again is safe: the backend deletes nothing before its checks pass. */}
+      <TypeToConfirmDialog
+        open={confirmReprocess}
+        onOpenChange={setConfirmReprocess}
+        title="Reprocess this folder?"
+        confirmWord="REPROCESS"
+        confirmLabel="Overwrite and reprocess"
+        pendingLabel="Reprocessing..."
+        onConfirm={() => addToQueue.mutate()}
+        isPending={addToQueue.isPending}
+        error={addToQueue.error?.message ?? null}
+        variant="destructive"
+      >
+        <p className="text-sm text-muted-foreground">
+          This folder is already in the database. Processing it again
+          overwrites the previous predictions, including any verifications,
+          count confirmations and distance reference points. This cannot be
+          undone.
+        </p>
+      </TypeToConfirmDialog>
 
       {/* Add site modal */}
       <AddSiteModal

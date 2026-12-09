@@ -214,6 +214,8 @@ Also index the columns a hot query filters on, not only foreign keys. `files.fil
 - Already-loaded collections still cascade in Python. `passive_deletes` suppresses *loading*, never cascading of what is loaded.
 - A missing `ON DELETE CASCADE` fails loudly with `FOREIGN KEY constraint failed`, not silently with orphan rows, because the child foreign keys are `NOT NULL`.
 
+**Reprocessing a folder is one request, and it checks before it deletes.** "Reprocess folder" on the Process page sends the queue POST with `replace_deployment_id`. `create_queue_entry` (`routers/deployment_queue.py`) runs every check that can refuse the new entry (the paired camera layout, the folder, the site, and that the id is this folder's deployment in this project) and only then deletes the deployment and queues the folder. It used to be two requests from the front end, delete first, so a refused entry cost the user the verified results and gave no new run. A check added to that route belongs above the delete.
+
 **Timing.** `POST /api/folder-runs/{id}/rerun` and `_delete_deployment_artifacts` both log elapsed seconds. The on-disk `.addaxai` cleanup stays inside the request and is unbounded on a slow external drive, so when a delete is reported as slow, those two lines are what tell you whether it was the database or the disk.
 
 ### Empty the leaves first

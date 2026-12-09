@@ -60,6 +60,13 @@ class DeploymentQueueCreate(DeploymentQueueBase):
     project_id: str = Field(..., description="Project ID")
     video_count: int = Field(default=0, description="Number of videos in deployment folder")
     image_count: int = Field(default=0, description="Number of images in deployment folder")
+    replace_deployment_id: str | None = Field(
+        None,
+        description=(
+            "Reprocess: the deployment of this folder to delete once the "
+            "entry has passed every check. Not stored on the entry"
+        ),
+    )
 
 
 class DeploymentQueueResponse(DeploymentQueueBase):

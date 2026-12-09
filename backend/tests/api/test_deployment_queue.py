@@ -2,7 +2,8 @@
 
 from unittest.mock import patch
 
-from tests.conftest import make_job, make_project
+from app.models import Deployment, DeploymentQueue, File
+from tests.conftest import make_deployment, make_file, make_job, make_project
 
 
 def _create_entry(client, project_id, site_id=None):
@@ -230,3 +231,89 @@ def test_queue_stores_the_folder_path_normalised(client, db):
     assert resp.status_code == 201
     assert resp.json()["folder_path"] == "/some/folder"
     assert db.get(DeploymentQueue, resp.json()["id"]).folder_path == "/some/folder"
+
+
+# --- Reprocess: the queue POST replaces the folder's deployment ---
+
+
+def _reprocess(client, project_id, folder, deployment_id, **extra):
+    return client.post(
+        "/api/deployment-queue",
+        json={
+            "project_id": project_id,
+            "folder_path": str(folder),
+            "image_count": 1,
+            "replace_deployment_id": deployment_id,
+            **extra,
+        },
+    )
+
+
+def _deployment_with_file(db, project_id, folder):
+    dep = make_deployment(db, project_id=project_id, folder_path=str(folder))
+    make_file(db, deployment_id=dep.id)
+    db.commit()
+    return dep.id
+
+
+def _still_there(db, deployment_id):
+    """The deployment and its file, read from the database and not the session."""
+    db.expire_all()
+    files = db.query(File).filter(File.deployment_id == deployment_id).count()
+    return db.get(Deployment, deployment_id) is not None and files == 1
+
+
+def test_reprocess_deletes_the_deployment_and_queues_the_folder(client, db, tmp_path):
+    p = make_project(db)
+    dep_id = _deployment_with_file(db, p.id, tmp_path)
+
+    # A trailing slash is the same folder.
+    resp = _reprocess(client, p.id, f"{tmp_path}/", dep_id)
+
+    assert resp.status_code == 201
+    assert "replace_deployment_id" not in resp.json()
+    db.expire_all()
+    assert db.get(Deployment, dep_id) is None
+    assert db.query(File).filter(File.deployment_id == dep_id).count() == 0
+    entries = db.query(DeploymentQueue).filter(DeploymentQueue.project_id == p.id).all()
+    assert [e.status for e in entries] == ["pending"]
+
+
+def test_a_refused_reprocess_keeps_the_deployment(client, db, tmp_path):
+    """The reason this is one request: a refusal must come before the delete.
+    Paired cameras on a flat folder is the refusal a user can actually hit."""
+    p = make_project(db)
+    (tmp_path / "a.jpg").write_bytes(b"x")
+    dep_id = _deployment_with_file(db, p.id, tmp_path)
+
+    resp = _reprocess(client, p.id, tmp_path, dep_id, paired_cameras=True)
+
+    assert resp.status_code == 400
+    assert _still_there(db, dep_id)
+    assert db.query(DeploymentQueue).count() == 0
+
+
+def test_reprocess_refuses_a_deployment_that_is_not_this_folders(client, db, tmp_path):
+    """A wrong id must never delete another folder's or project's work."""
+    p = make_project(db)
+    other_project = make_project(db)
+    other_folder = _deployment_with_file(db, p.id, tmp_path / "other")
+    other_owner = _deployment_with_file(db, other_project.id, tmp_path / "here")
+
+    for dep_id in (other_folder, other_owner):
+        resp = _reprocess(client, p.id, tmp_path / "here", dep_id)
+        assert resp.status_code == 400
+        assert _still_there(db, dep_id)
+    assert _reprocess(client, p.id, tmp_path, "no-such-id").status_code == 404
+    assert db.query(DeploymentQueue).count() == 0
+
+
+def test_reprocess_checks_the_site_before_it_deletes(client, db, tmp_path):
+    """An unknown site fails the insert, which runs after the delete."""
+    p = make_project(db)
+    dep_id = _deployment_with_file(db, p.id, tmp_path)
+
+    resp = _reprocess(client, p.id, tmp_path, dep_id, site_id="no-such-site")
+
+    assert resp.status_code == 400
+    assert _still_there(db, dep_id)

@@ -11,8 +11,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.api.crud import deployment as crud_deployment
 from app.api.crud import deployment_queue as crud_queue
 from app.api.crud import job as crud_job
+from app.api.crud import site as crud_site
 from app.api.schemas.csv_import import (
     CsvImportProblem,
     CsvImportResult,
@@ -50,6 +52,37 @@ def _require_project(db: Session, project_id: str) -> None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Project with id '{project_id}' not found",
+        )
+
+
+def _require_replaceable(
+    db: Session, deployment_id: str, entry: DeploymentQueueCreate
+) -> None:
+    """Refuse a reprocess that cannot be queued, while its deployment still exists.
+
+    Everything that could stop the entry after the delete is checked here:
+    the deployment has to be the one of this project and this folder, so a
+    wrong id never deletes another folder's work, and the site has to exist,
+    which the insert would otherwise only find out afterwards.
+    """
+    deployment = crud_deployment.get_deployment(db, deployment_id)
+    if deployment is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Deployment with id '{deployment_id}' not found",
+        )
+    same_folder = deployment.folder_path is not None and normalize_folder(
+        deployment.folder_path
+    ) == normalize_folder(entry.folder_path)
+    if deployment.project_id != entry.project_id or not same_folder:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="The deployment to replace is not the deployment of this folder.",
+        )
+    if entry.site_id is not None and crud_site.get_site(db, entry.site_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid project_id or site_id",
         )
 
 
@@ -102,6 +135,10 @@ def create_queue_entry(
     Add a new entry to the deployment queue.
 
     Creates a queue entry that will be processed when user clicks "Process Queue".
+
+    With `replace_deployment_id` this is a reprocess: the folder's deployment
+    is deleted and the folder queued again. Every check runs before the
+    delete, so a refused request leaves the deployment as it was.
     """
     if entry.camera_offsets and not entry.paired_cameras:
         raise HTTPException(
@@ -120,6 +157,9 @@ def create_queue_entry(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST, detail=layout_problem
             )
+    if entry.replace_deployment_id is not None:
+        _require_replaceable(db, entry.replace_deployment_id, entry)
+        crud_deployment.delete_deployment(db, entry.replace_deployment_id)
     try:
         db_entry = crud_queue.create_queue_entry(db, entry)
         logger.info(

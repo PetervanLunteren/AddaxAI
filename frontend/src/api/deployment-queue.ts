@@ -56,6 +56,9 @@ export interface DeploymentQueueCreate {
   camera_offsets?: Record<string, number>;
   notes?: string | null;
   tags?: Record<string, string>;
+  /** Reprocess: the deployment of this folder, which the backend deletes
+   * once the entry has passed every check. */
+  replace_deployment_id?: string;
 }
 
 export interface ProcessQueueRequest {
