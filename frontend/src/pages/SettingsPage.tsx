@@ -31,6 +31,7 @@ import { AnalysisSettingsRows } from "../components/settings/AnalysisSettingsRow
 import { ApplySettingsModal } from "../components/settings/ApplySettingsModal";
 import {
   hasReprocessChanges,
+  showReprocessFailed,
   startReprocessIfNeeded,
   warnIfDeploymentsSkipped,
 } from "../lib/reprocessSettings";
@@ -473,16 +474,17 @@ export default function SettingsPage() {
         toast.success("Settings saved!");
       }
     },
-    onError: () => {
+    onError: (reason) => {
       setSaveJobId(null);
       setIsSaving(false);
       pendingBeforeStats.current = null;
-      toast.error("Reprocessing failed");
+      showReprocessFailed(reason);
       // Some deployments may have been touched before the error; make
       // sure every page reflects whatever state the DB is actually in.
       if (projectId) {
         invalidateProjectData(queryClient, projectId);
       }
+      queryClient.invalidateQueries({ queryKey: ["postprocessing-status", projectId] });
     },
   });
 

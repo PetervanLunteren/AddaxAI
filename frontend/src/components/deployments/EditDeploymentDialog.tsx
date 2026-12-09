@@ -15,6 +15,7 @@ import { useFolderScan } from "../../hooks/useFolderScan";
 import { useTaskProgress } from "../../hooks/useTaskProgress";
 import { invalidateProjectData } from "../../lib/invalidate-project";
 import {
+  showReprocessFailed,
   startReprocessIfNeeded,
   warnIfDeploymentsSkipped,
 } from "../../lib/reprocessSettings";
@@ -175,9 +176,14 @@ export function EditDeploymentDialog({
       invalidateAfterSave();
       onOpenChange(false);
     },
-    onError: () => {
+    // The PATCH saved the edit, so the dialog closes as after any save. A
+    // form left open would be clean, and its Save would start no new job.
+    onError: (reason) => {
       setReprocessJobId(null);
+      invalidateProjectData(queryClient, projectId);
       invalidateAfterSave();
+      showReprocessFailed(reason);
+      onOpenChange(false);
     },
   });
 

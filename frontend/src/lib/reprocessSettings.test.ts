@@ -1,8 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../api/projects", () => ({ projectsApi: {} }));
+vi.mock("sonner", () => ({ toast: { error: vi.fn(), warning: vi.fn() } }));
 
-import { hasReprocessChanges, hasSettingsChanges } from "./reprocessSettings";
+import { toast } from "sonner";
+
+import {
+  hasReprocessChanges,
+  hasSettingsChanges,
+  showReprocessFailed,
+} from "./reprocessSettings";
 
 const list = (name: string) => ({
   file_name: "mara.csv",
@@ -40,5 +47,18 @@ describe("hasSettingsChanges", () => {
   it("reads a reprocess-triggering change as a change, and no change as none", () => {
     expect(hasSettingsChanges(saved, { ...saved, sequence_smoothing: false })).toBe(true);
     expect(hasSettingsChanges(saved, { ...saved })).toBe(false);
+  });
+});
+
+describe("showReprocessFailed", () => {
+  it("says the change was saved and gives the job's own reason, until dismissed", () => {
+    showReprocessFailed("database is locked");
+
+    expect(toast.error).toHaveBeenCalledTimes(1);
+    const [title, options] = vi.mocked(toast.error).mock.calls[0];
+    expect(title).toBe("Saved, but not applied to the results");
+    expect(options?.description).toContain("was saved");
+    expect(options?.description).toContain("database is locked");
+    expect(options?.duration).toBe(Infinity);
   });
 });

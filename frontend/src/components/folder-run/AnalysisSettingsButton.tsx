@@ -34,6 +34,7 @@ import { saveLastUsedSettings } from "../../lib/folderRunSettings";
 import {
   hasReprocessChanges,
   hasSettingsChanges,
+  showReprocessFailed,
   startReprocessIfNeeded,
   warnIfDeploymentsSkipped,
 } from "../../lib/reprocessSettings";
@@ -201,6 +202,15 @@ export function AnalysisSettingsButton({
       } catch {
         toast.success("Changes applied");
       }
+    },
+    // Without this the "Applying settings" window stayed open for good.
+    onError: (reason) => {
+      setJobId(null);
+      setIsApplying(false);
+      pendingBeforeStats.current = null;
+      // Some folders may have been rewritten before the job failed.
+      finish();
+      showReprocessFailed(reason);
     },
   });
 

@@ -90,6 +90,23 @@ export async function startReprocessIfNeeded(
   return result.job_id;
 }
 
+/**
+ * Say that a reprocess job failed as a whole. Call from the job's `onError`
+ * with the reason it reports.
+ *
+ * One text for every screen that starts the job, and true on all of them:
+ * the change itself (a setting, a deployment's pairing) was saved before the
+ * job started, so the results no longer match it. Stays until dismissed and
+ * sits where `warnIfDeploymentsSkipped` puts its toast, for the same reasons.
+ */
+export function showReprocessFailed(reason: string): void {
+  toast.error("Saved, but not applied to the results", {
+    description: `The change was saved, but rebuilding the results failed: ${reason}`,
+    duration: Infinity,
+    position: "top-center",
+  });
+}
+
 /** One reason the reprocess could not touch a folder, as the job reports
  *  it: how many folders hit this, and one of them to name. */
 interface SkippedCause {

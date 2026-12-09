@@ -69,9 +69,11 @@ export interface DeploymentContext {
 interface UseTaskProgressOptions {
   taskId: string | null;
   onComplete?: (data?: Record<string, unknown>) => void;
-  /** `errorKind` is set only for failures with a specific remedy; see
+  /** Required: a caller that does nothing on a failed job leaves its
+   * progress window open for good, with no way to close it. `errorKind`
+   * is set only for failures with a specific remedy; see
    * ProgressMessage.error_kind. */
-  onError?: (message: string, errorKind?: string) => void;
+  onError: (message: string, errorKind?: string) => void;
   onCancelled?: (message: string) => void;
   /** Fired for every progress event with the raw message. Use this
    * when a worker emits custom fields under ``data`` that the hook
@@ -277,9 +279,7 @@ export function useTaskProgress({
             flushSync(() => {
               setMessage(data.message);
             });
-            if (onError) {
-              onError(data.message, data.error_kind);
-            }
+            onError(data.message, data.error_kind);
           } else if (data.type === "cancelled") {
             console.debug(`[useTaskProgress] CANCELLED received for job_id=${data.job_id}`);
             taskCompletedRef.current = true;
