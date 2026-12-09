@@ -20,13 +20,16 @@ from datetime import date, datetime, time
 from app.models import File
 
 
-def _day_start(value: date | datetime) -> datetime:
+def day_start(value: date | datetime) -> datetime:
+    """The first moment of a day. A datetime is used as is."""
     if isinstance(value, datetime):
         return value
     return datetime.combine(value, time.min)
 
 
-def _day_end(value: date | datetime) -> datetime:
+def day_end(value: date | datetime) -> datetime:
+    """The last moment of a day: what an inclusive end date means, for
+    every query that bounds a datetime column by one."""
     day = value.date() if isinstance(value, datetime) else value
     return datetime.combine(day, time.max)
 
@@ -48,9 +51,9 @@ def file_flag_clauses(
     """
     clauses: list = []
     if date_from is not None:
-        clauses.append(File.captured_at_local >= _day_start(date_from))
+        clauses.append(File.captured_at_local >= day_start(date_from))
     if date_to is not None:
-        clauses.append(File.captured_at_local <= _day_end(date_to))
+        clauses.append(File.captured_at_local <= day_end(date_to))
     if verified is not None:
         clauses.append(File.verified.is_(verified))
     if flagged is not None:

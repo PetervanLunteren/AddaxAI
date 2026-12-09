@@ -15,10 +15,10 @@ Taxonomic rank resolution is shared with the dashboard via
 """
 
 from collections import Counter, defaultdict
-from datetime import date
 
 from sqlalchemy.orm import Session
 
+from app.api.crud.deployment import site_ids_filter
 from app.api.schemas.performance import ClassMetrics, PerformanceResponse
 from app.ml.detection_visibility import on_visible_frame
 from app.ml.label_exclusion import threshold_or_verified
@@ -260,8 +260,6 @@ def get_classification_performance(
     project_id: str,
     *,
     site_ids: list[str] | None = None,
-    date_from: date | None = None,
-    date_to: date | None = None,
     taxonomic_rank: TaxonomicRank = MOST_SPECIFIC,
     top_n: int | None = 20,
 ) -> PerformanceResponse:
@@ -301,12 +299,9 @@ def get_classification_performance(
         .filter(threshold_or_verified(threshold))
         .filter(on_visible_frame())
     )
-    if site_ids:
-        q = q.filter(Deployment.site_id.in_(site_ids))
-    if date_from is not None:
-        q = q.filter(File.captured_at_local >= date_from)
-    if date_to is not None:
-        q = q.filter(File.captured_at_local <= date_to)
+    site_clause = site_ids_filter(site_ids)
+    if site_clause is not None:
+        q = q.filter(site_clause)
 
     all_detections: list[Detection] = q.all()
     skipped_unverified = sum(1 for d in all_detections if not d.verified)

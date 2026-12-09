@@ -8,12 +8,13 @@ import uuid
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import datetime, time
+from datetime import datetime
 from typing import NamedTuple
 
 from sqlalchemy import Integer, delete, exists, func, insert, select, text
 from sqlalchemy.orm import Session, joinedload, selectinload
 
+from app.api.crud.file_filters import day_end
 from app.core.logging_config import get_logger
 from app.db.sql_params import iter_id_chunks
 from app.ml.detection_visibility import on_visible_frame, visible_detections
@@ -284,11 +285,7 @@ def _apply_sequence_filters(
         query = query.filter(Sequence.sequence_start_local >= date_from)
 
     if date_to is not None:
-        # Include the entire end-of-day
-        end_of_day = (
-            datetime.combine(date_to.date(), time.max) if isinstance(date_to, datetime) else date_to
-        )
-        query = query.filter(Sequence.sequence_start_local <= end_of_day)
+        query = query.filter(Sequence.sequence_start_local <= day_end(date_to))
 
     box_clauses = _sequence_box_clauses(
         project_floor, min_confidence, max_confidence,

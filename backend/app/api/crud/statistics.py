@@ -20,6 +20,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Session
 
+from app.api.crud.file_filters import day_end
 from app.api.crud.independent_events import independent_events, speaks_for
 from app.api.schemas.statistics import (
     ActivityPatternResponse,
@@ -97,14 +98,11 @@ def _apply_filters(
         # datetimes, so compare against the end of that day. A plain
         # string comparison silently dropped every file captured after
         # midnight on the end date.
-        query = query.where(File.captured_at_local <= _end_of_day(date_to))
+        query = query.where(
+            File.captured_at_local <= day_end(date.fromisoformat(date_to))
+        )
 
     return query
-
-
-def _end_of_day(date_str: str) -> datetime:
-    """Last moment of the given ISO date, for inclusive date_to bounds."""
-    return datetime.combine(date.fromisoformat(date_str), datetime.max.time())
 
 
 def _date_clauses(column, date_from: str | None, date_to: str | None) -> list:
@@ -121,7 +119,7 @@ def _date_clauses(column, date_from: str | None, date_to: str | None) -> list:
     if date_from:
         clauses.append(column >= datetime.fromisoformat(date_from))
     if date_to:
-        clauses.append(column <= _end_of_day(date_to))
+        clauses.append(column <= day_end(date.fromisoformat(date_to)))
     return clauses
 
 

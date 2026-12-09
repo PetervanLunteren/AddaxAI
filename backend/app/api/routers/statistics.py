@@ -389,8 +389,6 @@ def _parse_top_n(value: str) -> int | None:
 def classification_performance(
     project_id: str = Query(...),
     site_ids: str | None = Query(None),
-    date_from: str | None = Query(None),
-    date_to: str | None = Query(None),
     taxonomic_rank: Literal[
         "all", "class", "order", "family", "genus", "species"
     ] = Query("all"),
@@ -403,8 +401,6 @@ def classification_performance(
             db,
             project_id,
             site_ids=_parse_site_ids(site_ids),
-            date_from=_parse_date(date_from, "date_from"),
-            date_to=_parse_date(date_to, "date_to"),
             taxonomic_rank=taxonomic_rank,
             top_n=_parse_top_n(top_n),
         )

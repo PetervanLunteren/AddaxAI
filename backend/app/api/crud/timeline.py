@@ -10,7 +10,7 @@ the same source of truth.
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import date, datetime, time, timedelta
+from datetime import date, timedelta
 from pathlib import Path
 from statistics import median
 
@@ -18,6 +18,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.crud.deployment import site_ids_filter
+from app.api.crud.file_filters import day_end, day_start
 from app.api.crud.trap_nights import compute_intervals_for_deployments
 from app.api.schemas.timeline import (
     ConcurrentPoint,
@@ -113,11 +114,11 @@ def _daily_file_counts(
     # a zoomed-in range is the common case on a large project.
     if clip_start is not None:
         query = query.where(
-            File.captured_at_local >= datetime.combine(clip_start, time.min)
+            File.captured_at_local >= day_start(clip_start)
         )
     if clip_end is not None:
         query = query.where(
-            File.captured_at_local <= datetime.combine(clip_end, time.max)
+            File.captured_at_local <= day_end(clip_end)
         )
 
     totals: dict[tuple[str | None, date], int] = defaultdict(int)

@@ -27,14 +27,13 @@ import subprocess
 import threading
 import time
 from collections.abc import AsyncIterator
-from datetime import datetime
-from datetime import time as dtime
 from pathlib import Path
 from typing import Any
 
 from fastapi import Request
 from sqlalchemy.orm import Session
 
+from app.api.crud.file_filters import day_end
 from app.api.schemas.label import (
     LabelFilters,
     SearchRequest,
@@ -97,7 +96,7 @@ def _filters_to_dict(filters: LabelFilters) -> dict[str, Any]:
     if filters.date_from is not None:
         d["date_from"] = filters.date_from.strftime("%Y-%m-%d %H:%M:%S")
     if filters.date_to is not None:
-        d["date_to"] = datetime.combine(filters.date_to.date(), dtime.max).strftime(
+        d["date_to"] = day_end(filters.date_to).strftime(
             "%Y-%m-%d %H:%M:%S.%f"
         )
     if filters.min_confidence is not None:

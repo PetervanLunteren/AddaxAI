@@ -15,6 +15,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from app.api.crud import performance as performance_crud
+from app.api.crud.deployment import NO_SITE_SENTINEL
 from app.ml.taxonomic_rank import HIGHER_LEVEL_TAXA, NO_TAXONOMY
 from app.models.label_taxonomy import LabelTaxonomy
 from tests.conftest import (
@@ -387,12 +388,13 @@ def test_top_n_collapses_tail_into_other(db: Session) -> None:
     assert "C. capreolus" not in resp.classes
 
 
-def test_site_and_date_filters(db: Session) -> None:
+def test_site_filter(db: Session) -> None:
     project = make_project(db, classification_model_id="CLS-TEST-v1")
     site_a = make_site(db, project_id=project.id)
     site_b = make_site(db, project_id=project.id)
     dep_a = make_deployment(db, site_id=site_a.id)
     dep_b = make_deployment(db, site_id=site_b.id)
+    dep_no_site = make_deployment(db, project_id=project.id)
 
     f_a_early = make_file(
         db, deployment_id=dep_a.id, captured_at_local=datetime(2024, 1, 10),
@@ -403,6 +405,7 @@ def test_site_and_date_filters(db: Session) -> None:
     f_b_early = make_file(
         db, deployment_id=dep_b.id, captured_at_local=datetime(2024, 1, 10),
     )
+    f_no_site = make_file(db, deployment_id=dep_no_site.id)
 
     _mk_taxonomy_row(
         db,
@@ -425,22 +428,21 @@ def test_site_and_date_filters(db: Session) -> None:
         db, file_id=f_b_early.id,
         label="leopard", original_label="leopard", verified=True,
     )
-
-    resp = performance_crud.get_classification_performance(
-        db, project.id, site_ids=[site_a.id], taxonomic_rank="species", top_n=None,
+    make_detection(
+        db, file_id=f_no_site.id,
+        label="leopard", original_label="leopard", verified=True,
     )
-    assert resp.grand_total == 2
 
-    from datetime import date
+    def total(site_ids: list[str]) -> int:
+        return performance_crud.get_classification_performance(
+            db, project.id, site_ids=site_ids, taxonomic_rank="species", top_n=None,
+        ).grand_total
 
-    resp = performance_crud.get_classification_performance(
-        db, project.id,
-        date_from=date(2024, 1, 1),
-        date_to=date(2024, 3, 1),
-        taxonomic_rank="species",
-        top_n=None,
-    )
-    assert resp.grand_total == 2
+    assert total([site_a.id]) == 2
+    # "(no site)" in the filter bar: the deployments without a site, alone
+    # and next to a real site.
+    assert total([NO_SITE_SENTINEL]) == 1
+    assert total([NO_SITE_SENTINEL, site_a.id]) == 3
 
 
 # ---------------------------------------------------------------------------
