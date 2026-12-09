@@ -1155,7 +1155,7 @@ Pinned by `tests/ml/test_detection_checkpoint.py`, `tests/ml/test_megadetector_r
 
 ## Result JSONs are written verified
 
-`write_json_verified` (`app/ml/inference/verified_json.py`) writes the expensive result JSONs to a `.partial` sibling, fsyncs, parses the written file back, and only then renames it over the real name. It retries twice and then raises an OSError naming the path. Four call sites: the detection JSON in `megadetector.py`, the video results in `tracking_script.py`, the classification rewrite and the merge in `json_pipeline.py`. Small option and temp JSONs keep their plain writes, they are cheap to recreate.
+`write_json_verified` (`app/ml/inference/verified_json.py`) writes the expensive result JSONs to a `.partial` sibling, fsyncs, parses the written file back, and only then renames it over the real name. It retries twice and then raises an OSError naming the path. Five call sites: the detection JSON in `megadetector.py`, the video results in `tracking_script.py`, the classification rewrite and the merge in `json_pipeline.py`, and the species translation in `detection_worker.py` (see "Where a species model's boxes come from"). Small option and temp JSONs keep their plain writes, they are cheap to recreate.
 
 Why: a results file can represent days of GPU work and often lives on an external drive. On 2026-10-01 a user's 45-hour MegaDetector run over 789k images wrote its 350 MB results JSON, the write returned cleanly, and nine seconds later `json.load` failed 16 MB in (7.2.1, Windows, secondary drive). `json.dump` cannot emit invalid JSON and a reported write error raises before the success log line, so bytes that differ from what Python wrote are the storage layer's doing; delayed-write failures on removable drives look exactly like this. Verification costs one extra parse (seconds, even on that file) and catches truncation, disk-full and delayed-write failures while the data still exists in memory and a retry is free. A drive that lies past fsync can still serve the verify read from cache, so this is a seatbelt, not a guarantee.
 
@@ -1623,6 +1623,36 @@ Starting an analysis, a distance run, a Check, and saving or removing reference 
 
 **Checking the accuracy.** `scripts/check_distance_accuracy.py` runs the script on a test set with measured distances and prints the error per camera, light and distance range. The test set is not in the repo; the docstring describes its layout. Run it after any change to the model or `distance.py` and compare with the regression figure in section 4 of the design file (Lindenthal camera B: 0.90 m mean error by day, 0.86 m at night, within 15 m).
 
+## Where a species model's boxes come from
+
+Every classification model answers one question in the catalog, `boxes_from`, and `app/ml/box_source.py` is its only reader (`lib/box-source.ts` on the front end):
+
+| `boxes_from` | Who makes the boxes | Models |
+|---|---|---|
+| `detector` (default, may be absent) | The project's detector. The model names the species in each crop through its `inference.py`. | Every crop classifier |
+| `full_image` | Nobody: one box covering the frame is synthesised (`ml/full_image_detection.py`), and the crop classifier labels it. | AHDRIFT-v1, SAC-DMO-v1 |
+| `self` | The model itself. It is a detector whose classes are species, so its weights run through the detection runtime and no crop classifier runs. | One-stage models such as PyrVision |
+
+**Why such a model is a classification model and not a detector.** As a detector its species would be stored in `Detection.category` with no label. Everything that knows about species reads the label and the project's classification model: the taxonomy, species selection, the track vote, smoothing, the exports, the original answer a correction is compared with. Teaching all of that a second path for categories was the alternative, about twenty places. One translation at the boundary keeps a single data shape.
+
+**What the worker does for `self`.** Decided once, in `_resolve_run_models` (`workers/detection_worker.py`), which returns the detector to run and the crop classifier, either of which may be absent:
+
+1. The species model's manifest is used as the detector: its weights, its `env`, its `class_mapping`, its `domain`. The image and video detection phases run unchanged. The project's stored detector is not loaded.
+2. No `CustomClassificationModel` is built, so the model needs no `inference.py`. `crop_classifier` is `None`, and the existing gates then skip crop classification and the top-5 trim and run the video best-frame pass. Keep the two questions apart: "is there a species model" is `project.classification_model_id` (taxonomy, species selection, track vote), "does something classify crops" is `crop_classifier`. A model that detects by itself has the first and not the second.
+3. After the merge, `species_boxes_to_classifications` (`ml/species_detections.py`) rewrites the results file: a class named `person` or `vehicle` keeps its box under that category, every other class becomes an `animal` box with the species as its one classification, at the detector's confidence. A box below the classification gate stays an animal without a species, as with a crop classifier. From here on the file is an ordinary MegaDetector plus classifier result, and taxonomy loading, ingest and postprocessing run as for any species model.
+
+**What the catalog entry needs.** It sits under `cls` with a `region`, `domain` and `taxonomy.csv` like any species model, plus what the detection runtime needs: `boxes_from: "self"` and a `class_mapping` whose names are the labels (lowercase, `person` and `vehicle` for those two). The weights carry `model_type` and `image_size` in their embedded metadata, and the filename has no version token, both for the reasons under "Every detector loads through the megadetector package". Without the metadata the run succeeds with nonsense classes.
+
+**The stored detector on such a project.** `Project.detection_model_id` is never empty and keeps the MegaDetector the form held, greyed out. It is still read for two things, and the answer is right for both because the translated boxes are animal, person and vehicle: the class of a hand-made box (`primary_class`) and the categories the label picker offers. Everything that names the model that ran (the checkpoint meta, the results file, the run readme, the EXIF tags, the recognition file) goes through `box_model_id(project)`, which returns the species model.
+
+**A detector that is not used is not loaded, not required and not shown.** For `full_image` and `self` the worker does not look up or load the stored detector, `GET /projects/{id}/model-readiness` leaves it out (`uses_detector` in `box_source.py`), and the three setup forms show `NoDetectorNotice` in place of the detector picker and do not wait for that detector to be set up (`modelWithoutDetector` in `lib/box-source.ts`). A greyed-out picker was tried first and dropped: it still showed a detector and its "Model details" link, as if that model took part. A full-image run still names the stored detector in its results file, as it always did.
+
+**The older key.** `full_image_cls: true` stays in the catalog on the two full-image models, beside `boxes_from: "full_image"`, because app versions from before `boxes_from` read it. App code reads only `boxes_from`; `ModelManifest` maps the old key to it, and `test_every_species_model_says_where_its_boxes_come_from` keeps the two in step.
+
+**Not built, on purpose.** There is no rule that removes overlapping boxes of different species: MegaDetector has none either, and the megadetector package removes overlaps per class only. There is no per-model default threshold. `scripts/test_models.py` skips a `self` model, since it feeds crops to an `inference.py`.
+
+Pinned by `tests/ml/test_species_detections.py`, `tests/ml/test_box_source.py`, `tests/integration/test_species_detections_ingest.py`, `tests/test_detection_worker_isolation.py`, `tests/api/test_project_model_readiness.py` and `tests/ml/test_catalog_schema.py`.
+
 ## Creating a custom classification model
 
 To add a new classification model to AddaxAI, create an `inference.py` file in your model's directory that implements the `ModelInference` class.
@@ -1656,6 +1686,8 @@ class ModelInference:
         # Return {"1": "label1", "2": "label2", ...} (1-indexed)
         pass
 ```
+
+A model that finds the animals itself (`boxes_from: "self"`) ships no `inference.py`: it runs through the detection runtime. See "Where a species model's boxes come from".
 
 **Benefits of class-based approach:**
 - No global variables or `global` keyword needed
