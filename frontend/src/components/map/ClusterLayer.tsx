@@ -2,7 +2,8 @@
  * Cluster layer for the observation rate map.
  *
  * Groups nearby sites into single bubbles colored by the
- * effort-weighted rate across the cluster. Clicking a cluster
+ * effort-weighted rate across the cluster, and printing it in the
+ * user's rate unit like the legend beside it. Clicking a cluster
  * zooms in to reveal the individual site markers.
  */
 
@@ -12,6 +13,7 @@ import MarkerClusterGroup from "react-leaflet-cluster";
 
 import type { ObservationRateMapFeature } from "../../api/statistics";
 import { getRateColor, type RateRamp } from "../../lib/heat-color-scale";
+import { formatRateShort, rateValue } from "../../lib/trap-night-rate";
 import { SiteMarker } from "./SiteMarker";
 
 interface ClusterLayerProps {
@@ -44,8 +46,12 @@ export function ClusterLayer({ sites, maxRate, ramp }: ClusterLayerProps) {
       }
     }
 
-    const overallRate = totalNights > 0 ? (totalObs / totalNights) * 100 : 0;
-    const color = getRateColor(overallRate, maxRate, ramp);
+    // The colour scale is per 100 trap nights whatever the unit, like the
+    // sites' own `rate_per_100`. The number is in the user's unit.
+    const hasEffort = totalNights > 0;
+    const ratePer100 = hasEffort ? rateValue(totalObs, totalNights, "hundred") : 0;
+    const color = getRateColor(ratePer100, maxRate, ramp);
+    const text = hasEffort ? formatRateShort(rateValue(totalObs, totalNights)) : "0";
     // Clusters made entirely of zero-observation sites render hollow
     // (transparent fill, dashed border, grey text) to stay consistent
     // with the hex + point rendering.
@@ -70,9 +76,9 @@ export function ClusterLayer({ sites, maxRate, ramp }: ClusterLayerProps) {
         justify-content: center;
         color: ${textColor};
         font-weight: bold;
-        font-size: 14px;
+        font-size: ${text.length > 4 ? 11 : 14}px;
         text-shadow: ${textShadow};
-      ">${Math.round(overallRate)}</div>`,
+      ">${text}</div>`,
       className: "custom-cluster-icon",
       iconSize: L.point(40, 40, true),
     });

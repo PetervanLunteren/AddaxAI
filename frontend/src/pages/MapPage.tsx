@@ -245,8 +245,8 @@ export function MapPage() {
                 over time; each marker aggregates across them. Three
                 layer modes: hexbins aggregate nearby sites onto a hex
                 grid, points show each site individually, and clusters
-                group nearby points into a single circle with the count
-                inside. The labels filter restricts the observation
+                group nearby points into a single circle with their
+                combined rate inside. The labels filter restricts the observation
                 count to the selected taxa.
               </p>
               <p>

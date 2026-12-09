@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import {
   describeRatePer100,
   formatRate,
+  formatRateShort,
   getRateUnit,
   isRateUnit,
   parseRateUnit,
@@ -92,6 +93,24 @@ describe("rate units", () => {
     expect(formatRate(0.0004, "night")).toBe("0.0004");
     expect(formatRate(4500, "hundred")).toBe("4,500");
     expect(formatRate(12.345678, "week")).toBe("12.346");
+  });
+
+  it("writes a cluster's rate short enough for its bubble, in each unit", () => {
+    // 12 observations over 240 trap nights. The bubble used to say 5 in
+    // every unit, next to a legend in the user's own.
+    const shown = (unit: RateUnit) => formatRateShort(rateValue(12, 240, unit));
+    expect(shown("night")).toBe("0.05");
+    expect(shown("week")).toBe("0.35");
+    expect(shown("month")).toBe("1.5");
+    expect(shown("hundred")).toBe("5");
+  });
+
+  it("keeps a short rate to two significant digits at both ends", () => {
+    expect(formatRateShort(0)).toBe("0");
+    expect(formatRateShort(0.0513)).toBe("0.051");
+    expect(formatRateShort(0.0004)).toBe("0.0004");
+    expect(formatRateShort(123.4)).toBe("120");
+    expect(formatRateShort(4500)).toBe("4.5K");
   });
 
   it("names each unit", () => {

@@ -110,6 +110,15 @@ export function formatRate(value: number, unit: RateUnit = current): string {
   });
 }
 
+/** A rate for where the full text does not fit, such as a bubble on the
+ *  map: two significant digits (0.051, 1.5, 12), and 1.2K from a thousand. */
+export function formatRateShort(value: number): string {
+  return value.toLocaleString(undefined, {
+    notation: "compact",
+    maximumSignificantDigits: 2,
+  });
+}
+
 export function rateLabel(unit: RateUnit = current): string {
   return RATE_UNITS[unit].label;
 }
