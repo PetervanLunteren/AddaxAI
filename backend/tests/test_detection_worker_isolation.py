@@ -26,12 +26,13 @@ import json
 from pathlib import Path
 
 import pytest
+from sqlalchemy.exc import IntegrityError
 
 from app.core.job_cancellation import JobCancelledError
 from app.models import Deployment, DeploymentQueue
 from app.workers import detection_worker
 from app.workers.detection_worker import DETECTION_KEPT, _process_batch_job
-from tests.conftest import make_job, make_project
+from tests.conftest import make_file, make_job, make_project
 
 
 class _FakeManifest:
@@ -373,7 +374,42 @@ async def test_all_failed_marks_the_job_failed(db, tmp_path):
     )
 
     assert db.get(DeploymentQueue, entries[0].id).status == "failed"
-    assert db.get(type(job), job.id).status == "failed"
+    stored = db.get(type(job), job.id)
+    assert stored.status == "failed"
+    # The reason is on the row too: it is what a diagnostics bundle and a
+    # window that reconnects get.
+    assert stored.error == "All 1 deployment(s) failed."
+
+
+async def test_a_run_that_dies_in_a_flush_ends_failed_with_its_reason(
+    db, tmp_path, monkeypatch
+):
+    """A failure outside the per-deployment handler, in the worst shape:
+    inside a flush, which leaves the session refusing every statement
+    until it is rolled back.
+
+    The handler used to write "failed" on that session first, which
+    raised again, so the job stayed "running" until the next start of the
+    app and blocked project imports all that time. `fail_job` rolls back
+    before it writes.
+    """
+    project, job, entries = _seed(db, tmp_path, [_empty_folder(tmp_path, "ok")])
+    job_id, entry_id = job.id, entries[0].id
+
+    def _dies_in_a_flush(session):
+        make_file(session, deployment_id="no-such-deployment")
+
+    monkeypatch.setattr(detection_worker, "refresh_query_statistics", _dies_in_a_flush)
+
+    with pytest.raises(IntegrityError):
+        await _process_batch_job(job_id, project.id, [entry_id], db)
+
+    db.rollback()  # what survives the worker closing its session
+    stored = db.get(type(job), job_id)
+    assert stored.status == "failed"
+    assert "FOREIGN KEY constraint failed" in stored.error
+    # The deployment that finished before the failure keeps its result.
+    assert db.get(DeploymentQueue, entry_id).status == "completed"
 
 
 async def test_cancel_still_aborts_the_whole_queue(db, tmp_path, monkeypatch):
