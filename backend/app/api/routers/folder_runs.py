@@ -50,6 +50,7 @@ from app.core.logging_config import get_logger
 from app.core.websocket_manager import ws_manager
 from app.db.base import get_db
 from app.ml import detection_checkpoint as ckpt
+from app.ml.box_source import box_model_id, uses_detector
 from app.ml.detection_visibility import on_visible_frame
 from app.ml.label_exclusion import is_a_real_detection, threshold_or_verified
 from app.models import (
@@ -690,7 +691,13 @@ def lookup_folder_run(
         db, existing.id, project_floor=threshold
     )
 
-    detection_model_name = _friendly_model_name(existing.detection_model_id)
+    # Named only when it runs: a full-image model has no detector, and a
+    # model that detects by itself is named once, as the species model.
+    detection_model_name = (
+        _friendly_model_name(existing.detection_model_id)
+        if uses_detector(existing)
+        else None
+    )
     classification_model_name = _friendly_model_name(
         existing.classification_model_id
     )
@@ -748,7 +755,7 @@ def _detection_resume(
     state = ckpt.inspect(
         ckpt.artifacts_dir(Path(entry.folder_path), project.id),
         ckpt.CheckpointMeta(
-            detection_model_id=project.detection_model_id,
+            detection_model_id=box_model_id(project),
             image_size=project.detection_image_size,
             augment=project.detection_augment,
             image_count=entry.image_count if image_count is None else image_count,

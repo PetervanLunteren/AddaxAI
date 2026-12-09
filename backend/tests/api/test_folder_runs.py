@@ -1557,3 +1557,25 @@ def test_verified_empties_count_as_work_a_rerun_throws_away(client, db, tmp_path
     ).json()
 
     assert (lookup["verified_label_count"], lookup["label_count"]) == (1, 2)
+
+
+def test_lookup_names_no_detector_when_none_runs(client, db):
+    """The re-run dialog lists "detector + species model". A full-image
+    model runs no detector, and a model that finds the animals itself is
+    its own detector, so the stored detector is not named: the summary
+    read "PyrVision + PyrVision" and named an unused MegaDetector."""
+    from app.models import Project
+
+    run_id = client.post(
+        "/api/folder-runs", json={"source_folder": "/tmp/no-detector", "name": "nd"}
+    ).json()["project"]["id"]
+    project = db.get(Project, run_id)
+    project.classification_model_id = "ONESTAGE-1"
+    db.commit()
+
+    with patch("app.api.routers.folder_runs.uses_detector", return_value=False):
+        body = client.get(
+            "/api/folder-runs/lookup", params={"folder": "/tmp/no-detector"}
+        ).json()
+    assert body["detection_model_name"] is None
+    assert body["classification_model_name"]

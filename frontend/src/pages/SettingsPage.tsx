@@ -105,6 +105,8 @@ import {
 } from "../lib/confidence";
 import { ConfidenceSlider } from "../components/ui/confidence-slider";
 import { SETTING_CAPTIONS } from "../lib/settingCaptions";
+import { boxesFrom, modelWithoutDetector } from "../lib/box-source";
+import { NoDetectorNotice } from "../components/models/NoDetectorNotice";
 import { ClassificationModelGroupedItems } from "../components/models/ClassificationModelGroupedItems";
 import { ModelSelectItem } from "../components/models/ModelSelectItem";
 import {
@@ -286,11 +288,16 @@ export default function SettingsPage() {
   // Watch model changes
   const detectionModelId = form.watch("detection_model_id");
   const classificationModelId = form.watch("classification_model_id");
-  // A full-image classifier skips MegaDetector, so the detector row and
-  // the detection settings are greyed out with one caption saying so.
-  const fullImageCls =
-    classificationModels.find((m) => m.model_id === classificationModelId)
-      ?.full_image_cls === true;
+  // Where the species model's boxes come from decides which rows apply
+  // (lib/box-source.ts): without a separate detector the detector row
+  // shows a notice, and for a full-image model the detection settings
+  // are greyed out.
+  const chosenClassifier = classificationModels.find(
+    (m) => m.model_id === classificationModelId,
+  );
+  const boxSource = boxesFrom(chosenClassifier);
+  const fullImageCls = boxSource === "full_image";
+  const noDetectorModel = modelWithoutDetector(chosenClassifier);
   const labelCaption = useLabelSelectionCaption(
     classificationModelId && classificationModelId !== "none" ? classificationModelId : "",
   );
@@ -322,6 +329,9 @@ export default function SettingsPage() {
     queryFn: () => modelsApi.getModelStatus(detectionModelId!),
     enabled: !!detectionModelId,
   });
+  // A detector that no analysis will run does not have to be set up.
+  const detectorNotReady =
+    !noDetectorModel && detectionModelStatus?.status !== "ready";
 
   // Fetch classification model status
   const { data: classificationModelStatus } = useQuery({
@@ -734,37 +744,38 @@ export default function SettingsPage() {
                   render={({ field }) => (
                     <SettingRow
                       label="Detection model"
-                      disabled={fullImageCls}
-                      description={
-                        fullImageCls
-                          ? SETTING_CAPTIONS.fullImageClassifier
-                          : SETTING_CAPTIONS.detectionModel
-                      }
+                      description={SETTING_CAPTIONS.detectionModel}
                     >
-                        <ModelSelect
-                          value={field.value}
-                          onValueChange={field.onChange}
-                          models={detectionModels}
-                          placeholder="Select detection model"
-                          onShowInfo={() => {
-                            setSelectedModelId(field.value ?? null);
-                            setShowModelInfo(true);
-                          }}
-                        >
-                          {modelsForDataType(detectionModels, dataType).map((model) => (
-                            <ModelSelectItem key={model.model_id} model={model} />
-                          ))}
-                        </ModelSelect>
-                        <FormMessage />
+                      {noDetectorModel ? (
+                        <NoDetectorNotice model={noDetectorModel} />
+                      ) : (
+                        <>
+                          <ModelSelect
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            models={detectionModels}
+                            placeholder="Select detection model"
+                            onShowInfo={() => {
+                              setSelectedModelId(field.value ?? null);
+                              setShowModelInfo(true);
+                            }}
+                          >
+                            {modelsForDataType(detectionModels, dataType).map((model) => (
+                              <ModelSelectItem key={model.model_id} model={model} />
+                            ))}
+                          </ModelSelect>
+                          <FormMessage />
 
-                        {/* Model Status Badge */}
-                        {field.value && detectionModelStatus && (
-                          <ModelStatusBadge
-                            status={detectionModelStatus}
-                            onPrepare={handlePrepareDetectionModel}
-                            isPreparing={preparationStage === "preparing" && preparingModelType === "detection"}
-                          />
-                        )}
+                          {/* Model Status Badge */}
+                          {field.value && detectionModelStatus && (
+                            <ModelStatusBadge
+                              status={detectionModelStatus}
+                              onPrepare={handlePrepareDetectionModel}
+                              isPreparing={preparationStage === "preparing" && preparingModelType === "detection"}
+                            />
+                          )}
+                        </>
+                      )}
                     </SettingRow>
                   )}
                 />
@@ -929,7 +940,12 @@ export default function SettingsPage() {
                         control={form.control}
                         name="classification_batch_size"
                         label="Classification batch size"
-                        description={SETTING_CAPTIONS.classificationBatchSize}
+                        disabled={boxSource === "self"}
+                        description={
+                          boxSource === "self"
+                            ? SETTING_CAPTIONS.selfDetectingBatchSize
+                            : SETTING_CAPTIONS.classificationBatchSize
+                        }
                         defaultGpu={classificationModel.default_batch_size_gpu}
                         defaultCpu={classificationModel.default_batch_size_cpu}
                       />
@@ -1323,7 +1339,7 @@ export default function SettingsPage() {
                             !isDirty ||
                             updateMutation.isPending ||
                             !!saveJobId ||
-                            detectionModelStatus?.status !== "ready" ||
+                            detectorNotReady ||
                             (hasClassificationModel && classificationModelStatus?.status !== "ready") ||
                             Boolean(embeddingModelId && embeddingModelId !== "none" && embeddingModelStatus?.status !== "ready")
                           }
@@ -1333,7 +1349,7 @@ export default function SettingsPage() {
                         </Button>
                       </span>
                     </TooltipTrigger>
-                    {(detectionModelStatus?.status !== "ready" || (hasClassificationModel && classificationModelStatus?.status !== "ready") || (embeddingModelId && embeddingModelId !== "none" && embeddingModelStatus?.status !== "ready")) && (
+                    {(detectorNotReady || (hasClassificationModel && classificationModelStatus?.status !== "ready") || (embeddingModelId && embeddingModelId !== "none" && embeddingModelStatus?.status !== "ready")) && (
                       <TooltipContent>
                         <p>Model needs preparing first</p>
                       </TooltipContent>

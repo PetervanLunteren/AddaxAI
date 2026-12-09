@@ -52,6 +52,7 @@ export interface ProgressMessage {
     image_count?: number;
     has_classifier?: boolean;
     has_embedding?: boolean;
+    has_detection?: boolean;
     metrics?: TqdmMetrics;
     [key: string]: unknown;
   };
@@ -64,6 +65,8 @@ export interface DeploymentContext {
   imageCount: number;
   hasClassifier: boolean;
   hasEmbedding: boolean;
+  /** False when no detector runs (a full-image model): no detection rows. */
+  hasDetection: boolean;
 }
 
 interface UseTaskProgressOptions {
@@ -181,6 +184,7 @@ export function useTaskProgress({
                 imageCount: data.data.image_count ?? 0,
                 hasClassifier: data.data.has_classifier ?? false,
                 hasEmbedding: data.data.has_embedding ?? false,
+                hasDetection: data.data.has_detection ?? true,
               };
 
               // Update context on first receipt, when deployment_index

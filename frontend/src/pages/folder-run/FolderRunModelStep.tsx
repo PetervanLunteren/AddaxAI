@@ -94,6 +94,8 @@ import { DEFAULT_CLASSIFICATION_GATE,
 } from "../../lib/confidence";
 import { ConfidenceSlider } from "../../components/ui/confidence-slider";
 import { SETTING_CAPTIONS } from "../../lib/settingCaptions";
+import { boxesFrom, modelWithoutDetector } from "../../lib/box-source";
+import { NoDetectorNotice } from "../../components/models/NoDetectorNotice";
 import {
   Tooltip,
   TooltipContent,
@@ -467,9 +469,13 @@ export function FolderRunModelStep() {
   const dataType = dataTypeOf(detectionModel) ?? storedDataType;
   const detectorsForType = modelsForDataType(detectionModels, dataType);
   const classifiersForType = modelsForDataType(classificationModels, dataType);
-  // A full-image classifier skips MegaDetector, so the detector row and
-  // the detection settings are greyed out with one caption saying so.
-  const fullImageCls = classificationModel?.full_image_cls === true;
+  // Where the species model's boxes come from decides which rows apply
+  // (lib/box-source.ts): without a separate detector the detector row
+  // shows a notice, and for a full-image model the detection settings
+  // are greyed out.
+  const boxSource = boxesFrom(classificationModel);
+  const fullImageCls = boxSource === "full_image";
+  const noDetectorModel = modelWithoutDetector(classificationModel);
   const embeddingModel = embeddingModels.find(
     (m) => m.model_id === embeddingModelId,
   );
@@ -842,7 +848,8 @@ export function FolderRunModelStep() {
     );
   }
 
-  const detReady = detectionStatus?.status === "ready";
+  // A detector that no analysis will run does not have to be set up.
+  const detReady = !!noDetectorModel || detectionStatus?.status === "ready";
   const clsReady = !hasClassifier || classificationStatus?.status === "ready";
   const embReady = !hasEmbedding || embeddingStatus?.status === "ready";
   // Every selected model installed + ready. Gates both Start and
@@ -986,33 +993,34 @@ export function FolderRunModelStep() {
                     render={({ field }) => (
                       <SettingRow
                         label="Detection model"
-                        disabled={fullImageCls}
-                        description={
-                          fullImageCls
-                            ? SETTING_CAPTIONS.fullImageClassifier
-                            : SETTING_CAPTIONS.detectionModel
-                        }
+                        description={SETTING_CAPTIONS.detectionModel}
                       >
-                        <ModelSelect
-                          value={field.value}
-                          onValueChange={field.onChange}
-                          models={detectionModels}
-                          placeholder="Select detection model"
-                          onShowInfo={() => setShowDetInfo(true)}
-                        >
-                          {detectorsForType.map((m) => (
-                            <ModelSelectItem key={m.model_id} model={m} />
-                          ))}
-                        </ModelSelect>
-                        {detectionStatus &&
-                          detectionStatus.status !== "ready" && (
-                            <ModelStatusBadge
-                              status={detectionStatus}
-                              onPrepare={() => startPrepare(detectionModelId)}
-                              isPreparing={false}
-                            />
-                          )}
-                        <FormMessage />
+                        {noDetectorModel ? (
+                          <NoDetectorNotice model={noDetectorModel} />
+                        ) : (
+                          <>
+                            <ModelSelect
+                              value={field.value}
+                              onValueChange={field.onChange}
+                              models={detectionModels}
+                              placeholder="Select detection model"
+                              onShowInfo={() => setShowDetInfo(true)}
+                            >
+                              {detectorsForType.map((m) => (
+                                <ModelSelectItem key={m.model_id} model={m} />
+                              ))}
+                            </ModelSelect>
+                            {detectionStatus &&
+                              detectionStatus.status !== "ready" && (
+                                <ModelStatusBadge
+                                  status={detectionStatus}
+                                  onPrepare={() => startPrepare(detectionModelId)}
+                                  isPreparing={false}
+                                />
+                              )}
+                            <FormMessage />
+                          </>
+                        )}
                       </SettingRow>
                     )}
                   />
@@ -1376,7 +1384,12 @@ export function FolderRunModelStep() {
                         control={form.control}
                         name="classification_batch_size"
                         label="Classification batch size"
-                        description={SETTING_CAPTIONS.classificationBatchSize}
+                        disabled={boxSource === "self"}
+                        description={
+                          boxSource === "self"
+                            ? SETTING_CAPTIONS.selfDetectingBatchSize
+                            : SETTING_CAPTIONS.classificationBatchSize
+                        }
                         defaultGpu={
                           classificationModel.default_batch_size_gpu
                         }

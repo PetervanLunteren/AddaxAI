@@ -78,6 +78,8 @@ import {
   useDataType,
 } from "../../lib/data-type";
 import { SETTING_CAPTIONS } from "../../lib/settingCaptions";
+import { modelWithoutDetector } from "../../lib/box-source";
+import { NoDetectorNotice } from "../models/NoDetectorNotice";
 import { projectDescriptionField } from "./project-form";
 
 const projectSchema = z.object({
@@ -214,6 +216,12 @@ export function CreateProjectDialog({
   // Watch classification model changes
   const classificationModelId = form.watch("classification_model_id");
   const hasClassificationModel = !!classificationModelId && classificationModelId !== "none";
+  // Without a separate detector (a full-image model, or one that detects
+  // by itself) a notice stands in for the detector picker, as on the
+  // other two setup forms (lib/box-source.ts).
+  const noDetectorModel = modelWithoutDetector(
+    classificationModels.find((m) => m.model_id === classificationModelId),
+  );
   const labelCaption = useLabelSelectionCaption(
     hasClassificationModel ? classificationModelId! : "",
   );
@@ -469,27 +477,33 @@ export function CreateProjectDialog({
                       label={<FormLabel>Detection model</FormLabel>}
                       caption={SETTING_CAPTIONS.detectionModel}
                     />
-                    <ModelSelect
-                      value={field.value}
-                      onValueChange={field.onChange}
-                      models={detectionModels}
-                      placeholder="Select detection model"
-                      onShowInfo={() => showInfoFor(field.value)}
-                    >
-                      {modelsForDataType(detectionModels, dataType).map((m) => (
-                        <ModelSelectItem key={m.model_id} model={m} />
-                      ))}
-                    </ModelSelect>
-                    {/* Offered, not required: a detector needs nothing at
-                        creation (the classifier does, for its species
-                        list), and the Analyses page checks every model is
-                        ready before a run. */}
-                    {detectionModelStatus && (
-                      <ModelStatusBadge
-                        status={detectionModelStatus}
-                        onPrepare={() => handlePrepareModel(detectionModelId)}
-                        isPreparing={false}
-                      />
+                    {noDetectorModel ? (
+                      <NoDetectorNotice model={noDetectorModel} />
+                    ) : (
+                      <>
+                        <ModelSelect
+                          value={field.value}
+                          onValueChange={field.onChange}
+                          models={detectionModels}
+                          placeholder="Select detection model"
+                          onShowInfo={() => showInfoFor(field.value)}
+                        >
+                          {modelsForDataType(detectionModels, dataType).map((m) => (
+                            <ModelSelectItem key={m.model_id} model={m} />
+                          ))}
+                        </ModelSelect>
+                        {/* Offered, not required: a detector needs nothing at
+                            creation (the classifier does, for its species
+                            list), and the Analyses page checks every model is
+                            ready before a run. */}
+                        {detectionModelStatus && (
+                          <ModelStatusBadge
+                            status={detectionModelStatus}
+                            onPrepare={() => handlePrepareModel(detectionModelId)}
+                            isPreparing={false}
+                          />
+                        )}
+                      </>
                     )}
                     <FormMessage />
                   </FormItem>

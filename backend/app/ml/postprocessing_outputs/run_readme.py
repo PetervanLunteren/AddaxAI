@@ -30,6 +30,7 @@ from app.api.crud.sequence import get_sequence_counts
 from app.core.confidence import ROLLUP_THRESHOLD, format_confidence_pct
 from app.core.config import get_settings
 from app.core.logging_config import get_logger
+from app.ml.box_source import box_model_id
 from app.ml.detection_visibility import on_visible_frame
 from app.ml.label_exclusion import threshold_or_verified
 from app.ml.manifest_manager import ManifestManager
@@ -307,7 +308,10 @@ def _build_readme_text(
 
     lines.append(_section("Models"))
     lines.append(
-        _kv("Detection model", _model_label(project.detection_model_id, manifest_mgr))
+        _kv(
+            "Detection model",
+            _model_label(box_model_id(project, manifest_mgr), manifest_mgr),
+        )
     )
     lines.append(
         _kv(

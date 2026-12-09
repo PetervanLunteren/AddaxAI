@@ -20,6 +20,7 @@ from pathlib import Path
 
 import pytest
 
+from app.ml.box_source import FULL_IMAGE, SELF, box_source_of
 from app.ml.primary_class import primary_class_of
 from app.ml.schemas.model_manifest import ModelManifest
 
@@ -125,6 +126,50 @@ def test_every_classifier_declares_its_domain_and_embedders_none() -> None:
         )
     for entry in catalog["models"]["emb"]:
         assert "domain" not in entry, f"{entry['model_id']}: an embedder has no domain"
+
+
+def test_every_species_model_says_where_its_boxes_come_from() -> None:
+    """`boxes_from` is one of three values, and only on a classifier: a
+    detector makes boxes and an embedder reads crops, so neither has the
+    question to answer. Absent means "detector", the crop classifiers.
+
+    The older `full_image_cls: true` stays on the models that had it,
+    because app versions from before `boxes_from` read that key and would
+    otherwise run a full-image model on MegaDetector crops. The two must
+    say the same thing.
+
+    A model that detects by itself runs through the detection runtime, so
+    it needs what that runtime needs from a catalog entry: a class
+    mapping (ids as digits, lowercase names, since they become labels and
+    `Detection.category` values). It is not a detector entry, so it
+    declares no `primary_class`: a hand-made box on such a project takes
+    its class from the project's stored detector.
+    """
+    catalog = json.loads(_CATALOG_PATH.read_text())
+    for category in ("det", "emb", "dep"):
+        for entry in catalog["models"][category]:
+            assert "boxes_from" not in entry, f"{entry['model_id']}: species models only"
+            assert "full_image_cls" not in entry, f"{entry['model_id']}: species models only"
+
+    for entry in catalog["models"]["cls"]:
+        model_id = entry["model_id"]
+        source = box_source_of(ModelManifest(**entry))
+        assert (source == FULL_IMAGE) == (entry.get("full_image_cls") is True), (
+            f"{model_id}: boxes_from {entry.get('boxes_from')!r} and full_image_cls "
+            f"{entry.get('full_image_cls')!r} disagree"
+        )
+        if source != SELF:
+            assert "class_mapping" not in entry, (
+                f"{model_id}: a class mapping is for a model that detects by itself"
+            )
+            continue
+        mapping = entry.get("class_mapping")
+        assert mapping, f"{model_id}: a model that detects by itself needs a class_mapping"
+        assert all(k.isdigit() for k in mapping), f"{model_id}: class ids are digits"
+        assert all(v and v == v.lower() for v in mapping.values()), (
+            f"{model_id}: class names must be lowercase, got {mapping!r}"
+        )
+        assert "primary_class" not in entry, f"{model_id}: detectors only"
 
 
 def test_a_class_mapping_agrees_with_the_classes_beside_it() -> None:

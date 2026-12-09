@@ -118,6 +118,7 @@ from sqlalchemy.orm import Session
 
 from app import __version__ as APP_VERSION
 from app.core.logging_config import get_logger
+from app.ml.box_source import box_model_id
 from app.ml.detection_visibility import on_visible_frame, visible_detections
 from app.ml.label_exclusion import is_a_real_detection, threshold_or_verified
 from app.ml.observation_type import derive_observation_type
@@ -726,6 +727,7 @@ def separate_into_folders(
     target_dir = ctx.output_root
     target_dir.mkdir(parents=True, exist_ok=True)
     threshold = media_threshold
+    detection_model_id = box_model_id(project)
     taxonomy_map = _build_taxonomy_map(db, project)
 
     # Empty map = per-file placement; populated = whole sequences grouped.
@@ -885,6 +887,7 @@ def separate_into_folders(
                     project,
                     APP_VERSION,
                     media_threshold=threshold,
+                    detection_model_id=detection_model_id,
                     excluded_label_ids=excluded_label_ids,
                 )
                 if tag_set is not None:

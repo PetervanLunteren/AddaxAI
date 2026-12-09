@@ -65,6 +65,7 @@ from app import __version__ as APP_VERSION
 from app.api.crud.label_colors import assign_label_colors
 from app.core.confidence import format_confidence_pct
 from app.core.logging_config import get_logger
+from app.ml.box_source import box_model_id
 from app.ml.inference.distance import format_box_distance
 from app.ml.inference.image_io import (
     EXIF_ORIENTATION_TAG,
@@ -499,6 +500,7 @@ def write_annotated_copies(
         raise ValueError(f"Project {project_id!r} not found")
 
     threshold = media_threshold
+    detection_model_id = box_model_id(project)
     # The same map the Labels grid shows, so a species keeps its colour
     # from screen to disk. Built once per run, not per file.
     colors = assign_label_colors(db, project_id)
@@ -568,6 +570,7 @@ def write_annotated_copies(
                             project,
                             APP_VERSION,
                             media_threshold=threshold,
+                            detection_model_id=detection_model_id,
                             excluded_label_ids=excluded_label_ids,
                         )
                         for dest in _resolve_destinations(file, ctx, result):
@@ -663,6 +666,7 @@ def write_annotated_copies(
                 project,
                 APP_VERSION,
                 media_threshold=threshold,
+                detection_model_id=detection_model_id,
                 excluded_label_ids=excluded_label_ids,
             )
 

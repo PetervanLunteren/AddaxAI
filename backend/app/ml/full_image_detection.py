@@ -20,6 +20,7 @@ import cv2
 from PIL import Image
 
 from app.core.logging_config import get_logger
+from app.ml.detection import MEGADETECTOR_CATEGORIES
 from app.ml.inference.image_io import exif_rotation
 from app.ml.inference.video_iter import open_video
 from app.utils.media_dates import read_exif_datetime
@@ -114,11 +115,7 @@ def _write_synthetic_json(images_block: list[dict], output_path: Path) -> None:
     detector run produces."""
     payload = {
         "images": images_block,
-        "detection_categories": {
-            "1": "animal",
-            "2": "person",
-            "3": "vehicle",
-        },
+        "detection_categories": dict(MEGADETECTOR_CATEGORIES),
         "info": {
             "detection_completion_time": datetime.now(UTC).strftime(
                 "%Y-%m-%d %H:%M:%S UTC"

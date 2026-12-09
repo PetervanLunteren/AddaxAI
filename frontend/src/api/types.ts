@@ -910,9 +910,10 @@ export interface ModelInfo {
    *  it asks for the licence step first. `null` on the "none" entries. */
   env?: string | null;
   embedding_dim?: number | null;
-  /** The model labels the whole frame; no detector runs. The detector
-   *  row and the detection settings are greyed out on it. */
-  full_image_cls?: boolean;
+  /** Where a species model's boxes come from; absent means "detector".
+   *  Read through `boxesFrom` in `lib/box-source.ts`, which says what
+   *  each value means and which rows it greys out. */
+  boxes_from?: "detector" | "full_image" | "self";
   /** Sample training images with credits, at most four; empty when the
    *  model's data is closed. */
   example_images: ExampleImage[];

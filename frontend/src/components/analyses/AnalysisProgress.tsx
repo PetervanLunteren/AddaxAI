@@ -342,7 +342,10 @@ export function AnalysisProgress({
     !hideDeploymentHeader && deploymentContext.totalDeployments > 1;
 
   const phases = rows ?? ([
-    deploymentContext.videoCount > 0 && {
+    // No detection rows for a full-image model: no detector runs, so the
+    // row would only ever jump to 100%.
+    deploymentContext.videoCount > 0 &&
+      deploymentContext.hasDetection && {
       label: "Video detection",
       phase: "video_detection",
     },
@@ -359,7 +362,8 @@ export function AnalysisProgress({
         label: "Video classification",
         phase: "video_classification",
       },
-    deploymentContext.imageCount > 0 && {
+    deploymentContext.imageCount > 0 &&
+      deploymentContext.hasDetection && {
       label: "Image detection",
       phase: "image_detection",
     },

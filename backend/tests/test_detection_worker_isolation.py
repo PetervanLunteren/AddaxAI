@@ -35,8 +35,9 @@ from tests.conftest import make_job, make_project
 
 
 class _FakeManifest:
+    model_id = "MD5A-0-0"
     env = "addaxai-base"
-    full_image_cls = False
+    boxes_from = "detector"
     class_mapping = None
 
 
@@ -408,3 +409,90 @@ async def test_cancel_still_aborts_the_whole_queue(db, tmp_path, monkeypatch):
     # user can re-run them without re-adding the folders.
     assert statuses == ["completed", "pending", "pending"]
     assert db.get(type(job), job.id).status == "cancelled"
+
+
+async def test_a_species_model_that_detects_by_itself_is_loaded_as_the_detector(
+    db, tmp_path, monkeypatch
+):
+    """`boxes_from: "self"`: the species model's weights run through the
+    detection runtime in its own env, the project's stored detector is
+    not loaded, and no crop classifier is built (the model ships no
+    inference.py to build one from)."""
+
+    class _Manifests:
+        def get_model(self, model_id):
+            manifest = _FakeManifest()
+            manifest.model_id = model_id
+            if model_id == "SPECIES-1":
+                manifest.env = "ultralytics"
+                manifest.boxes_from = "self"
+            return manifest
+
+    class _Storage(_FakeModelStorage):
+        def get_model_file(self, manifest):
+            return Path(f"/nonexistent/{manifest.model_id}.pt")
+
+    loaded = []
+
+    class _Detector:
+        def __init__(self, model_path, env_manager, *, env_name):
+            loaded.append((model_path.name, env_name))
+
+    def _no_crop_classifier(*a, **kw):
+        raise AssertionError("a model that detects by itself has no crop classifier")
+
+    monkeypatch.setattr(detection_worker, "ManifestManager", _Manifests)
+    monkeypatch.setattr(detection_worker, "ModelStorage", _Storage)
+    monkeypatch.setattr(detection_worker, "MegaDetectorV1000", _Detector)
+    monkeypatch.setattr(detection_worker, "CustomClassificationModel", _no_crop_classifier)
+
+    project = make_project(db, classification_model_id="SPECIES-1")
+    job = make_job(db)
+    entry = _queue(db, project.id, _empty_folder(tmp_path, "one"))
+    db.commit()
+
+    await _process_batch_job(job.id, project.id, [entry.id], db)
+
+    assert loaded == [("SPECIES-1.pt", "ultralytics")]
+    assert db.get(DeploymentQueue, entry.id).status == "completed"
+
+
+async def test_a_full_image_model_does_not_load_the_stored_detector(db, tmp_path, monkeypatch):
+    """`boxes_from: "full_image"`: no detector runs, so the project's
+    stored one is not looked up or loaded, and a detector that is not
+    installed cannot fail the run."""
+
+    class _Manifests:
+        def get_model(self, model_id):
+            if model_id != "WHOLE-1":
+                raise ValueError(f"Model '{model_id}' not found")
+            manifest = _FakeManifest()
+            manifest.model_id = model_id
+            manifest.env = "pytorch"
+            manifest.boxes_from = "full_image"
+            return manifest
+
+    def _no_detector(*a, **kw):
+        raise AssertionError("a full-image model runs no detector")
+
+    class _Storage(_FakeModelStorage):
+        def get_model_path(self, manifest):
+            (tmp_path / "model").mkdir(exist_ok=True)
+            (tmp_path / "model" / "inference.py").write_text("")
+            return tmp_path / "model"
+
+    monkeypatch.setattr(detection_worker, "ManifestManager", _Manifests)
+    monkeypatch.setattr(detection_worker, "ModelStorage", _Storage)
+    monkeypatch.setattr(detection_worker, "MegaDetectorV1000", _no_detector)
+    monkeypatch.setattr(
+        detection_worker, "CustomClassificationModel", lambda *a, **kw: object()
+    )
+
+    project = make_project(db, classification_model_id="WHOLE-1")
+    job = make_job(db)
+    entry = _queue(db, project.id, _empty_folder(tmp_path, "one"))
+    db.commit()
+
+    await _process_batch_job(job.id, project.id, [entry.id], db)
+
+    assert db.get(DeploymentQueue, entry.id).status == "completed"

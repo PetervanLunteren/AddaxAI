@@ -108,6 +108,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from app.ml.box_source import SELF, box_source_of  # noqa: E402
 from app.ml.environment_manager import EnvironmentManager  # noqa: E402
 from app.ml.hf_downloader import HuggingFaceRepoDownloader  # noqa: E402
 from app.ml.inference.custom_classification_model import (  # noqa: E402
@@ -795,14 +796,21 @@ def main(argv: list[str] | None = None) -> int:
     with open(CATALOG_PATH, encoding="utf-8") as f:
         entries = json.load(f)["models"]["cls"]
     manifests = []
+    # A model that detects by itself has no inference.py and takes no
+    # crops, which is all this harness knows how to feed a model.
+    self_detecting: set[str] = set()
     for entry in entries:
         if args.models and entry["model_id"] not in args.models:
             continue
         m = ModelManifest(**entry)
         m.model_category = "classification"
+        if box_source_of(m) == SELF:
+            print(f"  - {m.model_id}: detects by itself, no crop classifier to test; skipped")
+            self_detecting.add(m.model_id)
+            continue
         manifests.append(m)
     if args.models:
-        missing = set(args.models) - {m.model_id for m in manifests}
+        missing = set(args.models) - {m.model_id for m in manifests} - self_detecting
         if missing:
             raise SystemExit(f"Not in {CATALOG_PATH.name}: {', '.join(sorted(missing))}")
     print(f"Testing {len(manifests)} classification model(s) from {CATALOG_PATH}")

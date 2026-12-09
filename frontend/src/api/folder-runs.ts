@@ -69,7 +69,9 @@ export interface FolderRunLookup {
   detection_model_id: string | null;
   classification_model_id: string | null;
   /** Friendly name from the local manifest; falls back to the id
-   * when the model isn't installed (catalog drift, fresh install). */
+   * when the model isn't installed (catalog drift, fresh install).
+   * `null` when no detector runs: a full-image model, or one that finds
+   * the animals itself (named once, as the classification model). */
   detection_model_name: string | null;
   classification_model_name: string | null;
   /** The saved detection settings, so the re-run dialog can tell whether

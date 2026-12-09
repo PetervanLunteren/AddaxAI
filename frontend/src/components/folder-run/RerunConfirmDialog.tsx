@@ -167,7 +167,7 @@ function formatResume(resume: DetectionResume): string {
 function formatRunSummary(run: FolderRunLookup): string {
   const date = formatDate(run.updated_at_utc);
   const models = [
-    run.detection_model_name ?? run.detection_model_id,
+    run.detection_model_name,
     run.classification_model_name ?? run.classification_model_id,
   ]
     .filter(Boolean)

@@ -79,9 +79,11 @@ def _manifest(**fields) -> ModelManifest:
     return ModelManifest(**{**base, **fields})
 
 
-def test_full_image_classifier_flag_reaches_the_list(client, mock_managers):
-    """The UI greys out the detector and its settings on this flag, and
-    shows the example picture; both ride on the classification list."""
+def test_the_box_source_reaches_the_list(client, mock_managers):
+    """The UI greys out the detector row on a model that does not take
+    its boxes from a detector, and shows the example picture; both ride
+    on the classification list. The manifest here carries only the older
+    `full_image_cls` key, as an installed one may."""
     mock_manifest, _, _ = mock_managers
     manifest = _manifest(
         model_id="FULL-1",
@@ -94,7 +96,8 @@ def test_full_image_classifier_flag_reaches_the_list(client, mock_managers):
     resp = client.get("/api/ml/models/classification")
     assert resp.status_code == 200
     model = next(m for m in resp.json() if m["model_id"] == "FULL-1")
-    assert model["full_image_cls"] is True
+    assert model["boxes_from"] == "full_image"
+    assert "full_image_cls" not in model
     assert model["example_images"] == [
         {"url": "https://example.org/bucket.jpg", "credit": "Someone, CC BY 4.0"}
     ]

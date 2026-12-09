@@ -33,7 +33,10 @@ export const SETTING_CAPTIONS = {
   // each. One home, like the rest.
   folder:
     "The folder with the images or videos you want to analyse. Subfolders are included.",
-  classificationModel: "Identifies the species of each animal the detector finds.",
+  // True for every kind of species model: one that classifies a
+  // detector's crops, one that reads the whole photo and one that finds
+  // the animals itself.
+  classificationModel: "Identifies the species in each image or video.",
   embeddingModel:
     "Creates a visual fingerprint of each animal, used to sort and search by " +
     "similarity in the Labels section. Optional.",
@@ -60,12 +63,18 @@ export const SETTING_CAPTIONS = {
     "Detections below this confidence skip the species and similarity " +
     "models and label review, but are still saved and exported. " +
     `The default is ${formatConfidencePct(DEFAULT_CLASSIFICATION_GATE)}.`,
-  // Replaces the caption of the detector row and the detection settings
-  // when the chosen classifier is a full-image model. Said in words on
+  // Replaces the caption of the detection settings when the chosen
+  // classifier is a full-image model (the detector row itself shows
+  // NoDetectorNotice). Said in words on
   // the greyed row itself, because a user who does not know this spends
   // an afternoon on sliders that cannot change anything.
   fullImageClassifier:
     "This model classifies the whole photo, so no detector runs. This setting does not apply.",
+  // On the classification batch size row of a species model that
+  // detects by itself: there are no crops to classify, so that number is
+  // never read.
+  selfDetectingBatchSize:
+    "This model names the species while it detects, so this setting does not apply.",
   mediaFilter:
     "Which files the AI looks at. Files left out are not analysed and do not appear in the results. Images and videos is the default.",
   // Two facts, the default and what going lower costs, nothing more. The

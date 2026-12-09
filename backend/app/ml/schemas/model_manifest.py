@@ -10,7 +10,7 @@ Based on proven patterns from streamlit-AddaxAI.
 
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 
 # Region the cls model is trained for. Drives how the classification
 # dropdown groups its options. None for detection / embedding models
@@ -110,10 +110,31 @@ class ModelManifest(BaseModel):
     # Region the model is trained for. Used to group cls models in the
     # UI dropdown. None for detection / embedding (region-agnostic).
     region: ModelRegion | None = None
-    # Full-image classifier flag. When True, the model labels the whole
-    # frame and the worker skips MegaDetector entirely; a synthetic
-    # detection covering the full image is fed straight into the
-    # classification phase. See app.ml.full_image_detection.
+    # `boxes_from`: **where the boxes for this species model come from.**
+    # One of three values, read through `box_source_of`
+    # (app/ml/box_source.py):
+    #
+    # - "detector": the project's detector finds the animals and this
+    #   model names the species in each crop. The default, and every
+    #   crop classifier.
+    # - "full_image": the model labels the whole frame. No detector runs;
+    #   one box covering the image is synthesised for it. See
+    #   app.ml.full_image_detection.
+    # - "self": the model finds the animals and names the species in one
+    #   step. Its own weights run through the detection runtime, with its
+    #   `class_mapping`, and no crop classifier runs after it. See
+    #   app.ml.species_detections.
+    #
+    # A plain string for the same reason as `domain`: a value this schema
+    # rejected would make ManifestManager skip the whole model silently;
+    # `box_source_of` refuses an unknown value by name instead, and the
+    # catalog test pins the values.
+    boxes_from: str = "detector"
+    # The older spelling of `boxes_from: "full_image"`. Input only: app
+    # code reads `boxes_from`. It stays in the catalog on the models that
+    # carry it, because app versions from before `boxes_from` read this
+    # key, and it is mapped below so a manifest that has only the old key
+    # still means the same thing.
     full_image_cls: bool = False
     # Pictures of what the model was trained on, shown in the model info
     # sheet: at most four, each a URL with a credit line. The files live
@@ -188,6 +209,12 @@ class ModelManifest(BaseModel):
     embedding_dim: int | None = None  # 384, 768, or 1024
     input_size: int | None = None  # e.g., 224
     torch_hub_model: str | None = None  # e.g., "dinov2_vits14" (for architecture loading)
+
+    @model_validator(mode="after")
+    def _full_image_cls_is_a_box_source(self) -> "ModelManifest":
+        if self.full_image_cls and self.boxes_from == "detector":
+            self.boxes_from = "full_image"
+        return self
 
     class Config:
         """Pydantic config."""

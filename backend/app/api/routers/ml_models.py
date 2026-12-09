@@ -138,9 +138,10 @@ class ModelInfo(BaseModel):
     # region annotation (those fall into a synthetic "Other" group on
     # the frontend).
     region: str | None = None
-    # True when the model labels the whole frame and MegaDetector is
-    # skipped. The UI greys out the detector and its settings on it.
-    full_image_cls: bool = False
+    # Where a species model's boxes come from: "detector", "full_image"
+    # or "self" (app/ml/box_source.py). The UI greys out the detector
+    # row on the last two, and the detection settings on "full_image".
+    boxes_from: str = "detector"
     # Sample training images with credits, at most four; empty when the
     # model's data is closed.
     example_images: list[ExampleImage] = []
@@ -201,7 +202,7 @@ def _model_info(
         env=manifest.env,
         embedding_dim=manifest.embedding_dim,
         region=manifest.region,
-        full_image_cls=manifest.full_image_cls,
+        boxes_from=manifest.boxes_from,
         example_images=manifest.example_images or [],
         classes=manifest.classes,
         domain=manifest.domain,

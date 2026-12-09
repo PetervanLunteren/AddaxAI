@@ -26,6 +26,7 @@ def test_every_progress_message_carries_the_whole_context():
         "image_count": 0,
         "has_classifier": False,
         "has_embedding": True,
+        "has_detection": True,
     }
 
 
@@ -39,6 +40,22 @@ def test_the_phases_follow_what_the_deployment_runs():
         "video_detection", "video_frame_selection", "video_classification",
         "image_detection", "image_classification", "saving", "postprocessing",
     ]
+
+
+def test_a_full_image_model_has_no_detection_phases():
+    """No detector runs, so the dialog shows no detection rows and the
+    run's percent is not spent on a phase that takes no time."""
+    assert _run_phases(
+        has_videos=True,
+        has_images=True,
+        has_classifier=True,
+        has_embedding=False,
+        has_detection=False,
+    ) == ["video_classification", "image_classification", "saving", "postprocessing"]
+    ctx = _deployment_context(
+        1, 1, 0, 5, has_classifier=True, has_embedding=False, has_detection=False
+    )
+    assert ctx["has_detection"] is False
 
 
 def test_detection_is_most_of_a_video_run_and_the_percent_only_grows():

@@ -37,6 +37,7 @@ from app.core.confidence import MD_OUTPUT_CONFIDENCE_THRESHOLD
 from app.core.logging_config import get_logger
 from app.core.websocket_manager import ws_manager
 from app.db.base import get_db
+from app.ml.box_source import uses_detector
 from app.ml.detection_visibility import on_visible_frame
 from app.ml.label_exclusion import (
     is_a_real_detection,
@@ -420,7 +421,9 @@ def get_project_model_readiness(
     storage = ModelStorage(manifest_mgr.models_dir)
 
     configured_ids = [
-        db_project.detection_model_id,
+        # The stored detector only counts when an analysis runs it: a
+        # full-image model and one that detects by itself do not.
+        db_project.detection_model_id if uses_detector(db_project, manifest_mgr) else None,
         db_project.classification_model_id,
         db_project.embedding_model_id,
     ]

@@ -13,4 +13,15 @@ from app.core.confidence import (
 __all__ = [
     "DEFAULT_CLASSIFICATION_GATE",
     "MD_OUTPUT_CONFIDENCE_THRESHOLD",
+    "MEGADETECTOR_CATEGORIES",
 ]
+
+# The category ids and names of a MegaDetector results file. Written by
+# the two producers that have no MegaDetector of their own to name them:
+# the full-image synthesiser and the translation of a species model that
+# detects by itself (app/ml/species_detections.py).
+MEGADETECTOR_CATEGORIES: dict[str, str] = {
+    "1": "animal",
+    "2": "person",
+    "3": "vehicle",
+}

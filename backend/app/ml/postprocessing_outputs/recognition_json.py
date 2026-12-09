@@ -54,6 +54,7 @@ from sqlalchemy.orm import Session, selectinload
 from app import __version__ as APP_VERSION
 from app.api.crud.ordering import detection_order_in_file, file_time_order
 from app.core.logging_config import get_logger
+from app.ml.box_source import box_model_id
 from app.models import Deployment, Detection, File, LabelTaxonomy, Project
 
 from ._label_filter import detection_is_excluded
@@ -443,7 +444,7 @@ def write_recognition_json(
             "classification_completion_time": (
                 datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
             ),
-            "detection_model": project.detection_model_id,
+            "detection_model": box_model_id(project),
             **(
                 {"classification_model": project.classification_model_id}
                 if project.classification_model_id

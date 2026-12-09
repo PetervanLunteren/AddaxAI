@@ -38,6 +38,7 @@ import { EditProjectDialog } from "../components/projects/EditProjectDialog";
 
 import { DeleteProjectDialog } from "../components/projects/DeleteProjectDialog";
 import { ImportPackageDialog } from "../components/projects/ImportPackageDialog";
+import { modelWithoutDetector } from "../lib/box-source";
 
 export function ProjectsPage() {
   const navigate = useNavigate();
@@ -80,14 +81,21 @@ export function ProjectsPage() {
   // The models a card names: the detector, then the classifier when the
   // project has one. One line each, so a long name is never cut short,
   // and a project without a classifier simply shows its detector. A
-  // model this install does not know reads as its id.
-  const projectModels = (project: ProjectWithStats) =>
-    [
-      [detectionModels, project.detection_model_id] as const,
-      [classificationModels, toApiModelId(project.classification_model_id)] as const,
+  // model this install does not know reads as its id. The detector is
+  // left out when the classifier runs without one (lib/box-source.ts).
+  const projectModels = (project: ProjectWithStats) => {
+    const classifierId = toApiModelId(project.classification_model_id);
+    const classifier = classificationModels.find((m) => m.model_id === classifierId);
+    const detectorId = modelWithoutDetector(classifier)
+      ? null
+      : project.detection_model_id;
+    return [
+      [detectionModels, detectorId] as const,
+      [classificationModels, classifierId] as const,
     ].flatMap(([models, id]) =>
       id ? [models.find((m) => m.model_id === id) ?? { friendly_name: id }] : [],
     );
+  };
 
   // Log errors
   if (error) {

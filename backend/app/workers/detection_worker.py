@@ -15,6 +15,7 @@ import asyncio
 import json
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -32,13 +33,21 @@ from app.core.logging_config import get_logger
 from app.core.websocket_manager import ws_manager
 from app.db.base import get_db, get_session_factory, refresh_query_statistics
 from app.ml import detection_checkpoint as ckpt
+from app.ml.box_source import DETECTOR, FULL_IMAGE, SELF, box_source_of
 from app.ml.detection import MD_OUTPUT_CONFIDENCE_THRESHOLD
 from app.ml.environment_manager import EnvironmentManager
 from app.ml.inference.custom_classification_model import CustomClassificationModel
 from app.ml.inference.megadetector import MegaDetectorV1000
-from app.ml.json_pipeline import merge_json_files, run_classification_on_json
+from app.ml.inference.verified_json import write_json_verified
+from app.ml.json_pipeline import (
+    load_results_json,
+    merge_json_files,
+    run_classification_on_json,
+)
 from app.ml.manifest_manager import ManifestManager
 from app.ml.model_storage import ModelStorage
+from app.ml.schemas.model_manifest import ModelManifest
+from app.ml.species_detections import species_boxes_to_classifications
 from app.ml.track_filter import track_filter_for
 from app.models import Deployment, Job
 from app.services.folder_scanner import walk_media_files
@@ -104,6 +113,129 @@ def video_frame_failure_warnings(failures: list[dict]) -> list[dict]:
     ]
 
 
+@dataclass(frozen=True)
+class _Detector:
+    """A detector ready to run: its catalog entry, its weights file and
+    the image runner built on them. Videos build their own runner from
+    the same two per deployment."""
+
+    manifest: ModelManifest
+    weights: Path
+    images: MegaDetectorV1000
+
+
+@dataclass(frozen=True)
+class _RunModels:
+    """The models one analysis runs.
+
+    Two of the fields are allowed to be empty, and the pipeline's phases
+    key off exactly that:
+
+    - ``detector`` is None when nothing detects: a full-image model, for
+      which one box covering the frame is synthesised.
+    - ``crop_classifier`` is None when nothing classifies crops: a run
+      without a species model, and a species model that detects by
+      itself, whose species arrive with its boxes.
+
+    "Is there a species model" is a different question from "is there a
+    crop classifier": the first is ``project.classification_model_id``
+    (taxonomy, species selection, the track vote), the second is this
+    field (the crop phases). A model that detects by itself has the
+    first and not the second.
+    """
+
+    detector: _Detector | None
+    # What the checkpoint and the results file name as the detector. The
+    # detector that runs; for a full-image run the project's stored one,
+    # as it always was.
+    detection_model_id: str
+    crop_classifier: CustomClassificationModel | None
+    # The species model's folder, where its taxonomy.csv lives. None
+    # without a species model.
+    species_model_dir: Path | None
+    # True for a species model that detects by itself: its results name
+    # species as detector classes and are rewritten after the merge
+    # (app/ml/species_detections.py).
+    translate_species_boxes: bool
+
+
+def _resolve_run_models(
+    project,
+    manifest_manager: ManifestManager,
+    env_manager: EnvironmentManager,
+    model_storage: ModelStorage,
+) -> _RunModels:
+    """Decide which models a run of this project uses, and load them.
+
+    The species model says where its boxes come from (app/ml/box_source.py):
+
+    - a detector: the project's detector runs, then the species model
+      classifies each crop;
+    - the whole image: no detector, the species model classifies the frame;
+    - itself: the species model runs as the detector, and nothing
+      classifies crops.
+    """
+    species_manifest = (
+        manifest_manager.get_model(project.classification_model_id)
+        if project.classification_model_id
+        else None
+    )
+    boxes_from = box_source_of(species_manifest) if species_manifest else DETECTOR
+
+    detector_manifest: ModelManifest | None
+    if boxes_from == FULL_IMAGE:
+        # The stored detector is not looked up, so it need not be installed.
+        detector_manifest = None
+    elif boxes_from == SELF:
+        # Same runtime, the species model's weights and class mapping.
+        detector_manifest = species_manifest
+    else:
+        detector_manifest = manifest_manager.get_model(project.detection_model_id)
+
+    detector = None
+    if detector_manifest:
+        weights = model_storage.get_model_file(detector_manifest)
+        detector = _Detector(
+            manifest=detector_manifest,
+            weights=weights,
+            images=MegaDetectorV1000(weights, env_manager, env_name=detector_manifest.env),
+        )
+
+    species_model_dir = None
+    crop_classifier = None
+    if species_manifest:
+        species_model_dir = model_storage.get_model_path(species_manifest)
+    if species_manifest and species_model_dir and boxes_from != SELF:
+        inference_script = species_model_dir / "inference.py"
+        if not inference_script.exists():
+            error_msg = (
+                f"Custom inference script not found: {inference_script}\n"
+                f"Model developers must provide inference.py in their HuggingFace repo."
+            )
+            logger.error(error_msg)
+            raise FileNotFoundError(error_msg)
+        logger.info(
+            f"Loading custom classification model: {species_manifest.model_id} "
+            f"(env: {species_manifest.env})"
+        )
+        crop_classifier = CustomClassificationModel(
+            species_model_dir,
+            model_storage.get_model_file(species_manifest),
+            species_manifest.env,
+            env_manager,
+        )
+
+    return _RunModels(
+        detector=detector,
+        detection_model_id=(
+            detector_manifest.model_id if detector_manifest else project.detection_model_id
+        ),
+        crop_classifier=crop_classifier,
+        species_model_dir=species_model_dir,
+        translate_species_boxes=boxes_from == SELF,
+    )
+
+
 async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list[str], db) -> None:
     """
     Process multiple queue entries sequentially within one job.
@@ -127,13 +259,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
     if not project:
         raise ValueError(f"Project not found: {project_id}")
 
-    detection_model_id = project.detection_model_id
     classification_model_id = project.classification_model_id
-
-    logger.info(
-        f"Batch job {job_id}: Using models - detection={detection_model_id}, "
-        f"classification={classification_model_id or 'None'}"
-    )
 
     # Initialize ML infrastructure (once for all deployments)
     await ws_manager.send_progress(job_id, "Initializing ML models...", 0.01)
@@ -142,47 +268,17 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
     env_manager = EnvironmentManager()
     model_storage = ModelStorage()
 
-    # Load detection model
-    det_manifest = manifest_manager.get_model(detection_model_id)
-    det_model_path = model_storage.get_model_file(det_manifest)
-    detection_model = MegaDetectorV1000(
-        det_model_path, env_manager, env_name=det_manifest.env
+    # Which models this run uses is decided here, once. The phases below
+    # only ask whether there is a detector and whether there is a crop
+    # classifier.
+    models = _resolve_run_models(project, manifest_manager, env_manager, model_storage)
+    detector = models.detector
+    crop_classifier = models.crop_classifier
+    detection_model_id = models.detection_model_id
+    logger.info(
+        f"Batch job {job_id}: Using models - detection={detection_model_id}, "
+        f"classification={classification_model_id or 'None'}"
     )
-
-    # Load classification model (if configured)
-    classification_model = None
-    full_image_cls = False
-    # Bound unconditionally, like its two neighbours above. It used to be
-    # set only inside the branch below, which was survivable only because
-    # every reader wrote `if classification_model_id and cls_model_dir`
-    # and Python short-circuits before touching it. Passing it as a plain
-    # argument evaluates it every time, and a detection-only run then died
-    # at postprocessing with UnboundLocalError.
-    cls_model_dir = None
-    if classification_model_id:
-        cls_manifest = manifest_manager.get_model(classification_model_id)
-        cls_model_path = model_storage.get_model_file(cls_manifest)
-        cls_model_dir = model_storage.get_model_path(cls_manifest)
-        env_name = cls_manifest.env
-        full_image_cls = bool(getattr(cls_manifest, "full_image_cls", False))
-
-        # Check for custom inference.py script
-        inference_script = cls_model_dir / "inference.py"
-        if not inference_script.exists():
-            error_msg = (
-                f"Custom inference script not found: {inference_script}\n"
-                f"Model developers must provide inference.py in their HuggingFace repo."
-            )
-            logger.error(error_msg)
-            raise FileNotFoundError(error_msg)
-
-        # Use custom classification model with subprocess isolation
-        logger.info(
-            f"Loading custom classification model: {classification_model_id} (env: {env_name})"
-        )
-        classification_model = CustomClassificationModel(
-            cls_model_dir, cls_model_path, env_name, env_manager
-        )
 
     total_detections = 0
     total_files = 0
@@ -252,8 +348,9 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                         phase_progress=0.0,
                         data=_deployment_context(
                             idx, total_entries, announced_videos, announced_images,
-                            has_classifier=classification_model is not None,
+                            has_classifier=crop_classifier is not None,
                             has_embedding=bool(project.embedding_model_id),
+                            has_detection=detector is not None,
                         ),
                     )
                     logger.info("Initial progress sent, now scanning for file paths")
@@ -299,8 +396,9 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                         phase_progress=0.0,
                         data=_deployment_context(
                             idx, total_entries, announced_videos, announced_images,
-                            has_classifier=classification_model is not None,
+                            has_classifier=crop_classifier is not None,
                             has_embedding=bool(project.embedding_model_id),
+                            has_detection=detector is not None,
                         ),
                     )
                     logger.info("Initial progress sent")
@@ -392,8 +490,9 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                 run_phases = _run_phases(
                     has_videos=bool(video_files),
                     has_images=bool(image_files),
-                    has_classifier=classification_model is not None,
+                    has_classifier=crop_classifier is not None,
                     has_embedding=bool(project.embedding_model_id),
+                    has_detection=detector is not None,
                 )
 
                 async def deployment_progress_callback(
@@ -427,8 +526,9 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                         _row["pct"] = pct
                     data = _deployment_context(
                         _idx, total_entries, len(_vf), len(_if),
-                        has_classifier=classification_model is not None,
+                        has_classifier=crop_classifier is not None,
                         has_embedding=bool(project.embedding_model_id),
+                        has_detection=detector is not None,
                     )
                     # Extract compute_device from metrics to data level
                     if metrics and "compute_device" in metrics:
@@ -451,7 +551,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                 # ============================================================
                 # PHASE 1: Video Detection (if videos exist)
                 # ============================================================
-                if video_files and full_image_cls:
+                if video_files and detector is None:
                     # Full-image classifiers skip MegaDetector. Synthesise a
                     # video detection JSON with one full-frame bbox per
                     # sampled frame so the classification phase has something
@@ -462,7 +562,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                         f"{len(video_files)} video(s)"
                     )
                     await deployment_progress_callback(
-                        "Preparing videos...", "video_detection", 0.5
+                        "Preparing videos...", "video_classification", 0.0
                     )
                     from app.ml.full_image_detection import (
                         synthesize_full_image_video_json,
@@ -473,14 +573,14 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                     )
                     json_files_to_merge.append(video_json_path)
 
-                elif video_files:
+                elif video_files and detector:
                     logger.info(f"Phase 1: Running video detection on {len(video_files)} videos")
 
                     # Create video detection model
                     from app.ml.inference.video_detector import VideoDetectionModel
 
                     video_detector = VideoDetectionModel(
-                        det_model_path, env_manager, env_name=det_manifest.env
+                        detector.weights, env_manager, env_name=detector.manifest.env
                     )
 
                     # Create sync progress wrapper for executor thread
@@ -515,8 +615,8 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                             output_json=_vjp,
                             crops_dir=_crops,
                             fps=project.video_fps,
-                            class_mapping=det_manifest.class_mapping,
-                            track_filter=track_filter_for(det_manifest),
+                            class_mapping=detector.manifest.class_mapping,
+                            track_filter=track_filter_for(detector.manifest),
                             image_size=project.detection_image_size,
                             augment=project.detection_augment,
                             progress_callback=sync_video_detection_progress,
@@ -547,7 +647,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                 if (
                     video_files
                     and video_json_path.exists()
-                    and classification_model is None
+                    and crop_classifier is None
                 ):
                     loop = asyncio.get_running_loop()
                     frame_selection_started = time.monotonic()
@@ -619,11 +719,11 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                 # ============================================================
                 logger.debug(
                     f"Phase 2 check: video_files={len(video_files) if video_files else 0}, "
-                    f"classification_model={classification_model is not None}, "
+                    f"crop_classifier={crop_classifier is not None}, "
                     f"video_json_exists={video_json_path.exists()}"
                 )
 
-                if video_files and classification_model and video_json_path.exists():
+                if video_files and crop_classifier and video_json_path.exists():
                     logger.info("Phase 2: Running video classification")
 
                     # Progress wrapper for video classification phase
@@ -644,12 +744,12 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                     # (This will update video_json_path in-place)
                     await run_classification_on_json(
                         json_path=video_json_path,
-                        classification_model=classification_model,
+                        classification_model=crop_classifier,
                         deployment_folder=folder_path,
                         batch_size=project.classification_batch_size,
                         classification_gate=project.classification_gate,
                         progress_callback=video_classification_progress,
-                        classification_model_dir=cls_model_dir if classification_model_id else None,
+                        classification_model_dir=models.species_model_dir,
                         best_frame_output_base=artifacts_folder / "video_frames",
                         job_id=job_id,
                     )
@@ -663,18 +763,18 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                 # we synthesise a detection JSON with one full-image bbox per
                 # image so the classification phase has something to consume.
                 # ============================================================
-                # Bound before the branches below, like `cls_model_dir` above:
+                # Bound before the branches below:
                 # the MegaDetector branches read it and the full-image branch
                 # never sets it.
                 resume_state: ckpt.ResumeState | None = None
-                if image_files and full_image_cls:
+                if image_files and detector is None:
                     logger.info(
                         f"Phase 3 (skipped): full-image classifier — "
                         f"synthesising detection JSON for "
                         f"{len(image_files)} image(s)"
                     )
                     await deployment_progress_callback(
-                        "Preparing images...", "image_detection", 0.5
+                        "Preparing images...", "image_classification", 0.0
                     )
                     from app.ml.full_image_detection import synthesize_full_image_json
 
@@ -706,7 +806,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                         ckpt.discard(artifacts_folder)
                         checkpoint_meta.write(artifacts_folder)
 
-                if image_files and not full_image_cls and resume_state and resume_state.complete:
+                if image_files and detector and resume_state and resume_state.complete:
                     logger.info(
                         f"Phase 3 (skipped): reusing the finished detection of "
                         f"{len(image_files)} images from an interrupted run"
@@ -723,7 +823,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                     )
                     json_files_to_merge.append(image_json_path)
 
-                elif image_files and not full_image_cls:
+                elif image_files and detector:
                     logger.info(f"Phase 3: Running image detection on {len(image_files)} images")
 
                     # Create synchronous progress wrapper for executor
@@ -760,7 +860,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                         _jid=job_id,
                         _af=artifacts_folder,
                         _done=resume_state.images_done if resume_state else 0:
-                        detection_model.detect_to_json(
+                        detector.images.detect_to_json(
                             image_paths=_if,
                             deployment_folder=_fp,
                             confidence_threshold=MD_OUTPUT_CONFIDENCE_THRESHOLD,
@@ -774,7 +874,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                             checkpoint_frequency=ckpt.checkpoint_frequency(
                                 len(_if), _bs
                             ),
-                            class_mapping=det_manifest.class_mapping,
+                            class_mapping=detector.manifest.class_mapping,
                             images_done=_done,
                         ),
                     )
@@ -786,7 +886,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                 # ============================================================
                 # PHASE 4: Image Classification (if images + classifier)
                 # ============================================================
-                if image_files and classification_model and image_json_path.exists():
+                if image_files and crop_classifier and image_json_path.exists():
                     logger.info("Phase 4: Running image classification")
 
                     # Progress wrapper for image classification phase
@@ -803,12 +903,12 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                     # Run classification on image detections
                     await run_classification_on_json(
                         json_path=image_json_path,
-                        classification_model=classification_model,
+                        classification_model=crop_classifier,
                         deployment_folder=folder_path,
                         batch_size=project.classification_batch_size,
                         classification_gate=project.classification_gate,
                         progress_callback=image_classification_progress,
-                        classification_model_dir=cls_model_dir if classification_model_id else None,
+                        classification_model_dir=models.species_model_dir,
                         best_frame_output_base=artifacts_folder / "video_frames",
                         job_id=job_id,
                     )
@@ -834,8 +934,18 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                         classification_model_id=classification_model_id,
                     )
 
+                # A species model that detected by itself wrote its species
+                # as detector classes. Rewrite them as animal boxes with a
+                # species, the shape every step from here on reads.
+                if final_json_path.exists() and models.translate_species_boxes:
+                    await asyncio.to_thread(
+                        _translate_species_boxes,
+                        final_json_path,
+                        project.classification_gate,
+                    )
+
                 # Trim classifications to top-5 and prune unused categories
-                if final_json_path.exists() and classification_model:
+                if final_json_path.exists() and crop_classifier:
                     import json as _json
 
                     from app.ml.json_utils import trim_classification_results
@@ -861,9 +971,9 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                 )
 
                 taxonomy_name_to_id: dict[str, tuple[str, str | None]] = {}
-                if classification_model_id:
+                if classification_model_id and models.species_model_dir:
                     try:
-                        taxonomy_csv = cls_model_dir / "taxonomy.csv"
+                        taxonomy_csv = models.species_model_dir / "taxonomy.csv"
                         if taxonomy_csv.exists():
                             populate_taxonomy_from_csv(
                                 classification_model_id, taxonomy_csv, db
@@ -1461,6 +1571,15 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
         clear_cancel(job_id)
 
 
+def _translate_species_boxes(json_path: Path, classification_gate: float) -> None:
+    """Rewrite the merged results of a self-detecting species model in
+    place. Blocking (it reads and writes the whole file), so the caller
+    runs it off the event loop."""
+    results = load_results_json(json_path)
+    species_boxes_to_classifications(results, classification_gate)
+    write_json_verified(json_path, results)
+
+
 async def process_deployment_analysis(job_id: str) -> None:
     """
     Process deployment analysis job (detection + classification pipeline).
@@ -1711,6 +1830,7 @@ def _deployment_context(
     *,
     has_classifier: bool,
     has_embedding: bool,
+    has_detection: bool = True,
 ) -> dict:
     """The run header's context, on every progress message of a deployment.
 
@@ -1728,6 +1848,9 @@ def _deployment_context(
         "image_count": image_count,
         "has_classifier": has_classifier,
         "has_embedding": has_embedding,
+        # False for a full-image model: no detector runs, so the dialog
+        # shows no detection rows.
+        "has_detection": has_detection,
     }
 
 
@@ -1749,16 +1872,27 @@ _PHASE_WEIGHTS = {
 
 
 def _run_phases(
-    *, has_videos: bool, has_images: bool, has_classifier: bool, has_embedding: bool
+    *,
+    has_videos: bool,
+    has_images: bool,
+    has_classifier: bool,
+    has_embedding: bool,
+    has_detection: bool = True,
 ) -> list[str]:
-    """The phases a deployment runs, in the order it runs them."""
+    """The phases a deployment runs, in the order it runs them.
+
+    ``has_detection`` is False for a full-image model, which runs no
+    detector: its boxes are synthesised in an instant.
+    """
     phases: list[str] = []
     if has_videos:
-        phases += ["video_detection", "video_frame_selection"]
+        if has_detection:
+            phases += ["video_detection", "video_frame_selection"]
         if has_classifier:
             phases.append("video_classification")
     if has_images:
-        phases.append("image_detection")
+        if has_detection:
+            phases.append("image_detection")
         if has_classifier:
             phases.append("image_classification")
     phases += ["saving", "postprocessing"]

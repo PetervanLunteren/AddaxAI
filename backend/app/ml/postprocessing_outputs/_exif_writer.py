@@ -74,6 +74,7 @@ def build_tag_set(
     app_version: str,
     *,
     media_threshold: float,
+    detection_model_id: str,
     excluded_label_ids: frozenset[str] | None = None,
 ) -> DetectionTagSet | None:
     """Build the tag set for one file, threshold-aware.
@@ -81,6 +82,10 @@ def build_tag_set(
     ``media_threshold`` is the Save step's media-output confidence:
     detections below it (unless verified) are left out of the tags,
     matching what the media copies show.
+
+    ``detection_model_id`` is the model that made the boxes
+    (``box_model_id(project)``), resolved once per export by the caller:
+    it reads the catalog, and this runs per file.
 
     Returns ``None`` when the file has no detections above threshold
     (or no detections at all) — no point in writing empty metadata.
@@ -147,8 +152,8 @@ def build_tag_set(
 
     # Software tag: app version + model lineage. Standard place to
     # record what produced the metadata.
-    model_label = project.detection_model_id
-    if project.classification_model_id:
+    model_label = detection_model_id
+    if project.classification_model_id not in (None, detection_model_id):
         model_label = f"{model_label} + {project.classification_model_id}"
     software = f"AddaxAI {app_version} ({model_label})"
 
@@ -172,7 +177,7 @@ def build_tag_set(
     ]
     user_comment = {
         "app": f"AddaxAI {app_version}",
-        "detection_model": project.detection_model_id,
+        "detection_model": detection_model_id,
         "classification_model": project.classification_model_id,
         # The media-output confidence the user picked on the Save step:
         # the tag set only carries detections at or above it.
