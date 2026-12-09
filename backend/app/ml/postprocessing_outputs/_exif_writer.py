@@ -29,15 +29,13 @@ from pathlib import Path
 from types import TracebackType
 
 import exiftool
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.logging_config import get_logger
-from app.ml.label_exclusion import threshold_or_verified
-from app.models import Detection, File, Project
+from app.models import File, Project
 from app.utils.exiftool_bin import resolve_exiftool
 
-from ._label_filter import detection_is_excluded
+from ._label_filter import passing_detections_for_file
 
 logger = get_logger(__name__)
 
@@ -79,9 +77,11 @@ def build_tag_set(
 ) -> DetectionTagSet | None:
     """Build the tag set for one file, threshold-aware.
 
-    ``media_threshold`` is the Save step's media-output confidence:
-    detections below it (unless verified) are left out of the tags,
-    matching what the media copies show.
+    The tags name the boxes that decide the file's folder
+    (``passing_detections_for_file``), strongest first: at or above
+    ``media_threshold`` (the Save step's media-output confidence) or
+    verified, never a rejected box, and for a video one box per track,
+    the track's card.
 
     ``detection_model_id`` is the model that made the boxes
     (``box_model_id(project)``), resolved once per export by the caller:
@@ -96,18 +96,9 @@ def build_tag_set(
     never excluded by the species filter; only labelled detections
     are subject to it.
     """
-    threshold = media_threshold
-    rows = db.execute(
-        select(Detection)
-        .where(Detection.file_id == file.id)
-        .where(threshold_or_verified(threshold))
-        .order_by(Detection.confidence.desc())
-    ).scalars().all()
-
-    if excluded_label_ids:
-        rows = [
-            r for r in rows if not detection_is_excluded(r, excluded_label_ids)
-        ]
+    rows = passing_detections_for_file(
+        db, file, media_threshold, excluded_label_ids
+    )
 
     if not rows:
         return None

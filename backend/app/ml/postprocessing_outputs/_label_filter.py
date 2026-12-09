@@ -35,7 +35,7 @@ from __future__ import annotations
 from collections.abc import Collection
 from typing import Any
 
-from sqlalchemy import Row, or_, select
+from sqlalchemy import Row, select
 from sqlalchemy.orm import Session
 
 from app.ml.detection_visibility import on_visible_frame_of
@@ -88,6 +88,11 @@ def passing_detections_for_file(
     Strongest is verified first, then confidence, matching
     ``derive_observation_type`` and ``build_sequence_primary_labels``. So
     ``[0]`` is the detection that decides what the file is.
+
+    This is the only query for "which boxes of this file count". The
+    folder, the label filter (``file_is_dropped_by_filter``) and the
+    metadata tags (``build_tag_set``) all read it, so a new clause lands
+    in every one of them at once.
     """
     rows = db.execute(
         select(Detection)
@@ -152,26 +157,20 @@ def file_is_dropped_by_filter(
     detection is excluded is dropped from the media outputs. A file with
     no identified detection (a true blank) is never dropped here — the
     "copy empties" toggle owns those.
+
+    Reads the same boxes as the folder does. The label filter only
+    offers labels the user can see, so only those may drop a file: not a
+    box on a video frame without a card, and not a rejected box, which
+    would otherwise bring an excluded file back after one X press.
     """
     if not excluded_label_ids:
         return False
 
-    rows = db.execute(
-        select(Detection)
-        .where(Detection.file_id == file.id)
-        # Same visible surface as everything else. The label filter only
-        # offers labels the user can see, so only those may drop a file;
-        # otherwise a video could be dropped by a label that never
-        # appeared in the filter and could not be unticked.
-        .where(on_visible_frame_of(file))
-        .where(
-            or_(
-                Detection.label.isnot(None),
-                Detection.label_taxonomy_id.isnot(None),
-            )
-        )
-        .where(threshold_or_verified(threshold))
-    ).scalars().all()
+    rows = [
+        det
+        for det in passing_detections_for_file(db, file, threshold)
+        if det.label is not None or det.label_taxonomy_id is not None
+    ]
 
     if not rows:
         # No identified detection → true blank / unidentified. Filter
