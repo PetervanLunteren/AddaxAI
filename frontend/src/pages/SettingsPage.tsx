@@ -31,6 +31,7 @@ import { AnalysisSettingsRows } from "../components/settings/AnalysisSettingsRow
 import { ApplySettingsModal } from "../components/settings/ApplySettingsModal";
 import {
   hasReprocessChanges,
+  hasSettingsChanges,
   showReprocessFailed,
   startReprocessIfNeeded,
   warnIfDeploymentsSkipped,
@@ -575,11 +576,12 @@ export default function SettingsPage() {
         setIsSaving(true);
       }
 
-      // 1. Start fetching before-stats in the background (don't await yet)
-      const beforeStatsPromise = fetchStats(
-        projectId,
-        currentValues.counting_threshold,
-      );
+      // 1. Start fetching before-stats in the background (don't await yet).
+      // Each fetch is three passes over the project, so only when a field
+      // that can move the numbers changed: not for a time zone or a rename.
+      const beforeStatsPromise = hasSettingsChanges(currentValues, data)
+        ? fetchStats(projectId, currentValues.counting_threshold)
+        : null;
 
       // 2. Save settings. Empty timezone means "Auto" — send null so the
       // backend leaves it unset and keeps deriving it from site coords.
@@ -594,6 +596,13 @@ export default function SettingsPage() {
         classification_model_id: toApiModelId(data.classification_model_id),
         embedding_model_id: toApiModelId(data.embedding_model_id),
       });
+
+      // Nothing to compare, and no reprocess either: every setting that
+      // triggers one counts as a change above.
+      if (!beforeStatsPromise) {
+        toast.success("Settings saved!");
+        return;
+      }
 
       // 3. If reprocess-triggering settings changed, kick off the job
       if (willReprocess) {

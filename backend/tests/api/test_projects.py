@@ -96,6 +96,42 @@ def test_update_project_rejects_invalid_timezone(client, db):
     assert resp.status_code == 422
 
 
+def _file_a_recount_would_blank(db, project):
+    """A file stored as "animal" whose only box (0.4) is below the project
+    threshold. A recount turns it "blank", so its type tells whether one ran."""
+    dep = make_deployment(db, project_id=project.id)
+    f = make_file(db, deployment_id=dep.id, observation_type="animal")
+    make_detection(db, file_id=f.id, category="animal", confidence=0.4)
+    return f
+
+
+def test_update_with_the_stored_threshold_does_not_recount(client, db):
+    """The settings form sends every field on every save. Saving a time zone
+    must not recount the project: on a large one that takes minutes."""
+    p = make_project(db, counting_threshold=0.5)
+    f = _file_a_recount_would_blank(db, p)
+
+    resp = client.patch(
+        f"/api/projects/{p.id}",
+        json={"timezone": "America/New_York", "counting_threshold": 0.5},
+    )
+
+    assert resp.status_code == 200
+    db.refresh(f)
+    assert f.observation_type == "animal"
+
+
+def test_update_with_a_new_threshold_recounts(client, db):
+    p = make_project(db, counting_threshold=0.5)
+    f = _file_a_recount_would_blank(db, p)
+
+    resp = client.patch(f"/api/projects/{p.id}", json={"counting_threshold": 0.6})
+
+    assert resp.status_code == 200
+    db.refresh(f)
+    assert f.observation_type == "blank"
+
+
 def test_project_media_filter_defaults_to_all(client, db):
     """Existing projects and new ones analyse everything: the setting only
     does something once a user opts in."""

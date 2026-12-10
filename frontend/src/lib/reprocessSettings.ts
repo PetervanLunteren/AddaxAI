@@ -42,8 +42,11 @@ export function hasReprocessChanges(
   return differs(REPROCESS_TRIGGER_FIELDS, before, after);
 }
 
-/** True when there is anything to save: a reprocess-triggering setting or
- * one the save applies itself. What enables Apply in the folder-run panel. */
+/** True when a setting that changes the results differs: one that triggers
+ * a reprocess or one the save applies itself. Two things go by it: Apply in
+ * the folder-run panel is enabled, and the Settings page asks for the
+ * before and after statistics of its summary. A new setting that moves the
+ * labels or the counts belongs in one of the two lists above. */
 export function hasSettingsChanges(
   before: Record<string, unknown>,
   after: Record<string, unknown>,

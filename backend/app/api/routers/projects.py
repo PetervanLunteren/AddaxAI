@@ -569,10 +569,15 @@ def update_project(
             except Exception as e:
                 logger.warning(f"Could not validate excluded_classes: {e}")
 
-    # Check if counting_threshold is being changed (affects MaxN)
+    # A new threshold changes MaxN and the file types. Compared by value:
+    # the settings form sends every field on every save, and the recount
+    # below takes minutes on a large project. Read before the update,
+    # which writes the new value onto this same row.
+    db_stored = crud_project.get_project(db, project_id)
     threshold_changing = (
         project.counting_threshold is not None
-        and project.model_dump(exclude_unset=True).get("counting_threshold") is not None
+        and db_stored is not None
+        and project.counting_threshold != db_stored.counting_threshold
     )
 
     # Debug: log what the frontend sent for excluded_classes
@@ -603,7 +608,6 @@ def update_project(
             f"{len(db_project.excluded_classes or [])} excluded_classes"
         )
 
-        # Recalculate MaxN if threshold changed
         if threshold_changing:
             from app.api.crud import file as crud_file
             from app.api.crud.sequence_observation import recalculate_max_n_for_project
