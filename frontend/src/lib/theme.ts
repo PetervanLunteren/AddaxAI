@@ -164,9 +164,6 @@ export interface ChartColors {
   warningInk: string;
   infoInk: string;
   successInk: string;
-  /** Up to four categories that are names, assigned by position
-   *  (`--chart-1` to `--chart-4`). */
-  categories: string[];
   withAlpha: typeof withAlpha;
 }
 
@@ -196,7 +193,6 @@ export function useChartColors(): ChartColors {
       warningInk: raw("--warning-ink"),
       infoInk: raw("--info-ink"),
       successInk: raw("--success-ink"),
-      categories: [1, 2, 3, 4].map((n) => raw(`--chart-${n}`)),
       withAlpha,
     };
     // getComputedStyle is the dependency that matters; resolvedTheme is

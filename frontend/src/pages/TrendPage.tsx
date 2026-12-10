@@ -81,24 +81,37 @@ export function TrendPage() {
     setLinesState(next);
     persistSetting(TREND_SETTINGS, next, "lines");
   };
-  // A line per species needs a short list of them. With none or too many
-  // the page says so instead of drawing a part of the selection.
-  const perSpecies = lines !== "summed";
-  const pickedLabels = scope.labelTaxonomyIds?.length ?? 0;
-  const canDraw = !perSpecies || (pickedLabels >= 1 && pickedLabels <= MAX_SPECIES_LINES);
-
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["statistics", "rate-trend", id, scope, picked, perSpecies],
-    queryFn: () => statisticsApi.getRateTrend(id, scope, picked, perSpecies),
-    enabled: explore.ready && !explore.noSiteMatch && canDraw,
-  });
   // Same query as the filter bar's, so this is a cache hit.
   const { data: filterOptions } = useQuery({
     queryKey: ["sequence-filter-options", id],
     queryFn: () => sequencesApi.getFilterOptions(id),
   });
   const labelNames = filterOptions ? speciesLabelMap(filterOptions) : {};
+
+  // A line per species needs one to four of them. With more the page says
+  // so instead of drawing a part of the selection. The label filter turns
+  // "every label ticked" into no filter at all, so no filter counts as
+  // every label of the project: a project of two species draws two lines.
+  // Undefined until the project's labels are known.
+  const perSpecies = lines !== "summed";
+  const lineLabelIds =
+    scope.labelTaxonomyIds ?? (filterOptions ? Object.keys(labelNames) : undefined);
+  const canDraw =
+    !perSpecies ||
+    (lineLabelIds !== undefined &&
+      lineLabelIds.length >= 1 &&
+      lineLabelIds.length <= MAX_SPECIES_LINES);
+  const waitingForLabels = perSpecies && lineLabelIds === undefined;
+  // The request names the labels of the lines, also where the filter is empty.
+  const requestScope = perSpecies ? { ...scope, labelTaxonomyIds: lineLabelIds } : scope;
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["statistics", "rate-trend", id, requestScope, picked, perSpecies],
+    queryFn: () => statisticsApi.getRateTrend(id, requestScope, picked, perSpecies),
+    enabled: explore.ready && !explore.noSiteMatch && canDraw,
+  });
   const series: NamedTrendSeries[] = (data?.series ?? []).map((s) => ({
+    labelId: s.label_taxonomy_id,
     name: s.label_taxonomy_id === null ? null : (labelNames[s.label_taxonomy_id] ?? s.label_taxonomy_id),
     periods: s.periods,
   }));
@@ -233,10 +246,10 @@ export function TrendPage() {
         />
       }
     >
-      {canDraw ? (
+      {canDraw || waitingForLabels ? (
         <RateTrendChart
           series={series}
-          isLoading={isLoading}
+          isLoading={isLoading || waitingForLabels}
           periodSize={periodSize}
           separate={lines === "charts"}
           chartRef={chartRef}

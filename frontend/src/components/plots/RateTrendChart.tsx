@@ -12,12 +12,14 @@
 import type { TrendPeriod, TrendPeriodSize } from "../../api/statistics";
 import { formatRate, rateFromPer100, rateLabel } from "../../lib/trap-night-rate";
 import type { DrawnChartRef } from "../../lib/chart-image";
-import { useChartColors } from "../../lib/theme";
+import { getSpeciesColor, useSpeciesColorsVersion } from "../../utils/species-colors";
 import { TrendLineChart, type TrendLine } from "./TrendLineChart";
 
 /** A line of the chart with the name it is shown under. */
 export interface NamedTrendSeries {
-  /** The species, or null for the summed line. */
+  /** The label the line is of, or null for the summed line. */
+  labelId: string | null;
+  /** The name of that label, or null for the summed line. */
   name: string | null;
   periods: TrendPeriod[];
 }
@@ -63,14 +65,15 @@ export function RateTrendChart({
   separate = false,
   chartRef,
 }: RateTrendChartProps) {
-  const colors = useChartColors();
+  // Repaint when the project's species colours arrive.
+  useSpeciesColorsVersion();
   // Effort is the same for every line, so one line answers for all.
   const periods = series[0]?.periods ?? [];
   const hasMean = periods.some((p) => p.mean !== null);
 
-  // A species keeps the colour of its place in the selection, also in a
-  // chart of its own. The summed line is teal ink, as one line always is.
-  const lineOf = (s: NamedTrendSeries, index: number): TrendLine => ({
+  // A species has the colour it has everywhere in the app. The summed
+  // line is teal ink, as one line always is.
+  const lineOf = (s: NamedTrendSeries): TrendLine => ({
     label: s.name ?? "Mean rate",
     values: s.periods.map((p) => scaled(p.mean)),
     band: {
@@ -78,15 +81,15 @@ export function RateTrendChart({
       low: s.periods.map((p) => scaled(p.ci_low)),
       high: s.periods.map((p) => scaled(p.ci_high)),
     },
-    color: s.name === null ? undefined : colors.categories[index % colors.categories.length],
+    color: s.labelId === null ? undefined : getSpeciesColor(s.labelId),
   });
 
-  const chart = (shown: NamedTrendSeries[], firstIndex: number, ref?: DrawnChartRef) => (
+  const chart = (shown: NamedTrendSeries[], ref?: DrawnChartRef) => (
     <TrendLineChart
       chartRef={ref}
       labels={periods.map((p) => p.period)}
       spans={periods}
-      lines={shown.map((s, i) => lineOf(s, firstIndex + i))}
+      lines={shown.map(lineOf)}
       yTitle={`Observations ${rateLabel()}`}
       tooltip={(_series, index, _value, line) =>
         tooltipLines(shown[line].periods[index], shown[line].name)
@@ -112,15 +115,15 @@ export function RateTrendChart({
         </Message>
       ) : separate && series.length > 1 ? (
         <div className="grid grid-cols-1 gap-x-6 gap-y-4 lg:grid-cols-2">
-          {series.map((s, i) => (
-            <div key={s.name}>
+          {series.map((s) => (
+            <div key={s.labelId}>
               <h3 className="mb-3 font-semibold">{s.name}</h3>
-              <div className="h-64">{chart([s], i)}</div>
+              <div className="h-64">{chart([s])}</div>
             </div>
           ))}
         </div>
       ) : (
-        <div className="h-[28rem]">{chart(series, 0, chartRef)}</div>
+        <div className="h-[28rem]">{chart(series, chartRef)}</div>
       )}
     </div>
   );
