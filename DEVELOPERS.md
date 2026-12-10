@@ -1764,7 +1764,6 @@ A project can carry a taxa list (`projects.taxa_mapping`): rows mapping a Specie
 - **The pipeline order is rollup, list, smoothing**, the order Dan runs them in. The list runs through megadetector's own `restrict_to_taxa_list` (`taxa_mapping_script.py`, ML env), so labels match his runs. If it cannot run, postprocessing fails rather than falling back to SpeciesNet's labels. "human" is protected, so a list without primates does not relabel people.
 - **Every run writes the list's rows again** (`apply_taxa_mapping`), after checking the rows against the model's taxonomy file. A project package carries only the rows something uses, so an imported project can hold a list whose labels have no row yet; without the rewrite, its new boxes on those labels would miss the label filter. A model update that dropped a listed taxon fails the run, naming the row.
 - **A prediction can stop above every listed taxon** (a jabiru under a birds-of-prey list reads "bird"). `add_taxa_list_ancestor_rows` gives those labels a model row, like the rollup's, so they show in the label filter.
-- The pinned megadetector (10.0.28) still reads the old `latin` / `common` columns; `write_md_taxa_list` translates. When the pin moves to the release with the rename, drop `MD_LATIN` / `MD_COMMON`.
 
 ### Where population is triggered
 
