@@ -203,15 +203,24 @@ def rate_trend(
     date_from: str | None = Query(None),
     date_to: str | None = Query(None),
     granularity: Literal["week", "month"] | None = Query(None),
+    per_species: bool = Query(False),
     db: Session = Depends(get_db),
 ) -> RateTrendResponse:
-    """The Trend page: the mean of site rates per week or month.
+    """The Trend page: the mean of site rates per week or month, as one
+    line for the picked labels summed or one line per label.
     A day is not offered: across sites it is mostly zeros."""
+    taxon_ids = _parse_taxon_ids(label_taxonomy_ids)
+    limit = rate_trend_crud.MAX_SPECIES_LINES
+    if per_species and not 1 <= len(taxon_ids or []) <= limit:
+        raise HTTPException(
+            status_code=422,
+            detail=f"A line per species needs 1 to {limit} labels",
+        )
     return rate_trend_crud.get_rate_trend(
-        db, project_id, _parse_taxon_ids(label_taxonomy_ids),
+        db, project_id, taxon_ids,
         _parse_site_ids(site_ids),
         _valid_date(date_from, "date_from"), _valid_date(date_to, "date_to"),
-        granularity,
+        granularity, per_species,
     )
 
 

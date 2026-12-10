@@ -178,14 +178,23 @@ class SpeciesRate(RateSummary):
     scientific_name: str
 
 
+class TrendSeries(BaseModel):
+    """One line of the Trend page. `label_taxonomy_id` is None for the
+    line that sums every label in scope."""
+
+    label_taxonomy_id: str | None
+    periods: list[TrendPeriod]
+
+
 class RateTrendResponse(BaseModel):
     """`first_date` and `last_date` are the first and last day a camera at
-    a site ran in scope, with the same wide-span rule as the trend."""
+    a site ran in scope, with the same wide-span rule as the trend.
+    Without effort, or with a span too wide, there are no series."""
 
     granularity: TrendGranularity
     first_date: date | None
     last_date: date | None
-    periods: list[TrendPeriod]
+    series: list[TrendSeries]
 
 
 class SpeciesRatesResponse(BaseModel):

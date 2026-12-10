@@ -2,10 +2,11 @@
  * The line chart both trend cards draw: a rate per period over time.
  *
  * Presentational: it gets ready values and knows nothing about where
- * they come from. The Explore card gives it a pooled rate with a dashed
+ * they come from. The Explore card gives it one line with a dashed
  * moving average; the Trend page gives it the mean of the site rates
- * with a shaded 95% confidence band. One component, so the two cannot
- * drift apart in colour, axis styling or tooltip behaviour.
+ * with a shaded 95% confidence band, as one line or one per species.
+ * One component, so the two cannot drift apart in colour, axis styling
+ * or tooltip behaviour.
  *
  * A null value is a gap in the line: a period without effort, or one no
  * site ran long enough to count in. It is never drawn as zero.
@@ -37,6 +38,17 @@ type Values = (number | null)[];
 /** Which drawn line a tooltip row is for. The band has no rows. */
 export type TrendSeries = "line" | "dashed";
 
+/** One solid line. */
+export interface TrendLine {
+  label: string;
+  values: Values;
+  /** A shaded band around the line, e.g. a confidence interval. */
+  band?: { label: string; low: Values; high: Values };
+  /** Left out, the line is teal ink: with one line the colour carries no
+   *  information. */
+  color?: string;
+}
+
 /** The days a period covers, for the tooltip title: "15 Jan 2024" for
  *  a day, "15 Jan 2024 to 21 Jan 2024" for a longer period. */
 export interface PeriodSpan {
@@ -55,16 +67,15 @@ interface TrendLineChartProps {
   /** The days of each period, so the tooltip says which dates a point
    *  covers instead of a week number. */
   spans: PeriodSpan[];
-  /** The solid line. */
-  line: { label: string; values: Values };
+  /** The solid lines. A single line without a band gets the area under
+   *  it filled. */
+  lines: TrendLine[];
   /** A dashed second line, e.g. a moving average. */
   dashed?: { label: string; values: Values };
-  /** A shaded band around the line, e.g. a confidence interval. Without
-   *  a band the area under the line is filled instead. */
-  band?: { label: string; low: Values; high: Values };
   yTitle: string;
-  /** Tooltip text for a point; an array is one row per entry. */
-  tooltip: (series: TrendSeries, index: number, value: number) => string | string[];
+  /** Tooltip text for a point; an array is one row per entry. `line` is
+   *  the position of the solid line in `lines`. */
+  tooltip: (series: TrendSeries, index: number, value: number, line: number) => string | string[];
   /** The drawn chart, for a page that saves it as an image. */
   chartRef?: DrawnChartRef;
 }
@@ -72,17 +83,14 @@ interface TrendLineChartProps {
 export function TrendLineChart({
   labels,
   spans,
-  line,
+  lines,
   dashed,
-  band,
   yTitle,
   tooltip,
   chartRef,
 }: TrendLineChartProps) {
-  // One series at a time, so the color carries no information: always
-  // teal ink from the theme (lighter in dark, where raw brand teal
-  // disappears into the card). Species colors from species-colors.ts
-  // are for charts where several species appear together.
+  // Teal ink from the theme (lighter in dark, where raw brand teal
+  // disappears into the card) unless a line brings its own colour.
   const colors = useChartColors();
   const lineColor = colors.primaryInk;
 
@@ -96,53 +104,58 @@ export function TrendLineChart({
     [colors, lineColor],
   );
 
-  // Each dataset says which series it is, so the tooltip can ask the
-  // caller for its text and skip the band's two edges.
-  const { datasets, seriesOf } = useMemo(() => {
+  // Each dataset says which series it is and which line it belongs to,
+  // so the tooltip can ask the caller for its text and skip the band's
+  // two edges.
+  const { datasets, seriesOf, lineOf } = useMemo(() => {
     const out: ChartDataset<"line", Values>[] = [];
-    const roles: (TrendSeries | null)[] = [];
-    if (band) {
-      // The lower edge is invisible; the upper edge fills down to it.
-      out.push(
-        {
-          label: band.label,
-          data: band.low,
+    const roles: (TrendSeries | "band-low" | "band-high")[] = [];
+    const owners: number[] = [];
+    const fillUnder = lines.length === 1 && !lines[0].band;
+    lines.forEach((line, index) => {
+      const color = line.color ?? lineColor;
+      if (line.band) {
+        // The lower edge is invisible; the upper edge fills down to it.
+        const edge = {
+          label: line.band.label,
           borderWidth: 0,
           pointRadius: 0,
           pointHoverRadius: 0,
           tension: 0.3,
-          fill: false,
-        },
-        {
-          label: band.label,
-          data: band.high,
-          borderWidth: 0,
-          pointRadius: 0,
-          pointHoverRadius: 0,
-          tension: 0.3,
-          backgroundColor: colors.withAlpha(lineColor, 0.18),
-          fill: "-1",
-        },
-      );
-      roles.push(null, null);
-    }
-    out.push({
-      label: line.label,
-      data: line.values,
-      borderColor: lineColor,
-      backgroundColor: band
-        ? "transparent"
-        : (context: { chart: ChartJS }) => {
-            const { chart } = context;
-            if (!chart.chartArea) return colors.withAlpha(lineColor, 0.2);
-            return createGradient(chart.ctx, chart.chartArea);
+        };
+        out.push(
+          { ...edge, data: line.band.low, fill: false },
+          {
+            ...edge,
+            data: line.band.high,
+            backgroundColor: colors.withAlpha(color, 0.18),
+            fill: "-1",
           },
-      fill: !band,
-      tension: 0.3,
-      pointRadius: line.values.length > 60 ? 0 : 3,
-      pointHoverRadius: 5,
+        );
+        roles.push("band-low", "band-high");
+        owners.push(index, index);
+      }
+      out.push({
+        label: line.label,
+        data: line.values,
+        borderColor: color,
+        backgroundColor: fillUnder
+          ? (context: { chart: ChartJS }) => {
+              const { chart } = context;
+              if (!chart.chartArea) return colors.withAlpha(color, 0.2);
+              return createGradient(chart.ctx, chart.chartArea);
+            }
+          : lines.length > 1
+            ? color
+            : "transparent",
+        fill: fillUnder,
+        tension: 0.3,
+        pointRadius: line.values.length > 60 ? 0 : 3,
+        pointHoverRadius: 5,
+      });
+      roles.push("line");
+      owners.push(index);
     });
-    roles.push("line");
     if (dashed) {
       out.push({
         label: dashed.label,
@@ -156,9 +169,13 @@ export function TrendLineChart({
         pointHoverRadius: 0,
       });
       roles.push("dashed");
+      owners.push(0);
     }
-    return { datasets: out, seriesOf: roles };
-  }, [line, dashed, band, colors, lineColor, createGradient]);
+    return { datasets: out, seriesOf: roles, lineOf: owners };
+  }, [lines, dashed, colors, lineColor, createGradient]);
+
+  const isDrawnLine = (datasetIndex: number) =>
+    seriesOf[datasetIndex] === "line" || seriesOf[datasetIndex] === "dashed";
 
   const options: ChartOptions<"line"> = {
     responsive: true,
@@ -173,22 +190,25 @@ export function TrendLineChart({
           boxWidth: 24,
           usePointStyle: false,
           color: colors.axis,
-          // The band is two datasets with one name: show the filled one.
-          filter: (item) => !band || item.datasetIndex !== 0,
+          // A band is two datasets with one name: one line shows the
+          // filled one, several lines show only themselves.
+          filter: (item) => {
+            const role = seriesOf[item.datasetIndex ?? 0];
+            return role === "band-high" ? lines.length === 1 : role !== "band-low";
+          },
         },
       },
       tooltip: {
         // No rows for the band's edges, a gap, or a moving average that
         // is still warming up.
-        filter: (item) =>
-          seriesOf[item.datasetIndex] !== null && item.parsed.y != null,
+        filter: (item) => isDrawnLine(item.datasetIndex) && item.parsed.y != null,
         callbacks: {
           title: (items) => (items.length ? spanTitle(spans[items[0].dataIndex]) : ""),
           label: (context) => {
             const series = seriesOf[context.datasetIndex];
             const y = context.parsed.y;
-            if (series === null || y == null) return "";
-            return tooltip(series, context.dataIndex, y);
+            if ((series !== "line" && series !== "dashed") || y == null) return "";
+            return tooltip(series, context.dataIndex, y, lineOf[context.datasetIndex]);
           },
         },
       },

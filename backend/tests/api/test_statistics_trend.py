@@ -71,6 +71,13 @@ def _sighting(db, dep, day: date, count: int, *, label="deer", taxon=None):
     db.flush()
 
 
+def _line(response):
+    """The periods of the one summed line."""
+    (series,) = response.series
+    assert series.label_taxonomy_id is None
+    return series.periods
+
+
 def _three_sites(db):
     """Three sites, each with one camera for two full weeks (14 nights).
 
@@ -140,7 +147,7 @@ def test_a_week_is_the_mean_of_its_site_rates(db):
 
     assert response.granularity == "week"
     assert (response.first_date, response.last_date) == (_jan(1), _jan(14))
-    week_1, week_2 = response.periods
+    week_1, week_2 = _line(response)
     assert (week_1.period, week_1.start, week_1.end) == ("2024-W01", _jan(1), _jan(7))
     # Per 100 trap nights: A 7/7, B 14/7, C 0/7 -> 100, 200, 0.
     assert week_1.n_sites == 3
@@ -159,10 +166,10 @@ def test_a_site_that_saw_nothing_pulls_the_mean_down(db):
     150 (the mean of A and B) instead of 100."""
     project, sites, _ = _three_sites(db)
 
-    with_c = rate_trend.get_rate_trend(db, project.id).periods[0]
+    with_c = _line(rate_trend.get_rate_trend(db, project.id))[0]
     without_c = rate_trend.get_rate_trend(
         db, project.id, site_ids=[sites[0].id, sites[1].id]
-    ).periods[0]
+    ).series[0].periods[0]
 
     assert (with_c.n_sites, with_c.mean) == (3, pytest.approx(100.0))
     assert (without_c.n_sites, without_c.mean) == (2, pytest.approx(150.0))
@@ -177,7 +184,7 @@ def test_a_site_counts_in_a_week_from_six_active_days(db, last_day, counts):
     dep = _camera(db, project=project, site=late, first=_jan(8), last=_jan(last_day))
     _sighting(db, dep, _jan(9), 60)
 
-    week_1, week_2 = rate_trend.get_rate_trend(db, project.id).periods
+    week_1, week_2 = _line(rate_trend.get_rate_trend(db, project.id))
 
     assert week_1.n_sites == 3
     assert week_2.n_sites == (4 if counts else 3)
@@ -188,7 +195,7 @@ def test_two_cameras_at_one_site_are_one_site_with_double_effort(db):
     second = _camera(db, project=project, site=sites[0], first=_jan(1), last=_jan(14))
     _sighting(db, second, _jan(4), 7)
 
-    week_1 = rate_trend.get_rate_trend(db, project.id).periods[0]
+    week_1 = _line(rate_trend.get_rate_trend(db, project.id))[0]
 
     # A: 14 observations over 14 trap nights is still 100 per 100.
     assert week_1.n_sites == 3
@@ -202,7 +209,7 @@ def test_a_week_nobody_ran_long_enough_is_a_gap_not_a_zero(db):
     _camera(db, project=project, site=site, first=_jan(22), last=_jan(28))
     _sighting(db, first, _jan(2), 7)
 
-    periods = rate_trend.get_rate_trend(db, project.id).periods
+    periods = _line(rate_trend.get_rate_trend(db, project.id))
 
     assert [p.period for p in periods] == ["2024-W01", "2024-W02", "2024-W03", "2024-W04"]
     assert [p.n_sites for p in periods] == [1, 0, 0, 1]
@@ -219,7 +226,7 @@ def test_a_week_cut_by_the_date_filter_is_a_gap(db):
 
     week_1, week_2 = rate_trend.get_rate_trend(
         db, project.id, date_from="2024-01-04", date_to="2024-01-14"
-    ).periods
+    ).series[0].periods
 
     assert (week_1.start, week_1.end, week_1.n_sites, week_1.mean) == (
         _jan(4), _jan(7), 0, None,
@@ -239,7 +246,7 @@ def test_a_single_day_at_the_end_of_the_range_is_no_spike(db):
 
     periods = rate_trend.get_rate_trend(
         db, project.id, date_from="2024-01-01", date_to="2024-01-15"
-    ).periods
+    ).series[0].periods
 
     assert [p.period for p in periods] == ["2024-W01", "2024-W02", "2024-W03"]
     assert [p.n_sites for p in periods] == [3, 3, 0]
@@ -253,8 +260,8 @@ def test_the_date_filter_narrows_the_periods(db):
         db, project.id, date_from="2024-01-08", date_to="2024-01-14"
     )
 
-    assert [p.period for p in response.periods] == ["2024-W02"]
-    assert response.periods[0].mean == pytest.approx(200 / 3)
+    assert [p.period for p in _line(response)] == ["2024-W02"]
+    assert _line(response)[0].mean == pytest.approx(200 / 3)
 
 
 def test_a_deployment_without_a_site_is_no_sampling_unit(db):
@@ -262,7 +269,7 @@ def test_a_deployment_without_a_site_is_no_sampling_unit(db):
     loose = _camera(db, project=project, first=_jan(1), last=_jan(14))
     _sighting(db, loose, _jan(5), 700)
 
-    week_1 = rate_trend.get_rate_trend(db, project.id).periods[0]
+    week_1 = _line(rate_trend.get_rate_trend(db, project.id))[0]
     species = rate_trend.get_species_rates(db, project.id).species
 
     assert (week_1.n_sites, week_1.mean) == (3, pytest.approx(100.0))
@@ -276,7 +283,7 @@ def test_months_are_drawn_on_request(db):
 
     assert response.granularity == "month"
     # 14 of January's 31 days is under 80%: no site counts.
-    assert [(p.period, p.n_sites, p.mean) for p in response.periods] == [
+    assert [(p.period, p.n_sites, p.mean) for p in _line(response)] == [
         ("2024-01", 0, None)
     ]
 
@@ -309,7 +316,7 @@ def test_the_species_table_counts_a_site_with_a_single_night(db):
     _camera(db, project=project, site=brief, first=_jan(8), last=_jan(8))
 
     (deer,) = rate_trend.get_species_rates(db, project.id).species
-    week_2 = rate_trend.get_rate_trend(db, project.id).periods[1]
+    week_2 = _line(rate_trend.get_rate_trend(db, project.id))[1]
 
     assert (deer.n_sites, deer.mean) == (4, pytest.approx(250 / 4))
     assert week_2.n_sites == 3
@@ -395,12 +402,46 @@ def test_picked_labels_narrow_the_chart_and_the_table(db):
     _sighting(db, deps[2], _jan(6), 70, label="pig", taxon=pig)
 
     picked = {"label_taxonomy_ids": [pig.id]}
-    week_1 = rate_trend.get_rate_trend(db, project.id, **picked).periods[0]
+    week_1 = _line(rate_trend.get_rate_trend(db, project.id, **picked))[0]
     species = rate_trend.get_species_rates(db, project.id, **picked).species
 
     assert [s.label for s in species] == ["pig"]
     # Week 1: A 0, B 0, C 70/7 -> 0, 0, 1000.
     assert (week_1.n_sites, week_1.mean) == (3, pytest.approx(1000 / 3))
+
+
+def test_each_picked_label_gets_its_own_line_against_the_same_effort(db):
+    project, _, deps = _three_sites(db)
+    pig, goat, fox = (_taxon(db, name) for name in ("pig", "goat", "fox"))
+    _sighting(db, deps[2], _jan(6), 70, label="pig", taxon=pig)
+    _sighting(db, deps[0], _jan(3), 7, label="goat", taxon=goat)
+
+    series = rate_trend.get_rate_trend(
+        db, project.id, label_taxonomy_ids=[pig.id, goat.id, fox.id], per_species=True,
+    ).series
+
+    assert [s.label_taxonomy_id for s in series] == [pig.id, goat.id, fox.id]
+    week_1 = [s.periods[0] for s in series]
+    # All three sites count for every label: one that did not see it is a 0.
+    assert [w.n_sites for w in week_1] == [3, 3, 3]
+    # Pig: 0, 0, 70/7. Goat: 7/7, 0, 0. A picked label nobody saw is a line
+    # at zero, not a missing line.
+    assert [w.mean for w in week_1] == [
+        pytest.approx(1000 / 3), pytest.approx(100 / 3), 0.0,
+    ]
+
+
+def test_the_summed_line_is_the_sum_of_the_label_lines(db):
+    project, _, deps = _three_sites(db)
+    pig, goat = _taxon(db, "pig"), _taxon(db, "goat")
+    _sighting(db, deps[2], _jan(6), 70, label="pig", taxon=pig)
+    _sighting(db, deps[0], _jan(3), 7, label="goat", taxon=goat)
+
+    picked = {"label_taxonomy_ids": [pig.id, goat.id]}
+    summed = _line(rate_trend.get_rate_trend(db, project.id, **picked))[0]
+
+    # A 7/7, B 0, C 70/7 -> 100, 0, 1000.
+    assert (summed.n_sites, summed.mean) == (3, pytest.approx(1100 / 3))
 
 
 def test_a_project_without_effort_has_nothing_to_draw(db):
@@ -412,7 +453,7 @@ def test_a_project_without_effort_has_nothing_to_draw(db):
 
     for response in (trend, species):
         assert (response.first_date, response.last_date) == (None, None)
-    assert (trend.periods, species.species) == ([], [])
+    assert (trend.series, species.species) == ([], [])
 
 
 # ---------------------------------------------------------------------------
@@ -507,7 +548,7 @@ def test_a_corrupt_capture_year_is_reported_not_walked(db):
     for response in (per_site, species):
         assert (response.first_date, response.last_date) == (date(25, 6, 1), _jan(14))
     assert explore.points == []
-    assert (per_site.periods, species.species) == ([], [])
+    assert (per_site.series, species.species) == ([], [])
 
 
 # ---------------------------------------------------------------------------
@@ -528,14 +569,14 @@ def test_each_page_has_its_own_endpoint(client, db):
 
     assert (trend.status_code, species.status_code) == (200, 200)
     assert trend.json()["granularity"] == "week"
-    assert [p["n_sites"] for p in trend.json()["periods"]] == [2, 2]
-    assert trend.json()["periods"][0]["mean"] == pytest.approx(150.0)
+    assert [p["n_sites"] for p in trend.json()["series"][0]["periods"]] == [2, 2]
+    assert trend.json()["series"][0]["periods"][0]["mean"] == pytest.approx(150.0)
     assert "species" not in trend.json()
     (deer,) = species.json()["species"]
     assert (deer["label"], deer["n_sites"]) == ("deer", 2)
     # A 21 and B 14 over 14 nights each -> 150 and 100 per 100.
     assert deer["mean"] == pytest.approx(125.0)
-    assert "periods" not in species.json()
+    assert "series" not in species.json()
 
 
 def test_the_trend_page_refuses_days_and_the_explore_card_takes_them(client, db):
@@ -547,6 +588,16 @@ def test_the_trend_page_refuses_days_and_the_explore_card_takes_them(client, db)
 
     assert explore.status_code == 200
     assert len(explore.json()["points"]) == 9
+
+
+@pytest.mark.parametrize("picked", [0, 5])
+def test_a_line_per_species_needs_one_to_four_labels(client, db, picked):
+    project, *_ = _three_sites(db)
+    params = {"project_id": project.id, "per_species": "true"}
+    if picked:
+        params["label_taxonomy_ids"] = ",".join(_taxon(db, f"t{i}").id for i in range(picked))
+
+    assert client.get("/api/statistics/rate-trend", params=params).status_code == 422
 
 
 def test_an_empty_label_list_and_a_bad_date_are_refused(client, db):

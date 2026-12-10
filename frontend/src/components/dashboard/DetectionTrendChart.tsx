@@ -133,7 +133,7 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
             <TrendLineChart
               labels={points.map((p) => p.period)}
               spans={points}
-              line={{ label: "Observations", values: counts }}
+              lines={[{ label: "Observations", values: counts }]}
               dashed={{ label: smoothing.label, values: trailingMean(counts, smoothing.size) }}
               yTitle="Observations"
               tooltip={(series, _index, value) =>

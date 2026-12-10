@@ -166,11 +166,19 @@ export interface SpeciesRate extends RateSummary {
   scientific_name: string;
 }
 
+/** One line of the Trend page. `label_taxonomy_id` is null for the line
+ *  that sums every label in scope. */
+export interface TrendSeries {
+  label_taxonomy_id: string | null;
+  periods: TrendPeriod[];
+}
+
+/** Without effort, or with a span too wide to chart, there are no series. */
 export interface RateTrendResponse {
   granularity: TrendGranularity;
   first_date: string | null;
   last_date: string | null;
-  periods: TrendPeriod[];
+  series: TrendSeries[];
 }
 
 /** The Species rates page. The dates are as on `RateTrendResponse`. */
@@ -399,11 +407,18 @@ export const statisticsApi = {
       `/api/statistics/detection-trend?${trendParams(projectId, scope, granularity)}`,
     ),
 
-  /** The Trend page: mean site rate per week or month. */
-  getRateTrend: (projectId: string, scope: DashboardScope, granularity?: TrendPeriodSize) =>
-    api.get<RateTrendResponse>(
-      `/api/statistics/rate-trend?${trendParams(projectId, scope, granularity)}`,
-    ),
+  /** The Trend page: mean site rate per week or month, as one line for
+   *  the labels in scope summed or, with `perSpecies`, one per label. */
+  getRateTrend: (
+    projectId: string,
+    scope: DashboardScope,
+    granularity?: TrendPeriodSize,
+    perSpecies = false,
+  ) => {
+    const params = trendParams(projectId, scope, granularity);
+    if (perSpecies) params.set("per_species", "true");
+    return api.get<RateTrendResponse>(`/api/statistics/rate-trend?${params}`);
+  },
 
   /** The Species rates page: mean site rate per species. */
   getSpeciesRates: (projectId: string, scope: DashboardScope) =>

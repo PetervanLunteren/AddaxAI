@@ -138,15 +138,19 @@ function summaryCells(summary: RateSummary, unit: RateUnit): CsvCell[] {
   ];
 }
 
-/** Trend: one row per period. */
+/** Trend: one row per line and period. `label` names the line of a
+ *  species and is empty for the summed line, whose labels are the
+ *  `labels` filter column. */
 export function trendPeriodsCsv(
-  periods: TrendPeriod[],
+  lines: { label: string; periods: TrendPeriod[] }[],
   scope: RateCsvScope,
   unit: RateUnit = getRateUnit(),
 ): string {
   return viewCsv(
-    ["period", "period_start", "period_end", ...SUMMARY_HEADERS],
-    periods.map((p) => [p.period, p.start, p.end, ...summaryCells(p, unit)]),
+    ["label", "period", "period_start", "period_end", ...SUMMARY_HEADERS],
+    lines.flatMap((line) =>
+      line.periods.map((p) => [line.label, p.period, p.start, p.end, ...summaryCells(p, unit)]),
+    ),
     rateFilters(scope, unit),
   );
 }

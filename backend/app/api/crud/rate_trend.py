@@ -13,7 +13,11 @@ months, for two charts with two jobs.
   effort in the period, and the period is the mean of those rates with a
   95% confidence interval (`app.core.rate_statistics`). A site with
   effort and no observations is a rate of 0. Deployments without a site
-  have no sampling unit and are left out.
+  have no sampling unit and are left out. One line for the picked labels
+  summed, or one line per label: the effort is the same for every line,
+  only the observations differ. AddaxAI Connect has the same page with
+  the same statistic (`services/api/utils/rate_trend.py` there). Keep
+  the two in step.
 - **Species rates page** (`get_species_rates`): the same mean of site
   rates, per label, over the whole date range.
 
@@ -58,6 +62,7 @@ from app.api.schemas.statistics import (
     SpeciesRatesResponse,
     TrendGranularity,
     TrendPeriod,
+    TrendSeries,
 )
 from app.core.rate_statistics import RateStats, summarise_rates
 from app.models.deployment import Deployment
@@ -67,6 +72,9 @@ from app.models.sequence_observation import SequenceObservation
 # A site counts in a period of the Trend chart when it was active on at
 # least this share of the period's days.
 MIN_ACTIVE_SHARE = 0.8
+
+# More lines than this cannot be told apart in one chart.
+MAX_SPECIES_LINES = 4
 
 # A span of capture years wider than this is a broken date, not a survey
 # (one corrupt EXIF year stretches a project over millennia). Mirrors
@@ -357,25 +365,36 @@ def _summary_fields(stats: RateStats) -> dict:
     }
 
 
-def _trend_periods(
+def _trend_series(
     data: _ScopeData,
     span: tuple[date, date],
     granularity: TrendGranularity,
     date_from: str | None,
     date_to: str | None,
-) -> list[TrendPeriod]:
-    """Per period, the mean rate over the sites that ran long enough."""
+    per_label: list[str] | None,
+) -> list[TrendSeries]:
+    """Per line and period, the mean rate over the sites that ran long
+    enough.
+
+    `per_label` None gives one line, every observation in scope summed
+    (its label id is None). A list of label ids gives one line per id, in
+    that order. Which sites count and their trap nights are the same for
+    every line: only the observations differ.
+    """
     # (period key, site) -> totals within the period
     active_days: Counter[tuple[str, SiteKey]] = Counter()
     nights: Counter[tuple[str, SiteKey]] = Counter()
-    observations: Counter[tuple[str, SiteKey]] = Counter()
     for site, per_day in data.nights.items():
         for day, sessions in per_day.items():
             key = (period_of(day, granularity).key, site)
             active_days[key] += 1
             nights[key] += sessions
-    for (site, day, _label), count in data.observations.items():
-        observations[(period_of(day, granularity).key, site)] += count
+
+    # line -> (period key, site) -> observations
+    observations: dict[str | None, Counter[tuple[str, SiteKey]]] = defaultdict(Counter)
+    for (site, day, (_label, taxonomy_id)), count in data.observations.items():
+        line = taxonomy_id if per_label is not None else None
+        observations[line][(period_of(day, granularity).key, site)] += count
 
     # The share is of the whole calendar period, also where the date
     # filter cuts it: a week cut to one day would otherwise count every
@@ -383,24 +402,28 @@ def _trend_periods(
     # Such a piece is a gap. Its start and end still say what was in view.
     clip_start = date.fromisoformat(date_from) if date_from else None
     clip_end = date.fromisoformat(date_to) if date_to else None
+    periods = build_periods(*span, granularity)
 
-    periods: list[TrendPeriod] = []
-    for p in build_periods(*span, granularity):
-        start = max(p.start, clip_start) if clip_start else p.start
-        end = min(p.end, clip_end) if clip_end else p.end
-        needed = MIN_ACTIVE_SHARE * ((p.end - p.start).days + 1)
-        rates = [
-            _rate_per_100(observations[(p.key, site)], nights[(p.key, site)])
-            for site in data.nights
-            if active_days[(p.key, site)] >= needed
-        ]
-        periods.append(
-            TrendPeriod(
-                period=p.key, start=start, end=end,
-                **_summary_fields(summarise_rates(rates)),
+    series: list[TrendSeries] = []
+    for line in per_label if per_label is not None else [None]:
+        rows: list[TrendPeriod] = []
+        for p in periods:
+            needed = MIN_ACTIVE_SHARE * ((p.end - p.start).days + 1)
+            rates = [
+                _rate_per_100(observations[line][(p.key, site)], nights[(p.key, site)])
+                for site in data.nights
+                if active_days[(p.key, site)] >= needed
+            ]
+            rows.append(
+                TrendPeriod(
+                    period=p.key,
+                    start=max(p.start, clip_start) if clip_start else p.start,
+                    end=min(p.end, clip_end) if clip_end else p.end,
+                    **_summary_fields(summarise_rates(rates)),
+                )
             )
-        )
-    return periods
+        series.append(TrendSeries(label_taxonomy_id=line, periods=rows))
+    return series
 
 
 def _species_rates(data: _ScopeData) -> list[SpeciesRate]:
@@ -442,8 +465,10 @@ def get_rate_trend(
     date_from: str | None = None,
     date_to: str | None = None,
     granularity: TrendGranularity | None = None,
+    per_species: bool = False,
 ) -> RateTrendResponse:
-    """The Trend page: the mean site rate per week or month."""
+    """The Trend page: the mean site rate per week or month, as one line
+    for the picked labels summed or, with `per_species`, one per label."""
     data = _load_scope(db, project_id, label_taxonomy_ids, site_ids, date_from, date_to)
     granularity = _resolve_granularity(data, granularity, allow_day=False)
     span = data.span()
@@ -451,8 +476,11 @@ def get_rate_trend(
         granularity=granularity,
         first_date=data.first,
         last_date=data.last,
-        periods=(
-            _trend_periods(data, span, granularity, date_from, date_to)
+        series=(
+            _trend_series(
+                data, span, granularity, date_from, date_to,
+                label_taxonomy_ids if per_species else None,
+            )
             if span is not None
             else []
         ),

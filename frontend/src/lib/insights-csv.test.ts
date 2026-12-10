@@ -28,28 +28,42 @@ const scope = {
   labels: "all",
 };
 
+const TWO_WEEKS = [
+  {
+    period: "2024-W01", start: "2024-01-01", end: "2024-01-07",
+    n_sites: 3, mean: 100, sd: 100, ci_low: 0, ci_high: 348.4338,
+  },
+  {
+    period: "2024-W02", start: "2024-01-08", end: "2024-01-14",
+    n_sites: 0, mean: null, sd: null, ci_low: null, ci_high: null,
+  },
+];
+
 describe("trend downloads", () => {
   it("writes a period per row in the chosen unit, with the filters", () => {
+    const csv = trendPeriodsCsv([{ label: "", periods: TWO_WEEKS }], scope, "week");
+
+    expect(csv.split("\r\n")).toEqual([
+      "label,period,period_start,period_end,n_sites,mean,sd,ci_low,ci_high,per_trap_nights,date_from,date_to,sites,labels",
+      ",2024-W01,2024-01-01,2024-01-07,3,7,7,0,24.39,7,2024-01-01,2024-01-14,Site A; Site B,all",
+      ",2024-W02,2024-01-08,2024-01-14,0,,,,,7,2024-01-01,2024-01-14,Site A; Site B,all",
+      "",
+    ]);
+  });
+
+  it("writes the lines of several species under each other, each with its name", () => {
     const csv = trendPeriodsCsv(
       [
-        {
-          period: "2024-W01", start: "2024-01-01", end: "2024-01-07",
-          n_sites: 3, mean: 100, sd: 100, ci_low: 0, ci_high: 348.4338,
-        },
-        {
-          period: "2024-W02", start: "2024-01-08", end: "2024-01-14",
-          n_sites: 0, mean: null, sd: null, ci_low: null, ci_high: null,
-        },
+        { label: "Roe deer", periods: TWO_WEEKS.slice(0, 1) },
+        { label: "Fallow deer", periods: TWO_WEEKS.slice(0, 1) },
       ],
       scope,
       "week",
     );
 
-    expect(csv.split("\r\n")).toEqual([
-      "period,period_start,period_end,n_sites,mean,sd,ci_low,ci_high,per_trap_nights,date_from,date_to,sites,labels",
-      "2024-W01,2024-01-01,2024-01-07,3,7,7,0,24.39,7,2024-01-01,2024-01-14,Site A; Site B,all",
-      "2024-W02,2024-01-08,2024-01-14,0,,,,,7,2024-01-01,2024-01-14,Site A; Site B,all",
-      "",
+    expect(csv.split("\r\n").slice(1, 3)).toEqual([
+      "Roe deer,2024-W01,2024-01-01,2024-01-07,3,7,7,0,24.39,7,2024-01-01,2024-01-14,Site A; Site B,all",
+      "Fallow deer,2024-W01,2024-01-01,2024-01-07,3,7,7,0,24.39,7,2024-01-01,2024-01-14,Site A; Site B,all",
     ]);
   });
 
