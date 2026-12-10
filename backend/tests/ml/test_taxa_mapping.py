@@ -227,7 +227,7 @@ def test_megadetector_gets_the_column_names_it_reads(tmp_path):
         [{LATIN: "aepyceros", LABEL: "impala"}], path
     )
     assert path.read_text(encoding="utf-8").splitlines() == [
-        "latin,common",
+        "input_latin,output_name",
         "aepyceros,impala",
     ]
 
