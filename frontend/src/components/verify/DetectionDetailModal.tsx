@@ -403,7 +403,15 @@ export function DetectionDetailModal({
     }
   }, [detection, fileData?.file_path]);
 
-  // Fetch 10 nearest neighbors for the Label Agreement thumbnails
+  // What the "similar crops" card shows, null when there is no card: a
+  // verified crop has none, and only the similarity and suggestions sorts
+  // fill the agreement. The card and its search below both go by this.
+  const neighborAgreement =
+    detection && !detection.verified ? detection.neighbor_agreement : null;
+
+  // Fetch 10 nearest neighbors for the card's thumbnails. Only when the
+  // card is drawn: each search is a new Python process that reads the
+  // project's embeddings, seconds on a large project, on every crop.
   const { data: neighborsData } = useQuery({
     queryKey: ["detection-neighbors", detection?.detection_id, scope],
     // Aborted by React Query when the modal closes or steps to another
@@ -418,7 +426,7 @@ export function DetectionDetailModal({
         },
         signal,
       ),
-    enabled: open && !!detection?.detection_id,
+    enabled: open && neighborAgreement != null,
   });
 
   // The button's Verify / Unverify toggle. Through the bulk route, the
@@ -1143,9 +1151,9 @@ export function DetectionDetailModal({
                   mirroring the Similarity sort. Meter shows how many
                   neighbours share the label; thumbnails enlarge on hover
                   like the Sequence context card. */}
-              {!detection.verified && detection.neighbor_agreement != null && (() => {
-                const count = Math.round(detection.neighbor_agreement * 10);
-                const pct = detection.neighbor_agreement * 100;
+              {neighborAgreement != null && (() => {
+                const count = Math.round(neighborAgreement * 10);
+                const pct = neighborAgreement * 100;
                 const hasSuggestion =
                   detection.neighbor_top_label &&
                   detection.neighbor_top_label !== detection.label;
