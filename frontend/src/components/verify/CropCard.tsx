@@ -6,8 +6,8 @@
  * detection, with an SVG overlay highlighting the bbox. The "neighbours
  * disagree" signal is workflow-driven, not decorative: it surfaces via
  * the suggestions sort + cohort divider (bulk-accept descendant
- * promotions) and the right-click "Relabel to X" context menu in
- * CropGrid, rather than passively decorating the tile.
+ * promotions), rather than passively decorating the tile. The
+ * right-click menu belongs to the grid cell (`CropGrid`), not the card.
  */
 
 import { memo, useState } from "react";

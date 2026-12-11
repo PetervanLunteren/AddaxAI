@@ -154,6 +154,7 @@ def test_search_observations_success(client, db):
     )
     mock_result = SearchResponse(
         anchor=mock_anchor, results=[], total_results=0, threshold_applied=0.0,
+        total_loaded=0, total_matching=0,
     ).model_dump()
     sequences = _ndjson_stream({"type": "result", **mock_result})
     with patch(
@@ -167,6 +168,26 @@ def test_search_observations_success(client, db):
     assert resp.status_code == 200
     final = _read_result(resp)
     assert final["total_results"] == 0
+
+
+def test_search_takes_at_most_a_thousand(client, db):
+    """Find similar loads 1,000 at once, the most a search hands back."""
+    p = make_project(db)
+    with patch(
+        "app.api.routers.labels.stream_search_async",
+        return_value=iter(_ndjson_stream({"type": "result"})),
+    ) as stream:
+        ok = client.post(
+            f"/api/projects/{p.id}/labels/search",
+            json={"anchor_detection_id": "abc", "limit": 1000},
+        )
+        too_many = client.post(
+            f"/api/projects/{p.id}/labels/search",
+            json={"anchor_detection_id": "abc", "limit": 1001},
+        )
+    assert ok.status_code == 200
+    assert too_many.status_code == 422
+    assert stream.call_count == 1
 
 
 def test_search_observations_error(client, db):

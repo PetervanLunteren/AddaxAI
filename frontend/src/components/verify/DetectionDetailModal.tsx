@@ -16,6 +16,7 @@ import {
   CircleMinus,
   ImageOff,
   Play,
+  ScanSearch,
   SquareDashed,
   Tag,
 } from "lucide-react";
@@ -105,6 +106,10 @@ interface DetectionDetailModalProps {
    *  page works in (`lib/label-scope.ts`), so they are the same crops
    *  that vote on a suggestion. */
   scope?: LabelScope;
+  /** Step into the look-alikes of this crop (find similar). The host
+   *  closes this window and swaps its grid. Left out where a focused
+   *  view is already open, and the button is then not shown. */
+  onFindSimilar?: (detection: DetectionSummary) => void;
   /** Available label options for the relabel picker. */
   labelOptions?: LabelOption[];
   labelOptionsLoading?: boolean;
@@ -165,6 +170,7 @@ export function DetectionDetailModal({
   position,
   projectId,
   scope,
+  onFindSimilar,
   labelOptions = [],
   labelOptionsLoading = false,
 }: DetectionDetailModalProps) {
@@ -422,7 +428,7 @@ export function DetectionDetailModal({
         {
           anchor_detection_id: detection!.detection_id,
           filters: scope,
-          limit: 11,
+          limit: 10,
         },
         signal,
       ),
@@ -970,6 +976,21 @@ export function DetectionDetailModal({
                       D
                     </Kbd>
                   </Button>
+
+                  {/* Not a verdict either: it leaves this window for the
+                      crops that look most like this one. */}
+                  {onFindSimilar && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full justify-center"
+                      onClick={() => onFindSimilar(detection)}
+                      title="Show the crops that look most like this one, to check them together"
+                    >
+                      <ScanSearch className="h-4 w-4 mr-1" />
+                      Find similar
+                    </Button>
+                  )}
 
                   {detection.neighbor_top_label &&
                     detection.neighbor_top_label !== detection.label && (

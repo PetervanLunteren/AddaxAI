@@ -2,10 +2,11 @@
  * The row above the grid in a focused view: the way back, and one fact
  * the view shows nowhere else.
  *
- * Two views use it, an animal's frames and the suggestions review. Both
- * are a piece of work you step into from the grid, and in both the
- * filter card and the toolbar are hidden, because their controls do not
- * apply there. This bar is what is left, so the two feel the same.
+ * Three views use it: an animal's frames, the suggestions review and
+ * find similar. Each is a piece of work you step into from the grid, and
+ * in each the filter card and the toolbar are hidden, because their
+ * controls do not apply there. This bar is what is left, so they feel
+ * the same.
  *
  * The context line names the view, so it still reads after a break:
  * "Frames the AI followed" plus the clip name (nothing else in that view
@@ -15,6 +16,10 @@
  * animal", because whether it was one animal is what the view checks.
  * It names no species: every card below carries its own label chip.
  *
+ * Find similar adds a picture: the crop the view is about. It is the
+ * reference, not a card, so it stays when that crop gets its verdict and
+ * leaves the grid below.
+ *
  * It is drawn like the grid's own sequence rows, a label and a rule, not
  * as one more bordered card. The way back is an outline button, the same
  * as the step's Back button below the grid.
@@ -23,6 +28,7 @@
 import { ArrowLeft } from "lucide-react";
 
 import { Button } from "../ui/button";
+import { useImageFilter } from "./viewer-tools";
 
 interface FocusedViewBarProps {
   /** Where Back goes, said on the button: "Back to detections", or
@@ -31,10 +37,20 @@ interface FocusedViewBarProps {
   /** What the view is: "Frames the AI followed, <clip>" or
    *  "Suggestions left: <n>, in <sites>, <dates>". */
   context: string;
+  /** The crop the view is about, shown small before the context line.
+   *  Find similar only. */
+  pictureUrl?: string;
   onBack: () => void;
 }
 
-export function FocusedViewBar({ backLabel, context, onBack }: FocusedViewBarProps) {
+export function FocusedViewBar({
+  backLabel,
+  context,
+  pictureUrl,
+  onBack,
+}: FocusedViewBarProps) {
+  const imageFilter = useImageFilter();
+
   return (
     <div
       data-testid="focused-view-bar"
@@ -44,6 +60,16 @@ export function FocusedViewBar({ backLabel, context, onBack }: FocusedViewBarPro
         <ArrowLeft className="h-4 w-4" />
         {backLabel}
       </Button>
+
+      {pictureUrl && (
+        <img
+          src={pictureUrl}
+          alt=""
+          data-testid="focused-view-picture"
+          className="h-9 w-9 shrink-0 rounded border border-border object-cover"
+          style={imageFilter ? { filter: imageFilter } : undefined}
+        />
+      )}
 
       {context && (
         <span className="truncate text-sm text-muted-foreground">{context}</span>

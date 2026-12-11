@@ -11,8 +11,15 @@
 
 import { forwardRef, memo, useImperativeHandle, useRef, useMemo, useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
+import { ScanSearch } from "lucide-react";
 import { Button } from "../ui/button";
 import { CropCard } from "./CropCard";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "../ui/context-menu";
 import {
   Tooltip,
   TooltipContent,
@@ -80,6 +87,10 @@ interface CropGridProps {
   /** Open a card's track: the grid swaps to that animal's frames. Left
    *  out while a track is already open, so its frames show no badge. */
   onOpenTrack?: (detection: DetectionSummary) => void;
+  /** Open the look-alikes of a card: the grid swaps to the crops most
+   *  similar to it. When passed, a right-click on a card offers it. Left
+   *  out inside a focused view, where a view is already open. */
+  onFindSimilar?: (detection: DetectionSummary) => void;
   onBackgroundClick?: () => void;
   /** Fires when the user clicks "Relabel all (N)" on a cohort divider.
    * Parent owns the destructive confirm flow and the bulk-relabel
@@ -194,6 +205,7 @@ interface GridCellProps {
   onSelect: (detectionId: string, e: React.MouseEvent) => void;
   onDoubleClick?: (detection: DetectionSummary) => void;
   onOpenTrack?: (detection: DetectionSummary) => void;
+  onFindSimilar?: (detection: DetectionSummary) => void;
 }
 
 const GridCell = memo(function GridCell({
@@ -203,13 +215,14 @@ const GridCell = memo(function GridCell({
   onSelect,
   onDoubleClick,
   onOpenTrack,
+  onFindSimilar,
 }: GridCellProps) {
   const selected = useSyncExternalStore(
     selectionStore.subscribe,
     () => selectionStore.getSnapshot().has(detection.detection_id),
   );
 
-  return (
+  const card = (
     <div data-crop-card>
       <CropCard
         detection={detection}
@@ -220,6 +233,22 @@ const GridCell = memo(function GridCell({
         onOpenTrack={onOpenTrack}
       />
     </div>
+  );
+  if (!onFindSimilar) return card;
+
+  // The right-click menu acts on the card under the pointer and leaves
+  // the selection alone. One menu per card on screen: the rows are
+  // virtualized, so that is a few dozen.
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger asChild>{card}</ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem onSelect={() => onFindSimilar(detection)}>
+          <ScanSearch />
+          Find similar
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
   );
 });
 
@@ -239,6 +268,7 @@ export const CropGrid = forwardRef<CropGridHandle, CropGridProps>(
   onSelect,
   onDoubleClick,
   onOpenTrack,
+  onFindSimilar,
   onBackgroundClick,
   onRelabelCohort,
   onDismissCohort,
@@ -598,6 +628,7 @@ export const CropGrid = forwardRef<CropGridHandle, CropGridProps>(
                     onSelect={onSelect}
                     onDoubleClick={onDoubleClick}
                     onOpenTrack={onOpenTrack}
+                    onFindSimilar={onFindSimilar}
                   />
                 ))}
               </div>

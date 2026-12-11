@@ -41,6 +41,13 @@ import { trackFrameAsCard } from "../../lib/track-utils";
 import { projectsApi, projectQueryOptions } from "../../api/projects";
 import { sitesApi } from "../../api/sites";
 import { scopeFilters, scopeText } from "../../lib/label-scope";
+import {
+  SIMILAR_COUNT_DEFAULT,
+  SIMILAR_FETCH_LIMIT,
+  similarNeedsRefill,
+  similarOpen,
+} from "../../lib/find-similar";
+import { API_BASE_URL } from "../../lib/api-client";
 import { Button } from "../ui/button";
 import { SlowHint } from "./SlowHint";
 import { Callout } from "../ui/callout";
@@ -63,6 +70,7 @@ import {
 } from "./labels-filters";
 import { nextAfterActed, selectOnClick } from "./grid-selection";
 import { FocusedViewBar } from "./FocusedViewBar";
+import { FindSimilarControls } from "./FindSimilarControls";
 import { labelMajority, type LabelMajority } from "./label-majority";
 import {
   shortcutSlotFromKey,
@@ -98,6 +106,7 @@ import { useUndoStack } from "./useUndoStack";
 import { useLabelOptions } from "../../hooks/useLabelOptions";
 import type {
   CohortItem,
+  SearchResponse,
   SortResponse,
   DetectionSummary,
   LabelFilters,
@@ -476,6 +485,20 @@ export function LabelsTab({
     card: DetectionSummary;
   } | null>(null);
 
+  /** The crop whose look-alikes the grid is showing, if find similar is
+   *  open (`lib/find-similar.ts`), and the slider's position there.
+   *
+   *  Like an opened track it replaces the list with one of its own.
+   *  The two are never open together: find similar starts from the
+   *  main grid only, and its cards carry no track badge. */
+  const [similarToId, setSimilarToId] = useState<string | null>(null);
+  const [similarCount, setSimilarCount] = useState(SIMILAR_COUNT_DEFAULT);
+
+  /** The grid is showing a list of its own, not the sorted one: an
+   *  animal's frames or the look-alikes of a crop. The sorted list
+   *  waits behind it and catches up on the way out. */
+  const ownList = openTrack !== null || similarToId !== null;
+
   // Detail sheet
   const [detailDetection, setDetailDetection] = useState<DetectionSummary | null>(null);
 
@@ -641,6 +664,59 @@ export function LabelsTab({
     );
   }, [openTrack, openTrackData]);
 
+  // The look-alikes of the example: unverified crops inside the scope,
+  // most similar first. One search loads more than the slider can show,
+  // so the cards that leave on a verdict are replaced from what is
+  // loaded. Never stale and never kept: the app's defaults would start
+  // the Python search again each time the window gets focus, and a list
+  // kept after Back would show crops verified since as still open.
+  const similarKey = useMemo(
+    () => ["similar", projectId, similarToId, scope] as const,
+    [projectId, similarToId, scope],
+  );
+  const {
+    data: similarData,
+    isPending: similarPending,
+    isFetching: similarFetching,
+    error: similarError,
+  } = useQuery({
+    queryKey: similarKey,
+    queryFn: ({ signal }) =>
+      labelsApi.search(
+        projectId,
+        {
+          anchor_detection_id: similarToId!,
+          filters: { ...scope, verified: false },
+          limit: SIMILAR_FETCH_LIMIT,
+        },
+        signal,
+      ),
+    enabled: !!similarToId,
+    staleTime: Infinity,
+    gcTime: 0,
+    retry: false,
+  });
+
+  const similarCards = useMemo(
+    (): DetectionSummary[] =>
+      similarToId && similarData
+        ? similarOpen(similarData.anchor, similarData.results)
+        : [],
+    [similarToId, similarData],
+  );
+
+  // Search again when the open cards can no longer fill the slider's
+  // count and more may lie beyond what was loaded. It cannot loop: a
+  // search that comes back full holds more open cards than the slider's
+  // maximum, and one that comes back short is never asked again.
+  const similarLoadedResults = similarData?.results.length ?? 0;
+  useEffect(() => {
+    if (!similarToId || !similarData || similarFetching) return;
+    if (similarNeedsRefill(similarCards.length, similarCount, similarLoadedResults)) {
+      queryClient.invalidateQueries({ queryKey: similarKey });
+    }
+  }, [similarToId, similarData, similarFetching, similarCards.length, similarCount, similarLoadedResults, similarKey, queryClient]);
+
   // Flat detection list for selection model
   const allDetections = useMemo((): DetectionSummary[] => {
     // An open track replaces the list. Its frames are exempt from the
@@ -648,6 +724,10 @@ export function LabelsTab({
     // having half its frames vanish as you verify them would leave the
     // run half done with no way to see what you did.
     if (openTrack) return trackFrames;
+
+    // Find similar replaces the list too, with its own selection: the
+    // open look-alikes, cut at the slider's count.
+    if (similarToId) return similarCards.slice(0, similarCount);
 
     let dets: DetectionSummary[] = sortResult?.detections ?? [];
 
@@ -662,7 +742,7 @@ export function LabelsTab({
       dets = dets.filter((d) => d.verified);
     }
     return dets;
-  }, [sortResult, resultSort, verificationFilter, openTrack, trackFrames]);
+  }, [sortResult, resultSort, verificationFilter, openTrack, trackFrames, similarToId, similarCards, similarCount]);
 
   // The grid's visual order, which is what a shift-click range is read
   // from. Also the input to `nextAfterActed`.
@@ -805,6 +885,36 @@ export function LabelsTab({
     handleActionCompleteRef.current?.("change");
   }, [clearSelection, lblSort]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** Step into the look-alikes of a card, or come back out. As with a
+   *  track, both clear the selection, and coming out catches the sorted
+   *  list up with what was done inside. */
+  const openSimilar = useCallback(
+    (card: DetectionSummary) => {
+      clearSelection();
+      setDetailDetection(null);
+      setSimilarCount(SIMILAR_COUNT_DEFAULT);
+      setSimilarToId(card.detection_id);
+    },
+    [clearSelection],
+  );
+
+  const closeSimilar = useCallback(() => {
+    clearSelection();
+    setSimilarToId(null);
+    sortMutation.mutate({ sort: lblSort, background: true });
+    handleActionCompleteRef.current?.("change");
+  }, [clearSelection, lblSort]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Moving the slider clears the selection: a card the cut just took
+  // off the screen must not stay selected for the next key press.
+  const changeSimilarCount = useCallback(
+    (count: number) => {
+      clearSelection();
+      setSimilarCount(count);
+    },
+    [clearSelection],
+  );
+
   // The large view navigates a list pinned when it opens. The grid list
   // drops a crop the moment it is verified (default filter "Unverified",
   // applied server-side on the refetch), so navigating the live list made
@@ -842,6 +952,13 @@ export function LabelsTab({
   }, []);
 
   const handleActionComplete = useCallback((kind: DetectionActionKind) => {
+    // A look-alike search that is still running read the database before
+    // this verdict was written, so its answer would bring the acted cards
+    // back as open. Start it again. A search that has finished is left
+    // alone: the cards are patched in place and refilled when they run out.
+    if (similarToId) {
+      queryClient.invalidateQueries({ queryKey: similarKey, fetchStatus: "fetching" });
+    }
     // A verify only flips verified flags. The grid already shows that
     // (`onVerify` patched it), so the order stays as the user saw it and
     // the counts follow once the clicks stop. Re-sorting here cost a full
@@ -855,10 +972,10 @@ export function LabelsTab({
     }
     // Re-run the current sort to refresh data. Background: this fires after
     // an in-grid relabel, so it must reconcile without blanking the
-    // grid the user is working in. Skipped while a track is open: the grid
-    // is showing that track's frames, not the sorted list, so re-sorting
-    // would be work nobody can see. Closing the track runs it once.
-    if (!openTrack) sortMutation.mutate({ sort: lblSort, background: true });
+    // grid the user is working in. Skipped while the grid shows a list of
+    // its own (a track's frames, a crop's look-alikes), not the sorted
+    // list: re-sorting would be work nobody can see. Closing runs it once.
+    if (!ownList) sortMutation.mutate({ sort: lblSort, background: true });
     invalidateLabelQueries(queryClient);
     // Cohort counts feed the toolbar pill; any relabel / verify path
     // can change which detections still belong in a cohort. Invalidate
@@ -879,7 +996,7 @@ export function LabelsTab({
     // refresh they get: an undo that reaches past the frames on screen (a
     // card verdict made before the track was opened) lands here.
     queryClient.invalidateQueries({ queryKey: ["track-detections"] });
-  }, [lblSort, queryClient, projectId, openTrack, verificationFilter]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [lblSort, queryClient, projectId, ownList, similarToId, similarKey, verificationFilter]); // eslint-disable-line react-hooks/exhaustive-deps
 
   handleActionCompleteRef.current = handleActionComplete;
 
@@ -932,6 +1049,19 @@ export function LabelsTab({
               : prev,
         );
       }
+      // The look-alikes have their own query as well: the example and
+      // the ranked results.
+      if (similarToId) {
+        queryClient.setQueryData<SearchResponse>(similarKey, (prev) =>
+          prev
+            ? {
+                ...prev,
+                anchor: patchFn(prev.anchor),
+                results: prev.results.map(patchFn),
+              }
+            : prev,
+        );
+      }
       setSortResult((prev) =>
         prev ? { ...prev, detections: prev.detections.map(patchFn) } : prev,
       );
@@ -942,7 +1072,7 @@ export function LabelsTab({
       // Keep the detail modal in sync
       setDetailDetection((prev) => (prev ? patchFn(prev) : prev));
     },
-    [openTrack, queryClient]
+    [openTrack, similarToId, similarKey, queryClient]
   );
 
   /** Apply a single-card or bulk action to local state.
@@ -1003,13 +1133,15 @@ export function LabelsTab({
     // A restored crop the grid no longer holds cannot be patched in: the
     // suggestions sort strips acted crops, and the detail view re-sorts
     // after each action. Refresh the grid instead, as after any action.
-    // "The grid" is the opened track's frames while one is open: they are
-    // what the patch path writes to then (`patchLocalDetections`).
-    const loaded = new Set(
-      (openTrack ? trackFrames : (sortResult?.detections ?? [])).map(
-        (d) => d.detection_id,
-      ),
-    );
+    // "The grid" is the opened track's frames or the loaded look-alikes
+    // while one of those is open: they are what the patch path writes to
+    // then (`patchLocalDetections`).
+    const held = openTrack
+      ? trackFrames
+      : similarToId && similarData
+        ? [similarData.anchor, ...similarData.results]
+        : (sortResult?.detections ?? []);
+    const loaded = new Set(held.map((d) => d.detection_id));
     if (detections.some((r) => !loaded.has(r.id))) {
       handleActionComplete("change");
       return;
@@ -1365,6 +1497,8 @@ export function LabelsTab({
           clearSelection();
         } else if (openTrack) {
           closeTrackFrames();
+        } else if (similarToId) {
+          closeSimilar();
         } else if (reviewingSuggestions) {
           // One level at a time: frames opened from a suggestion close
           // back to the review first, the review on the next press.
@@ -1418,7 +1552,7 @@ export function LabelsTab({
 
       // "T" opens the selected animal's frames, the keyboard twin of the
       // chip on its card. One card only: the frames view is one animal.
-      if ((e.key === "t" || e.key === "T") && !e.ctrlKey && !e.metaKey && !openTrack && selectedIds.size === 1) {
+      if ((e.key === "t" || e.key === "T") && !e.ctrlKey && !e.metaKey && !ownList && selectedIds.size === 1) {
         const [id] = selectedIds;
         const card = allDetections.find((d) => d.detection_id === id);
         if (card && (card.track_frames ?? 0) > 1) {
@@ -1431,15 +1565,16 @@ export function LabelsTab({
       // "E" selects the first sequence that still needs work, so the bulk
       // shortcuts above (Enter, M, R, X, number keys) can act on the whole sequence.
       // Only meaningful in "By sequence" sort, where each sequence's crops are
-      // contiguous; a no-op in other sorts, and inside an open track,
-      // whose cards are one animal's frames from a single sequence: "the
-      // next sequence that needs checking" would select all of them and
-      // mean nothing.
+      // contiguous; a no-op in other sorts, and where the grid shows a
+      // list of its own. An open track's cards are one animal's frames
+      // from a single sequence, so "the next sequence that needs checking"
+      // would select all of them and mean nothing; look-alikes are ranked
+      // by similarity, with their sequences scattered.
       if (
         (e.key === "e" || e.key === "E") &&
         !e.ctrlKey &&
         !e.metaKey &&
-        !openTrack &&
+        !ownList &&
         resultSort === "sequences"
       ) {
         e.preventDefault();
@@ -1489,7 +1624,7 @@ export function LabelsTab({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedIds, detailDetection, allDetections, resultSort, openTrack, handleActionComplete, shortcutLabels, applyUndoableAction, handleMarkFalse, handleMarkUnknown, handleMatchMajority, handleBulkVerify, advanceSelectionAfter, undo, openTrackFrames, closeTrackFrames, reviewingSuggestions, exitSuggestionsMode, clearSelection]);
+  }, [selectedIds, detailDetection, allDetections, resultSort, openTrack, ownList, similarToId, closeSimilar, handleActionComplete, shortcutLabels, applyUndoableAction, handleMarkFalse, handleMarkUnknown, handleMatchMajority, handleBulkVerify, advanceSelectionAfter, undo, openTrackFrames, closeTrackFrames, reviewingSuggestions, exitSuggestionsMode, clearSelection]);
 
   // Click outside grid to deselect
   useEffect(() => {
@@ -1614,7 +1749,8 @@ export function LabelsTab({
   };
 
   // A focused view is a piece of work stepped into from the grid: an
-  // animal's frames, or the suggestions review. Each brings its own
+  // animal's frames, a crop's look-alikes, or the suggestions review.
+  // Each brings its own
   // selection, so it replaces the user's (label, verification and the
   // rest), the sort is fixed, and the counts, the verified bar and the
   // notices describe the grid behind. Showing controls that do nothing
@@ -1625,7 +1761,7 @@ export function LabelsTab({
   // site, so the scope changes nothing there and its bar does not name
   // it. The frames view wins when both hold, because it can be opened
   // from a suggestion's card.
-  const focused = openTrack !== null || reviewingSuggestions;
+  const focused = ownList || reviewingSuggestions;
   const suggestionsLeft = allDetections.length;
   const focusedBar = openTrack
     ? {
@@ -1635,6 +1771,17 @@ export function LabelsTab({
           : "Frames the AI followed",
         onBack: closeTrackFrames,
       }
+    : similarToId
+      ? {
+          backLabel: "Back to detections",
+          // The picture is the reference: it stays when the example
+          // gets its verdict and leaves the cards below.
+          context: `Similar to this crop, ${scopeWords}`,
+          pictureUrl: similarData
+            ? `${API_BASE_URL}${similarData.anchor.crop_url}`
+            : undefined,
+          onBack: closeSimilar,
+        }
     : {
         backLabel: "Back to detections",
         // No number until the review has loaded, or it reads 0 first.
@@ -1731,6 +1878,26 @@ export function LabelsTab({
       {/* Above every content branch, so loading, empty and capped
           states all keep their way out. */}
       {focused && <FocusedViewBar {...focusedBar} />}
+
+      {similarToId && similarData && (
+        <>
+          <FindSimilarControls
+            count={similarCount}
+            shown={allDetections.length}
+            onCountChange={changeSimilarCount}
+          />
+          {/* The filter bar is hidden here, so the way to reach the
+              older crops is to go back, as in the suggestions review. */}
+          {similarData.total_matching > similarData.total_loaded && (
+            <Callout variant="info" size="compact">
+              Searched the newest {similarData.total_loaded.toLocaleString()} of{" "}
+              {similarData.total_matching.toLocaleString()} embedded
+              detections, capped to stay responsive. Go back and pick sites
+              or a date range to search the rest.
+            </Callout>
+          )}
+        </>
+      )}
 
       {/* Warning when embeddings are PARTIAL: the grid shows the
           embedded ones and this offers to fill the rest. Requires
@@ -1852,6 +2019,29 @@ export function LabelsTab({
             sort={sortMutation.variables?.sort ?? lblSort}
           />
         </div>
+      ) : similarToId && similarError ? (
+        <Callout variant="warning" title="Could not find similar crops">
+          {similarError.message}
+        </Callout>
+      ) : similarToId && similarPending ? (
+        <div className="flex items-center justify-center h-64">
+          <LabelsLoadingState
+            progress={null}
+            sort={lblSort}
+            message="Finding similar crops..."
+          />
+        </div>
+      ) : similarToId && allDetections.length === 0 ? (
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center py-16 text-center">
+            <Check className="h-8 w-8 mb-3 text-primary" />
+            <p className="text-lg font-medium">No similar crops left</p>
+            <p className="text-sm text-muted-foreground mt-1 max-w-md">
+              Every crop that looks like this one has its verdict. Go back
+              to your detections to keep verifying.
+            </p>
+          </CardContent>
+        </Card>
       ) : openTrack && openTrackPending ? (
         // An open track's frames are one request; until it answers the
         // list is empty, and the empty state below would call that "all
@@ -1916,11 +2106,12 @@ export function LabelsTab({
         />
       ) : (
         <div style={{ paddingBottom: selectedIds.size > 0 ? 80 : 0 }}>
-          {/* The cap is the sorted list's; an open track is not that list.
+          {/* The cap is the sorted list's; a list of the grid's own (a
+              track, look-alikes) is not that list.
               In the review, verifying does not shrink the pool (verified
               crops stay in it, they vote). Narrowing the scope does, and
               the filter bar is hidden here, so it says to go back. */}
-          {isCapped && !openTrack && (resultSort === "suggestions" ? (
+          {isCapped && !ownList && (resultSort === "suggestions" ? (
             <Callout variant="info" size="compact" className="mb-3">
               Suggestions were found in the newest{" "}
               {loadedCount.toLocaleString()} of{" "}
@@ -1957,8 +2148,11 @@ export function LabelsTab({
             onSelect={handleSelect}
             onDoubleClick={handleCardClick}
             // Absent while a track is open: its frames are not tracks
-            // themselves, so they carry no badge.
-            onOpenTrack={openTrack ? undefined : openTrackFrames}
+            // themselves, so they carry no badge. Absent among
+            // look-alikes too, so the two views never nest.
+            onOpenTrack={ownList ? undefined : openTrackFrames}
+            // From the main grid only: no focused view opens another.
+            onFindSimilar={focused ? undefined : openSimilar}
             onBackgroundClick={clearSelection}
             onRelabelCohort={relabelCohort}
             onDismissCohort={dismissCohort}
@@ -1975,8 +2169,9 @@ export function LabelsTab({
               // animal's frames, all from one file and one sequence, so
               // every divider rule would draw a single header over the
               // lot and the cohort scan would tear them into groups that
-              // mean nothing.
-              openTrack
+              // mean nothing. Look-alikes have none either: their order
+              // is the ranking.
+              ownList
                 ? "none"
                 : resultSort === "suggestions"
                   ? "cohort"
@@ -2021,6 +2216,7 @@ export function LabelsTab({
         expandTracks={openTrack === null}
         projectId={projectId}
         scope={scope}
+        onFindSimilar={focused ? undefined : openSimilar}
         labelOptions={labelOptions}
         labelOptionsLoading={labelOptionsLoading}
         // The view owns its API calls and pushes their `before` on the

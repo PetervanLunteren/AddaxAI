@@ -22,25 +22,18 @@ changes nothing about what is under test.
 """
 
 import json
-import sys
-import types
 import uuid
 from datetime import datetime
-from pathlib import Path
 
 import numpy as np
 import pytest
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
 
-from app.db.base import Base
 from app.ml.inference import similarity_script
 from app.ml.inference.similarity_script import (
     _compute_neighbor_signals,
     do_cohorts,
     do_sort,
 )
-from app.models.detection_embedding import DetectionEmbedding
 from app.models.label_taxonomy import LabelTaxonomy
 from tests.conftest import (
     make_deployment,
@@ -49,101 +42,9 @@ from tests.conftest import (
     make_project,
     make_site,
 )
-
-# do_sort imports its sibling `observation_sort` by bare name (it runs as
-# a subprocess in production, where its own dir is on sys.path[0]). Make
-# that sibling importable when we call do_sort in-process here.
-_INFERENCE_DIR = Path(__file__).resolve().parents[2] / "app" / "ml" / "inference"
-sys.path.insert(0, str(_INFERENCE_DIR))
+from tests.ml.conftest import NumpyFlatIP, embedded_detection
 
 CLS_MODEL = "TEST-CLS-v1"
-
-
-@pytest.fixture
-def sort_db(tmp_path):
-    """A file-based SQLite DB with the full schema and a bound session.
-
-    File-based (not the shared in-memory test engine) because the sort
-    helpers open the DB by path in read-only mode. Plain rollback journal
-    (no WAL) so a committed write is visible to that read-only handle.
-    """
-    path = tmp_path / "sort.db"
-    engine = create_engine(f"sqlite:///{path}")
-    Base.metadata.create_all(engine)
-    session = sessionmaker(bind=engine)()
-    try:
-        yield str(path), session
-    finally:
-        session.close()
-        engine.dispose()
-
-
-class _NumpyFlatIP:
-    """Exact inner-product index, the same contract as faiss.IndexFlatIP."""
-
-    def __init__(self, dim: int):
-        self._dim = dim
-        self._vectors = np.empty((0, dim), dtype=np.float32)
-
-    def add(self, vectors) -> None:
-        self._vectors = np.vstack([self._vectors, np.asarray(vectors)])
-
-    def search(self, queries, k):
-        queries = np.atleast_2d(np.asarray(queries))
-        sims = queries @ self._vectors.T
-        # Descending by similarity, ties broken by index, exactly how a
-        # flat index enumerates equal-scoring vectors.
-        idxs = np.argsort(-sims, axis=1, kind="stable")[:, :k]
-        return np.take_along_axis(sims, idxs, axis=1), idxs
-
-
-@pytest.fixture
-def fake_faiss(monkeypatch):
-    """Put a numpy-backed `faiss` in sys.modules for do_sort's local import."""
-    module = types.ModuleType("faiss")
-    module.IndexFlatIP = _NumpyFlatIP
-    monkeypatch.setitem(sys.modules, "faiss", module)
-    return module
-
-
-_UNIT_VECTOR = np.array([1.0, 0.0, 0.0, 0.0], dtype=np.float32)
-
-
-def _embedded_detection(
-    session,
-    deployment_id: str,
-    *,
-    label: str,
-    captured_at: datetime,
-    vector: np.ndarray = _UNIT_VECTOR,
-):
-    """One file + detection carrying `label`, with a unit embedding.
-
-    By default every detection gets the same vector, so each one's
-    nearest neighbours are simply everything else. That makes the neighbour
-    majority a function of the label mix alone, which is what the
-    suggestions cohorting is about.
-    """
-    f = make_file(
-        session,
-        deployment_id=deployment_id,
-        captured_at_local=captured_at,
-        width_px=1920,
-        height_px=1080,
-    )
-    d = make_detection(session, file_id=f.id, confidence=0.9, label=label)
-    session.add(
-        DetectionEmbedding(
-            id=str(uuid.uuid4()),
-            detection_id=d.id,
-            embedding_model_id="DINOV2-VITB14",
-            vector=vector.astype(np.float16).tobytes(),
-            dimension=4,
-            l2_norm=1.0,
-        )
-    )
-    session.flush()
-    return d
 
 
 def _canis_and_dogs(session, deployment_id: str, *, canis: int, dogs: int):
@@ -183,7 +84,7 @@ def _canis_and_dogs(session, deployment_id: str, *, canis: int, dogs: int):
     day = 1
     for _ in range(canis):
         made.append(
-            _embedded_detection(
+            embedded_detection(
                 session, deployment_id, label="canis",
                 captured_at=datetime(2024, 1, day, 12),
             )
@@ -191,7 +92,7 @@ def _canis_and_dogs(session, deployment_id: str, *, canis: int, dogs: int):
         day += 1
     for _ in range(dogs):
         made.append(
-            _embedded_detection(
+            embedded_detection(
                 session, deployment_id, label="domestic dog",
                 captured_at=datetime(2024, 1, day, 12),
             )
@@ -510,7 +411,7 @@ def test_chunked_neighbour_search_matches_one_batch(monkeypatch, capsys):
     ).astype(np.float32)
     vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
     labels = [("canis" if i % 7 == 0 else "domestic dog") for i in range(30)]
-    index = _NumpyFlatIP(8)
+    index = NumpyFlatIP(8)
     index.add(vectors)
 
     monkeypatch.setattr(similarity_script, "NEIGHBOR_SEARCH_CHUNK", 1_000)
@@ -549,7 +450,7 @@ def _two_sites(s):
     dep_b = make_deployment(s, site_id=site_b.id)
     made_a = _canis_and_dogs(s, dep_a.id, canis=3, dogs=8)
     made_b = [
-        _embedded_detection(
+        embedded_detection(
             s, dep_b.id, label=label, vector=_OTHER_VECTOR,
             captured_at=datetime(2024, 2, day, 12),
         )

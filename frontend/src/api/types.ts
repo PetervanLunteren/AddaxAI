@@ -1115,6 +1115,10 @@ export interface SearchResponse {
   results: DetectionSummary[];
   total_results: number;
   threshold_applied: number;
+  /** The pool this search read and the uncapped pool the filters select,
+   *  as on `SortResponse`: `total_matching > total_loaded` means capped. */
+  total_loaded: number;
+  total_matching: number;
 }
 
 export interface CohortItem {

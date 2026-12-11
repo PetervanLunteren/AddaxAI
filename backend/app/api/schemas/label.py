@@ -84,7 +84,9 @@ class SearchRequest(BaseModel):
 
     anchor_detection_id: str
     filters: LabelFilters = Field(default_factory=LabelFilters)
-    limit: int = Field(100, ge=1, le=500)
+    # Find similar loads 1,000 and shows at most 500, so acted crops are
+    # replaced from what is loaded instead of by a new search.
+    limit: int = Field(100, ge=1, le=1000)
     threshold: float = Field(0.0, ge=-1.0, le=1.0)
 
 
@@ -165,6 +167,10 @@ class SearchResponse(BaseModel):
     results: list[DetectionSummary]
     total_results: int
     threshold_applied: float
+    # The pool this search read and the uncapped pool the filters select,
+    # as in `SortResponse`: `total_matching > total_loaded` means capped.
+    total_loaded: int
+    total_matching: int
 
 
 class CohortItem(BaseModel):

@@ -40,10 +40,11 @@ import numpy as np
 #   MAX_EMBEDDINGS: the walk budget. The similarity sort runs one FAISS
 #     search per detection to chain them, so its cost grows with the square
 #     of the pool (about 8 s at 20k, 218 s at 100k on an M-series Mac). Also
-#     caps the sequence representatives and the find-similar pool.
-#   MAX_SUGGESTION_EMBEDDINGS: the neighbour-vote budget for the suggestions
-#     sort and the cohorts badge. One batched search, no walk (about 5 s at
-#     100k), so it can be five times larger. Peak memory is about 0.5 GB.
+#     caps the sequence representatives.
+#   MAX_SUGGESTION_EMBEDDINGS: the budget where nothing walks: the neighbour
+#     vote of the suggestions sort and the cohorts badge, and the find-similar
+#     search. One batched search (about 5 s at 100k), so it can be five times
+#     larger. Peak memory is about 0.5 GB.
 #   MAX_DETECTIONS: the payload/grid budget, the most detections returned
 #     to (and rendered by) the frontend by the sequence sort. No FAISS cost.
 MAX_EMBEDDINGS = 20_000
@@ -1301,7 +1302,12 @@ def _search(
     limit: int = 100,
     threshold: float = 0.0,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """FAISS inner-product search. Returns (indices, similarities)."""
+    """FAISS inner-product search. Returns (indices, similarities).
+
+    Up to ``limit + 1`` of them: the anchor is its own nearest neighbour
+    when it is in the pool, and the caller drops it before cutting to
+    ``limit``. Cutting here first handed back one result too few.
+    """
     import faiss
 
     dim = vectors.shape[1]
@@ -1315,88 +1321,63 @@ def _search(
     idxs = indices[0]
 
     mask = sims >= threshold
-    return idxs[mask][:limit], sims[mask][:limit]
+    return idxs[mask], sims[mask]
 
 
 def _load_anchor_embedding(
-    db_path: str, detection_id: str
+    db_path: str, project_id: str, detection_id: str
 ) -> tuple[np.ndarray, dict]:
-    """Load a single detection's embedding and metadata."""
-    sql = """
-    SELECT de.vector, de.l2_norm,
-           d.label, d.label_confidence, d.scientific_name, d.common_name,
-           d.confidence, d.category,
-           d.verified, d.classification_method, d.file_id,
-           d.bbox_x, d.bbox_y, d.bbox_width, d.bbox_height,
-           f.deployment_id, f.captured_at_local, f.width_px, f.height_px,
-           f.flagged AS file_flagged, f.favorited AS file_favorited,
-           s.name AS site_name
-    FROM detection_embeddings de
-    JOIN detections d ON d.id = de.detection_id
-    JOIN files f ON f.id = d.file_id
-    JOIN deployments dep ON dep.id = f.deployment_id
-    LEFT JOIN sites s ON s.id = dep.site_id
-    WHERE de.detection_id = ?
+    """Load the anchor's embedding and metadata when the pool lacks it.
+
+    The pool is the filtered, capped set, so the anchor is often outside
+    it: find similar searches unverified crops only, and a verified
+    example is none of those. It is read through the query every card is
+    read through, with no filters, so it carries every card field.
     """
+    sql, params = _build_query(project_id, {})
+    sql += " AND de.detection_id = ?"
 
     conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
     try:
-        row = conn.execute(sql, [detection_id]).fetchone()
+        row = conn.execute(sql, [*params, detection_id]).fetchone()
     finally:
         conn.close()
 
     if not row:
-        raise ValueError(f"No embedding found for detection {detection_id}")
+        # Reaches the user as it is: the default sort also lists crops
+        # that were never embedded, such as a box drawn by hand.
+        raise ValueError(
+            "This detection has no embedding, so there is nothing to compare it with."
+        )
 
     vec = np.frombuffer(row["vector"], dtype=np.float16).astype(np.float32)
     l2_norm = row["l2_norm"]
     if l2_norm and l2_norm > 0:
         vec = vec / l2_norm
 
-    ts = row["captured_at_local"]
-    if ts and isinstance(ts, str):
-        pass
-    elif ts:
-        ts = str(ts)
-
-    meta = {
-        "label": row["label"],
-        "label_confidence": row["label_confidence"],
-        "scientific_name": row["scientific_name"],
-        "common_name": row["common_name"],
-        "confidence": row["confidence"],
-        "category": row["category"],
-        "verified": bool(row["verified"]),
-        "classification_method": row["classification_method"],
-        "file_id": row["file_id"],
-        "file_flagged": bool(row["file_flagged"]),
-        "file_favorited": bool(row["file_favorited"]),
-        "deployment_id": row["deployment_id"],
-        "captured_at_local": ts,
-        "site_name": row["site_name"],
-        "bbox_x": row["bbox_x"],
-        "bbox_y": row["bbox_y"],
-        "bbox_width": row["bbox_width"],
-        "bbox_height": row["bbox_height"],
-        "width_px": row["width_px"],
-        "height_px": row["height_px"],
-    }
-
-    return vec, meta
+    return vec, _row_to_meta(row)
 
 
 def do_search(db_path: str, project_id: str, params: dict) -> dict:
-    """Full search pipeline: load, search, format response."""
+    """Find the crops that look most like the anchor, most similar first.
+
+    ``total_loaded`` and ``total_matching`` mean what they mean in
+    ``do_sort``: the pool this run read and the uncapped pool the filters
+    select. ``total_matching > total_loaded`` says the cap bit, so older
+    crops were not searched.
+    """
     anchor_id = params["anchor_detection_id"]
     filters = params.get("filters", {})
     limit = params.get("limit", 100)
     threshold = params.get("threshold", 0.0)
-    max_embeddings = int(params.get("max_embeddings", MAX_EMBEDDINGS))
+    # One search and no walk, so the larger budget (see the top of the file).
+    max_embeddings = int(params.get("max_embeddings", MAX_SUGGESTION_EMBEDDINGS))
 
-    vectors, det_ids, metas, _ = _load_embeddings(
+    vectors, det_ids, metas, total_matching = _load_embeddings(
         db_path, project_id, filters, max_embeddings=max_embeddings
     )
+    counts = {"total_loaded": len(det_ids), "total_matching": total_matching}
 
     # Find or load anchor
     anchor_idx = None
@@ -1407,7 +1388,9 @@ def do_search(db_path: str, project_id: str, params: dict) -> dict:
         anchor_vector = vectors[anchor_idx]
         anchor_meta = metas[anchor_idx]
     else:
-        anchor_vector, anchor_meta = _load_anchor_embedding(db_path, anchor_id)
+        anchor_vector, anchor_meta = _load_anchor_embedding(
+            db_path, project_id, anchor_id
+        )
 
     anchor_summary = _build_summary(anchor_id, anchor_meta, similarity=1.0)
 
@@ -1417,6 +1400,7 @@ def do_search(db_path: str, project_id: str, params: dict) -> dict:
             "results": [],
             "total_results": 0,
             "threshold_applied": threshold,
+            **counts,
         }
 
     indices, similarities = _search(anchor_vector, vectors, limit=limit, threshold=threshold)
@@ -1429,12 +1413,14 @@ def do_search(db_path: str, project_id: str, params: dict) -> dict:
         results.append(
             _build_summary(det_ids[idx], metas[idx], similarity=float(sim))
         )
+    results = results[:limit]
 
     return {
         "anchor": anchor_summary,
-        "results": results[:limit],
+        "results": results,
         "total_results": len(results),
         "threshold_applied": threshold,
+        **counts,
     }
 
 

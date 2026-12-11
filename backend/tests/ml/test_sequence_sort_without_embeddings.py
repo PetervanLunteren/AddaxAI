@@ -14,17 +14,12 @@ similarity regression is checked at the loader level, not through
 ``do_sort``.
 """
 
-import sys
 import uuid
 from datetime import datetime
-from pathlib import Path
 
 import numpy as np
 import pytest
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
 
-from app.db.base import Base
 from app.ml.inference.similarity_script import (
     _load_embeddings,
     _load_metadata,
@@ -39,31 +34,6 @@ from tests.conftest import (
     make_project,
     make_track,
 )
-
-# do_sort imports its sibling `observation_sort` by bare name (it runs as
-# a subprocess in production, where its own dir is on sys.path[0]). Make
-# that sibling importable when we call do_sort in-process here.
-_INFERENCE_DIR = Path(__file__).resolve().parents[2] / "app" / "ml" / "inference"
-sys.path.insert(0, str(_INFERENCE_DIR))
-
-
-@pytest.fixture
-def sort_db(tmp_path):
-    """A file-based SQLite DB with the full schema and a bound session.
-
-    File-based (not the shared in-memory test engine) because the sort
-    helpers open the DB by path in read-only mode. Plain rollback journal
-    (no WAL) so a committed write is visible to that read-only handle.
-    """
-    path = tmp_path / "sort.db"
-    engine = create_engine(f"sqlite:///{path}")
-    Base.metadata.create_all(engine)
-    session = sessionmaker(bind=engine)()
-    try:
-        yield str(path), session
-    finally:
-        session.close()
-        engine.dispose()
 
 
 def _embed(session, detection_id: str, vector=None) -> None:
