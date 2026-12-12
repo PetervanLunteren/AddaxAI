@@ -23,7 +23,7 @@ import { WideSpanNotice } from "../dashboard/WideSpanNotice";
 import { NoSiteBanner } from "../deployments/NoSiteBanner";
 import { Callout } from "../ui/callout";
 import { DownloadMenu } from "./DownloadMenu";
-import { buildSiteNameMap } from "./InsightsFilterChips";
+import { buildSiteNameMap } from "../../lib/filter-chips";
 
 export interface RateDownload {
   label: string;
@@ -44,8 +44,10 @@ interface RatePageLayoutProps {
    *  scope (the filters as text) and its dates when it is chosen. An
    *  empty list disables the icon. */
   downloads: RateDownload[];
-  /** The page's own display control in the filter bar. */
-  filterExtra?: React.ReactNode;
+  /** The page's own controls, passed on to `ExploreFilterBar`: one in
+   *  the bar, the rest under More. */
+  barExtra?: React.ReactNode;
+  moreExtra?: React.ReactNode;
   /** The page's `PlotExplainer`. */
   explainer: React.ReactNode;
   /** The page's one chart or table. */
@@ -60,7 +62,8 @@ export function RatePageLayout({
   dates,
   error,
   downloads,
-  filterExtra,
+  barExtra,
+  moreExtra,
   explainer,
   children,
 }: RatePageLayoutProps) {
@@ -114,9 +117,9 @@ export function RatePageLayout({
           sites={explore.sites}
           update={explore.update}
           clearAll={explore.clearAll}
-        >
-          {filterExtra}
-        </ExploreFilterBar>
+          barExtra={barExtra}
+          moreExtra={moreExtra}
+        />
 
         {explore.noSiteMatch ? (
           <Callout variant="info">

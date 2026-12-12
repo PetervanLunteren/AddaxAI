@@ -24,11 +24,7 @@ import {
 import { DeploymentTimelineMetrics } from "../components/plots/DeploymentTimelineMetrics";
 import { NoSiteBanner } from "../components/deployments/NoSiteBanner";
 import { MissingDatesBanner } from "../components/dashboard/MissingDatesWarning";
-import {
-  buildSiteNameMap,
-  dateChips,
-  siteChips,
-} from "../components/plots/InsightsFilterChips";
+import { buildSiteNameMap, dateChips, siteChips } from "../lib/filter-chips";
 import { PlotExplainer } from "../components/plots/PlotExplainer";
 import { useNoSiteDeployments } from "../hooks/useNoSiteDeployments";
 import {

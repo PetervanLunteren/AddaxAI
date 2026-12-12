@@ -31,12 +31,7 @@ import { ObservationRateMap } from "../components/map/ObservationRateMap";
 import { NoSiteBanner } from "../components/deployments/NoSiteBanner";
 import { MissingDatesBanner } from "../components/dashboard/MissingDatesWarning";
 import { PlotExplainer } from "../components/plots/PlotExplainer";
-import {
-  buildSiteNameMap,
-  dateChips,
-  labelChips,
-  siteChips,
-} from "../components/plots/InsightsFilterChips";
+import { buildSiteNameMap, dateChips, labelChips, siteChips } from "../lib/filter-chips";
 import { useNoSiteDeployments } from "../hooks/useNoSiteDeployments";
 import {
   filtersFromSearchParams,

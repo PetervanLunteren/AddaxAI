@@ -15,10 +15,8 @@
  */
 
 import { useMemo } from "react";
-import {
-  InsightsFilterBarShell,
-  type FilterChip,
-} from "./InsightsFilterChips";
+import { InsightsFilterBarShell } from "./InsightsFilterChips";
+import { type FilterChip } from "../../lib/filter-chips";
 import { useQuery } from "@tanstack/react-query";
 import { Clock, Sun } from "lucide-react";
 

@@ -1,8 +1,9 @@
 /**
  * Filter bar for the dashboard's Explore tab, and for the Insights pages
  * that share its filters (Trend, Species rates): labels, sites, site tags
- * and date range, in the card every Insights page wears. A page can add
- * its own display control as `children`, e.g. the Trend page's period.
+ * and date range. A page can add its own display controls, in the bar
+ * (`barExtra`) or under More (`moreExtra`), e.g. the Trend page's lines
+ * and period.
  *
  * Labels are picked in the same taxonomy tree modal as on the Counts,
  * Labels and Map pages, and starts the same way: every label ticked. A
@@ -21,7 +22,6 @@ import type { SiteResponse } from "../../api/types";
 import { useNoSiteDeployments } from "../../hooks/useNoSiteDeployments";
 import { buildSiteOptions } from "../../lib/site-filter-options";
 import { speciesLabelMap } from "../../lib/species-name-mode";
-import { cn } from "../../lib/utils";
 import type {
   ExploreFilterPatch,
   ExploreFilters,
@@ -29,12 +29,12 @@ import type {
 import {
   buildSiteNameMap,
   dateChips,
-  InsightsFilterBarShell,
   labelChips,
   siteChips,
   type FilterChip,
-} from "../plots/InsightsFilterChips";
+} from "../../lib/filter-chips";
 import { LabelFilterField } from "../verify/LabelFilterField";
+import { ControlBar, ControlField } from "../ui/control-bar";
 import { DateRangePicker } from "../ui/date-range-picker";
 import { MultiSelect } from "../ui/multi-select";
 
@@ -47,18 +47,11 @@ interface ExploreFilterBarProps {
   sites: SiteResponse[] | undefined;
   update: (patch: ExploreFilterPatch) => void;
   clearAll: () => void;
-  /** Extra fields after Date range, each a `FilterField`. */
-  children?: React.ReactNode;
-}
-
-/** One labelled control of the bar. */
-export function FilterField({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1.5">
-      <label className="text-xs font-medium text-muted-foreground">{label}</label>
-      {children}
-    </div>
-  );
+  /** The page's own control in the bar, after Date range: one
+   *  `ControlField`. */
+  barExtra?: React.ReactNode;
+  /** The page's own controls under More, each a `ControlField`. */
+  moreExtra?: React.ReactNode;
 }
 
 export function ExploreFilterBar({
@@ -68,7 +61,8 @@ export function ExploreFilterBar({
   sites,
   update,
   clearAll,
-  children,
+  barExtra,
+  moreExtra,
 }: ExploreFilterBarProps) {
   const { data: noSite } = useNoSiteDeployments(projectId);
 
@@ -94,7 +88,6 @@ export function ExploreFilterBar({
       .map((pair) => ({ value: pair, label: pair.replace(":", ": ") }));
   }, [sites]);
 
-
   const chips: FilterChip[] = [
     ...labelChips(filters.labels, names, (next) => update({ labels: next })),
     ...siteChips(filters.siteIds, buildSiteNameMap(sites), (next) =>
@@ -114,57 +107,71 @@ export function ExploreFilterBar({
     ),
   ];
 
+  const siteTags = (
+    <ControlField label="Site tags">
+      <MultiSelect
+        options={tagOptions}
+        value={filters.tagPairs ?? []}
+        onChange={(tagPairs) => update({ tagPairs })}
+        placeholder="Any tags"
+        searchPlaceholder="Search tags..."
+        emptyMessage="No site tags."
+        summary={(n) => `${n} tag${n > 1 ? "s" : ""}`}
+      />
+    </ControlField>
+  );
+  // The bar holds five cells. A page control in the bar takes the place
+  // of Site tags, the least used of the four filters, which then goes
+  // under More with the rest.
+  const tagsUnderMore = barExtra !== undefined;
+  const more = tagsUnderMore ? (
+    <>
+      {siteTags}
+      {moreExtra}
+    </>
+  ) : (
+    moreExtra
+  );
+
   return (
-    <InsightsFilterBarShell chips={chips} onClearAll={clearAll}>
-      <div
-        className={cn(
-          "grid grid-cols-1 gap-4 sm:grid-cols-2",
-          children ? "lg:grid-cols-5" : "lg:grid-cols-4",
-        )}
-      >
-        <FilterField label="Labels">
-          <LabelFilterField
-            projectId={projectId}
-            value={filters.labels}
-            onChange={(labels) => update({ labels })}
-            scope={{
-              siteIds: scopeSiteIds,
-              dateFrom: filters.dateFrom,
-              dateTo: filters.dateTo,
-            }}
-          />
-        </FilterField>
-        <FilterField label="Sites">
-          <MultiSelect
-            options={siteOptions}
-            value={filters.siteIds ?? []}
-            onChange={(siteIds) => update({ siteIds })}
-            placeholder="All sites"
-            searchPlaceholder="Search sites..."
-            emptyMessage="No sites found."
-            summary={(n) => `${n} site${n > 1 ? "s" : ""}`}
-          />
-        </FilterField>
-        <FilterField label="Site tags">
-          <MultiSelect
-            options={tagOptions}
-            value={filters.tagPairs ?? []}
-            onChange={(tagPairs) => update({ tagPairs })}
-            placeholder="Any tags"
-            searchPlaceholder="Search tags..."
-            emptyMessage="No site tags."
-            summary={(n) => `${n} tag${n > 1 ? "s" : ""}`}
-          />
-        </FilterField>
-        <FilterField label="Date range">
-          <DateRangePicker
-            from={filters.dateFrom}
-            to={filters.dateTo}
-            onChange={({ from, to }) => update({ dateFrom: from, dateTo: to })}
-          />
-        </FilterField>
-        {children}
-      </div>
-    </InsightsFilterBarShell>
+    <ControlBar
+      chips={chips}
+      onClearAll={clearAll}
+      more={more}
+      moreActiveCount={tagsUnderMore && filters.tagPairs?.length ? 1 : 0}
+    >
+      <ControlField label="Labels">
+        <LabelFilterField
+          projectId={projectId}
+          value={filters.labels}
+          onChange={(labels) => update({ labels })}
+          scope={{
+            siteIds: scopeSiteIds,
+            dateFrom: filters.dateFrom,
+            dateTo: filters.dateTo,
+          }}
+        />
+      </ControlField>
+      <ControlField label="Sites">
+        <MultiSelect
+          options={siteOptions}
+          value={filters.siteIds ?? []}
+          onChange={(siteIds) => update({ siteIds })}
+          placeholder="All sites"
+          searchPlaceholder="Search sites..."
+          emptyMessage="No sites found."
+          summary={(n) => `${n} site${n > 1 ? "s" : ""}`}
+        />
+      </ControlField>
+      {!tagsUnderMore && siteTags}
+      <ControlField label="Date range">
+        <DateRangePicker
+          from={filters.dateFrom}
+          to={filters.dateTo}
+          onChange={({ from, to }) => update({ dateFrom: from, dateTo: to })}
+        />
+      </ControlField>
+      {barExtra}
+    </ControlBar>
   );
 }

@@ -54,7 +54,7 @@ Look in `src/components/ui/` before building anything. These are mandatory for t
 | A message in the flow of a page or dialog (info, warning, success, error) | `Callout` | a coloured `div` of your own |
 | Confirming a delete or another heavy action | `TypeToConfirmDialog` | the browser `confirm()` |
 | A page header | `PageHeader` | header markup of your own |
-| Filters above a list or chart | `FilterBar`, at most five fields | a filter row of your own |
+| Filters and display choices above a list, chart or map | `ControlBar` with a `ControlField` per control | a bar, a label wrapper or a chip row of your own |
 | Help for a form field | an inline caption with `FieldHeader` | an (i) tooltip |
 | A download on an Insights page | `DownloadMenu` | a bare download button |
 | Selecting rows in a table, for an action on many rows | `useBulkSelection`, `SelectAllCheckbox` and `TableSelectionBar` | selection state or a bar of your own |
@@ -62,6 +62,11 @@ Look in `src/components/ui/` before building anything. These are mandatory for t
 
 `Callout` is not for field validation (`FormMessage`), short-lived toasts (sonner) or status badges.
 
+- **Control bar.** `ControlBar` (`components/ui/control-bar.tsx`) owns the layout: the card, the grid, the labels, the More popover and the chip row. The page owns the controls, their state and their data.
+  - The bar is one row of at most five cells on a desktop, and More counts as one. The rest goes under More (`more`). The page decides what goes where, the bar never works it out from the screen width.
+  - Labels never go under More: the field opens a dialog, and a dialog inside a popover closes with it.
+  - A filter has a chip, built with the helpers in `lib/filter-chips.ts`. A filter under More keeps its chip and counts on the More button (`moreActiveCount`). A display choice (view mode, sort, colours) has no chip and no count, and "Clear all" leaves it alone.
+  - A page with only plain fields (search, select, dates) can describe them as a list for `FilterBar` (`components/ui/filter-bar.tsx`), which draws them in a `ControlBar`. Sites and Deployments do.
 - **Card help.** Every dashboard and insights card has a short subtitle that says what it shows. A card gets an (i) popover (`DashboardAboutPopover`) only when its numbers rest on a method the reader needs to trust them, such as what an observation is or what "verified" counts. Never add an (i) that repeats the subtitle.
 - **Actions on selected rows** run on the rows they apply to and skip the rest, so a user can select freely. The button says how many it will run, "Estimate distances (3)". A selection holds visible rows only: a row that a filter hides leaves it (`useBulkSelection`), so an action never runs on a row the user cannot see. With none to run it is off, with the reason in `WhyOff`. An action on one row goes in that row's menu, disabled and not hidden when it does not apply. The selection is cleared once the action has started.
 - **Forms** use React Hook Form with a Zod schema. Turn an empty string into `undefined` for optional fields, because the backend expects a missing value, not an empty one.

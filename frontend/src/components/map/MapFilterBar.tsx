@@ -12,10 +12,8 @@
  * choices). The background is chosen inside the map itself.
  */
 
-import {
-  InsightsFilterBarShell,
-  type FilterChip,
-} from "../plots/InsightsFilterChips";
+import { InsightsFilterBarShell } from "../plots/InsightsFilterChips";
+import { type FilterChip } from "../../lib/filter-chips";
 import { useQuery } from "@tanstack/react-query";
 import {
   Circle,

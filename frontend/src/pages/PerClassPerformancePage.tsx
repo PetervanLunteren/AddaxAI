@@ -13,10 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import { performanceApi } from "../api/performance";
 import { sitesApi } from "../api/sites";
 import { PerClassPerformanceTable } from "../components/plots/PerClassPerformanceTable";
-import {
-  buildSiteNameMap,
-  siteChips,
-} from "../components/plots/InsightsFilterChips";
+import { buildSiteNameMap, siteChips } from "../lib/filter-chips";
 import {
   PerformanceFilterBar,
   type PerformancePageFilters,

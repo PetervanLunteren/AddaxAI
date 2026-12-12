@@ -22,11 +22,11 @@ import { useParams } from "react-router-dom";
 
 import { sequencesApi } from "../api/sequences";
 import { statisticsApi, type TrendPeriodSize } from "../api/statistics";
-import { FilterField } from "../components/dashboard/ExploreFilterBar";
 import { PlotExplainer } from "../components/plots/PlotExplainer";
 import { RatePageLayout } from "../components/plots/RatePageLayout";
 import { RateTrendChart, type NamedTrendSeries } from "../components/plots/RateTrendChart";
 import { Callout } from "../components/ui/callout";
+import { ControlField } from "../components/ui/control-bar";
 import {
   Select,
   SelectContent,
@@ -163,44 +163,36 @@ export function TrendPage() {
             ]
           : []),
       ]}
-      filterExtra={
-        // Two controls sharing one grid cell, each keeping its own label,
-        // like View and Density on the Deployment timeline: the bar stays
-        // at five cells.
-        <div className="flex gap-2">
-          <div className="min-w-0 flex-1">
-            <FilterField label="Lines">
-              <Select value={lines} onValueChange={(v) => setLines(v as Lines)}>
-                {/* The filter bar's other controls are h-9; the shared trigger
-                    defaults to min-h-10. Same fix as the Deployment timeline.
-                    A long option is cut off on one line instead of wrapping. */}
-                <SelectTrigger className="h-9 min-h-9 [&>span]:truncate">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {LINES.map((l) => (
-                    <SelectItem key={l.value} value={l.value}>
-                      {l.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </FilterField>
-          </div>
-          <div className="w-24 shrink-0">
-            <FilterField label="Period">
-              <Select value={periodSize} onValueChange={(v) => setPicked(v as TrendPeriodSize)}>
-                <SelectTrigger className="h-9 min-h-9">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="week">Weekly</SelectItem>
-                  <SelectItem value="month">Monthly</SelectItem>
-                </SelectContent>
-              </Select>
-            </FilterField>
-          </div>
-        </div>
+      barExtra={
+        <ControlField label="Lines">
+          <Select value={lines} onValueChange={(v) => setLines(v as Lines)}>
+            {/* The bar's other controls are h-9; the shared trigger
+                defaults to min-h-10. */}
+            <SelectTrigger className="h-9 min-h-9 [&>span]:truncate">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {LINES.map((l) => (
+                <SelectItem key={l.value} value={l.value}>
+                  {l.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </ControlField>
+      }
+      moreExtra={
+        <ControlField label="Period">
+          <Select value={periodSize} onValueChange={(v) => setPicked(v as TrendPeriodSize)}>
+            <SelectTrigger className="h-9 min-h-9">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="week">Weekly</SelectItem>
+              <SelectItem value="month">Monthly</SelectItem>
+            </SelectContent>
+          </Select>
+        </ControlField>
       }
       explainer={
         <PlotExplainer

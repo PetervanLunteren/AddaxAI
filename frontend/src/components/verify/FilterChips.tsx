@@ -7,7 +7,7 @@
 import { X } from "lucide-react";
 import type { EmptyFilter, SequenceFilterParams } from "../../api/types";
 import { Badge } from "../ui/badge";
-import { labelChips } from "../plots/InsightsFilterChips";
+import { labelChips } from "../../lib/filter-chips";
 
 /** True when any user filter is set on these params. Shared by every
  *  verify tab so the chip row and "no results" copy stay in sync with

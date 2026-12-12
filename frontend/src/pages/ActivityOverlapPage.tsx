@@ -37,11 +37,7 @@ import {
   PlotExplainer,
   type PlotReference,
 } from "../components/plots/PlotExplainer";
-import {
-  buildSiteNameMap,
-  dateChips,
-  siteChips,
-} from "../components/plots/InsightsFilterChips";
+import { buildSiteNameMap, dateChips, siteChips } from "../lib/filter-chips";
 import { NoSiteBanner } from "../components/deployments/NoSiteBanner";
 import { MissingDatesBanner } from "../components/dashboard/MissingDatesWarning";
 import { Badge } from "../components/ui/badge";
