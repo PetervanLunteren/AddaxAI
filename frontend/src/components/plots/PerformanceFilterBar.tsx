@@ -6,16 +6,11 @@
  * always a ratio view); it's rendered only when `showModeToggle` is on.
  */
 
-import { useMemo } from "react";
 import type { FilterChip } from "../../lib/filter-chips";
-import { useQuery } from "@tanstack/react-query";
 
-import { sitesApi } from "../../api/sites";
-import { useNoSiteDeployments } from "../../hooks/useNoSiteDeployments";
-import { buildSiteOptions } from "../../lib/site-filter-options";
 import type { TaxonomicRank } from "../../lib/taxonomic-rank";
+import { SitesField } from "../sites/SitesField";
 import { ControlBar, ControlField } from "../ui/control-bar";
-import { MultiSelect, type MultiSelectOption } from "../ui/multi-select";
 import { SegmentedControl } from "../ui/segmented-control";
 import { TaxonomicRankPicker } from "../ui/taxonomic-rank-picker";
 
@@ -76,17 +71,6 @@ export function PerformanceFilterBar({
   onChange,
   showModeToggle = false,
 }: PerformanceFilterBarProps) {
-  const { data: sites } = useQuery({
-    queryKey: ["sites", projectId],
-    queryFn: () => sitesApi.list(projectId),
-    enabled: !!projectId,
-  });
-  const { data: noSite } = useNoSiteDeployments(projectId);
-
-  const siteOptions: MultiSelectOption[] = useMemo(
-    () => buildSiteOptions(sites, noSite?.count ?? 0),
-    [sites, noSite],
-  );
 
   const update = (patch: Partial<PerformancePageFilters>) =>
     onChange({ ...filters, ...patch });
@@ -118,17 +102,11 @@ export function PerformanceFilterBar({
         />
       </ControlField>
 
-      <ControlField label="Sites">
-        <MultiSelect
-          options={siteOptions}
-          value={filters.siteIds}
-          onChange={(siteIds) => update({ siteIds })}
-          placeholder="All sites"
-          searchPlaceholder="Search sites..."
-          emptyMessage="No sites found."
-          summary={(n) => `${n} site${n > 1 ? "s" : ""}`}
-        />
-      </ControlField>
+      <SitesField
+        projectId={projectId}
+        value={filters.siteIds}
+        onChange={(siteIds) => update({ siteIds })}
+      />
     </ControlBar>
   );
 }

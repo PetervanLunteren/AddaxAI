@@ -3,17 +3,12 @@
  *   Sites | Date range | Sort | View | Density
  */
 
-import { useMemo } from "react";
 import type { FilterChip } from "../../lib/filter-chips";
-import { useQuery } from "@tanstack/react-query";
 import { ChartGantt, Grid3x3, Rows2, Rows4 } from "lucide-react";
 
-import { sitesApi } from "../../api/sites";
-import { useNoSiteDeployments } from "../../hooks/useNoSiteDeployments";
-import { buildSiteOptions } from "../../lib/site-filter-options";
+import { SitesField } from "../sites/SitesField";
 import { ControlBar, ControlField } from "../ui/control-bar";
 import { DateRangePicker } from "../ui/date-range-picker";
-import { MultiSelect, type MultiSelectOption } from "../ui/multi-select";
 import {
   Select,
   SelectContent,
@@ -68,34 +63,17 @@ export function DeploymentTimelineFilterBar({
   filters,
   onChange,
 }: DeploymentTimelineFilterBarProps) {
-  const { data: sites } = useQuery({
-    queryKey: ["sites", projectId],
-    queryFn: () => sitesApi.list(projectId),
-    enabled: !!projectId,
-  });
-  const { data: noSite } = useNoSiteDeployments(projectId);
-
-  const siteOptions: MultiSelectOption[] = useMemo(
-    () => buildSiteOptions(sites, noSite?.count ?? 0),
-    [sites, noSite],
-  );
 
   const update = (patch: Partial<TimelinePageFilters>) =>
     onChange({ ...filters, ...patch });
 
   return (
     <ControlBar chips={chips} onClearAll={onClearAll}>
-      <ControlField label="Sites">
-        <MultiSelect
-          options={siteOptions}
-          value={filters.siteIds}
-          onChange={(siteIds) => update({ siteIds })}
-          placeholder="All sites"
-          searchPlaceholder="Search sites..."
-          emptyMessage="No sites found."
-          summary={(n) => `${n} site${n > 1 ? "s" : ""}`}
-        />
-      </ControlField>
+      <SitesField
+        projectId={projectId}
+        value={filters.siteIds}
+        onChange={(siteIds) => update({ siteIds })}
+      />
 
       <ControlField label="Date range">
         <DateRangePicker

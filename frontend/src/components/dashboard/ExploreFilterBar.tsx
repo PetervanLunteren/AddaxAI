@@ -19,8 +19,6 @@ import { useQuery } from "@tanstack/react-query";
 
 import { sequencesApi } from "../../api/sequences";
 import type { SiteResponse } from "../../api/types";
-import { useNoSiteDeployments } from "../../hooks/useNoSiteDeployments";
-import { buildSiteOptions } from "../../lib/site-filter-options";
 import { speciesLabelMap } from "../../lib/species-name-mode";
 import type {
   ExploreFilterPatch,
@@ -34,6 +32,7 @@ import {
   type FilterChip,
 } from "../../lib/filter-chips";
 import { LabelFilterField } from "../verify/LabelFilterField";
+import { SitesField } from "../sites/SitesField";
 import { ControlBar, ControlField } from "../ui/control-bar";
 import { DateRangePicker } from "../ui/date-range-picker";
 import { MultiSelect } from "../ui/multi-select";
@@ -64,7 +63,6 @@ export function ExploreFilterBar({
   barExtra,
   moreExtra,
 }: ExploreFilterBarProps) {
-  const { data: noSite } = useNoSiteDeployments(projectId);
 
   const { data: filterOptions } = useQuery({
     queryKey: ["sequence-filter-options", projectId],
@@ -72,10 +70,6 @@ export function ExploreFilterBar({
   });
   const names = filterOptions ? speciesLabelMap(filterOptions) : undefined;
 
-  const siteOptions = useMemo(
-    () => buildSiteOptions(sites, noSite?.count ?? 0),
-    [sites, noSite],
-  );
   const tagOptions = useMemo(() => {
     const pairs = new Set<string>();
     for (const s of sites ?? []) {
@@ -152,17 +146,11 @@ export function ExploreFilterBar({
           }}
         />
       </ControlField>
-      <ControlField label="Sites">
-        <MultiSelect
-          options={siteOptions}
-          value={filters.siteIds ?? []}
-          onChange={(siteIds) => update({ siteIds })}
-          placeholder="All sites"
-          searchPlaceholder="Search sites..."
-          emptyMessage="No sites found."
-          summary={(n) => `${n} site${n > 1 ? "s" : ""}`}
-        />
-      </ControlField>
+      <SitesField
+        projectId={projectId}
+        value={filters.siteIds ?? []}
+        onChange={(siteIds) => update({ siteIds })}
+      />
       {!tagsUnderMore && siteTags}
       <ControlField label="Date range">
         <DateRangePicker

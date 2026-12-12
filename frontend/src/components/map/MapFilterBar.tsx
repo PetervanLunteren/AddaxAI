@@ -18,10 +18,9 @@ import {
 } from "lucide-react";
 
 import { sequencesApi } from "../../api/sequences";
-import { sitesApi } from "../../api/sites";
+import { SitesField } from "../sites/SitesField";
 import { ControlBar, ControlField } from "../ui/control-bar";
 import { DateRangePicker } from "../ui/date-range-picker";
-import { MultiSelect, type MultiSelectOption } from "../ui/multi-select";
 import { SegmentedControl } from "../ui/segmented-control";
 import {
   Select,
@@ -67,21 +66,12 @@ export function MapFilterBar({
   onRampChange,
 }: MapFilterBarProps) {
 
-  const { data: sites } = useQuery({
-    queryKey: ["sites", projectId],
-    queryFn: () => sitesApi.list(projectId),
-    enabled: !!projectId,
-  });
 
   const { data: filterOptions } = useQuery({
     queryKey: ["sequence-filter-options", projectId],
     queryFn: () => sequencesApi.getFilterOptions(projectId),
     enabled: !!projectId,
   });
-
-
-  const siteOptions: MultiSelectOption[] =
-    sites?.map((s) => ({ value: s.id, label: s.name })) ?? [];
 
 
   return (
@@ -98,19 +88,12 @@ export function MapFilterBar({
         />
       </ControlField>
 
-      <ControlField label="Sites">
-        <MultiSelect
-          options={siteOptions}
-          value={filters.site_ids ?? []}
-          onChange={(v) =>
-            onChange({ ...filters, site_ids: v.length ? v : undefined })
-          }
-          placeholder="All sites"
-          searchPlaceholder="Search sites..."
-          emptyMessage="No sites found."
-          summary={(n) => `${n} site${n > 1 ? "s" : ""}`}
-        />
-      </ControlField>
+      <SitesField
+        projectId={projectId}
+        value={filters.site_ids ?? []}
+        onChange={(v) => onChange({ ...filters, site_ids: v.length ? v : undefined })}
+        includeNoSite={false}
+      />
 
       <ControlField label="Date range">
         <DateRangePicker

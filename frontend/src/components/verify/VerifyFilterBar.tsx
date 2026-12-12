@@ -22,9 +22,7 @@ import { useQuery } from "@tanstack/react-query";
 import { sequencesApi, type LabelCountUnit } from "../../api/sequences";
 import { projectQueryOptions } from "../../api/projects";
 import { sitesApi } from "../../api/sites";
-import { useNoSiteDeployments } from "../../hooks/useNoSiteDeployments";
 import { buildSiteNameMap } from "../../lib/filter-chips";
-import { buildSiteOptions } from "../../lib/site-filter-options";
 import { speciesLabelMap } from "../../lib/species-name-mode";
 import { reconcileEmptyFilter } from "../../lib/empty-filter";
 import type {
@@ -32,9 +30,9 @@ import type {
   SequenceFilterParams,
   VerificationFilter,
 } from "../../api/types";
+import { SitesField } from "../sites/SitesField";
 import { ControlBar, ControlField } from "../ui/control-bar";
 import { DateRangePicker } from "../ui/date-range-picker";
-import { MultiSelect, type MultiSelectOption } from "../ui/multi-select";
 import {
   Select,
   SelectContent,
@@ -149,7 +147,6 @@ export function VerifyFilterBar({
     queryFn: () => sitesApi.list(projectId),
     enabled: !!projectId && showSites,
   });
-  const { data: noSite } = useNoSiteDeployments(projectId);
 
   const { data: filterOptions } = useQuery({
     queryKey: ["sequence-filter-options", projectId],
@@ -157,11 +154,6 @@ export function VerifyFilterBar({
     enabled: !!projectId,
   });
 
-
-  const siteOptions: MultiSelectOption[] = buildSiteOptions(
-    sites,
-    noSite?.count ?? 0,
-  );
 
   const chips = verifyChips(filters, onChange, {
     verificationDefault,
@@ -205,19 +197,11 @@ export function VerifyFilterBar({
     >
       {/* Folder runs are a single deployment with no site. */}
       {showSites && (
-        <ControlField label="Sites">
-          <MultiSelect
-            options={siteOptions}
-            value={filters.site_ids ?? []}
-            onChange={(v) =>
-              onChange({ ...filters, site_ids: v.length ? v : undefined })
-            }
-            placeholder="All sites"
-            searchPlaceholder="Search sites..."
-            emptyMessage="No sites found."
-            summary={(n) => `${n} site${n > 1 ? "s" : ""}`}
-          />
-        </ControlField>
+        <SitesField
+          projectId={projectId}
+          value={filters.site_ids ?? []}
+          onChange={(v) => onChange({ ...filters, site_ids: v.length ? v : undefined })}
+        />
       )}
 
       <ControlField label="Date range">

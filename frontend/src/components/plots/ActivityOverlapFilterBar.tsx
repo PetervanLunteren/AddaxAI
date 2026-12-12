@@ -7,17 +7,12 @@
  * and bands-visible flags).
  */
 
-import { useMemo } from "react";
 import type { FilterChip } from "../../lib/filter-chips";
-import { useQuery } from "@tanstack/react-query";
 import { Clock, Sun } from "lucide-react";
 
-import { sitesApi } from "../../api/sites";
-import { useNoSiteDeployments } from "../../hooks/useNoSiteDeployments";
-import { buildSiteOptions } from "../../lib/site-filter-options";
+import { SitesField } from "../sites/SitesField";
 import { ControlBar, ControlField } from "../ui/control-bar";
 import { DateRangePicker } from "../ui/date-range-picker";
-import { MultiSelect, type MultiSelectOption } from "../ui/multi-select";
 import { SegmentedControl } from "../ui/segmented-control";
 import { SpeciesPicker } from "./SpeciesPicker";
 import { useSpeciesSlotColors } from "./ActivityOverlapChart";
@@ -50,17 +45,6 @@ export function ActivityOverlapFilterBar({
   onChange,
 }: ActivityOverlapFilterBarProps) {
   const slotColors = useSpeciesSlotColors();
-  const { data: sites } = useQuery({
-    queryKey: ["sites", projectId],
-    queryFn: () => sitesApi.list(projectId),
-    enabled: !!projectId,
-  });
-  const { data: noSite } = useNoSiteDeployments(projectId);
-
-  const siteOptions: MultiSelectOption[] = useMemo(
-    () => buildSiteOptions(sites, noSite?.count ?? 0),
-    [sites, noSite],
-  );
 
   const update = (patch: Partial<ActivityOverlapPageFilters>) =>
     onChange({ ...filters, ...patch });
@@ -95,17 +79,11 @@ export function ActivityOverlapFilterBar({
         />
       </ControlField>
 
-      <ControlField label="Sites">
-        <MultiSelect
-          options={siteOptions}
-          value={filters.siteIds}
-          onChange={(siteIds) => update({ siteIds })}
-          placeholder="All sites"
-          searchPlaceholder="Search sites..."
-          emptyMessage="No sites found."
-          summary={(n) => `${n} site${n > 1 ? "s" : ""}`}
-        />
-      </ControlField>
+      <SitesField
+        projectId={projectId}
+        value={filters.siteIds}
+        onChange={(siteIds) => update({ siteIds })}
+      />
 
       <ControlField label="Date range">
         <DateRangePicker
