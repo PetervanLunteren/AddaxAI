@@ -37,19 +37,25 @@ from typing import Any
 import numpy as np
 
 # Three independent limits (see the load paths):
-#   MAX_EMBEDDINGS: the walk budget. The similarity sort runs one FAISS
-#     search per detection to chain them, so its cost grows with the square
-#     of the pool (about 8 s at 20k, 218 s at 100k on an M-series Mac). Also
-#     caps the sequence representatives.
+#   MAX_EMBEDDINGS: the walk budget. The similarity sort chains its crops
+#     with `_greedy_walk`, whose cost grows with the square of the pool:
+#     about 5 s at 20k and 34 s at 48k (DINOv2 ViT-L, M-series Mac). Also
+#     caps the sequence representatives. Every crop loaded is sent to the
+#     grid as well, the same payload `MAX_DETECTIONS` allows.
 #   MAX_SUGGESTION_EMBEDDINGS: the budget where nothing walks: the neighbour
 #     vote of the suggestions sort and the cohorts badge, and the find-similar
 #     search. One batched search (about 5 s at 100k), so it can be five times
 #     larger. Peak memory is about 0.5 GB.
 #   MAX_DETECTIONS: the payload/grid budget, the most detections returned
 #     to (and rendered by) the frontend by the sequence sort. No FAISS cost.
-MAX_EMBEDDINGS = 20_000
+MAX_EMBEDDINGS = 50_000
 MAX_SUGGESTION_EMBEDDINGS = 100_000
 MAX_DETECTIONS = 50_000
+
+# How many nearest neighbours the walk looks up per crop. A step takes the
+# nearest one not yet placed; when all of them are placed it compares the
+# crop with every other one instead (about 1 step in 15).
+WALK_NEIGHBORS = 64
 
 # Rows per batched neighbour search. Chunking gives identical results (the
 # index is exact) and lets the progress bar move during the search.
@@ -666,36 +672,6 @@ def _build_summary(
 
 # ── Neighbour signals (shared by sort and cohorts) ───────────────────────
 
-def _pick_dense_seed(index, vectors: np.ndarray) -> int:
-    """Pick the greedy walk's starting vector.
-
-    Previous behaviour seeded at the embedding closest to the centroid
-    (`vectors.mean(axis=0)`). On a dataset that spans several distinct
-    label clusters the centroid sits in low-density space *between*
-    clusters, and the vector closest to it is a between-cluster oddity
-    — not a representative sample. The greedy walk then opens with
-    visually mixed crops, which read as noise.
-
-    Picking the densest vector instead (highest sum of cosine
-    similarities to its k nearest neighbours) seeds inside the largest
-    coherent region, so the walk's first row looks like a real cluster.
-
-    Extra cost: one O(n·k) FAISS scan. At the 20k-detection cap that's
-    well under a second on the existing flat index.
-    """
-    n = len(vectors)
-    if n == 0:
-        return 0
-    k_neighbors = 10
-    # +1 because the first neighbour is the vector itself (cosine sim = 1).
-    k_query = min(k_neighbors + 1, n)
-    similarities, _ = index.search(vectors, k_query)
-    # Drop the self-similarity column and sum the rest. The vector with
-    # the highest score has the densest immediate neighbourhood.
-    density = similarities[:, 1:].sum(axis=1)
-    return int(density.argmax())
-
-
 def _greedy_walk(
     index, vectors: np.ndarray, *, progress_phase: str | None = None
 ) -> list[int]:
@@ -706,9 +682,34 @@ def _greedy_walk(
     sequences by their representative vectors. Emits progress only when
     ``progress_phase`` is set (the detection walk; the sequence walk is a
     handful of vectors and needs none).
+
+    Every crop's nearest neighbours are looked up first, in batches, and
+    the walk then reads them. It used to run one search per step, which
+    gave the same order about seven times slower: a batch of queries is
+    one matrix product, a single query is not (see "The similarity order"
+    in DEVELOPERS.md).
+
+    The seed is the densest vector: the one with the highest summed
+    similarity to its ten nearest neighbours. The vector closest to the
+    centroid was tried first; on a set that spans several clusters the
+    centroid lies between them, so the walk opened on an oddity and its
+    first row read as noise. The densest vector starts it inside the
+    largest coherent region.
     """
     n = len(vectors)
-    current = _pick_dense_seed(index, vectors)
+    if n == 0:
+        return []
+
+    k = min(WALK_NEIGHBORS, n)
+    neighbors = np.empty((n, k), dtype=np.int64)
+    density = np.empty(n, dtype=np.float32)
+    for start in range(0, n, NEIGHBOR_SEARCH_CHUNK):
+        end = min(start + NEIGHBOR_SEARCH_CHUNK, n)
+        similarities, neighbors[start:end] = index.search(vectors[start:end], k)
+        # Column 0 is the vector itself (similarity 1); the next ten are
+        # its immediate neighbourhood.
+        density[start:end] = similarities[:, 1:11].sum(axis=1)
+    current = int(density.argmax())
 
     if progress_phase:
         _emit_progress(progress_phase, 0, n)
@@ -725,24 +726,15 @@ def _greedy_walk(
         if step == n - 1:
             break
 
-        # Search for k nearest neighbours (enough to find an unvisited one)
-        k = min(64, n)
-        while True:
-            sims, idxs = index.search(vectors[current].reshape(1, -1), k)
-            for idx in idxs[0]:
-                if idx >= 0 and not visited[idx]:
-                    current = int(idx)
-                    break
-            else:
-                # All k neighbours visited — widen search
-                if k >= n:
-                    # All visited (shouldn't happen), pick first unvisited
-                    remaining = np.where(~visited)[0]
-                    current = int(remaining[0])
-                    break
-                k = min(k * 2, n)
-                continue
-            break
+        unvisited = neighbors[current][~visited[neighbors[current]]]
+        if len(unvisited):
+            current = int(unvisited[0])
+        else:
+            # Every looked-up neighbour is placed: take the nearest of all
+            # that are left.
+            similarities = vectors @ vectors[current]
+            similarities[visited] = -np.inf
+            current = int(similarities.argmax())
 
     if progress_phase:
         _emit_progress(progress_phase, n, n)

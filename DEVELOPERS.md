@@ -1248,6 +1248,29 @@ There is no verified-anywhere exception: a verdict on the card reaches every box
 
 `GET /api/files/{id}` answers in one of two scopes (`FileScope`, `schemas/file.py`), built by one function, `file_payload` in `crud/file.py`. `all` carries every box of every frame: the viewers (`FileDetailModal`, `DetectionDetailModal`, the Counts modal's focused file), the player and the timeline need it. `cards` carries a photo's boxes, or a clip's cover boxes plus one box per track on its representative frame: the Files tiles, the Counts collages, the next-page prefetch (`warm-files.ts`) and the bulk bar's actions (`FilesTab`), which read `frameBoxes` on the cover and `cardBoxes`, nothing more. Both carry `max_at_once`, the file's MaxN per species at the counting threshold, computed in SQL by `max_at_once` (the rule of `calculate_max_n_for_sequence`, per file: count per frame and species, the peak, the first frame on a tie), so the tile chip, the Files viewer's timeline marker and the Counts row say one number from one place. The sequence detail (`GET /api/sequences/{id}`) embeds each file in the `cards` scope and the Counts modal fetches the focused file in full, the way the Files viewer does. On the frontend `fileQueryOptions(id, scope)` (`api/files.ts`) is the only spelling of the two cache keys, `["file", id]` and `["file", id, "cards"]`; both sit under the prefix the invalidations target. Until 2026-11-02 there was one shape: a BRUV clip of 59,154 boxes was 28 MB of JSON, every tile fetched it, seven at once on a page of the CFD project, the sequence detail embedded it for every file, and even the thumbnail picture request loaded every box to read a path; the Counts modal waited 15 s on it. In `cards` the same clip is about 2,300 boxes and 1 MB, and the picture and video endpoints read the row alone (`get_file`).
 
+## The similarity order
+
+`_greedy_walk` in `ml/inference/similarity_script.py` puts crops in a look-alike order: start at the densest crop, then always step to the most similar crop not yet placed. Sort by similarity walks its crops with it, and sort by sequence walks one representative crop per sequence.
+
+**The neighbours are looked up in batches, then walked.** The walk used to run one FAISS search per step. It now looks up every crop's 64 nearest neighbours first (`WALK_NEIGHBORS`), in chunks, and a step reads that list. About 1 step in 15 finds all 64 already placed, and then compares the crop with every other one. The order is exactly what one search per step gave; `tests/ml/test_similarity_order.py` holds it to that against the old walk, kept there as a reference. It is faster because a batch of queries is one matrix product and a single query is not.
+
+Measured on Caltech Camera Traps (CCT-20): 48,103 crops with true species, DINOv2 ViT-L, 1,024 dimensions, on an M-series Mac (2026-12-12). Not measured on Windows or Linux.
+
+| Crops | One search per step | Batched | Same order |
+|---|---|---|---|
+| 2,000 | 0.4 s | under 0.1 s | yes |
+| 7,000 | 4.9 s | 0.4 s | yes |
+| 20,000 | 44 s | 6.1 s | yes |
+| 48,103 | 239 s | 37 s | not compared |
+
+The cost still grows with the square of the number of crops, and the steps that run out of neighbours are most of what is left (28 of the 37 s).
+
+**`MAX_EMBEDDINGS` is 50,000**, up from 20,000: about the wait 20,000 used to cost, and the number of cards the sequence sort already sends to the grid (`MAX_DETECTIONS`). The grid was tested with 48,103 cards: it scrolls freely and the page stays under 100 MB.
+
+**Tried and dropped: grouping first.** Splitting the crops into `sqrt(n)` groups with k-means, ordering the groups and walking each one orders 48,103 crops in 2.3 s. It was built and taken out again, for two reasons. The order is a little worse: the next card is the same species 90.3% of the time against 91.6%. And it is not stable: when three crops leave the pool and the sort runs again, 37 to 48% of neighbours are still neighbours and a typical card moves thousands of places, where the walk keeps 86 to 100% and moves nothing. The sort runs again after a relabel from the detail window, on leaving a focused view and on a reload, so the grid changed under the person checking it. A fixed starting point for the grouping did not help.
+
+**No order keeps species together.** A crop's nearest look-alike is the same species about 94% of the time, which is the ceiling for "next card same species"; the walk reaches 91 to 93%. A full hierarchical tree over all crops scored the same and took 31 s at 7,000. The nearest look-alike is also from the same camera location about 80% of the time: the embedding groups by background as well as by animal. In any order, most of a crop's 50 nearest look-alikes sit more than 50 cards away (63 to 81% of them with the walk). That is why sort by cluster was dropped and why find similar exists.
+
 ## Every video is tracked
 
 Every video goes through `ml/inference/tracking_script.py`: the detector on every sampled frame (`Project.video_fps`, default 3 since 2026-09-14: the benchmark's peak with the post-filter on, and SharkTrack's own rate; it was 2), BoT-SORT linking the boxes into tracks, one `tracks` row per animal, person or vehicle followed, `track_id` on every box. There is no switch. The Labels page reviews one card per track; the Counts page counts MaxN across every frame; the Files viewer shows a clip as its cover with its tracks as bars. The design, the decisions and the comparison with other platforms are in `MARINE_VIDEOS_DESIGN.md` and the plan of 2026-09-08.

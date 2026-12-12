@@ -768,7 +768,7 @@ export function LabelsTab({
   const loadedCount = sortResult?.total_loaded ?? 0;
   const totalMatching = sortResult?.total_matching ?? 0;
   const isCapped = totalMatching > loadedCount;
-  // Name the actual cap: similarity (cap 20k) and suggestions (cap 100k)
+  // Name the actual cap: similarity (cap 50k) and suggestions (cap 100k)
   // load embeddings, sequence sort renders detections (cap 50k). Keyed off
   // the sort that produced the current result, not the dropdown.
   const capNoun =
