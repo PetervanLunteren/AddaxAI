@@ -8,6 +8,9 @@ from unittest.mock import patch
 import pytest
 from PIL import Image
 
+from app.models.deployment_queue import DeploymentQueue
+from app.models.file import File
+from app.models.job import Job
 from app.models.sequence_observation import SequenceObservation
 from tests.conftest import (
     make_deployment,
@@ -95,6 +98,96 @@ def test_delete_deployment(client, db):
 def test_delete_deployment_not_found(client):
     resp = client.delete("/api/deployments/nonexistent")
     assert resp.status_code == 404
+
+
+def test_bulk_delete_deployments_keeps_entire_batch_when_analysis_is_queued(client, db, tmp_path):
+    project = make_project(db)
+    deployments = []
+    artifacts = []
+    for name in ("station-one", "station-two", "station-three"):
+        folder = tmp_path / name
+        results = folder / ".addaxai" / "projects" / project.id / "results.json"
+        results.parent.mkdir(parents=True)
+        results.write_text('{"images": []}')
+        deployments.append(make_deployment(db, project_id=project.id, folder_path=str(folder)))
+        artifacts.append(results)
+
+    # Pending analyses can be linked by project and folder before they have a deployment ID.
+    db.add(DeploymentQueue(project_id=project.id, folder_path=str(tmp_path / "station-two")))
+    deployment_ids = [deployment.id for deployment in deployments]
+    db.commit()
+
+    response = client.post(
+        "/api/deployments/bulk-delete", json={"deployment_ids": deployment_ids[:2]}
+    )
+
+    assert response.status_code == 409, response.text
+    assert "station-two" in response.json()["detail"]
+    db.rollback()
+    assert {row["id"] for row in client.get("/api/deployments").json()} == set(deployment_ids)
+    assert all(results.is_file() for results in artifacts)
+
+
+def test_bulk_delete_deployments_removes_only_selected_data(client, db, tmp_path):
+    project = make_project(db)
+    folder = tmp_path / "selected"
+    results = folder / ".addaxai" / "projects" / project.id / "results.json"
+    results.parent.mkdir(parents=True)
+    results.write_text('{"images": []}')
+    original = folder / "original.jpg"
+    original.write_bytes(b"original camera image")
+
+    first = make_deployment(db, project_id=project.id, folder_path=str(folder))
+    missing_folder = make_deployment(
+        db, project_id=project.id, folder_path=str(tmp_path / "missing")
+    )
+    retained = make_deployment(db, project_id=project.id)
+    removed_file_id = make_file(db, deployment_id=first.id, file_path=str(original)).id
+    retained_file_id = make_file(db, deployment_id=retained.id).id
+    retained_id = retained.id
+    selected_ids = [first.id, missing_folder.id, first.id]
+    db.commit()
+
+    response = client.post("/api/deployments/bulk-delete", json={"deployment_ids": selected_ids})
+
+    assert response.status_code == 204, response.text
+    db.rollback()
+    assert [row["id"] for row in client.get("/api/deployments").json()] == [retained_id]
+    assert db.get(File, removed_file_id) is None
+    assert db.get(File, retained_file_id) is not None
+    assert not results.exists()
+    assert original.read_bytes() == b"original camera image"
+
+
+def test_bulk_delete_deployments_rejects_missing_id_before_any_deletion(client, db):
+    project = make_project(db)
+    deployment_id = make_deployment(db, project_id=project.id).id
+    db.commit()
+
+    response = client.post(
+        "/api/deployments/bulk-delete", json={"deployment_ids": [deployment_id, "missing"]}
+    )
+
+    assert response.status_code == 404
+    assert client.get(f"/api/deployments/{deployment_id}").status_code == 200
+
+
+@pytest.mark.parametrize(
+    "job_type", ["deployment_analysis", "postprocessing", "re_embedding", "distance_estimation"]
+)
+@pytest.mark.parametrize("job_status", ["pending", "running"])
+def test_delete_deployments_blocked_by_project_job(client, db, job_type, job_status):
+    project = make_project(db)
+    first = make_deployment(db, project_id=project.id).id
+    second = make_deployment(db, project_id=project.id).id
+    db.add(Job(type=job_type, status=job_status, payload={"project_id": project.id}))
+    db.commit()
+
+    bulk = client.post("/api/deployments/bulk-delete", json={"deployment_ids": [first, second]})
+    single = client.delete(f"/api/deployments/{first}")
+
+    assert bulk.status_code == single.status_code == 409
+    assert {row["id"] for row in client.get("/api/deployments").json()} == {first, second}
 
 
 def test_delete_deployment_cascades_artifacts_on_disk(client, db, tmp_path):

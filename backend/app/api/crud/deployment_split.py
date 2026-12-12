@@ -28,12 +28,13 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.crud.deployment import (
     _delete_deployment_artifacts,
+    find_active_deployment_job,
     get_deployment,
+    has_active_deployment_queue,
 )
 from app.api.crud.distance_estimate import clear_distances
 from app.api.schemas.deployment import (
@@ -46,7 +47,6 @@ from app.models import (
     Deployment,
     DeploymentQueue,
     File,
-    Job,
     Sequence,
     SequenceObservation,
 )
@@ -224,7 +224,7 @@ def _find_blocking_activity(
       NULL) or whose deployment_id equals this deployment.
     - Any pending/running Job of a type that touches deployment artifacts
       for this project: `deployment_analysis`, `postprocessing`,
-      `re_embedding`.
+      `re_embedding`, `distance_estimation`.
     """
     if deployment.folder_status != "valid":
         return (
@@ -232,48 +232,18 @@ def _find_blocking_activity(
             "folder before splitting."
         )
 
-    # Queue entries that are still in flight for this deployment.
-    queue_stmt = (
-        select(DeploymentQueue.id)
-        .where(DeploymentQueue.status.in_(("pending", "processing")))
-        .where(
-            (DeploymentQueue.deployment_id == deployment.id)
-            | (
-                (DeploymentQueue.project_id == deployment.project_id)
-                & (DeploymentQueue.folder_path == deployment.folder_path)
-            )
-        )
-    )
-    if db.execute(queue_stmt).first() is not None:
+    if has_active_deployment_queue(db, deployment):
         return (
             "An analysis for this deployment is queued or running. "
             "Wait for it to finish before splitting."
         )
 
-    # Jobs whose payload references this deployment's project. We match on
-    # the JSON-encoded payload rather than trying to parse the column in SQL
-    # — SQLite JSON functions aren't uniformly available. The row count here
-    # is small (active jobs only).
-    active_jobs = db.execute(
-        select(Job).where(
-            Job.status.in_(("pending", "running")),
-            Job.type.in_(
-                (
-                    "deployment_analysis",
-                    "postprocessing",
-                    "re_embedding",
-                    "distance_estimation",
-                )
-            ),
+    job = find_active_deployment_job(db, {deployment.project_id})
+    if job is not None:
+        return (
+            f"A {job.type} job is currently {job.status}. "
+            "Wait for it to finish before splitting."
         )
-    ).scalars()
-    for job in active_jobs:
-        payload = job.payload or {}
-        if payload.get("project_id") == deployment.project_id:
-            return (
-                f"A {job.type} job is currently {job.status}. "
-                "Wait for it to finish before splitting."
-            )
 
     return None
 

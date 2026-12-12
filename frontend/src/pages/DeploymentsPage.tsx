@@ -157,7 +157,10 @@ export function DeploymentsPage() {
   const [sortField, setSortField] = useState<SortField>("period");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [editingDeployment, setEditingDeployment] = useState<DeploymentResponse | null>(null);
-  const [deletingDeployment, setDeletingDeployment] = useState<DeleteDeploymentTarget | null>(null);
+  const [deleteTargets, setDeleteTargets] = useState<{
+    deployments: readonly DeleteDeploymentTarget[];
+    bulk: boolean;
+  } | null>(null);
   const [splittingDeployment, setSplittingDeployment] = useState<SplitDeploymentTarget | null>(null);
   const [infoDeploymentId, setInfoDeploymentId] = useState<string | null>(null);
   // The deployment whose reference points of distance estimation are open.
@@ -357,7 +360,8 @@ export function DeploymentsPage() {
   // and the run are over what the table shows.
   const visibleIds = useMemo(() => filtered.map((r) => r.id), [filtered]);
   const selection = useBulkSelection<string>(visibleIds);
-  const selectedCount = selection.selected.size;
+  const selectedRows = filtered.filter((row) => selection.selected.has(row.id));
+  const selectedCount = selectedRows.length;
   const toEstimate = runnableIds(filtered, selection.selected);
 
   // Re-stat every folder when this page opens, then refresh the list.
@@ -550,6 +554,14 @@ export function DeploymentsPage() {
                 </Button>
               </WhyOff>
             </TooltipProvider>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={() => setDeleteTargets({ deployments: selectedRows, bulk: true })}
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              Delete
+            </Button>
           </TableSelectionBar>
         )}
 
@@ -695,11 +707,7 @@ export function DeploymentsPage() {
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="text-destructive"
-                            onClick={() => setDeletingDeployment({
-                              id: dep.id,
-                              site_name: dep.site_name,
-                              start_date_local: dep.start_date_local,
-                            })}
+                            onClick={() => setDeleteTargets({ deployments: [dep], bulk: false })}
                           >
                             <Trash2 className="mr-2 h-4 w-4" />
                             Delete
@@ -751,12 +759,17 @@ export function DeploymentsPage() {
         />
       )}
 
-      <DeleteDeploymentDialog
-        deployment={deletingDeployment}
-        projectId={projectId}
-        open={!!deletingDeployment}
-        onOpenChange={(open) => !open && setDeletingDeployment(null)}
-      />
+      {deleteTargets && (
+        <DeleteDeploymentDialog
+          {...deleteTargets}
+          projectId={projectId}
+          onClose={() => setDeleteTargets(null)}
+          onDeleted={() => {
+            selection.clear();
+            setDeleteTargets(null);
+          }}
+        />
+      )}
 
       <SplitDeploymentDialog
         deployment={splittingDeployment}
@@ -800,13 +813,7 @@ export function DeploymentsPage() {
           if (!infoDeploymentId) return;
           const row = rows.find((r) => r.id === infoDeploymentId);
           setInfoDeploymentId(null);
-          if (row) {
-            setDeletingDeployment({
-              id: row.id,
-              site_name: row.site_name,
-              start_date_local: row.start_date_local,
-            });
-          }
+          if (row) setDeleteTargets({ deployments: [row], bulk: false });
         }}
       />
 

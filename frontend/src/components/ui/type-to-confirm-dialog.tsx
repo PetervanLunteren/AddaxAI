@@ -146,6 +146,7 @@ export function TypeToConfirmDialog({
               <button
                 type="button"
                 onClick={copyWord}
+                disabled={isPending}
                 title="Copy"
                 aria-label={`Copy ${confirmWord}`}
                 className="ml-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm align-middle text-muted-foreground hover:bg-accent hover:text-accent-foreground"
@@ -164,6 +165,7 @@ export function TypeToConfirmDialog({
               onChange={(e) => setConfirmText(e.target.value)}
               placeholder={confirmWord}
               autoComplete="off"
+              disabled={isPending}
             />
           </div>
         </div>

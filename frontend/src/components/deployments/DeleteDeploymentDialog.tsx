@@ -2,7 +2,7 @@
  * Delete Deployment Dialog with type-to-confirm.
  *
  * Deletion cascades to files, sequences, and detections in the database.
- * Files on disk are not touched.
+ * Generated artifacts are removed, and original images and videos are kept.
  */
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -13,68 +13,77 @@ import { TypeToConfirmDialog } from "../ui/type-to-confirm-dialog";
 
 export interface DeleteDeploymentTarget {
   id: string;
+  folder_basename: string;
   site_name: string;
   start_date_local: string;
 }
 
 interface DeleteDeploymentDialogProps {
-  deployment: DeleteDeploymentTarget | null;
+  deployments: readonly DeleteDeploymentTarget[];
   projectId: string;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  bulk: boolean;
+  onClose: () => void;
+  onDeleted: () => void;
 }
 
 export function DeleteDeploymentDialog({
-  deployment,
+  deployments,
   projectId,
-  open,
-  onOpenChange,
+  bulk,
+  onClose,
+  onDeleted,
 }: DeleteDeploymentDialogProps) {
   const queryClient = useQueryClient();
+  const count = deployments.length;
+  const noun = count === 1 ? "deployment" : "deployments";
+  const label = bulk ? `${count} ${noun}` : noun;
 
   const deleteMutation = useMutation({
-    mutationFn: () => deploymentsApi.delete(deployment!.id),
+    mutationFn: (ids: string[]) => bulk
+      ? deploymentsApi.bulkDelete(ids)
+      : deploymentsApi.delete(ids[0]),
     onSuccess: () => {
       // Deletion cascades to files, detections, and sequences. Blanket
       // invalidate so every page reflects the removed data.
       invalidateProjectData(queryClient, projectId);
       queryClient.invalidateQueries({ queryKey: ["sites-with-stats", projectId] });
-      onOpenChange(false);
-    },
-    onError: (error: Error) => {
-      console.error("Failed to delete deployment:", error);
+      onDeleted();
     },
   });
 
-  if (!deployment) return null;
-
   return (
     <TypeToConfirmDialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Delete deployment"
-      description="This action cannot be undone. This will permanently delete the deployment and all associated data."
+      open
+      onOpenChange={(open) => {
+        if (!open && !deleteMutation.isPending) onClose();
+      }}
+      title={`Delete ${label}`}
+      description="Review the list before permanently deleting the selected analysis data."
       confirmWord="DELETE"
-      confirmLabel="Delete deployment"
+      confirmLabel={`Delete ${label}`}
       pendingLabel="Deleting..."
-      onConfirm={() => deleteMutation.mutate()}
+      onConfirm={() => deleteMutation.mutate(deployments.map(({ id }) => id))}
       isPending={deleteMutation.isPending}
       error={deleteMutation.error?.message ?? null}
       variant="destructive"
     >
-      <div className="text-sm">
-        <p className="text-muted-foreground">Deployment</p>
-        <p className="font-medium">
-          {deployment.site_name} - {deployment.start_date_local}
-        </p>
-      </div>
+      <ul aria-label="Deployments to delete" className="max-h-36 overflow-auto rounded-md border p-2">
+        {deployments.map((deployment) => (
+          <li key={deployment.id} className="break-words px-2 py-1 text-sm">
+            <span className="font-medium">{deployment.folder_basename}</span>
+            <span className="text-muted-foreground">
+              {" · "}{deployment.site_name}{" · "}{deployment.start_date_local}
+            </span>
+          </li>
+        ))}
+      </ul>
 
       <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
         <p className="text-sm font-medium text-destructive mb-2">
           Warning - This will permanently delete
         </p>
         <ul className="text-sm text-destructive/90 list-disc list-outside pl-5 space-y-1">
-          <li>The deployment and all its metadata</li>
+          <li>Deployment records and their metadata</li>
           <li>All file records, observations, and sequences</li>
           <li>All human verifications on those observations</li>
         </ul>

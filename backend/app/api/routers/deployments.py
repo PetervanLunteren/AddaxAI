@@ -23,6 +23,7 @@ from app.api.crud import deployment_split as crud_split
 from app.api.crud import distance_estimate
 from app.api.crud import site as crud_site
 from app.api.schemas.deployment import (
+    BulkDeleteRequest,
     BulkRelinkRequest,
     BulkRelinkResponse,
     BulkRelinkResultItem,
@@ -732,22 +733,30 @@ def update_deployment(
         ) from e
 
 
-@router.delete("/{deployment_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_deployment(deployment_id: str, db: Session = Depends(get_db)) -> None:
-    """
-    Delete a deployment.
-
-    Returns 404 if deployment doesn't exist.
-    Cascades deletion to all files and sequences.
-    """
-    deleted = crud_deployment.delete_deployment(db, deployment_id)
-    if not deleted:
-        logger.warning(f"Cannot delete deployment: {deployment_id} not found")
+def _delete_deployments(db: Session, deployment_ids: list[str]) -> None:
+    try:
+        crud_deployment.delete_deployments(db, deployment_ids)
+    except crud_deployment.DeploymentNotFound as exc:
+        db.rollback()
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Deployment with id '{deployment_id}' not found",
-        )
-    logger.info(f"Deleted deployment: {deployment_id} (cascaded to files and sequences)")
+            detail=f"Deployment with id '{exc}' not found",
+        ) from exc
+    except crud_deployment.DeploymentDeleteBlocked as exc:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+
+@router.post("/bulk-delete", status_code=status.HTTP_204_NO_CONTENT)
+def bulk_delete_deployments(request: BulkDeleteRequest, db: Session = Depends(get_db)) -> None:
+    """Delete all requested deployments if none of them is blocked."""
+    _delete_deployments(db, request.deployment_ids)
+
+
+@router.delete("/{deployment_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_deployment(deployment_id: str, db: Session = Depends(get_db)) -> None:
+    """Delete one deployment and its analysis data."""
+    _delete_deployments(db, [deployment_id])
 
 
 @router.get(

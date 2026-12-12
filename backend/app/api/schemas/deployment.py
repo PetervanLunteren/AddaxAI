@@ -241,6 +241,10 @@ class DeploymentInfoResponse(BaseModel):
     warnings: list[dict] | None = None
 
 
+class BulkDeleteRequest(BaseModel):
+    deployment_ids: list[str] = Field(min_length=1)
+
+
 class BulkRelinkItem(BaseModel):
     """Single deployment relink instruction."""
 

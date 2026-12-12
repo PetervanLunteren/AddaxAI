@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
-from sqlalchemy import Select, delete, func, select
+from sqlalchemy import Select, delete, func, select, text
 from sqlalchemy.orm import Session, object_session
 
 from app.api.schemas.deployment import DeploymentCreate, DeploymentUpdate
@@ -23,9 +23,11 @@ from app.ml.label_exclusion import is_wildlife_category
 from app.models import (
     CalibrationAnswer,
     Deployment,
+    DeploymentQueue,
     Detection,
     DetectionEmbedding,
     File,
+    Job,
     Sequence,
     SequenceObservation,
     Site,
@@ -376,41 +378,115 @@ def purge_deployment_data(db: Session, deployment_ids: Select) -> list[tuple[str
     return removed
 
 
-def delete_deployment(db: Session, deployment_id: str) -> bool:
-    """
-    Delete a deployment.
-
-    Returns True if deleted, False if deployment doesn't exist.
-
-    Cascades to:
-    - related files, sequences, detections (DB, via SQLAlchemy ondelete=CASCADE,
-      with `purge_deployment_data` emptying the leaves first for speed)
-    - on-disk ML artifacts in `<folder_path>/.addaxai/projects/<project_id>/`
-      (via _delete_deployment_artifacts; best-effort, never blocks DB delete)
-    """
-    db_deployment = get_deployment(db, deployment_id)
-    if db_deployment is None:
-        return False
-
-    # Capture the path info BEFORE the row is deleted; we still need it
-    # to clean up the on-disk artifacts after the DB cascade fires.
-    folder_path = db_deployment.folder_path
-    project_id = db_deployment.project_id
-
-    started = time.time()
-    removed = purge_deployment_data(
-        db, select(Deployment.id).where(Deployment.id == deployment_id)
+def has_active_deployment_queue(db: Session, deployment: Deployment) -> bool:
+    """Match queued analysis by ID or by project and folder before an ID is assigned."""
+    stmt = (
+        select(DeploymentQueue.id)
+        .where(DeploymentQueue.status.in_(("pending", "processing")))
+        .where(
+            (DeploymentQueue.deployment_id == deployment.id)
+            | (
+                (DeploymentQueue.project_id == deployment.project_id)
+                & (DeploymentQueue.folder_path == deployment.folder_path)
+            )
+        )
+        .limit(1)
     )
-    db.delete(db_deployment)
+    return db.scalar(stmt) is not None
+
+
+def find_active_deployment_job(db: Session, project_ids: set[str]) -> Job | None:
+    """Find a queued or running job that can write deployment data in these projects."""
+    jobs = db.scalars(
+        select(Job).where(
+            Job.status.in_(("pending", "running")),
+            Job.type.in_(
+                ("deployment_analysis", "postprocessing", "re_embedding", "distance_estimation")
+            ),
+        )
+    )
+    # The active set is small, and this avoids depending on SQLite JSON functions.
+    return next((job for job in jobs if (job.payload or {}).get("project_id") in project_ids), None)
+
+
+class DeploymentNotFound(Exception):
+    """A requested deployment does not exist."""
+
+
+class DeploymentDeleteBlocked(Exception):
+    """A queued analysis or project job prevents deletion."""
+
+
+def delete_deployments(db: Session, deployment_ids: list[str]) -> None:
+    """Delete deployments in one transaction, then remove their generated artifacts."""
+    ids = list(dict.fromkeys(deployment_ids))
+    # Reserve the SQLite writer before checking activity so a job cannot
+    # be queued between the checks and the deletion.
+    connection = db.connection()
+    if not connection.connection.driver_connection.in_transaction:
+        connection.execute(text("BEGIN IMMEDIATE"))
+
+    deployments = {
+        deployment.id: deployment
+        for deployment in db.scalars(select(Deployment).where(Deployment.id.in_(ids)))
+    }
+    for deployment_id in ids:
+        if deployment_id not in deployments:
+            raise DeploymentNotFound(deployment_id)
+
+    for deployment in deployments.values():
+        if has_active_deployment_queue(db, deployment):
+            name = Path(deployment.folder_path).name if deployment.folder_path else deployment.id
+            raise DeploymentDeleteBlocked(
+                f"Analysis for deployment {name} is queued or running. "
+                "Wait for it to finish before deleting."
+            )
+
+    project_ids = {deployment.project_id for deployment in deployments.values()}
+    job = find_active_deployment_job(db, project_ids)
+    if job is not None:
+        activity = {
+            "deployment_analysis": "Analysis",
+            "postprocessing": "Reprocessing",
+            "re_embedding": "Embedding",
+            "distance_estimation": "Distance estimation",
+        }[job.type]
+        state = "queued" if job.status == "pending" else "running"
+        raise DeploymentDeleteBlocked(
+            f"{activity} is {state} in the project. Wait for it to finish before deleting."
+        )
+
+    _remove_deployments(db, list(deployments.values()))
+
+
+def delete_deployment(db: Session, deployment_id: str) -> bool:
+    """Remove one deployment for the reprocess flow, which validates replacement first."""
+    deployment = get_deployment(db, deployment_id)
+    if deployment is None:
+        return False
+    _remove_deployments(db, [deployment])
+    return True
+
+
+def _remove_deployments(db: Session, deployments: list[Deployment]) -> None:
+    """Purge analysis data and clean up artifacts after committing the deletion."""
+    selection = select(Deployment.id).where(
+        Deployment.id.in_([deployment.id for deployment in deployments])
+    )
+    artifacts = {(deployment.folder_path, deployment.project_id) for deployment in deployments}
+    started = time.monotonic()
+    removed = purge_deployment_data(db, selection)
+    for deployment in deployments:
+        db.delete(deployment)
     db.commit()
     logger.info(
-        f"Deleted deployment {deployment_id} in {time.time() - started:.1f}s: "
+        f"Deleted {len(deployments)} deployments in {time.monotonic() - started:.1f}s: "
         + ", ".join(f"{rows} {table}" for table, rows in removed if rows)
     )
 
-    if folder_path:
-        _delete_deployment_artifacts(folder_path, project_id)
-    return True
+    for folder_path, project_id in artifacts:
+        if folder_path:
+            _delete_deployment_artifacts(folder_path, project_id)
 
 
 def _delete_deployment_artifacts(
