@@ -1252,7 +1252,9 @@ There is no verified-anywhere exception: a verdict on the card reaches every box
 
 `_greedy_walk` in `ml/inference/similarity_script.py` puts crops in a look-alike order: start at the densest crop, then always step to the most similar crop not yet placed. Sort by similarity walks its crops with it, and sort by sequence walks one representative crop per sequence.
 
-**The neighbours are looked up in batches, then walked.** The walk used to run one FAISS search per step. It now looks up every crop's 64 nearest neighbours first (`WALK_NEIGHBORS`), in chunks, and a step reads that list. About 1 step in 15 finds all 64 already placed, and then compares the crop with every other one. The order is exactly what one search per step gave; `tests/ml/test_similarity_order.py` holds it to that against the old walk, kept there as a reference. It is faster because a batch of queries is one matrix product and a single query is not.
+**The neighbours are looked up in batches, then walked.** The walk used to run one FAISS search per step. Every crop's 64 nearest neighbours (`WALK_NEIGHBORS`) are now looked up first, in chunks (`_nearest_neighbors`), and a step reads that table. About 1 step in 15 finds all 64 already placed, and then compares the crop with every other one. The order is exactly what one search per step gave; `tests/ml/test_similarity_order.py` holds it to that against the old walk, kept there as a reference. It is faster because a batch of queries is one matrix product and a single query is not.
+
+**One lookup, two readers.** The similarity sort also shows, per crop, how many of its ten nearest look-alikes share its label (`_compute_neighbor_signals`, the vote behind the meter and the suggestions). The vote reads the first eleven columns of the table the walk was given, so the similarity sort searches once. It used to search a second time for the vote, 5.5 s at 48,103 crops. The suggestions sort and the badge do not walk, and look up only the eleven the vote needs. The first columns of a 64-wide search are those of an 11-wide one, except between exact duplicates, where which twin is listed was arbitrary before too.
 
 Measured on Caltech Camera Traps (CCT-20): 48,103 crops with true species, DINOv2 ViT-L, 1,024 dimensions, on an M-series Mac (2026-12-12). Not measured on Windows or Linux.
 
@@ -1265,7 +1267,7 @@ Measured on Caltech Camera Traps (CCT-20): 48,103 crops with true species, DINOv
 
 The cost still grows with the square of the number of crops, and the steps that run out of neighbours are most of what is left (28 of the 37 s).
 
-**`MAX_EMBEDDINGS` is 50,000**, up from 20,000: about the wait 20,000 used to cost, and the number of cards the sequence sort already sends to the grid (`MAX_DETECTIONS`). The grid was tested with 48,103 cards: it scrolls freely and the page stays under 100 MB.
+**`MAX_EMBEDDINGS` is 50,000**, up from 20,000: about the wait 20,000 used to cost, and the number of cards the sequence sort already sends to the grid (`MAX_DETECTIONS`). The grid was tested with 48,103 cards: it scrolls freely, and the page's memory peaked around 300 MB while the answer was read and settled under 100 MB.
 
 **Tried and dropped: grouping first.** Splitting the crops into `sqrt(n)` groups with k-means, ordering the groups and walking each one orders 48,103 crops in 2.3 s. It was built and taken out again, for two reasons. The order is a little worse: the next card is the same species 90.3% of the time against 91.6%. And it is not stable: when three crops leave the pool and the sort runs again, 37 to 48% of neighbours are still neighbours and a typical card moves thousands of places, where the walk keeps 86 to 100% and moves nothing. The sort runs again after a relabel from the detail window, on leaving a focused view and on a reload, so the grid changed under the person checking it. A fixed starting point for the grouping did not help.
 

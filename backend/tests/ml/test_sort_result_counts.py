@@ -31,6 +31,7 @@ import pytest
 from app.ml.inference import similarity_script
 from app.ml.inference.similarity_script import (
     _compute_neighbor_signals,
+    _nearest_neighbors,
     do_cohorts,
     do_sort,
 )
@@ -42,7 +43,7 @@ from tests.conftest import (
     make_project,
     make_site,
 )
-from tests.ml.conftest import NumpyFlatIP, embedded_detection
+from tests.ml.conftest import embedded_detection
 
 CLS_MODEL = "TEST-CLS-v1"
 
@@ -388,47 +389,75 @@ def test_cohorts_search_the_same_pool_as_the_suggestions_sort(
 # ── the neighbour search runs in chunks ──────────────────────────────────
 
 
-def test_chunked_neighbour_search_matches_one_batch(monkeypatch, capsys):
+def test_chunked_neighbour_search_matches_one_batch(
+    monkeypatch, capsys, fake_faiss
+):
     """Chunking only splits the queries; an exact index answers each row
     the same either way. Clustered random vectors so every row has a
-    distinct neighbour list, and labels that make some rows disagree."""
-    monkeypatch.setattr(
-        similarity_script,
-        "_load_label_taxonomy",
-        lambda db_path, project_id, labels: {
-            "canis": {"level": "genus", "taxon_genus": "canis"},
-            "domestic dog": {
-                "level": "species",
-                "taxon_genus": "canis",
-                "taxon_species": "familiaris",
-            },
-        },
-    )
+    distinct neighbour list."""
     rng = np.random.default_rng(0)
     centres = rng.normal(size=(3, 8))
     vectors = np.vstack(
         [c + 0.1 * rng.normal(size=(10, 8)) for c in centres]
     ).astype(np.float32)
     vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
-    labels = [("canis" if i % 7 == 0 else "domestic dog") for i in range(30)]
-    index = NumpyFlatIP(8)
-    index.add(vectors)
 
     monkeypatch.setattr(similarity_script, "NEIGHBOR_SEARCH_CHUNK", 1_000)
-    whole = _compute_neighbor_signals(index, vectors, labels, "db", "p")
+    whole = _nearest_neighbors(vectors, 11, progress_phase="neighbors")
     capsys.readouterr()
 
     monkeypatch.setattr(similarity_script, "NEIGHBOR_SEARCH_CHUNK", 4)
-    chunked = _compute_neighbor_signals(index, vectors, labels, "db", "p")
+    chunked = _nearest_neighbors(vectors, 11, progress_phase="neighbors")
     sequences = [
         json.loads(line) for line in capsys.readouterr().out.splitlines()
     ]
 
-    assert np.array_equal(whole[0], chunked[0])
-    assert whole[1] == chunked[1]
-    assert any(t is not None for t in chunked[1])  # the vote did something
+    # The neighbours are the same; the similarities only to rounding, as
+    # a product over 4 rows and one over 30 round differently.
+    assert np.array_equal(whole[1], chunked[1])
+    assert np.allclose(whole[0], chunked[0], atol=1e-6)
+    assert whole[1].shape == (30, 11)
+    assert (whole[1][:, 0] == np.arange(30)).all()  # each row leads with itself
     # 0/30 first, then one sequence per chunk of 4, ending on 30/30.
     assert [e["done"] for e in sequences] == [0, 4, 8, 12, 16, 20, 24, 28, 30]
+
+
+def test_the_vote_reads_only_the_nearest_ten(monkeypatch):
+    """The similarity sort hands the vote the walk's wide table. What lies
+    beyond the tenth neighbour must not vote, or the meter would change
+    with how many neighbours the walk happens to look up."""
+    monkeypatch.setattr(
+        similarity_script,
+        "_load_label_taxonomy",
+        lambda db_path, project_id, labels: {},
+    )
+    # Detection 0 and its ten nearest are deer; neighbours 11 to 19 are fox.
+    labels = ["deer"] * 11 + ["fox"] * 9
+    wide = np.tile(np.arange(20), (20, 1))
+    narrow = wide[:, :11]
+
+    agreement_wide, top_wide = _compute_neighbor_signals(wide, labels, "db", "p")
+    agreement_narrow, top_narrow = _compute_neighbor_signals(narrow, labels, "db", "p")
+
+    assert agreement_wide[0] == 1.0  # ten deer, no fox
+    assert np.array_equal(agreement_wide, agreement_narrow)
+    assert top_wide == top_narrow
+
+
+def test_a_small_pool_votes_with_what_there_is(monkeypatch):
+    """Fewer crops than voters: the table is as wide as the pool."""
+    monkeypatch.setattr(
+        similarity_script,
+        "_load_label_taxonomy",
+        lambda db_path, project_id, labels: {},
+    )
+    neighbors = np.array([[0, 1, 2], [1, 0, 2], [2, 1, 0]])
+
+    agreement, _ = _compute_neighbor_signals(
+        neighbors, ["deer", "deer", "fox"], "db", "p"
+    )
+
+    assert agreement.tolist() == [0.5, 0.5, 0.0]
 
 
 # ── the scope: suggestions for some sites and dates ──────────────────────

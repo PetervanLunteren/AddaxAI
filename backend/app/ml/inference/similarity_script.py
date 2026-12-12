@@ -57,6 +57,11 @@ MAX_DETECTIONS = 50_000
 # crop with every other one instead (about 1 step in 15).
 WALK_NEIGHBORS = 64
 
+# How many nearest neighbours vote on a crop's label, the crop itself
+# aside: the "x of 10 similar crops share this label" meter and the
+# suggestions both come from this vote.
+VOTE_NEIGHBORS = 10
+
 # Rows per batched neighbour search. Chunking gives identical results (the
 # index is exact) and lets the progress bar move during the search.
 NEIGHBOR_SEARCH_CHUNK = 2_000
@@ -670,24 +675,65 @@ def _build_summary(
     }
 
 
-# ── Neighbour signals (shared by sort and cohorts) ───────────────────────
+# ── Nearest neighbours: one lookup, read by the walk and the vote ────────
+
+def _nearest_neighbors(
+    vectors: np.ndarray, k: int, *, progress_phase: str | None = None
+) -> tuple[np.ndarray, np.ndarray]:
+    """Every vector's ``k`` nearest neighbours: ``(similarities, indices)``,
+    one row per vector, most similar first. A vector is its own nearest
+    neighbour, so it is normally column 0.
+
+    The one neighbour search of the sort paths. It asks in batches: a
+    batch of queries is one matrix product, which is what made the walk
+    about seven times faster than one search per step (see "The
+    similarity order" in DEVELOPERS.md). The similarity sort looks up
+    ``WALK_NEIGHBORS`` once and both the walk and the vote read that
+    table; the vote alone needs only ``VOTE_NEIGHBORS + 1``.
+    """
+    n = len(vectors)
+    k = min(k, n)
+    similarities = np.empty((n, k), dtype=np.float32)
+    neighbors = np.empty((n, k), dtype=np.int64)
+    if n == 0:
+        return similarities, neighbors
+
+    import faiss
+
+    index = faiss.IndexFlatIP(vectors.shape[1])
+    index.add(vectors)
+
+    if progress_phase:
+        _emit_progress(progress_phase, 0, n)
+    for start in range(0, n, NEIGHBOR_SEARCH_CHUNK):
+        end = min(start + NEIGHBOR_SEARCH_CHUNK, n)
+        similarities[start:end], neighbors[start:end] = index.search(
+            vectors[start:end], k
+        )
+        if progress_phase:
+            _emit_progress(progress_phase, end, n)
+    return similarities, neighbors
+
 
 def _greedy_walk(
-    index, vectors: np.ndarray, *, progress_phase: str | None = None
+    vectors: np.ndarray,
+    similarities: np.ndarray,
+    neighbors: np.ndarray,
+    *,
+    progress_phase: str | None = None,
 ) -> list[int]:
-    """Greedy nearest-neighbour chain over ``vectors`` (already added to
-    ``index``): start at a dense seed, then always jump to the nearest
-    unvisited neighbour, so adjacent positions in the returned order look
-    alike. Used for the per-detection similarity sort and for ordering
-    sequences by their representative vectors. Emits progress only when
-    ``progress_phase`` is set (the detection walk; the sequence walk is a
-    handful of vectors and needs none).
+    """Greedy nearest-neighbour chain over ``vectors``: start at a dense
+    seed, then always jump to the nearest unvisited neighbour, so adjacent
+    positions in the returned order look alike. Used for the per-detection
+    similarity sort and for ordering sequences by their representative
+    vectors. Emits progress only when ``progress_phase`` is set (the
+    detection walk; the sequence walk is a handful of vectors and needs
+    none).
 
-    Every crop's nearest neighbours are looked up first, in batches, and
-    the walk then reads them. It used to run one search per step, which
-    gave the same order about seven times slower: a batch of queries is
-    one matrix product, a single query is not (see "The similarity order"
-    in DEVELOPERS.md).
+    ``similarities`` and ``neighbors`` are the table from
+    ``_nearest_neighbors``. A step reads it; only when every looked-up
+    neighbour is already placed does it compare the vector with all the
+    others. The order is the one a search per step gives.
 
     The seed is the densest vector: the one with the highest summed
     similarity to its ten nearest neighbours. The vector closest to the
@@ -700,16 +746,9 @@ def _greedy_walk(
     if n == 0:
         return []
 
-    k = min(WALK_NEIGHBORS, n)
-    neighbors = np.empty((n, k), dtype=np.int64)
-    density = np.empty(n, dtype=np.float32)
-    for start in range(0, n, NEIGHBOR_SEARCH_CHUNK):
-        end = min(start + NEIGHBOR_SEARCH_CHUNK, n)
-        similarities, neighbors[start:end] = index.search(vectors[start:end], k)
-        # Column 0 is the vector itself (similarity 1); the next ten are
-        # its immediate neighbourhood.
-        density[start:end] = similarities[:, 1:11].sum(axis=1)
-    current = int(density.argmax())
+    # Column 0 is the vector itself (similarity 1); the next ten are its
+    # immediate neighbourhood.
+    current = int(similarities[:, 1:11].sum(axis=1).argmax())
 
     if progress_phase:
         _emit_progress(progress_phase, 0, n)
@@ -732,9 +771,9 @@ def _greedy_walk(
         else:
             # Every looked-up neighbour is placed: take the nearest of all
             # that are left.
-            similarities = vectors @ vectors[current]
-            similarities[visited] = -np.inf
-            current = int(similarities.argmax())
+            to_all = vectors @ vectors[current]
+            to_all[visited] = -np.inf
+            current = int(to_all.argmax())
 
     if progress_phase:
         _emit_progress(progress_phase, n, n)
@@ -743,35 +782,31 @@ def _greedy_walk(
 
 
 def _greedy_order(vectors: np.ndarray) -> list[int]:
-    """Build a FAISS index over ``vectors`` and return the greedy
-    nearest-neighbour chain order.
+    """The greedy nearest-neighbour chain order of ``vectors``.
 
-    Convenience wrapper for callers that don't also need the index (the
-    sequence-similarity sort). The per-detection similarity path builds its
-    own index because it reuses it for the neighbour signals. Isolating
-    the FAISS dependency here also lets the sequence-ordering logic be
-    unit-tested without FAISS by patching this function.
+    For callers that need the order and nothing else (the sequence sort).
+    The similarity sort makes the same two calls itself, because its
+    neighbour table also feeds the vote. Having the sequence sort's FAISS
+    use behind this one function also lets its logic be unit-tested
+    without FAISS, by patching it.
     """
-    import faiss
-
-    index = faiss.IndexFlatIP(vectors.shape[1])
-    index.add(vectors)
-    return _greedy_walk(index, vectors)
+    return _greedy_walk(vectors, *_nearest_neighbors(vectors, WALK_NEIGHBORS))
 
 
 def _compute_neighbor_signals(
-    index,
-    vectors: np.ndarray,
+    neighbors: np.ndarray,
     label_list: list[str | None],
     db_path: str,
     project_id: str,
 ) -> tuple[np.ndarray, list[str | None]]:
     """Compute neighbour agreement + a per-detection label suggestion.
 
-    For each detection, queries the 10 nearest embedding neighbours
-    (via the caller-supplied FAISS `index`), scores how many share its
-    label (agreement, in [0, 1]) and picks the most common neighbour
-    label as a candidate suggestion. The candidate is kept only when
+    ``neighbors`` is the index table from ``_nearest_neighbors``, at
+    least ``VOTE_NEIGHBORS + 1`` wide where there are that many vectors;
+    wider is fine, only the nearest ones vote. For each detection, its
+    ``VOTE_NEIGHBORS`` nearest neighbours score how many share its label
+    (agreement, in [0, 1]), and the most common neighbour label becomes
+    a candidate suggestion. The candidate is kept only when
     `_is_useful_suggestion` says so: descendant or same-rank lateral.
     Broader-rank suggestions, no-op suggestions, and suggestions
     without taxonomy info collapse to `None`. Verified detections are
@@ -780,41 +815,36 @@ def _compute_neighbor_signals(
     Shared by `do_sort` (drives the suggestions sort) and `do_cohorts`
     (drives the cohort review panel).
     """
-    n = len(vectors)
+    n = len(label_list)
     if n == 0:
         return np.zeros(0, dtype=np.float32), []
 
-    k_neighbors = 10
-    k_query = min(k_neighbors + 1, n)  # +1 because first result is self
+    # One more than the voters: the first result is the detection itself.
+    voters = neighbors[:, : VOTE_NEIGHBORS + 1]
 
-    _emit_progress("neighbors", 0, n)
     agreement_scores = np.zeros(n, dtype=np.float32)
     top_labels: list[str | None] = [None] * n
-    for start in range(0, n, NEIGHBOR_SEARCH_CHUNK):
-        end = min(start + NEIGHBOR_SEARCH_CHUNK, n)
-        _, neighbor_idxs = index.search(vectors[start:end], k_query)
-        for i in range(start, end):
-            current_label = label_list[i]
-            matches = 0
-            count = 0
-            neighbor_labels: list[str] = []
-            for j in neighbor_idxs[i - start]:
-                if j < 0 or j == i:
-                    continue
-                count += 1
-                if label_list[j]:
-                    neighbor_labels.append(label_list[j])
-                if label_list[j] == current_label:
-                    matches += 1
-            agreement_scores[i] = matches / count if count > 0 else 1.0
-            if neighbor_labels:
-                top_label, top_count = Counter(neighbor_labels).most_common(1)[0]
-                # Plurality is too weak: a 3/10 winner produces noisy
-                # suggestions. Require a clear majority share before
-                # surfacing the candidate.
-                if top_count / len(neighbor_labels) >= NEIGHBOR_MAJORITY_FRACTION:
-                    top_labels[i] = top_label
-        _emit_progress("neighbors", end, n)
+    for i in range(n):
+        current_label = label_list[i]
+        matches = 0
+        count = 0
+        neighbor_labels: list[str] = []
+        for j in voters[i]:
+            if j < 0 or j == i:
+                continue
+            count += 1
+            if label_list[j]:
+                neighbor_labels.append(label_list[j])
+            if label_list[j] == current_label:
+                matches += 1
+        agreement_scores[i] = matches / count if count > 0 else 1.0
+        if neighbor_labels:
+            top_label, top_count = Counter(neighbor_labels).most_common(1)[0]
+            # Plurality is too weak: a 3/10 winner produces noisy
+            # suggestions. Require a clear majority share before
+            # surfacing the candidate.
+            if top_count / len(neighbor_labels) >= NEIGHBOR_MAJORITY_FRACTION:
+                top_labels[i] = top_label
 
     # Taxonomy filter: keep descendant promotions (canis → domestic dog)
     # and same-rank swaps (grey fox → coyote, which is the most common
@@ -1025,9 +1055,7 @@ def do_sort(db_path: str, project_id: str, params: dict) -> dict:
             "total_matching": total_matching,
         }
 
-    # similarity / suggestions: load embeddings and run FAISS.
-    import faiss
-
+    # similarity / suggestions: load embeddings and look up neighbours.
     vectors, det_ids, metas, total_matching = _load_embeddings(
         db_path, project_id, filters, max_embeddings=max_embeddings
     )
@@ -1054,16 +1082,21 @@ def do_sort(db_path: str, project_id: str, params: dict) -> dict:
             "total_matching": total_matching,
         }
 
-    # Build FAISS index for fast nearest-neighbor lookup
-    dim = vectors.shape[1]
-    index = faiss.IndexFlatIP(dim)
-    index.add(vectors)
-
-    # The greedy walk only matters for the `similarity` order. Skip it
-    # for suggestions so we don't pay for an order we throw away.
+    # One neighbour lookup serves both the walk and the vote. The walk
+    # only matters for the `similarity` order, and it is what needs the
+    # wide table, so suggestions look up no more than the vote reads.
     similarity_order: list[int] = []
     if sort_mode == "similarity":
-        similarity_order = _greedy_walk(index, vectors, progress_phase="sort")
+        similarities, neighbors = _nearest_neighbors(
+            vectors, WALK_NEIGHBORS, progress_phase="neighbors"
+        )
+        similarity_order = _greedy_walk(
+            vectors, similarities, neighbors, progress_phase="sort"
+        )
+    else:
+        _, neighbors = _nearest_neighbors(
+            vectors, VOTE_NEIGHBORS + 1, progress_phase="neighbors"
+        )
 
     # Per-detection neighbour signals (agreement + descendant-filtered
     # suggestion). Shared with do_cohorts so the two paths can never
@@ -1071,7 +1104,7 @@ def do_sort(db_path: str, project_id: str, params: dict) -> dict:
     # are computed.
     label_list = [metas[i]["label"] for i in range(n)]
     agreement_scores, top_labels = _compute_neighbor_signals(
-        index, vectors, label_list, db_path, project_id
+        neighbors, label_list, db_path, project_id
     )
 
     if sort_mode == "suggestions":
@@ -1153,8 +1186,6 @@ def do_cohorts(db_path: str, project_id: str, params: dict) -> dict:
     whose neighbours disagree most strongly, which are the clearest
     candidates for a one-click promotion.
     """
-    import faiss
-
     min_count = int(params.get("min_count", 8))
     max_cohorts = int(params.get("max_cohorts", 200))
     if min_count < 1:
@@ -1175,13 +1206,12 @@ def do_cohorts(db_path: str, project_id: str, params: dict) -> dict:
         # Fewer than two embeddings: no neighbour structure to learn from.
         return {"cohorts": []}
 
-    dim = vectors.shape[1]
-    index = faiss.IndexFlatIP(dim)
-    index.add(vectors)
-
+    _, neighbors = _nearest_neighbors(
+        vectors, VOTE_NEIGHBORS + 1, progress_phase="neighbors"
+    )
     label_list = [metas[i]["label"] for i in range(n)]
     agreement_scores, top_labels = _compute_neighbor_signals(
-        index, vectors, label_list, db_path, project_id
+        neighbors, label_list, db_path, project_id
     )
 
     return {

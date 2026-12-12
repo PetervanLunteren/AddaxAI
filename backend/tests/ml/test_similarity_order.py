@@ -1,9 +1,10 @@
-"""The similarity order: the walk looks its neighbours up in batches.
+"""The similarity order: the walk reads a neighbour table looked up in batches.
 
 ``_greedy_walk`` chains crops so that neighbours in the order look alike:
 start at the densest one, then always step to the most similar crop not
-yet placed. It used to run one search per step. It now looks up every
-crop's nearest neighbours first, in batches, and walks through those.
+yet placed. It used to run one search per step. Every crop's nearest
+neighbours are now looked up first, in batches (``_nearest_neighbors``),
+and the walk reads that table. ``_greedy_order`` is the two together.
 
 That is a change of speed only, and these tests hold it to that: the
 order must be exactly what the one-search-per-step walk gave. The old
@@ -16,8 +17,16 @@ import numpy as np
 import pytest
 
 from app.ml.inference import similarity_script
-from app.ml.inference.similarity_script import _greedy_order, _greedy_walk
+from app.ml.inference.similarity_script import (
+    WALK_NEIGHBORS,
+    _greedy_order,
+    _greedy_walk,
+    _nearest_neighbors,
+)
 from tests.ml.conftest import NumpyFlatIP
+
+# Every test here calls the script's neighbour lookup, which imports FAISS.
+pytestmark = pytest.mark.usefixtures("fake_faiss")
 
 DIM = 8
 
@@ -71,7 +80,7 @@ def _one_search_per_step(vectors: np.ndarray) -> list[int]:
 def test_the_order_is_what_one_search_per_step_gave(n_clusters, per_cluster):
     vectors, _ = _clusters(n_clusters, per_cluster)
 
-    assert _greedy_walk(_index(vectors), vectors) == _one_search_per_step(vectors)
+    assert _greedy_order(vectors) == _one_search_per_step(vectors)
 
 
 def test_the_order_holds_when_neighbours_run_out_often(monkeypatch):
@@ -81,7 +90,7 @@ def test_the_order_holds_when_neighbours_run_out_often(monkeypatch):
     monkeypatch.setattr(similarity_script, "WALK_NEIGHBORS", 11)
     vectors, _ = _clusters(6, 30)
 
-    assert _greedy_walk(_index(vectors), vectors) == _one_search_per_step(vectors)
+    assert _greedy_order(vectors) == _one_search_per_step(vectors)
 
 
 def test_the_order_holds_across_search_batches(monkeypatch):
@@ -89,10 +98,10 @@ def test_the_order_holds_across_search_batches(monkeypatch):
     monkeypatch.setattr(similarity_script, "NEIGHBOR_SEARCH_CHUNK", 7)
     vectors, _ = _clusters(6, 30)
 
-    assert _greedy_walk(_index(vectors), vectors) == _one_search_per_step(vectors)
+    assert _greedy_order(vectors) == _one_search_per_step(vectors)
 
 
-def test_identical_crops_keep_the_order(fake_faiss):
+def test_identical_crops_keep_the_order():
     """Burst photos give identical vectors, so ties are common."""
     vectors, _ = _clusters(4, 10)
     doubled = np.vstack([vectors, vectors])
@@ -103,7 +112,7 @@ def test_identical_crops_keep_the_order(fake_faiss):
 def test_tight_clusters_come_out_whole():
     vectors, cluster = _clusters(6, 50, spread=0.01)
 
-    order = _greedy_walk(_index(vectors), vectors)
+    order = _greedy_order(vectors)
 
     walked = cluster[order]
     assert 1 + int(np.sum(walked[1:] != walked[:-1])) == 6
@@ -112,7 +121,7 @@ def test_tight_clusters_come_out_whole():
 def test_no_crops_no_order():
     vectors = np.empty((0, DIM), dtype=np.float32)
 
-    assert _greedy_walk(_index(vectors), vectors) == []
+    assert _greedy_order(vectors) == []
 
 
 def test_progress_runs_from_zero_to_the_total(monkeypatch):
@@ -122,7 +131,8 @@ def test_progress_runs_from_zero_to_the_total(monkeypatch):
         similarity_script, "_emit_progress", lambda *event: events.append(event)
     )
 
-    _greedy_walk(_index(vectors), vectors, progress_phase="sort")
+    table = _nearest_neighbors(vectors, WALK_NEIGHBORS)
+    _greedy_walk(vectors, *table, progress_phase="sort")
 
     assert events[0] == ("sort", 0, 600)
     assert events[-1] == ("sort", 600, 600)
@@ -138,7 +148,7 @@ def test_no_progress_unless_asked(monkeypatch):
         similarity_script, "_emit_progress", lambda *event: events.append(event)
     )
 
-    _greedy_walk(_index(vectors), vectors)
+    _greedy_order(vectors)
 
     assert events == []
 

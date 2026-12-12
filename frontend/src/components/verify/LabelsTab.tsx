@@ -862,6 +862,12 @@ export function LabelsTab({
   // so closing reaches it through a ref rather than reordering the file.
   const handleActionCompleteRef = useRef<((kind: DetectionActionKind) => void) | null>(null);
 
+  // An action among the look-alikes skips the re-sort of the list behind
+  // them (`handleActionComplete`). This remembers that one is owed, so
+  // Back runs it, and Back after only looking runs nothing: on a large
+  // project a re-sort is most of a minute of work.
+  const similarSortOwedRef = useRef(false);
+
   const openTrackFrames = useCallback(
     (card: DetectionSummary) => {
       if (!card.track_id) return;
@@ -887,7 +893,8 @@ export function LabelsTab({
 
   /** Step into the look-alikes of a card, or come back out. As with a
    *  track, both clear the selection, and coming out catches the sorted
-   *  list up with what was done inside. */
+   *  list up with what was done inside. A track always catches up; here
+   *  it is only done when an action asked for it. */
   const openSimilar = useCallback(
     (card: DetectionSummary) => {
       clearSelection();
@@ -901,8 +908,12 @@ export function LabelsTab({
   const closeSimilar = useCallback(() => {
     clearSelection();
     setSimilarToId(null);
-    sortMutation.mutate({ sort: lblSort, background: true });
-    handleActionCompleteRef.current?.("change");
+    // Only the re-sort is left to catch up: the counts and the other
+    // queries were refreshed as each action was taken.
+    if (similarSortOwedRef.current) {
+      similarSortOwedRef.current = false;
+      sortMutation.mutate({ sort: lblSort, background: true });
+    }
   }, [clearSelection, lblSort]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Moving the slider clears the selection: a card the cut just took
@@ -976,6 +987,7 @@ export function LabelsTab({
     // its own (a track's frames, a crop's look-alikes), not the sorted
     // list: re-sorting would be work nobody can see. Closing runs it once.
     if (!ownList) sortMutation.mutate({ sort: lblSort, background: true });
+    else if (similarToId) similarSortOwedRef.current = true;
     invalidateLabelQueries(queryClient);
     // Cohort counts feed the toolbar pill; any relabel / verify path
     // can change which detections still belong in a cohort. Invalidate
@@ -1144,6 +1156,11 @@ export function LabelsTab({
     const loaded = new Set(held.map((d) => d.detection_id));
     if (detections.some((r) => !loaded.has(r.id))) {
       handleActionComplete("change");
+      // The look-alikes are a search of their own, and a crop it was
+      // run without can only come back by running it again. This is the
+      // undo after the list refilled: the acted crops left the loaded
+      // list with the search that replaced them.
+      if (similarToId) queryClient.invalidateQueries({ queryKey: similarKey });
       return;
     }
     const byId = new Map(detections.map((r) => [r.id, r]));
@@ -1881,11 +1898,14 @@ export function LabelsTab({
 
       {similarToId && similarData && (
         <>
-          <FindSimilarControls
-            count={similarCount}
-            shown={allDetections.length}
-            onCountChange={changeSimilarCount}
-          />
+          {/* Nothing to cut when nothing is left. */}
+          {allDetections.length > 0 && (
+            <FindSimilarControls
+              count={similarCount}
+              shown={allDetections.length}
+              onCountChange={changeSimilarCount}
+            />
+          )}
           {/* The filter bar is hidden here, so the way to reach the
               older crops is to go back, as in the suggestions review. */}
           {similarData.total_matching > similarData.total_loaded && (
@@ -2023,7 +2043,10 @@ export function LabelsTab({
         <Callout variant="warning" title="Could not find similar crops">
           {similarError.message}
         </Callout>
-      ) : similarToId && similarPending ? (
+      ) : similarToId &&
+        (similarPending || (similarFetching && allDetections.length === 0)) ? (
+        // Also while a new search runs over an emptied list: the next
+        // look-alikes are on their way, so this is not "none left" yet.
         <div className="flex items-center justify-center h-64">
           <LabelsLoadingState
             progress={null}
@@ -2037,8 +2060,8 @@ export function LabelsTab({
             <Check className="h-8 w-8 mb-3 text-primary" />
             <p className="text-lg font-medium">No similar crops left</p>
             <p className="text-sm text-muted-foreground mt-1 max-w-md">
-              Every crop that looks like this one has its verdict. Go back
-              to your detections to keep verifying.
+              There are no unverified detections left to show here. Go
+              back to your detections to keep verifying.
             </p>
           </CardContent>
         </Card>

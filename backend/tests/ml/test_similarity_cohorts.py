@@ -5,8 +5,8 @@ The script runs as a subprocess in env-addaxai-base for production use,
 but its grouping pass (`_group_cohorts`) and neighbour signal pass
 (`_compute_neighbor_signals`) are pure Python helpers that import
 cleanly into the main venv. FAISS is not needed here: `_group_cohorts`
-takes pre-computed signals, and the descendant-filter test injects a
-fake index with a hard-coded neighbour table.
+takes pre-computed signals, and `_compute_neighbor_signals` takes the
+neighbour table, which the tests write out by hand.
 """
 
 import numpy as np
@@ -298,26 +298,6 @@ def test_group_cohorts_carries_current_label_taxonomy_id():
 # ── _compute_neighbor_signals descendant filter ──────────────────────────
 
 
-class _FakeIndex:
-    """Stand-in for faiss.IndexFlatIP with a hard-coded neighbour table.
-
-    `search` ignores the query vectors and returns the rows of `nbrs`
-    truncated to the requested `k`. Similarities are not used by the
-    helper so we return zeros.
-    """
-
-    def __init__(self, nbrs: np.ndarray):
-        self._nbrs = np.asarray(nbrs)
-
-    def search(self, vectors, k):
-        n, available = self._nbrs.shape
-        k_eff = min(k, available)
-        return (
-            np.zeros((n, k_eff), dtype=np.float32),
-            self._nbrs[:, :k_eff],
-        )
-
-
 def test_compute_neighbor_signals_keeps_descendant_and_lateral_drops_broader(
     monkeypatch,
 ):
@@ -385,10 +365,8 @@ def test_compute_neighbor_signals_keeps_descendant_and_lateral_drops_broader(
         },
     )
 
-    vectors = np.zeros((33, 4), dtype=np.float32)
-    index = _FakeIndex(nbrs)
     _, top = _compute_neighbor_signals(
-        index, vectors, full_label_list, "/dummy.db", "proj"
+        nbrs, full_label_list, "/dummy.db", "proj"
     )
 
     # canis (genus) → domestic dog (species): more specific, kept.
@@ -418,10 +396,8 @@ def test_compute_neighbor_signals_agreement_score_on_perfect_match(monkeypatch):
         },
     )
 
-    vectors = np.zeros((5, 4), dtype=np.float32)
-    index = _FakeIndex(nbrs)
     agreement, top = _compute_neighbor_signals(
-        index, vectors, labels, "/dummy.db", "proj"
+        nbrs, labels, "/dummy.db", "proj"
     )
 
     assert all(a == 1.0 for a in agreement)
@@ -478,10 +454,8 @@ def test_compute_neighbor_signals_drops_weak_plurality(monkeypatch):
         },
     )
 
-    vectors = np.zeros((11, 4), dtype=np.float32)
-    index = _FakeIndex(nbrs)
     _, top = _compute_neighbor_signals(
-        index, vectors, labels, "/dummy.db", "proj"
+        nbrs, labels, "/dummy.db", "proj"
     )
 
     assert top[0] is None

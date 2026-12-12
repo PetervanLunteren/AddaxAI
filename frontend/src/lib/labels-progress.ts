@@ -13,7 +13,7 @@ import type { LabelSort } from "../api/types";
 
 /** Phases each sort emits, in the order similarity_script.py emits them. */
 const SORT_PHASES: Record<LabelSort, LabelsProgressPhase[]> = {
-  similarity: ["load", "sort", "neighbors"],
+  similarity: ["load", "neighbors", "sort"],
   suggestions: ["load", "neighbors"],
   sequences: ["detections"],
 };

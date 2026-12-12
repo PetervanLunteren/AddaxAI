@@ -11,8 +11,8 @@ const at = (
 describe("overallProgressPct", () => {
   it("gives the similarity sort three equal slices", () => {
     expect(overallProgressPct(at("load", 100), "similarity")).toBe(33);
-    expect(overallProgressPct(at("sort", 50), "similarity")).toBe(50);
-    expect(overallProgressPct(at("neighbors", 100), "similarity")).toBe(100);
+    expect(overallProgressPct(at("neighbors", 50), "similarity")).toBe(50);
+    expect(overallProgressPct(at("sort", 100), "similarity")).toBe(100);
   });
 
   it("does not jump across the walk suggestions never run", () => {
