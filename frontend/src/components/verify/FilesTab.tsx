@@ -12,7 +12,7 @@
  * the visible ones are signed off, and a box you draw first is one of
  * them.
  *
- * The Empty select in More filters narrows to the files where nothing
+ * The Empty select under More narrows to the files where nothing
  * passed the threshold (the old Empties tab) or to the files where
  * something did. It rests on "all".
  *
@@ -881,7 +881,7 @@ export function FilesTab({
         detectionFloor={project?.counting_threshold ?? 0}
         countBy="file"
         // Liked / flagged as on Counts, plus the Empty select and the
-        // confidence ranges in More filters. Each range means "at
+        // confidence ranges under More. Each range means "at
         // least one box in it": the Detections rules lifted to files
         // (see `get_labels_files`). Clamped at the project threshold,
         // unlike Detections: this surface can never show a

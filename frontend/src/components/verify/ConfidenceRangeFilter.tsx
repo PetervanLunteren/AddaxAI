@@ -2,7 +2,7 @@
  * Confidence range sliders block.
  *
  * Two flat label-plus-slider stacks matching the look of the
- * surrounding filter selects in the More popover. Both render on the
+ * surrounding filter selects under More. Both render on the
  * app-wide uniform 0.01–1.00 confidence scale (`ConfidenceSlider`).
  *
  * The detection slider's low handle behaviour depends on the page:
@@ -24,6 +24,7 @@
  */
 
 import type { ReactNode } from "react";
+import { ControlField } from "../ui/control-bar";
 import {
   CONFIDENCE_SCALE_MIN,
   ConfidenceSlider,
@@ -93,10 +94,7 @@ export function ConfidenceRangeFilter({
 
   return (
     <>
-      <div className="space-y-1.5">
-        <label className="text-xs font-medium text-muted-foreground">
-          Detection confidence
-        </label>
+      <ControlField label="Detection confidence">
         <ConfidenceSlider
           className="h-9 px-2 flex-1"
           value={[detMin, detMax]}
@@ -129,13 +127,10 @@ export function ConfidenceRangeFilter({
             });
           }}
         />
-      </div>
+      </ControlField>
 
       {showClassification && (
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-muted-foreground">
-            Classification confidence
-          </label>
+        <ControlField label="Classification confidence">
           <ConfidenceSlider
             className="h-9 px-2 flex-1"
             value={[clsMin, clsMax]}
@@ -168,7 +163,7 @@ export function ConfidenceRangeFilter({
               });
             }}
           />
-        </div>
+        </ControlField>
       )}
     </>
   );

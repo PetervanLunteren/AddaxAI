@@ -56,7 +56,7 @@ import type {
 import { SequenceCollage } from "./SequenceCollage";
 import { SequenceDetailModal } from "./SequenceDetailModal";
 import { VerifyFilterBar } from "./VerifyFilterBar";
-import { hasAnyActiveFilter } from "./FilterChips";
+import { hasAnyActiveFilter } from "./verify-filter-chips";
 import { WelcomePopover } from "./WelcomePopover";
 import { SortSelector } from "./SortSelector";
 import {

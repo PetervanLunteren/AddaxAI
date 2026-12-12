@@ -1,13 +1,17 @@
 /**
- * Active filter chips displayed below the filter panel.
+ * The filter chips of the Counts and Labels pages, and what counts as
+ * an active filter there.
  *
- * Shows a summary of active filters with dismiss buttons and result count.
+ * Pure: `VerifyFilterBar` hands the list to `ControlBar`, which draws it.
  */
 
-import { X } from "lucide-react";
 import type { EmptyFilter, SequenceFilterParams } from "../../api/types";
-import { Badge } from "../ui/badge";
-import { labelChips } from "../../lib/filter-chips";
+import {
+  dateChips,
+  labelChips,
+  siteChips,
+  type FilterChip,
+} from "../../lib/filter-chips";
 
 /** True when any user filter is set on these params. Shared by every
  *  verify tab so the chip row and "no results" copy stay in sync with
@@ -33,25 +37,27 @@ export function hasAnyActiveFilter(
   );
 }
 
-interface FilterChipsProps {
-  filters: SequenceFilterParams;
-  onChange: (filters: SequenceFilterParams) => void;
-  siteNames: Record<string, string>;
-  displayLabels?: Record<string, string>;
-  /** Project counting_threshold — used to detect when det range is "default". */
-  detectionFloor?: number;
-  /** The page's default verification value: no chip when the filter
-   *  equals it (a default is not a filter). Counts defaults to "all",
-   *  the Labels page to "unverified". */
+/** What a view shows and where its filters rest. A resting value is
+ *  not a filter: it has no chip and does not count. */
+interface VerifyFilterView {
+  /** The page's default verification value. Counts "all", the Labels
+   *  page "unverified". */
   verificationDefault?: string;
-  /** The page's default empty value, same rule: no chip when the filter
-   *  equals it. Counts rests on "hide", the Files tab on "all". */
+  /** The page's default empty value. Counts "hide", the Files tab "all". */
   emptyDefault?: EmptyFilter;
   /** Whether this view acts on the empty filter at all. The Detections
    *  tab shares the Files tab's URL state but filters per box, where
    *  "empty" means nothing, so a chip there would claim a filtering
    *  that is not happening. */
   showEmpty?: boolean;
+}
+
+interface VerifyChipOptions extends VerifyFilterView {
+  siteNames: Record<string, string>;
+  displayLabels?: Record<string, string>;
+  /** Project counting_threshold: where the detection range starts when
+   *  only its top is set. */
+  detectionFloor?: number;
   /** Override the verification chip wording (the Counts page uses
    *  "Confirmed" / "Unconfirmed"; defaults to "Verified" / "Unverified"). */
   verificationLabels?: Record<string, string>;
@@ -82,57 +88,30 @@ const EMPTY_LABELS: Record<string, string> = {
   hide: "Hiding empty",
 };
 
-
-export function FilterChips({
-  filters,
-  onChange,
-  siteNames,
-  displayLabels,
-  detectionFloor = 0,
-  verificationDefault = "all",
-  emptyDefault = "hide",
-  showEmpty = true,
-  verificationLabels = VERIFICATION_LABELS,
-}: FilterChipsProps) {
-  const chips: { key: string; label: string; onRemove: () => void }[] = [];
-
-  // Site chips
-  if (filters.site_ids?.length) {
-    if (filters.site_ids.length <= 2) {
-      for (const id of filters.site_ids) {
-        chips.push({
-          key: `site-${id}`,
-          label: `Site: ${siteNames[id] ?? id}`,
-          onRemove: () => {
-            const next = filters.site_ids!.filter((s) => s !== id);
-            onChange({ ...filters, site_ids: next.length ? next : undefined });
-          },
-        });
-      }
-    } else {
-      chips.push({
-        key: "sites",
-        label: `${filters.site_ids.length} sites`,
-        onRemove: () => onChange({ ...filters, site_ids: undefined }),
-      });
-    }
-  }
-
-  // Date chips
-  if (filters.date_from) {
-    chips.push({
-      key: "date-from",
-      label: `From: ${filters.date_from}`,
-      onRemove: () => onChange({ ...filters, date_from: undefined }),
-    });
-  }
-  if (filters.date_to) {
-    chips.push({
-      key: "date-to",
-      label: `To: ${filters.date_to}`,
-      onRemove: () => onChange({ ...filters, date_to: undefined }),
-    });
-  }
+export function verifyChips(
+  filters: SequenceFilterParams,
+  onChange: (filters: SequenceFilterParams) => void,
+  {
+    siteNames,
+    displayLabels,
+    detectionFloor = 0,
+    verificationDefault = "all",
+    emptyDefault = "hide",
+    showEmpty = true,
+    verificationLabels = VERIFICATION_LABELS,
+  }: VerifyChipOptions,
+): FilterChip[] {
+  const chips: FilterChip[] = [
+    ...siteChips(filters.site_ids, siteNames, (next) =>
+      onChange({ ...filters, site_ids: next.length ? next : undefined }),
+    ),
+    ...dateChips(
+      filters.date_from,
+      filters.date_to,
+      () => onChange({ ...filters, date_from: undefined }),
+      () => onChange({ ...filters, date_to: undefined }),
+    ),
+  ];
 
   // Label chips, the same ones the Insights pages show
   chips.push(
@@ -232,31 +211,29 @@ export function FilterChips({
     });
   }
 
-  if (chips.length === 0) return null;
+  return chips;
+}
 
-  return (
-    <div className="flex items-center gap-2 flex-wrap">
-      {chips.map((chip) => (
-        <Badge
-          key={chip.key}
-          variant="secondary"
-          className="text-xs gap-1 pr-1"
-        >
-          {chip.label}
-          <button
-            onClick={chip.onRemove}
-            className="ml-0.5 rounded-full hover:bg-black/10 p-0.5"
-          >
-            <X className="h-3 w-3" />
-          </button>
-        </Badge>
-      ))}
-      <button
-        onClick={() => onChange({})}
-        className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-      >
-        Clear all
-      </button>
-    </div>
-  );
+/** How many filters under More are set, for the count on its button.
+ *  `showLikedFlagged` and `showClassification` say which of them the
+ *  view has. */
+export function verifyMoreActiveCount(
+  filters: SequenceFilterParams,
+  {
+    showLikedFlagged,
+    showClassification,
+    showEmpty = true,
+    emptyDefault = "hide",
+  }: VerifyFilterView & { showLikedFlagged: boolean; showClassification: boolean },
+): number {
+  const set = [
+    showLikedFlagged && !!filters.favorited && filters.favorited !== "all",
+    showLikedFlagged && !!filters.flagged && filters.flagged !== "all",
+    showEmpty && !!filters.empty && filters.empty !== emptyDefault,
+    filters.min_confidence !== undefined || filters.max_confidence !== undefined,
+    showClassification &&
+      (filters.min_label_confidence !== undefined ||
+        filters.max_label_confidence !== undefined),
+  ];
+  return set.filter(Boolean).length;
 }

@@ -82,7 +82,7 @@ describe("curveSummary", () => {
       "Reading from left to right, the share of right Black bear labels rises with the score. " +
         "It passes 90% at 0.97 and 95% at 0.99, and does not reach 99% within the scores " +
         "you answered. On the Labels page, the classification confidence slider under More " +
-        "filters selects the Black bear labels below or above a score. Based on 101 answers. " +
+        "selects the Black bear labels below or above a score. Based on 101 answers. " +
         "The shaded band is the 95% uncertainty.",
     );
   });

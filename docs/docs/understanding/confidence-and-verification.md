@@ -28,7 +28,7 @@ Raise Classify detections above to save time on a big folder, or lower it if rea
 
 Low species confidence doesn't hide a detection. It changes the label to a broader group, for example "felidae" instead of a specific cat. You can turn this off in the project settings. See [how labels get cleaned up](./label-cleanup.md).
 
-Under More filters on the Labels page, two sliders filter on the detector and the species score. They only change what the grid shows.
+Under More on the Labels page, two sliders filter on the detector and the species score. They only change what the grid shows.
 
 ## Your corrections win
 

@@ -67,7 +67,7 @@ export function curveSummary(row: CalibrationLabel, name: string): string {
     parts.push(`It passes ${list(passes)}${tail}.`);
   }
   parts.push(
-    `On the Labels page, the classification confidence slider under More filters ` +
+    `On the Labels page, the classification confidence slider under More ` +
       `selects the ${name} labels below or above a score.`,
   );
   parts.push(

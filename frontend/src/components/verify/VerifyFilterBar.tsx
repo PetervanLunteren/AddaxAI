@@ -1,17 +1,15 @@
 /**
- * Single-row filter bar for the verify pages.
- *
- * Layout:
+ * Control bar for the verify pages.
  *
  *   [ Sites | Date range | Labels | Verified | More ]
  *
- * Both pages fill the same slots. The More popover hosts the rare
- * filters (liked / flagged / empty) plus the confidence range
- * sliders, so the bar stays a single row.
+ * Both pages fill the same cells. More holds the rare filters (liked /
+ * flagged / empty) plus the confidence range sliders, so the bar stays
+ * a single row.
  *
  * Page specifics:
  * - Counts (sequences): all slots; `showLikedFlaggedEmpty = true`.
- * - Labels, Detections: same slots, but the More popover only contains
+ * - Labels, Detections: same cells, but More only holds
  *   the confidence ranges (`showLikedFlaggedEmpty = false`). Verified
  *   options match (all / unverified / verified).
  * - Labels, Files: as Detections plus the Empty select
@@ -25,6 +23,7 @@ import { sequencesApi, type LabelCountUnit } from "../../api/sequences";
 import { projectQueryOptions } from "../../api/projects";
 import { sitesApi } from "../../api/sites";
 import { useNoSiteDeployments } from "../../hooks/useNoSiteDeployments";
+import { buildSiteNameMap } from "../../lib/filter-chips";
 import { buildSiteOptions } from "../../lib/site-filter-options";
 import { speciesLabelMap } from "../../lib/species-name-mode";
 import { reconcileEmptyFilter } from "../../lib/empty-filter";
@@ -33,6 +32,7 @@ import type {
   SequenceFilterParams,
   VerificationFilter,
 } from "../../api/types";
+import { ControlBar, ControlField } from "../ui/control-bar";
 import { DateRangePicker } from "../ui/date-range-picker";
 import { MultiSelect, type MultiSelectOption } from "../ui/multi-select";
 import {
@@ -42,9 +42,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { FilterChips } from "./FilterChips";
 import { LabelFilterField } from "./LabelFilterField";
-import { VerifyMoreFilters } from "./VerifyMoreFilters";
+import { VerifyMoreFields } from "./VerifyMoreFields";
+import { verifyChips, verifyMoreActiveCount } from "./verify-filter-chips";
 
 export interface VerificationOption {
   value: VerificationFilter;
@@ -81,8 +81,7 @@ interface VerifyFilterBarProps {
   countBy?: LabelCountUnit;
   /** Verified dropdown options; defaults to all / unverified / verified. */
   verificationOptions?: VerificationOption[];
-  /** Whether the More popover renders the liked / flagged / empty
-   *  selects. False on the Labels page (those don't apply there). */
+  /** Whether More holds the liked / flagged / empty selects. False on the Labels page (those don't apply there). */
   showLikedFlaggedEmpty?: boolean;
   /** Render the Empty select on its own, without liked / flagged. The
    *  Files tab: a file is empty or not, but liked and flagged are sequence
@@ -159,55 +158,82 @@ export function VerifyFilterBar({
   });
 
 
-  // Id → name map for the active-filter chips' site labels.
-  const siteNames: Record<string, string> = {};
-  for (const s of sites ?? []) siteNames[s.id] = s.name;
-
   const siteOptions: MultiSelectOption[] = buildSiteOptions(
     sites,
     noSite?.count ?? 0,
   );
 
-
-  // Four controls without Sites (folder runs), five with it (projects).
-  const gridCols = showSites ? "lg:grid-cols-5" : "lg:grid-cols-4";
+  const chips = verifyChips(filters, onChange, {
+    verificationDefault,
+    emptyDefault,
+    showEmpty,
+    siteNames: buildSiteNameMap(sites),
+    displayLabels: filterOptions ? speciesLabelMap(filterOptions) : undefined,
+    detectionFloor,
+    verificationLabels: isSequenceScope ? EVENT_VERIFICATION_LABELS : undefined,
+  });
 
   return (
-    <div className="space-y-2 rounded-lg border bg-card px-3 py-2">
-      <div className={`grid grid-cols-1 sm:grid-cols-2 ${gridCols} gap-3`}>
-        {showSites && (
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Sites</label>
-            <MultiSelect
-              options={siteOptions}
-              value={filters.site_ids ?? []}
-              onChange={(v) =>
-                onChange({ ...filters, site_ids: v.length ? v : undefined })
-              }
-              placeholder="All sites"
-              searchPlaceholder="Search sites..."
-              emptyMessage="No sites found."
-              summary={(n) => `${n} site${n > 1 ? "s" : ""}`}
-            />
-          </div>
-        )}
-
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-muted-foreground">Date range</label>
-          <DateRangePicker
-            from={filters.date_from}
-            to={filters.date_to}
-            onChange={({ from, to }) =>
-              onChange({ ...filters, date_from: from, date_to: to })
+    <ControlBar
+      chips={chips}
+      onClearAll={() => onChange({})}
+      more={
+        <VerifyMoreFields
+          filters={filters}
+          onChange={onChange}
+          detectionFloor={detectionFloor}
+          confidenceFloorMode={confidenceFloorMode}
+          minLabelConfidence={filterOptions?.min_label_confidence}
+          clampReason={
+            clampReason ??
+            `Counting starts at your "Count detections above" setting ` +
+              `(${Math.round(detectionFloor * 100)}%). ` +
+              `Adjust it in the project settings.`
+          }
+          showClassification={!!classificationModelId}
+          showLikedFlaggedEmpty={showLikedFlaggedEmpty}
+          showEmpty={showEmpty}
+          emptyDefault={emptyDefault}
+        />
+      }
+      moreActiveCount={verifyMoreActiveCount(filters, {
+        showLikedFlagged: showLikedFlaggedEmpty,
+        showClassification: !!classificationModelId,
+        showEmpty,
+        emptyDefault,
+      })}
+    >
+      {/* Folder runs are a single deployment with no site. */}
+      {showSites && (
+        <ControlField label="Sites">
+          <MultiSelect
+            options={siteOptions}
+            value={filters.site_ids ?? []}
+            onChange={(v) =>
+              onChange({ ...filters, site_ids: v.length ? v : undefined })
             }
-            minDate={filterOptions?.date_range?.min}
-            maxDate={filterOptions?.date_range?.max}
+            placeholder="All sites"
+            searchPlaceholder="Search sites..."
+            emptyMessage="No sites found."
+            summary={(n) => `${n} site${n > 1 ? "s" : ""}`}
           />
-        </div>
+        </ControlField>
+      )}
 
-        {showLabels && (
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-muted-foreground">Labels</label>
+      <ControlField label="Date range">
+        <DateRangePicker
+          from={filters.date_from}
+          to={filters.date_to}
+          onChange={({ from, to }) =>
+            onChange({ ...filters, date_from: from, date_to: to })
+          }
+          minDate={filterOptions?.date_range?.min}
+          maxDate={filterOptions?.date_range?.max}
+        />
+      </ControlField>
+
+      {showLabels && (
+        <ControlField label="Labels">
           <LabelFilterField
             projectId={projectId}
             value={filters.labels}
@@ -235,76 +261,38 @@ export function VerifyFilterBar({
               maxLabelConfidence: filters.max_label_confidence,
             }}
           />
-        </div>
-        )}
+        </ControlField>
+      )}
 
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-muted-foreground">{isSequenceScope ? "Confirmed" : "Verified"}</label>
-          <Select
-            value={filters.verification ?? verificationDefault}
-            onValueChange={(v) =>
-              onChange({
-                ...filters,
-                // Choosing the page default clears the filter (a
-                // default is not a filter); anything else is explicit.
-                verification:
-                  v === verificationDefault
-                    ? undefined
-                    : (v as VerificationFilter),
-              })
-            }
-          >
-            <SelectTrigger className="h-9 min-h-0 text-sm">
-              <span className="truncate">
-                <SelectValue />
-              </span>
-            </SelectTrigger>
-            <SelectContent>
-              {verOptions.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-muted-foreground">&nbsp;</label>
-          <VerifyMoreFilters
-            filters={filters}
-            onChange={onChange}
-            detectionFloor={detectionFloor}
-            confidenceFloorMode={confidenceFloorMode}
-            minLabelConfidence={filterOptions?.min_label_confidence}
-            clampReason={
-              clampReason ??
-              `Counting starts at your "Count detections above" setting ` +
-                `(${Math.round(detectionFloor * 100)}%). ` +
-                `Adjust it in the project settings.`
-            }
-            showClassification={!!classificationModelId}
-            showLikedFlaggedEmpty={showLikedFlaggedEmpty}
-            showEmpty={showEmpty}
-            emptyDefault={emptyDefault}
-          />
-        </div>
-      </div>
-
-      {/* Active-filter chips live inside the bar (one shared place for
-          all three views) so the card holds both the controls and the
-          chips that reflect them. Renders null when no chips. */}
-      <FilterChips
-        filters={filters}
-        onChange={onChange}
-        verificationDefault={verificationDefault}
-        emptyDefault={emptyDefault}
-        showEmpty={showEmpty}
-        siteNames={siteNames}
-        displayLabels={filterOptions ? speciesLabelMap(filterOptions) : undefined}
-        detectionFloor={detectionFloor}
-        verificationLabels={isSequenceScope ? EVENT_VERIFICATION_LABELS : undefined}
-      />
-    </div>
+      <ControlField label={isSequenceScope ? "Confirmed" : "Verified"}>
+        <Select
+          value={filters.verification ?? verificationDefault}
+          onValueChange={(v) =>
+            onChange({
+              ...filters,
+              // Choosing the page default clears the filter (a
+              // default is not a filter); anything else is explicit.
+              verification:
+                v === verificationDefault
+                  ? undefined
+                  : (v as VerificationFilter),
+            })
+          }
+        >
+          <SelectTrigger className="h-9 min-h-0 text-sm">
+            <span className="truncate">
+              <SelectValue />
+            </span>
+          </SelectTrigger>
+          <SelectContent>
+            {verOptions.map((opt) => (
+              <SelectItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </ControlField>
+    </ControlBar>
   );
 }
