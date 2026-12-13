@@ -96,7 +96,7 @@ When a user reports that the app is slow with a large database, send them `backe
 
 It runs on the `env-addaxai-base` interpreter on purpose. The SQLite inside the packaged backend (3.45.1) is built without `dbstat`, so the table sizes would fail there.
 
-To reproduce such a database locally, `backend/scripts/seed_large_image_database.py` builds about 1M photos in the shape of a real report, and `seed_large_video_project.py` builds a large video project for export tests. Both refuse to write anywhere but a throwaway `ADDAXAI_USER_DATA_DIR` (`scripts/_seed_sandbox.py`). How the speed is measured on the result is in "How we measure" in `future-plans/large-database-speed.md`.
+To reproduce such a database locally, `backend/scripts/seed_large_image_database.py` builds about 1M photos in the shape of a real report, and `seed_large_video_project.py` builds a large video project for export tests. Both refuse to write anywhere but a throwaway `ADDAXAI_USER_DATA_DIR` (`scripts/_seed_sandbox.py`).
 
 ## Database migrations
 
@@ -283,7 +283,7 @@ Three things have to line up and all three are true in a shipped build, so remov
 
 **`PRAGMA optimize` puts the row back, so there is none.** `set_sqlite_pragma` used to run one at connect. It analyses only tables the connection has already queried and ran before that connection's first statement, so it did nothing at all on 3.45 and rewrote this row on 3.50 and later, undoing the deletion on the very next connection. Measured on a 1 GB database: after startup the row was already back, because the first request opened a new connection. That was harmless in practice, since the versions that act on it are the versions without the planner bug, but it made the fix depend on a coincidence rather than on the code, and a future bundle could land on the wrong side of it. It is gone. Do not add one back, anywhere.
 
-**`idx_detections_track` has the same shape.** `track_id` is NULL on every box that is not from a video, so its row reads `"<n> <n>"` as well. Every verify looks its boxes up with `id IN (...) OR track_id IN (...)`, so that a verdict reaches every box of a track, and 3.45 answered that with `SCAN detections` while the row was present: 2.2 s per statement on a 2.5M-box project, two statements per verify. Without the row it is `MULTI-INDEX OR`, two seeks. Found on 2026-11-22 with the phase B tracer (`future-plans/large-database-speed.md`).
+**`idx_detections_track` has the same shape.** `track_id` is NULL on every box that is not from a video, so its row reads `"<n> <n>"` as well. Every verify looks its boxes up with `id IN (...) OR track_id IN (...)`, so that a verdict reaches every box of a track, and 3.45 answered that with `SCAN detections` while the row was present: 2.2 s per statement on a 2.5M-box project, two statements per verify. Without the row it is `MULTI-INDEX OR`, two seeks. Found on 2026-11-22.
 
 `test_a_fresh_connection_does_not_put_the_statistic_back` is the guard, and it builds its own engine on purpose: the pooled engine the other tests share never re-fires the `connect` event, so it cannot see this.
 
@@ -1820,7 +1820,7 @@ The filter comes in two parts, because they change at different times (`backend/
 - **The tree**, `build_label_filter_tree()`: every label the project has (`present_label_rows`), joined to `label_taxonomy` and nested class > order > family > genus > species. Detector classes (builtin rows: Animal, Person, Fish) are leaves at the root; other labels without ranks go under the "No taxonomy" node. `null` when the project has no labels (the frontend shows a flat list). It changes only when labels change, so it travels in `GET /api/sequences/filter-options` with the names, the colours and the slider limit. That whole request is one pass over the project's boxes.
 - **The counts**, `count_labels_under_filters()`: per taxonomy id, what the page would show with that label ticked alone under its other filters, from the page's own count query (`count_by` = `sequence`, `file` or `detection`). `GET /api/sequences/label-counts`. A filter change refetches only this.
 
-The frontend joins them with `withCounts` (`lib/taxonomy-utils.ts`): a leaf the counts leave out reads 0 and cannot be ticked, a parent shows the sum of its leaves. **A count never travels with the tree.** When they did, every filter change and every verify rebuilt the tree too, one extra pass over every box, which on a 2.5M-box project was 12 to 15 s each (2026-11-24, `future-plans/large-database-speed.md`).
+The frontend joins them with `withCounts` (`lib/taxonomy-utils.ts`): a leaf the counts leave out reads 0 and cannot be ticked, a parent shows the sum of its leaves. **A count never travels with the tree.** When they did, every filter change and every verify rebuilt the tree too, one extra pass over every box, which on a 2.5M-box project was 12 to 15 s each (2026-11-24).
 
 ### The variant rank
 

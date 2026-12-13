@@ -39,8 +39,7 @@ must not be your real ``~/AddaxAI``:
 At full scale this takes the better part of an hour, most of it sequence
 generation and embeddings, and about 3.5 GB of disk. The photos do not
 exist, so crops and thumbnails fail fast: this measures the database,
-not the drive. How it is used is in "How we measure" in
-future-plans/large-database-speed.md.
+not the drive.
 """
 
 from __future__ import annotations
