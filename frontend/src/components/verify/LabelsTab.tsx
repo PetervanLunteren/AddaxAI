@@ -565,6 +565,12 @@ export function LabelsTab({
   // the end.
   const sortAbortRef = useRef<AbortController | null>(null);
 
+  // Whether an action was taken while the running sort was at work. That
+  // sort may have read the database before the action was written, so its
+  // answer would bring a verified crop back as open (until v7.26.0 it did,
+  // on large projects). Set by `noteAction`.
+  const sortOvertakenRef = useRef(false);
+
   // Sort mutation — takes the sort mode as the mutation argument so
   // `onSuccess` can pin the resulting data to it. Otherwise a rapid
   // sort-mode flip would race the in-flight result against the latest
@@ -585,12 +591,19 @@ export function LabelsTab({
       );
     },
     onMutate: (vars) => {
+      sortOvertakenRef.current = false;
       setIsSorting(true);
       setIsBackgroundSort(!!vars.background);
       setProgress(null);
       setSortError(null);
     },
     onSuccess: (data, vars) => {
+      // The grid already shows what the action did, so leave it and sort
+      // again. One sort runs at a time, and it lands once the user pauses.
+      if (sortOvertakenRef.current) {
+        sortMutation.mutate(vars);
+        return;
+      }
       setSortResult(data);
       setResultSort(vars.sort);
       clearSelection();
@@ -862,11 +875,28 @@ export function LabelsTab({
   // so closing reaches it through a ref rather than reordering the file.
   const handleActionCompleteRef = useRef<((kind: DetectionActionKind) => void) | null>(null);
 
-  // An action among the look-alikes skips the re-sort of the list behind
-  // them (`handleActionComplete`). This remembers that one is owed, so
-  // Back runs it, and Back after only looking runs nothing: on a large
-  // project a re-sort is most of a minute of work.
+  // An action among the look-alikes does not re-sort the list behind
+  // them. This remembers that one is owed, so Back runs it, and Back after
+  // only looking runs nothing: on a large project a re-sort is most of a
+  // minute of work.
   const similarSortOwedRef = useRef(false);
+
+  /** Every action on detections passes here, whatever it came from: a key,
+   *  the bar, the detail view, a cohort or undo.
+   *
+   *  Among the look-alikes it notes that the list behind them is behind.
+   *  That takes an action that can bring in a crop the list does not hold:
+   *  a new label under a label filter, or a verify under "Verified". A
+   *  verify under the other filters only marks or hides what is there. */
+  const noteAction = useCallback(
+    (kind: DetectionActionKind) => {
+      sortOvertakenRef.current = true;
+      if (similarToId && (kind === "change" || verificationFilter === "verified")) {
+        similarSortOwedRef.current = true;
+      }
+    },
+    [similarToId, verificationFilter],
+  );
 
   const openTrackFrames = useCallback(
     (card: DetectionSummary) => {
@@ -886,9 +916,10 @@ export function LabelsTab({
     // for by name: `handleActionComplete` was made while the track was
     // open, so it still skips its own (until 2026-11-11 that left the
     // catch-up out altogether, and a card undone from inside another
-    // track kept its check mark).
-    sortMutation.mutate({ sort: lblSort, background: true });
+    // track kept its check mark). It comes last, because
+    // `handleActionComplete` marks a running sort as overtaken.
     handleActionCompleteRef.current?.("change");
+    sortMutation.mutate({ sort: lblSort, background: true });
   }, [clearSelection, lblSort]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Step into the look-alikes of a card, or come back out. As with a
@@ -963,6 +994,7 @@ export function LabelsTab({
   }, []);
 
   const handleActionComplete = useCallback((kind: DetectionActionKind) => {
+    noteAction(kind);
     // A look-alike search that is still running read the database before
     // this verdict was written, so its answer would bring the acted cards
     // back as open. Start it again. A search that has finished is left
@@ -987,7 +1019,6 @@ export function LabelsTab({
     // its own (a track's frames, a crop's look-alikes), not the sorted
     // list: re-sorting would be work nobody can see. Closing runs it once.
     if (!ownList) sortMutation.mutate({ sort: lblSort, background: true });
-    else if (similarToId) similarSortOwedRef.current = true;
     invalidateLabelQueries(queryClient);
     // Cohort counts feed the toolbar pill; any relabel / verify path
     // can change which detections still belong in a cohort. Invalidate
@@ -1008,7 +1039,7 @@ export function LabelsTab({
     // refresh they get: an undo that reaches past the frames on screen (a
     // card verdict made before the track was opened) lands here.
     queryClient.invalidateQueries({ queryKey: ["track-detections"] });
-  }, [lblSort, queryClient, projectId, ownList, similarToId, similarKey, verificationFilter]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [lblSort, queryClient, projectId, ownList, similarToId, similarKey, verificationFilter, noteAction]); // eslint-disable-line react-hooks/exhaustive-deps
 
   handleActionCompleteRef.current = handleActionComplete;
 
@@ -1109,6 +1140,7 @@ export function LabelsTab({
       patch: (d: DetectionSummary) => DetectionSummary,
       kind: DetectionActionKind,
     ) => {
+      noteAction(kind);
       const idSet = new Set(ids);
       // The strip-from-the-grid branch is about cohorts, and an open
       // track has none: its cards are one animal's frames and they stay
@@ -1134,7 +1166,7 @@ export function LabelsTab({
       }
       invalidateAfterDetectionAction(queryClient, projectId, kind, verificationFilter !== "all");
     },
-    [lblSort, openTrack, patchLocalDetections, projectId, queryClient, verificationFilter],
+    [lblSort, noteAction, openTrack, patchLocalDetections, projectId, queryClient, verificationFilter],
   );
 
   // Undo: one history for this tab and its detail view. Every action
@@ -1252,6 +1284,7 @@ export function LabelsTab({
         // Undoable like every other relabel: Cmd+Z puts the whole
         // cohort back as it was.
         undo.push(before);
+        noteAction("change");
         const idSet = new Set(cohort.detection_ids);
         setSortResult((prev) =>
           prev
@@ -1275,7 +1308,7 @@ export function LabelsTab({
         toast.error(err instanceof Error ? err.message : "Relabel failed");
       }
     },
-    [projectId, queryClient, undo, verificationFilter],
+    [noteAction, projectId, queryClient, undo, verificationFilter],
   );
 
   // Dismiss a whole cohort straight from the divider button — no confirm
@@ -1293,6 +1326,7 @@ export function LabelsTab({
     async (cohort: CohortItem) => {
       try {
         await detectionsApi.bulkDismiss(cohort.detection_ids, true);
+        noteAction("change");
         const idSet = new Set(cohort.detection_ids);
         setSortResult((prev) =>
           prev
@@ -1329,7 +1363,7 @@ export function LabelsTab({
         toast.error(err instanceof Error ? err.message : "Dismiss failed");
       }
     },
-    [projectId, queryClient],
+    [noteAction, projectId, queryClient],
   );
 
   // The sort the user was on before entering suggestions. Exiting
