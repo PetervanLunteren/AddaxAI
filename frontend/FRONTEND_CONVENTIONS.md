@@ -63,7 +63,7 @@ Look in `src/components/ui/` before building anything. These are mandatory for t
 `Callout` is not for field validation (`FormMessage`), short-lived toasts (sonner) or status badges.
 
 - **Control bar.** `ControlBar` (`components/ui/control-bar.tsx`) owns the layout: the card, the grid, the labels, the More popover and the chip row. The page owns the controls, their state and their data.
-  - The bar is one row of at most five cells on a desktop, and More counts as one. The rest goes under More (`more`). The page decides what goes where, the bar never works it out from the screen width.
+  - The bar is one row of at most five cells, and More counts as one. In a window narrower than 1280 px it has three columns, so the row wraps. The rest goes under More (`more`). The page decides what goes where, the bar never works it out from the screen width.
   - Labels never go under More: the field opens a dialog, and a dialog inside a popover closes with it.
   - A filter has a chip, built with the helpers in `lib/filter-chips.ts`. A filter under More keeps its chip and counts on the More button (`moreActiveCount`). A display choice (view mode, sort, colours) has no chip and no count, and "Clear all" leaves it alone.
   - A page with only plain fields (search, select, dates) can describe them as a list for `FilterBar` (`components/ui/filter-bar.tsx`), which draws them in a `ControlBar`. Sites and Deployments do.

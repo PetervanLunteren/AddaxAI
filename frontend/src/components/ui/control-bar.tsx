@@ -34,7 +34,7 @@ export function ControlField({
 
 interface ControlBarProps {
   /** The controls in the bar, each a `ControlField`. With More, at most
-   *  five cells: a sixth would start a second row. */
+   *  five cells: a sixth would start a second row in a wide window. */
   children: React.ReactNode;
   /** The controls under More, each a `ControlField`. Without it there is
    *  no More button. */
@@ -57,7 +57,9 @@ export function ControlBar({
 }: ControlBarProps) {
   return (
     <div className="rounded-lg border bg-card pt-2 pb-3 px-3 space-y-4">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      {/* Five columns need a window of 1280 px: below that a cell is too
+          narrow for a three-way toggle or a date range. */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {children}
         {more && <More activeCount={moreActiveCount}>{more}</More>}
       </div>
