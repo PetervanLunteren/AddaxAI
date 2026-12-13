@@ -102,11 +102,20 @@ def test_the_order_holds_across_search_batches(monkeypatch):
 
 
 def test_identical_crops_keep_the_order():
-    """Burst photos give identical vectors, so ties are common."""
+    """Burst photos give identical vectors, so ties are common.
+
+    Compared by vector, not by index: which of two identical crops comes
+    first is a tie that the last bit of a float decides, and that differs
+    between processors. It failed one CI run in three."""
     vectors, _ = _clusters(4, 10)
     doubled = np.vstack([vectors, vectors])
 
-    assert _greedy_order(doubled) == _one_search_per_step(doubled)
+    order = _greedy_order(doubled)
+
+    assert sorted(order) == list(range(len(doubled)))
+    np.testing.assert_array_equal(
+        doubled[order], doubled[_one_search_per_step(doubled)]
+    )
 
 
 def test_tight_clusters_come_out_whole():
