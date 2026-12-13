@@ -7,13 +7,12 @@
  * flagged / empty) plus the confidence range sliders, so the bar stays
  * a single row.
  *
- * Page specifics:
- * - Counts (sequences): all slots; `showLikedFlaggedEmpty = true`.
- * - Labels, Detections: same cells, but More only holds
- *   the confidence ranges (`showLikedFlaggedEmpty = false`). Verified
- *   options match (all / unverified / verified).
- * - Labels, Files: as Detections plus the Empty select
- *   (`showEmpty = true`), resting on "all" (`emptyDefault`).
+ * What differs is which filters More holds. The confidence ranges are
+ * always there:
+ * - Counts (sequences): liked, flagged and empty.
+ * - Labels, Detections: liked and flagged. Empty means nothing per box.
+ * - Labels, Files: liked, flagged and empty, resting on "all"
+ *   (`emptyDefault`).
  */
 
 import type { ReactNode } from "react";
@@ -263,10 +262,8 @@ export function VerifyFilterBar({
             })
           }
         >
-          <SelectTrigger className="h-9 min-h-0 text-sm">
-            <span className="truncate">
-              <SelectValue />
-            </span>
+          <SelectTrigger size="bar">
+            <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {verOptions.map((opt) => (

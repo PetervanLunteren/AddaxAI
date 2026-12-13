@@ -124,7 +124,7 @@ export function MapFilterBar({
           no one ramp reads on every background. */}
       <ControlField label="Colours">
         <Select value={ramp} onValueChange={(v) => onRampChange(v as RateRamp)}>
-          <SelectTrigger className="h-9 min-h-9">
+          <SelectTrigger size="bar">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

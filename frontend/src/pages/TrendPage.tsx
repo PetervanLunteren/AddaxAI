@@ -166,9 +166,7 @@ export function TrendPage() {
       barExtra={
         <ControlField label="Lines">
           <Select value={lines} onValueChange={(v) => setLines(v as Lines)}>
-            {/* The bar's other controls are h-9; the shared trigger
-                defaults to min-h-10. */}
-            <SelectTrigger className="h-9 min-h-9 [&>span]:truncate">
+            <SelectTrigger size="bar">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -184,7 +182,7 @@ export function TrendPage() {
       moreExtra={
         <ControlField label="Period">
           <Select value={periodSize} onValueChange={(v) => setPicked(v as TrendPeriodSize)}>
-            <SelectTrigger className="h-9 min-h-9">
+            <SelectTrigger size="bar">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

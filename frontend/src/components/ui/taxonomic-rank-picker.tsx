@@ -15,14 +15,12 @@ interface TaxonomicRankPickerProps {
   value: TaxonomicRank;
   onChange: (value: TaxonomicRank) => void;
   disabled?: boolean;
-  className?: string;
 }
 
 export function TaxonomicRankPicker({
   value,
   onChange,
   disabled,
-  className,
 }: TaxonomicRankPickerProps) {
   return (
     <Select
@@ -30,9 +28,7 @@ export function TaxonomicRankPicker({
       onValueChange={(v) => onChange(v as TaxonomicRank)}
       disabled={disabled}
     >
-      <SelectTrigger
-        className={className ?? "w-full h-9 min-h-9 py-1 text-sm"}
-      >
+      <SelectTrigger size="bar">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

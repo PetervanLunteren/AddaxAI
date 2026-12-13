@@ -79,7 +79,7 @@ export function VerifyMoreFields({
                 })
               }
             >
-              <SelectTrigger className="h-9 min-h-0 text-sm">
+              <SelectTrigger size="bar">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -100,7 +100,7 @@ export function VerifyMoreFields({
                 })
               }
             >
-              <SelectTrigger className="h-9 min-h-0 text-sm">
+              <SelectTrigger size="bar">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -126,7 +126,7 @@ export function VerifyMoreFields({
               })
             }
           >
-            <SelectTrigger className="h-9 min-h-0 text-sm">
+            <SelectTrigger size="bar">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

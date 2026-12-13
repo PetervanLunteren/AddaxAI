@@ -278,7 +278,7 @@ export function FilterBar({ value, onChange, fields }: FilterBarProps) {
                 onChange(setField(value, field.key, v))
               }
             >
-              <SelectTrigger className="h-9 min-h-0 text-sm">
+              <SelectTrigger size="bar">
                 <SelectValue placeholder={field.placeholder ?? "Select..."} />
               </SelectTrigger>
               <SelectContent>

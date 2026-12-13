@@ -90,7 +90,7 @@ export function DeploymentTimelineFilterBar({
           value={filters.sort}
           onValueChange={(v) => update({ sort: v as TimelineSort })}
         >
-          <SelectTrigger className="h-9 min-h-9">
+          <SelectTrigger size="bar">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
