@@ -985,7 +985,8 @@ def recalculate_observation_types_for_project(
     Run when the project detection threshold changes: the threshold feeds
     the passing rule, so a file whose only detection now falls below it
     flips to ``"blank"`` (and vice-versa). Returns the number of files
-    whose observation_type actually changed. One pass, one commit.
+    whose observation_type actually changed. Does not commit: the caller
+    saves the threshold and the recount together.
     """
     project = db.get(Project, project_id)
     if project is None:
@@ -1020,5 +1021,5 @@ def recalculate_observation_types_for_project(
         if file.observation_type != new_type:
             file.observation_type = new_type
             changed += 1
-    db.commit()
+    db.flush()
     return changed

@@ -132,6 +132,34 @@ def test_update_with_a_new_threshold_recounts(client, db):
     assert f.observation_type == "blank"
 
 
+def test_a_failed_recount_can_be_repeated_by_saving_again(client, db):
+    """The threshold and its recount are saved together or not at all. Saved
+    first, the threshold no longer differed on the next save, which then
+    recounted nothing and left the old counts for good."""
+    p = make_project(db, counting_threshold=0.5)
+    f = _file_a_recount_would_blank(db, p)
+    db.commit()
+
+    with patch(
+        "app.api.crud.project.recalculate_observation_types_for_project",
+        side_effect=RuntimeError("database is locked"),
+    ):
+        resp = client.patch(f"/api/projects/{p.id}", json={"counting_threshold": 0.6})
+    assert resp.status_code == 500
+    db.rollback()  # what closing the request's session does
+    db.refresh(p)
+    assert p.counting_threshold == 0.5
+
+    resp = client.patch(f"/api/projects/{p.id}", json={"counting_threshold": 0.6})
+
+    assert resp.status_code == 200
+    db.rollback()  # only what was committed counts
+    db.refresh(p)
+    db.refresh(f)
+    assert p.counting_threshold == 0.6
+    assert f.observation_type == "blank"
+
+
 def test_project_media_filter_defaults_to_all(client, db):
     """Existing projects and new ones analyse everything: the setting only
     does something once a user opts in."""

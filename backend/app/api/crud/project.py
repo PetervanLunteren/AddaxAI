@@ -13,6 +13,8 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.api.crud.file import recalculate_observation_types_for_project
+from app.api.crud.sequence_observation import recalculate_max_n_for_project
 from app.api.crud.statistics import get_trap_nights
 from app.api.schemas.project import (
     ProjectCreate,
@@ -207,10 +209,17 @@ def update_project(db: Session, project_id: str, project: ProjectUpdate) -> Proj
     Returns None if project doesn't exist.
     Only updates fields that are provided (not None).
     Crashes if database constraint violated.
+
+    A new ``counting_threshold`` recounts the project (MaxN and the file
+    types) in the same transaction. Saved on its own first, a recount that
+    failed left the old counts under the new threshold, and saving again
+    did not repair them: the threshold no longer differed.
     """
     db_project = get_project(db, project_id)
     if db_project is None:
         return None
+
+    stored_threshold = db_project.counting_threshold
 
     # Only update provided fields
     update_data = project.model_dump(exclude_unset=True)
@@ -242,6 +251,13 @@ def update_project(db: Session, project_id: str, project: ProjectUpdate) -> Proj
         settle_project_taxa_mapping(db, db_project)
     elif db_project.taxa_mapping:
         clear_location(db_project)
+
+    # By value too: the recount takes minutes on a large project.
+    if db_project.counting_threshold != stored_threshold:
+        db.flush()
+        recalculate_max_n_for_project(db, project_id)
+        # A file with only boxes below the threshold is "blank".
+        recalculate_observation_types_for_project(db, project_id)
     db.commit()
     db.refresh(db_project)
     return db_project
