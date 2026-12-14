@@ -241,6 +241,14 @@ class DeploymentInfoResponse(BaseModel):
     warnings: list[dict] | None = None
 
 
+class BulkDeleteRequest(BaseModel):
+    """Request body for deleting several deployments at once."""
+
+    deployment_ids: list[str] = Field(
+        ..., min_length=1, description="Deployments to delete"
+    )
+
+
 class BulkRelinkItem(BaseModel):
     """Single deployment relink instruction."""
 

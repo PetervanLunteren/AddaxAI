@@ -166,7 +166,7 @@ export function DeploymentsPage() {
   const [sortField, setSortField] = useState<SortField>("period");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [editingDeployment, setEditingDeployment] = useState<DeploymentResponse | null>(null);
-  const [deletingDeployment, setDeletingDeployment] = useState<DeleteDeploymentTarget | null>(null);
+  const [deletingDeployments, setDeletingDeployments] = useState<DeleteDeploymentTarget[]>([]);
   const [splittingDeployment, setSplittingDeployment] = useState<SplitDeploymentTarget | null>(null);
   const [infoDeploymentId, setInfoDeploymentId] = useState<string | null>(null);
   // The deployment whose reference points of distance estimation are open.
@@ -572,6 +572,25 @@ export function DeploymentsPage() {
                 </Button>
               </WhyOff>
             </TooltipProvider>
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-destructive"
+              onClick={() =>
+                setDeletingDeployments(
+                  filtered
+                    .filter((r) => selection.selected.has(r.id))
+                    .map((r) => ({
+                      id: r.id,
+                      site_name: r.site_name,
+                      start_date_local: r.start_date_local,
+                    })),
+                )
+              }
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              {t("deployments.delete.selected", "Delete ({{number}})", { number: selectedCount })}
+            </Button>
           </TableSelectionBar>
         )}
 
@@ -714,11 +733,11 @@ export function DeploymentsPage() {
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="text-destructive"
-                            onClick={() => setDeletingDeployment({
+                            onClick={() => setDeletingDeployments([{
                               id: dep.id,
                               site_name: dep.site_name,
                               start_date_local: dep.start_date_local,
-                            })}
+                            }])}
                           >
                             <Trash2 className="mr-2 h-4 w-4" />
                             {t("common.delete", "Delete")}
@@ -771,10 +790,11 @@ export function DeploymentsPage() {
       )}
 
       <DeleteDeploymentDialog
-        deployment={deletingDeployment}
+        deployments={deletingDeployments}
         projectId={projectId}
-        open={!!deletingDeployment}
-        onOpenChange={(open) => !open && setDeletingDeployment(null)}
+        open={deletingDeployments.length > 0}
+        onOpenChange={(open) => !open && setDeletingDeployments([])}
+        onDeleted={selection.clear}
       />
 
       <SplitDeploymentDialog
@@ -820,11 +840,11 @@ export function DeploymentsPage() {
           const row = rows.find((r) => r.id === infoDeploymentId);
           setInfoDeploymentId(null);
           if (row) {
-            setDeletingDeployment({
+            setDeletingDeployments([{
               id: row.id,
               site_name: row.site_name,
               start_date_local: row.start_date_local,
-            });
+            }]);
           }
         }}
       />

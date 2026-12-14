@@ -62,9 +62,12 @@ export const deploymentsApi = {
     api.patch<DeploymentResponse>(`/api/deployments/${id}`, data),
 
   /**
-   * Delete deployment
+   * Delete deployments, all or none: the backend checks every id first
    */
-  delete: (id: string) => api.delete<void>(`/api/deployments/${id}`),
+  bulkDelete: (deploymentIds: string[]) =>
+    api.post<void>("/api/deployments/bulk-delete", {
+      deployment_ids: deploymentIds,
+    }),
 
   /**
    * Get bulk stats (file/sequence/detection counts) for all deployments in a project

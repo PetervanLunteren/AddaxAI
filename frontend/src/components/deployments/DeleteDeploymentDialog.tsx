@@ -1,8 +1,9 @@
 /**
- * Delete Deployment Dialog with type-to-confirm.
+ * Delete Deployments Dialog with type-to-confirm.
  *
- * Deletion cascades to files, sequences, and detections in the database.
- * Files on disk are not touched.
+ * Serves one deployment (row menu, info sheet) and many (selection bar),
+ * through the same bulk endpoint. Deletion cascades to files, sequences,
+ * and detections in the database. Files on disk are not touched.
  */
 
 import { t } from "i18next";
@@ -19,44 +20,65 @@ export interface DeleteDeploymentTarget {
 }
 
 interface DeleteDeploymentDialogProps {
-  deployment: DeleteDeploymentTarget | null;
+  deployments: DeleteDeploymentTarget[];
   projectId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Called once the delete went through, e.g. to clear a selection. */
+  onDeleted?: () => void;
 }
 
 export function DeleteDeploymentDialog({
-  deployment,
+  deployments,
   projectId,
   open,
   onOpenChange,
+  onDeleted,
 }: DeleteDeploymentDialogProps) {
   const queryClient = useQueryClient();
 
   const deleteMutation = useMutation({
-    mutationFn: () => deploymentsApi.delete(deployment!.id),
+    mutationFn: () => deploymentsApi.bulkDelete(deployments.map((d) => d.id)),
     onSuccess: () => {
       // Deletion cascades to files, detections, and sequences. Blanket
       // invalidate so every page reflects the removed data.
       invalidateProjectData(queryClient, projectId);
       queryClient.invalidateQueries({ queryKey: ["sites-with-stats", projectId] });
+      onDeleted?.();
       onOpenChange(false);
     },
     onError: (error: Error) => {
-      console.error("Failed to delete deployment:", error);
+      console.error("Failed to delete deployments:", error);
     },
   });
 
-  if (!deployment) return null;
+  if (deployments.length === 0) return null;
+  const many = deployments.length > 1;
+  const title = many
+    ? t("deployments.delete.titleMany", {
+        count: deployments.length,
+        defaultValue_one: "Delete {{count}} deployment",
+        defaultValue_other: "Delete {{count}} deployments",
+      })
+    : t("deployments.delete.title", "Delete deployment");
 
   return (
     <TypeToConfirmDialog
       open={open}
-      onOpenChange={onOpenChange}
-      title={t("deployments.delete.title", "Delete deployment")}
-      description={t("deployments.delete.description", "This action cannot be undone. This will permanently delete the deployment and all associated data.")}
+      onOpenChange={(next) => {
+        // A refusal (an analysis running) stays on screen until the
+        // dialog closes, then the next open starts clean.
+        if (!next) deleteMutation.reset();
+        onOpenChange(next);
+      }}
+      title={title}
+      description={
+        many
+          ? t("deployments.delete.descriptionMany", "This action cannot be undone. This will permanently delete these deployments and all associated data.")
+          : t("deployments.delete.description", "This action cannot be undone. This will permanently delete the deployment and all associated data.")
+      }
       confirmWord="DELETE"
-      confirmLabel={t("deployments.delete.title", "Delete deployment")}
+      confirmLabel={title}
       pendingLabel={t("common.deleting", "Deleting...")}
       onConfirm={() => deleteMutation.mutate()}
       isPending={deleteMutation.isPending}
@@ -64,10 +86,18 @@ export function DeleteDeploymentDialog({
       variant="destructive"
     >
       <div className="text-sm">
-        <p className="text-muted-foreground">{t("deployments.delete.deployment", "Deployment")}</p>
-        <p className="font-medium">
-          {deployment.site_name} - {deployment.start_date_local}
+        <p className="text-muted-foreground">
+          {many
+            ? t("deployments.delete.deploymentCount", "Deployments ({{number}})", { number: deployments.length })
+            : t("deployments.delete.deployment", "Deployment")}
         </p>
+        <ul className="max-h-40 overflow-y-auto font-medium">
+          {deployments.map((d) => (
+            <li key={d.id}>
+              {d.site_name} - {d.start_date_local}
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
@@ -75,7 +105,11 @@ export function DeleteDeploymentDialog({
           {t("common.deleteWarning", "Warning - This will permanently delete")}
         </p>
         <ul className="text-sm text-destructive/90 list-disc list-outside pl-5 space-y-1">
-          <li>{t("deployments.delete.lossMetadata", "The deployment and all its metadata")}</li>
+          <li>
+            {many
+              ? t("deployments.delete.lossMetadataMany", "The deployments and all their metadata")
+              : t("deployments.delete.lossMetadata", "The deployment and all its metadata")}
+          </li>
           <li>{t("deployments.delete.lossFiles", "All file records, observations, and sequences")}</li>
           <li>{t("deployments.delete.lossVerifications", "All human verifications on those observations")}</li>
         </ul>

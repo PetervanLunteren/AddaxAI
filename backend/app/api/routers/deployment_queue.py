@@ -159,7 +159,9 @@ def create_queue_entry(
             )
     if entry.replace_deployment_id is not None:
         _require_replaceable(db, entry.replace_deployment_id, entry)
-        crud_deployment.delete_deployment(db, entry.replace_deployment_id)
+        crud_deployment.delete_deployments(
+            db, [crud_deployment.get_deployment(db, entry.replace_deployment_id)]
+        )
     try:
         db_entry = crud_queue.create_queue_entry(db, entry)
         logger.info(

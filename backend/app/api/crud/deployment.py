@@ -23,9 +23,11 @@ from app.ml.label_exclusion import is_wildlife_category
 from app.models import (
     CalibrationAnswer,
     Deployment,
+    DeploymentQueue,
     Detection,
     DetectionEmbedding,
     File,
+    Job,
     Sequence,
     SequenceObservation,
     Site,
@@ -376,41 +378,110 @@ def purge_deployment_data(db: Session, deployment_ids: Select) -> list[tuple[str
     return removed
 
 
-def delete_deployment(db: Session, deployment_id: str) -> bool:
-    """
-    Delete a deployment.
+def deployment_label(deployment: Deployment) -> str:
+    """The name the Deployments page shows for a deployment: site and start date."""
+    site = deployment.site.name if deployment.site else "(no site)"
+    return f"{site} - {deployment.start_date_local}"
 
-    Returns True if deleted, False if deployment doesn't exist.
+
+def find_active_work(
+    db: Session, deployments: list[Deployment], action: str
+) -> str | None:
+    """
+    Return why these deployments cannot be changed right now, or None.
+
+    `action` finishes the sentence, e.g. "splitting" or "deleting".
+
+    Blocks on:
+    - A DeploymentQueue entry with pending/processing status whose
+      deployment_id is one of these, or whose folder_path matches one of
+      their folders (covers the queued-but-not-yet-started case where
+      queue.deployment_id is still NULL). Named, since it belongs to one
+      deployment.
+    - A pending/running Job of a type that touches deployment artifacts,
+      anywhere in their projects. A job records only its project, so it
+      cannot be traced to a deployment.
+    """
+    for deployment in deployments:
+        queue_stmt = (
+            select(DeploymentQueue.id)
+            .where(DeploymentQueue.status.in_(("pending", "processing")))
+            .where(
+                (DeploymentQueue.deployment_id == deployment.id)
+                | (
+                    (DeploymentQueue.project_id == deployment.project_id)
+                    & (DeploymentQueue.folder_path == deployment.folder_path)
+                )
+            )
+        )
+        if db.execute(queue_stmt).first() is not None:
+            return (
+                f"An analysis of {deployment_label(deployment)} is queued or "
+                f"running. Wait for it to finish before {action}."
+            )
+
+    # We match on the JSON-encoded payload rather than trying to parse the
+    # column in SQL: SQLite JSON functions aren't uniformly available. The
+    # row count here is small (active jobs only).
+    project_ids = {d.project_id for d in deployments}
+    active_jobs = db.execute(
+        select(Job).where(
+            Job.status.in_(("pending", "running")),
+            Job.type.in_(
+                (
+                    "deployment_analysis",
+                    "postprocessing",
+                    "re_embedding",
+                    "distance_estimation",
+                )
+            ),
+        )
+    ).scalars()
+    for job in active_jobs:
+        payload = job.payload or {}
+        if payload.get("project_id") in project_ids:
+            return (
+                f"A {job.type} job is currently {job.status}. "
+                f"Wait for it to finish before {action}."
+            )
+
+    return None
+
+
+def delete_deployments(db: Session, deployments: list[Deployment]) -> None:
+    """
+    Delete these deployments in one transaction.
 
     Cascades to:
     - related files, sequences, detections (DB, via SQLAlchemy ondelete=CASCADE,
-      with `purge_deployment_data` emptying the leaves first for speed)
+      with `purge_deployment_data` emptying the leaves first for speed, in
+      one pass over all of them)
     - on-disk ML artifacts in `<folder_path>/.addaxai/projects/<project_id>/`
       (via _delete_deployment_artifacts; best-effort, never blocks DB delete)
     """
-    db_deployment = get_deployment(db, deployment_id)
-    if db_deployment is None:
-        return False
+    if not deployments:
+        return
+    ids = [d.id for d in deployments]
 
-    # Capture the path info BEFORE the row is deleted; we still need it
+    # Capture the path info BEFORE the rows are deleted; we still need it
     # to clean up the on-disk artifacts after the DB cascade fires.
-    folder_path = db_deployment.folder_path
-    project_id = db_deployment.project_id
+    on_disk = [(d.folder_path, d.project_id) for d in deployments]
 
     started = time.time()
     removed = purge_deployment_data(
-        db, select(Deployment.id).where(Deployment.id == deployment_id)
+        db, select(Deployment.id).where(Deployment.id.in_(ids))
     )
-    db.delete(db_deployment)
+    for deployment in deployments:
+        db.delete(deployment)
     db.commit()
     logger.info(
-        f"Deleted deployment {deployment_id} in {time.time() - started:.1f}s: "
+        f"Deleted {len(ids)} deployment(s) in {time.time() - started:.1f}s: "
         + ", ".join(f"{rows} {table}" for table, rows in removed if rows)
     )
 
-    if folder_path:
-        _delete_deployment_artifacts(folder_path, project_id)
-    return True
+    for folder_path, project_id in on_disk:
+        if folder_path:
+            _delete_deployment_artifacts(folder_path, project_id)
 
 
 def _delete_deployment_artifacts(
