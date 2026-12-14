@@ -11,6 +11,7 @@ import json
 import shutil
 import sys
 from pathlib import Path
+from types import ModuleType, SimpleNamespace
 
 import numpy as np
 import pytest
@@ -48,6 +49,35 @@ def test_the_catalogs_class_mapping_outranks_the_packages_own_names():
     assert ts.pick_categories(None, None, md_default) == md_default
     # Whatever the source, the JSON carries strings on both sides.
     assert ts.pick_categories(None, {0: "fish"}, md_default) == {"0": "fish"}
+
+
+def test_the_class_mapping_reaches_the_package_as_a_detector_option(tmp_path, monkeypatch):
+    """The image path hands the file to the package, so the video path does
+    too: otherwise the model file decides the class ids for video only."""
+    calls = []
+
+    def load_detector(_model, detector_options=None):
+        calls.append(detector_options)
+        return SimpleNamespace(device="cpu", detection_categories={"1": "animal"})
+
+    run_detector = ModuleType("megadetector.detection.run_detector")
+    run_detector.load_detector = load_detector
+    run_detector.DEFAULT_DETECTOR_LABEL_MAP = {"1": "animal"}
+    detection = ModuleType("megadetector.detection")
+    detection.run_detector = run_detector
+    monkeypatch.setitem(sys.modules, "megadetector", ModuleType("megadetector"))
+    monkeypatch.setitem(sys.modules, "megadetector.detection", detection)
+    monkeypatch.setitem(sys.modules, "megadetector.detection.run_detector", run_detector)
+
+    mapping = tmp_path / "class_mapping.json"
+    mapping.write_text('{"0": "elasmobranch"}')
+    detector = ts._Detector(Path("m.pt"), 640, False, 0.1, class_mapping_path=mapping)
+    assert calls[-1] == {"image_size": 640, "class_mapping_filename": str(mapping)}
+    assert detector.categories == {"0": "elasmobranch"}
+
+    detector = ts._Detector(Path("m.pt"), None, False, 0.1)
+    assert calls[-1] == {}
+    assert detector.categories == {"1": "animal"}
 
 
 def test_tracker_buffer_scales_with_the_sampling_rate():

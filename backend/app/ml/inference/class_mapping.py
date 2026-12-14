@@ -1,17 +1,16 @@
 """The class-mapping file a non-MegaDetector detector needs.
 
-Some detectors cannot name their own classes to the megadetector package.
-SharkTrack is the case: it is a plain ultralytics checkpoint whose only
-class is ``elasmobranch``, and ``PTDetector`` otherwise asserts class
-indices in ``{0,1,2}`` and adds one, so every shark would be stored as
-``animal``.
+Some detectors do not have MegaDetector's three classes. SharkTrack is
+the case: it is a plain ultralytics checkpoint whose only class is
+``elasmobranch``. The megadetector package would take the names from the
+model file, but the ids and names a run reports have to be the ones the
+catalog declares, whatever the file says.
 
 The package's answer is a JSON file of class ids to names, given to
-``run_detector_batch`` as ``--class_mapping_filename``. Its loader
-(``_load_custom_class_mapping``) both switches the package to the model's
-native class indices and makes that map the run's ``detection_categories``.
-Its own words: "Allows the use of non-MD models, disables the code that
-enforces MD-like class lists."
+``run_detector_batch`` as ``--class_mapping_filename`` and to
+``load_detector`` as the ``class_mapping_filename`` option. The package
+then uses the model's class ids as they are and makes that map the run's
+``detection_categories``.
 
 The map itself lives in the catalog (``ModelManifest.class_mapping``), so
 there is one declaration per detector. This module is only the file: both

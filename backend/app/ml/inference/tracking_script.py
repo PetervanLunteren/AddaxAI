@@ -55,8 +55,7 @@ silently:
   Dan's own v1000 models carry the same block, ``sorrel`` with
   ``model_type: ultralytics``, so this is the package's supported path.
 - **Its class names come from the catalog** as ``--class_mapping``, which
-  also switches the package to the model's native class indices instead
-  of asserting MegaDetector's three and adding one.
+  also makes the package use the model's own class ids as they are.
 
 The confidence floors come in on the command line from the app's own
 constants (``app/core/confidence.py``): a track starts at the default
@@ -178,22 +177,24 @@ class _Detector:
         image_size: int | None,
         augment: bool,
         conf: float,
-        class_mapping: dict[str, str] | None = None,
+        class_mapping_path: Path | None = None,
     ) -> None:
         from megadetector.detection import run_detector
         from megadetector.detection.run_detector import load_detector
 
-        if class_mapping:
-            # What ``run_detector_batch._load_custom_class_mapping`` does for
-            # the CLI's ``--class_mapping_filename``: use the model's own
-            # class indices instead of asserting MegaDetector's three and
-            # adding one. It has to be set before ``load_detector``, which
-            # copies the value into the detector's options as it builds it.
-            run_detector.USE_MODEL_NATIVE_CLASSES = True
-
         # RF-DETR takes its resolution at load time and refuses it per
         # call; PTDetector takes it per call. Give both what they read.
-        options = {"image_size": image_size} if image_size else None
+        options: dict[str, int | str] = {}
+        if image_size:
+            options["image_size"] = image_size
+        class_mapping = None
+        if class_mapping_path:
+            # What ``run_detector_batch`` does with the image path's
+            # ``--class_mapping_filename``.
+            options["class_mapping_filename"] = str(class_mapping_path)
+            # Only an env still on megadetector 10.0.28 reads this global.
+            run_detector.USE_MODEL_NATIVE_CLASSES = True
+            class_mapping = json.loads(class_mapping_path.read_text())
         self.detector = load_detector(str(model_path), detector_options=options)
         self.categories = pick_categories(
             class_mapping,
@@ -247,11 +248,11 @@ def pick_categories(
 ) -> dict[str, str]:
     """The class ids and names this run reports, in order of authority.
 
-    The catalog's mapping wins where there is one, so the names never
-    depend on the package global we set beside it. Otherwise RF-DETR
-    carries its own names on the detector, and a MegaDetector ``.pt``
-    takes the package's fixed three. Keys and values are strings, since
-    that is what the JSON carries and what ``json_pipeline`` matches on.
+    The catalog's mapping wins where there is one. Otherwise the detector
+    carries the names the package read from its model file, and the
+    package's fixed three are the last resort. Keys and values are
+    strings, since that is what the JSON carries and what
+    ``json_pipeline`` matches on.
     """
     return {
         str(k): str(v)
@@ -657,12 +658,9 @@ def main() -> int:
 
     with open(args.file_list) as f:
         videos = [Path(p) for p in json.load(f)]
-    class_mapping = (
-        json.loads(args.class_mapping.read_text()) if args.class_mapping else None
-    )
     detector = _Detector(
         args.model, args.image_size, args.augment, args.track_low_thresh,
-        class_mapping=class_mapping,
+        class_mapping_path=args.class_mapping,
     )
     counts = _video_frame_counts(videos)
     total_frames = sum(
