@@ -59,7 +59,7 @@ dependencies:
     # One version in every detector env (base, marine, ultralytics), so
     # the tracking script meets the same package whichever env runs it
     # (test_every_detector_env_pins_one_megadetector).
-    - megadetector==10.0.28
+    - megadetector==10.0.29
     # MDv1000-cedar is the only model in the zoo with a YOLOv9 architecture,
     # and megadetector loads it through this package. Upstream treats each
     # YOLO backend as an optional extra and dropped this one as a dependency

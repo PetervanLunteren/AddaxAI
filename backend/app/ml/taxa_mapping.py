@@ -50,12 +50,6 @@ FORMATS = (
     ("latin", ("original_common", "common")),
 )
 
-# The names the pinned megadetector (10.0.28) reads, for the file
-# `write_md_taxa_list` hands it. Once the pin moves to the release with
-# the rename, these become input_latin and output_name.
-MD_LATIN = "latin"
-MD_COMMON = "common"
-
 # The classification_model_id prefix of a retired list row: one a list no
 # longer names but a verified detection or confirmed observation still
 # uses (relink_taxa_list_labels). The row's id follows it.
@@ -221,7 +215,7 @@ def write_md_taxa_list(rows: list[dict[str, str]], path: Path) -> None:
     """Write the rows as the .csv the pinned megadetector reads."""
     with open(path, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
-        writer.writerow([MD_LATIN, MD_COMMON])
+        writer.writerow(["input_latin", "output_name"])
         for row in rows:
             writer.writerow([row[LATIN], row[LABEL]])
 
