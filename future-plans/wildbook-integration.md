@@ -6,6 +6,9 @@ Branch the investigation ran on: `claude/access-capabilities-question-icvtpc`
 Repo state at time of audit: `abe69cd`, then rebased onto `c6f537c` on `main`, VERSION `0.0.0-dev`
 Wildbook source read at: `WildMeOrg/Wildbook` `main`, shallow clone taken 2026-09-17
 Corrected 2026-11-16 after issue #134: section 7 and what follows from it. The line references in the corrected passages are at Wildbook commit `db9634c3`.
+Corrected 2026-12-14 after news from Wild Me and a new read of Wildbook `main` at `98d93945`:
+notes in sections 4.7, 5.4, 5.5, 7.3, 9, 9.4, 12, 15.6, 16 and 17, and the new section 18. Read
+section 18 first.
 
 This document is the raw material for a proper implementation plan. It holds the original
 brief, the questions to answer, what the audit of both codebases found, how Wildbook's API
@@ -25,6 +28,7 @@ itself runs standalone offline in about forty lines of timm code, so AddaxAI can
 those embeddings itself (section 17). Sections 8 and 9 are left as written, because the
 reasoning that produced them is still correct for the upload path; section 16 is the better
 route and section 9.2 now points at it. Read 16 and 17 before planning from 9.
+(2026-12-14: 16 and 17 are parked and 9 is superseded, see section 18.)
 
 ---
 
@@ -176,9 +180,11 @@ holding the Wildbook token in memory for the duration of one pull and never pers
 
 ### 4.7 The empty column
 
-`backend/app/api/crud/export.py:223` declares `individualID` in `_CAMTRAP_OBS_HEADERS`.
-Lines 1698, 1800 and 1876 write an empty string into it on every row. The slot has been cut
-since the export was written and has never been filled. Its neighbours at `:224` and `:225`,
+`_CAMTRAP_OBS_HEADERS` in `backend/app/api/crud/export.py` declares `individualID`.
+Corrected 2026-12-14: the column is no longer empty on every row. The media-level row of a
+video track now holds `<file id>_<track key>`, which is the AI following one animal through
+one clip, not a recognised individual. The event-level rows and the photo rows still write it
+empty, so a Wildbook individual belongs on the event-level rows. Its neighbours at `:224` and `:225`,
 `individualPositionRadius` and `individualPositionAngle`, are the ones the depth estimation
 plan targets. Same row, three empty columns, two unrelated future features.
 
@@ -263,6 +269,11 @@ So: **reading from Wildbook needs only a pasted short-lived token. Writing to Wi
 a stored username and password.** That asymmetry is the single most important mechanical fact
 in this document.
 
+Corrected 2026-12-14: that was true of the code read in September. Wildbook `main` now has a
+third surface, `/api/v3/submissions`, behind its own filter (`submissionAuth`). It takes a
+bearer token with a `submissions:read` or `submissions:write` scope, so where that API is
+switched on, writing no longer needs a stored password. Section 18.2.
+
 Tokens are RS256 JWTs carrying identity only, signed with a private key in
 `apiAccessKeys.properties` (`JwtService.java`). `POST /api/v3/auth/token` mints one from HTTP
 Basic credentials, pinned to `context0`.
@@ -307,6 +318,19 @@ for location, date and `Encounter.mediaAsset0` too, and those are all genuinely 
 the result to be useful.
 
 Progress is read back with `GET /api/v3/bulk-import/{taskId}`.
+
+Corrected 2026-12-14: these three steps describe a headless call with a session cookie.
+Wildbook's own import page works differently, and that matters for section 9:
+
+- It makes the `bulkImportId` itself (`BulkImportSetLocation.jsx`, `BulkImportStore.js`), so a
+  client that only prepares files cannot choose it.
+- It takes loose image files (`.jpg`, `.jpeg`, `.png`, `.bmp`) and one `.csv` or `.xlsx`. It
+  does not take a ZIP.
+- It stops at 200 images per import by default (`_maxImageCount` in `BulkImportStore.js`), on
+  top of the advised 200 encounters in section 5.6.
+
+A bulk import row can also carry a box per photo now (`Encounter.mediaAsset{N}.bbox` with
+`.iaClass`, in `BulkValidator.java`).
 
 ### 5.6 Scale and format limits
 
@@ -409,6 +433,12 @@ gives two records with one key, both joinable, and no orphans.
 - **`otherCatalogNumbers`** is the per-row key, set in the spreadsheet row. It is indexed and
   clones keep it. Section 7.2.
 
+Corrected 2026-12-14: the first key is ours only in a headless `POST /api/v3/bulk-import`.
+Through the import page the id is Wildbook's (section 5.5), and in a submission the server
+returns it at commit. A submission refuses `Encounter.otherCatalogNumbers`
+(`UNSUPPORTED_FIELD`). There the per-row key is `clientRowId`, and the results come back under
+it. Section 18.2.
+
 `occurrenceId` is indexed too. `Occurrence.getId()` (`Occurrence.java:444`) returns
 `occurrenceID`, bulk import sets that from the `Encounter.sightingID` supplied in the row, and
 clones join the same Occurrence. Its job is to group an event's encounters into one sighting
@@ -474,6 +504,11 @@ the read side can answer it on its own.
 ---
 
 ## 9. Recommended flow
+
+**Superseded 2026-12-14.** Phase 1 as written does not work. The import page takes no ZIP and
+makes its own batch id (section 5.5), so step 7 of 9.1 fails and phase 2 has no `importTaskId`
+to search on. The decision is now to build this through the submissions API or not at all.
+Section 18. The text below is kept for its reasoning.
 
 Three phases. Each is useful on its own and each can be stopped after. Phases 1 and 2 need
 nothing from the Wild Me team.
@@ -584,6 +619,11 @@ would expect to see it in the Labels grid. The argument for `event_observations`
 it on `detections` implies a per-box precision Wildbook does not return (section 7.3). This
 needs settling before implementation.
 
+Corrected 2026-12-14: neither as written. The table is `sequence_observations` now (events
+were renamed to sequences), and its rows are deleted and rebuilt on every label edit,
+threshold change and regroup. Their ids are not stable, and a column there needs the same
+carry rules as the counts. Section 18.4.
+
 **Open decision: where the batch record lives.** There is no natural table. `Job.payload` is
 already used as a scratch store by the camtrap worker, which writes `zip_path` and
 `total_files` back into it after completion. Reusing that is fine for one or two batches and a
@@ -681,6 +721,18 @@ everything below, are:
 It is also worth telling them plainly that section 16 makes it possible to get identifications
 out of a Wildbook without ever contributing a sighting back, and asking how they would prefer
 that to be handled. Better raised by us than discovered by them.
+
+Answers so far, from Wild Me in November and December 2026:
+
+- The MiewID weights have no licence, for any version. Wild Me uses them internally and
+  shares them with a few partners. So AddaxAI cannot ship them.
+- Wildbook uses different models per species. An embedding has to come from exactly the
+  model Wildbook uses for that species, or matching breaks.
+- The submissions API cannot take embeddings yet. Wild Me suggests leaving embeddings for a
+  second phase.
+- The token API can read the match status (item 2 below) and a write-scoped token is
+  supported (item 3 below).
+- The rank of a confirmed match is not stored. Wildbook issue #1866 asks for it.
 
 Then, in the original order:
 
@@ -909,9 +961,17 @@ Added by sections 16 and 17:
 13. Size the embedding storage at 2152 float16 dimensions against a real project before
     committing to it.
 
+Status 2026-12-14: item 10 is answered, the weights have no licence. That parks sections 16
+and 17, and with them items 8, 11, 12 and 13. Items 2 and 3 are taken up in section 18.4.
+Section 18.5 lists what has to be answered before anything is planned.
+
 ---
 
 ## 16. Matching by embedding, with no image upload
+
+**Parked 2026-12-14.** The MiewID weights have no licence, Wildbook uses different models per
+species, and its submissions API takes no embeddings. Wild Me suggests a second phase. See
+sections 12 and 18.1.
 
 Found on a second pass through the Wildbook source, after sections 1 to 15 were written.
 This is the most consequential mechanical finding in the document.
@@ -1037,6 +1097,10 @@ either their doc or this one on the point.
 ---
 
 ## 17. Running MiewID locally
+
+**Parked 2026-12-14.** The MiewID weights have no licence, Wildbook uses different models per
+species, and its submissions API takes no embeddings. Wild Me suggests a second phase. See
+sections 12 and 18.1.
 
 ### 17.1 Why this matters now
 
@@ -1168,37 +1232,108 @@ section 13 estimate of about a week and a half for the whole Wildbook export pat
 
 ---
 
-## 18. Plain English summary
+## 18. Status and direction at 2026-12-14
+
+### 18.1 What changed
+
+- **Embeddings are parked.** Sections 16 and 17 wait. Wildbook computes the embeddings itself
+  after an upload, so sending photos needs none from us. What is lost for now is matching
+  without uploading photos.
+- **The hand-made package does not work as designed.** Section 5.5: no ZIP, Wildbook's own
+  batch id, 200 images per import. The user would upload folders of 200 photos by hand, and
+  the pull would have no batch to search on.
+- **Wildbook has a submissions API.** It was not in the code read in September.
+
+### 18.2 The submissions API, as read at `98d93945`
+
+Read from `src/main/resources/openapi.yaml`, the agent skill
+`src/main/resources/agent-skills/submit-sightings.md`, `web.xml` and
+`docs/design/submissions/`. Nothing here was tried against a server.
+
+- **Token.** A bearer token with the scope `submissions:write` or `submissions:read`, from
+  `POST /api/v3/auth/token?scope=...` with HTTP Basic, or from the API Access page, which has
+  a "Data import" purpose. A user can paste it, so AddaxAI stores no password.
+- **Enrolment.** The account needs the `api-submission` role, which an administrator grants.
+  Organisations can also hold service keys and name the owner with `onBehalfOf`.
+- **Flow.** Create a draft (`POST /api/v3/submissions`), upload the files
+  (`/submissions/{id}/files`), put the rows (`PUT /submissions/{id}/rows`, which replaces all
+  rows), validate, then commit with the `validationId`. The commit returns the `importTaskId`.
+- **Results.** `GET /api/v3/submissions/{id}/results` returns one entry per `clientRowId` with
+  `encounterIds`, `occurrenceIds`, `individualIds` and `mediaAssetIds`. That replaces the
+  search on `otherCatalogNumbers` in section 9.2.
+- **Processing.** A new submission runs detection and identification by default.
+- **Boxes.** A row can carry a box per photo, one animal per row. Each box needs an
+  `iaClass`, which is set per Wildbook. With boxes, detection is skipped.
+- **Limits.** 200 rows per draft, 256 fields per row, 200 MiB per file and in total, and one
+  running import per owner. An installation can set lower limits. `capabilities` reports them.
+- **Refused fields.** Among others `Encounter.otherCatalogNumbers` and
+  `Encounter.submitterID`.
+- **Not deployed.** `docs/design/submissions/README.md` says the API has not been deployed and
+  no installation is enrolled. Whether that is still so is question 1 in 18.5.
+
+### 18.3 The decision: through the API or not at all
+
+A hand-made export asks too much of the user: an export, a limit of 200, an upload by hand per
+folder, and then the pull. Half of that happens in a system AddaxAI does not control. So this
+feature is built as an integration with a pasted token, or it is not built.
+
+What the API does not fix:
+
+- A person still confirms every match in Wildbook (section 5.3).
+- The user still needs a Wildbook account, and now the `api-submission` role too.
+- It only pays for species with individual markings (section 6).
+
+"Not at all" is therefore still a possible outcome.
+
+### 18.4 Findings on the AddaxAI side, for when it is built
+
+- **Key the result to a file, not to a count row.** `calculate_max_n_for_sequence` deletes and
+  rebuilds the `sequence_observations` rows on every label edit, threshold change and regroup.
+  File ids survive all of those. They do not survive a new analysis that replaces the
+  deployment (`replace_deployment_id` in `routers/deployment_queue.py`), so the individual
+  names are lost there, like every other human edit on that deployment.
+- **Proposal: a small table of its own**, linked to the file with a cascade, and carried in
+  the AddaxAI bundle (`services/project_package.py`). A column on the count rows would need
+  the carry rules of DEVELOPERS.md, "Observation cohorts", on every path.
+- **Camtrap DP.** Fill `individualID` on the event-level rows only (section 4.7).
+- **Photos only at first.** A video's cover frame is chosen on the detection confidence of
+  every category, so it can show something else than the chosen species.
+- **Rows.** Section 7.4 still holds: one animal in a sequence is one row with all its photos,
+  more animals is one row per photo.
+- **Privacy.** Exact locations of threatened species leave the computer. The dialog has to say
+  so.
+
+### 18.5 Open questions for Wild Me, as of 2026-12-14
+
+Nothing is planned until these are answered.
+
+1. Is the submissions API live on a real Wildbook, and when on the ones camera trap users are
+   on?
+2. Can a normal user get the `api-submission` role on request?
+3. Does the results endpoint show the individual after a person confirms a match later, and is
+   a read token enough for that?
+4. Can rows go without boxes, so Wildbook detects, or do we need its `iaClass` names?
+5. Is there a daily quota on top of the 200 rows per draft?
+
+---
+
+## 19. Plain English summary
 
 Wildbook can put individual animal IDs on camera trap photos, but only for species with
 visible individual markings, so leopards, jaguars, ocelots and zebras yes, foxes, badgers and
-roe deer no, and that limit is biology rather than a model that needs more training. It will
-never be fully automatic either: Wildbook deliberately makes a person confirm every match and
-has no auto-assign anywhere in its code. The useful split is that sending data to Wildbook
-needs a login and is capped at about 200 records a batch, while reading answers back only
-needs a short-lived token the user pastes in. So the recommendation is to push by hand and
-pull automatically: AddaxAI builds a zip with the photos and a Wildbook import spreadsheet,
-the user drags it into Wildbook and does the identification work there, then pastes a token
-into AddaxAI and it fetches the individual IDs back and fills the `individualID` column that
-the Camtrap DP export has been writing empty since it was written. One thing to know is that
-Wildbook splits a photo of two animals into two records. Both keep the ID we set, so the join
-still works, but they share that ID, so we learn which individuals were on the photo and not
-which box is which. Almost all of the export machinery already exists as the Camtrap DP export
-job. Nothing in the first two phases needs the Wild Me team to change anything.
+roe deer no. That limit is biology, not a model that needs more training. It will never be
+fully automatic either: Wildbook makes a person confirm every match.
 
-Then a second pass through the source found something better, and it is what the plan should
-actually be built around. Wildbook stores its MiewID vectors in a searchable vector index, and
-a read-only token is enough to send it a vector computed on our own machine and get back its
-closest catalogue matches, which a second call turns into individual names and thumbnails. No
-photos are uploaded at all, which removes the login, the batch cap, the spreadsheet and the
-location IDs in one go. MiewID itself runs offline in about forty lines of standard timm code,
-so AddaxAI can compute those vectors without any cloud service. Three honest catches: the
-local model and its image preprocessing have to match theirs exactly or the results are
-confident nonsense rather than an error; the search only covers the part of their catalogue
-the account is allowed to see, so permissions decide whether it is useful at all; and getting
-answers this way without ever uploading means our sightings never reach the shared catalogue,
-which is worth raising with Wild Me rather than letting them find out. The sensible shape is
-to match by vector, confirm who the animal is, then upload only the confirmed sightings.
-Before building anything, spend a day checking whether the DINOv2 embeddings already in the
-database separate individuals on real data, test the vector query against a live instance with
-curl, and get the MiewID weight licence in writing.
+The first plan was that AddaxAI writes a package, the user uploads it in Wildbook by hand, and
+AddaxAI fetches the IDs back with a token. That does not work as designed. Wildbook's import
+page takes no ZIP, makes its own batch ID and stops at 200 photos, so the user would do a lot
+by hand and AddaxAI could not find the batch back.
+
+The second idea was to compute MiewID vectors on our own machine and match them against
+Wildbook's catalogue without uploading photos. That is parked. The model weights have no
+licence, Wildbook uses different models per species, and its upload API takes no vectors yet.
+
+What is left is Wildbook's new submissions API. With it AddaxAI could upload the photos itself
+with a token the user pastes in, and read the individual IDs back per row. The decision is to
+build the feature that way or not at all. The API was not live when its notes were written,
+and an account needs a special role, so five questions have to be answered before anything is planned.
