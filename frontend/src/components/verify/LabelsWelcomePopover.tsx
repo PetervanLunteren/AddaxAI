@@ -29,11 +29,10 @@ export function LabelsWelcomePopover({ open, onDismiss }: LabelsWelcomePopoverPr
             makes mistakes, so a quick pass makes your data more reliable.
           </p>
           <p>
-            Each tile is one detection, sorted by visual similarity (not time),
-            so look-alikes sit next to each other and wrong labels stand out.
-            Click a tile to select it, shift-click another for the range
-            between, then verify or relabel the whole selection. Double-click a
-            tile to open it.
+            Each tile is one detection. Sort by similarity puts look-alikes
+            next to each other, so wrong labels stand out. Click a tile to
+            select it, shift-click another for the range between, then verify
+            or relabel the whole selection. Double-click a tile to open it.
           </p>
           <p>
             Click <CircleHelp className="inline h-3.5 w-3.5 align-text-bottom" /> in
