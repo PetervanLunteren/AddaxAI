@@ -26,11 +26,14 @@ export function ModelSetupRequiredDialog({ projectId }: ModelSetupRequiredDialog
   const [dismissed, setDismissed] = useState(false);
   const { forceOpen, reset: resetForceOpen } = useModelSetupGate();
 
+  // Asked when the project opens, when this dialog closes, and when the
+  // window gets focus after the answer went stale. The Run button asks
+  // again itself (`QueueCard`). Not on a timer: each answer starts every
+  // model's Python once, about a second of work on Windows.
   const { data } = useQuery({
     queryKey: ["project-model-readiness", projectId],
     queryFn: () => projectsApi.getModelReadiness(projectId),
     enabled: !!projectId,
-    refetchInterval: 30_000,
   });
 
   // Ask again for another project, and once everything is ready.
