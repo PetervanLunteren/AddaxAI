@@ -10,6 +10,7 @@ Provides:
 """
 
 import os
+import shutil
 import stat
 import tempfile
 import uuid
@@ -106,6 +107,29 @@ with _engine.begin() as _conn:
 # for files the user had judged). Pinned by
 # `tests/api/test_verified_rollup_flush.py`.
 _TestSessionLocal = sessionmaker(bind=_engine, autoflush=False)
+
+
+@pytest.fixture(autouse=True)
+def _skip_without_exiftool(monkeypatch):
+    """Skip a test at the moment it needs exiftool and there is none.
+
+    Not in CI: there a missing exiftool must fail, or a broken install
+    step would hide these tests behind a green run.
+    """
+    if shutil.which("exiftool") or os.environ.get("CI"):
+        return
+
+    def skip(*args, **kwargs):
+        pytest.skip(
+            "exiftool not on PATH. Install it to run these tests too: "
+            "see Testing in DEVELOPERS.md"
+        )
+
+    monkeypatch.setattr("app.utils.media_dates.resolve_exiftool", skip)
+    monkeypatch.setattr(
+        "app.ml.postprocessing_outputs._exif_writer.resolve_exiftool", skip
+    )
+    monkeypatch.setattr("exiftool.ExifToolHelper", skip)
 
 
 @pytest.fixture()

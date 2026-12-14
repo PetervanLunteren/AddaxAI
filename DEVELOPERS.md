@@ -527,6 +527,12 @@ pytest -k "test_label_tree"   # run tests matching a name pattern
 
 Coverage is collected automatically (`--cov=app` in `pyproject.toml`).
 
+Tests that need **exiftool** are skipped when it is not on the PATH, and the end of the run says how many (`_skip_without_exiftool` in `tests/conftest.py`). An installed AddaxAI does not count, because the tests use their own empty data folder. In CI nothing is skipped for this: a missing exiftool fails there. To run everything, install it:
+
+- Windows: `winget install OliverBetz.ExifTool`
+- macOS: `brew install exiftool`
+- Linux: `sudo apt install libimage-exiftool-perl`
+
 `requirements.txt` also installs `scipy` and `lap`, which the bundled backend never imports: the vendored tracker (`ml/inference/botsort.py`) runs inside the model envs, and its tests need them on the dev interpreter. `backend.spec` excludes both.
 
 **Test structure:**
