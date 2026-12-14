@@ -329,6 +329,32 @@ def test_bulk_delete_takes_a_deployment_whose_folder_is_missing(
     assert _remaining(db, [gone]) == set()
 
 
+def test_bulk_delete_cleans_the_other_folders_when_one_fails(client, db, tmp_path):
+    p = make_project(db)
+    s = make_site(db, project_id=p.id)
+    a, a_art = _deployment_with_artifacts(db, s, tmp_path / "a")
+    b, b_art = _deployment_with_artifacts(db, s, tmp_path / "b")
+    db.commit()
+
+    from app.api.crud import deployment as crud
+
+    real = crud._delete_deployment_artifacts
+
+    def fail_on_a(folder_path, project_id):
+        if folder_path == a.folder_path:
+            raise PermissionError("drive denies stat")
+        real(folder_path, project_id)
+
+    with patch.object(crud, "_delete_deployment_artifacts", fail_on_a):
+        resp = client.post(
+            "/api/deployments/bulk-delete", json={"deployment_ids": [a.id, b.id]}
+        )
+
+    assert resp.status_code == 204
+    assert _remaining(db, [a, b]) == set()
+    assert not b_art.exists()
+
+
 def test_preview_folder_success(client):
     mock_result = {
         "image_count": 10,

@@ -910,7 +910,7 @@ def split_deployment(
         raise
 
     # --- Post-commit: delete parent's old .addaxai ---------------------------
-    # Same best-effort pattern used by delete_deployment: log but don't roll
+    # Same best-effort pattern used by delete_deployments: log but don't roll
     # back, because the DB swap has already landed and the worst case is a
     # stale folder sitting on disk.
     _delete_deployment_artifacts(str(parent_folder), project_id)

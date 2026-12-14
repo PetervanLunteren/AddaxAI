@@ -417,7 +417,7 @@ def find_active_work(
         if db.execute(queue_stmt).first() is not None:
             return (
                 f"An analysis of {deployment_label(deployment)} is queued or "
-                f"running. Wait for it to finish before {action}."
+                f"running. Let it finish or remove it from the queue before {action}."
             )
 
     # We match on the JSON-encoded payload rather than trying to parse the
@@ -459,8 +459,6 @@ def delete_deployments(db: Session, deployments: list[Deployment]) -> None:
     - on-disk ML artifacts in `<folder_path>/.addaxai/projects/<project_id>/`
       (via _delete_deployment_artifacts; best-effort, never blocks DB delete)
     """
-    if not deployments:
-        return
     ids = [d.id for d in deployments]
 
     # Capture the path info BEFORE the rows are deleted; we still need it
@@ -480,8 +478,12 @@ def delete_deployments(db: Session, deployments: list[Deployment]) -> None:
     )
 
     for folder_path, project_id in on_disk:
-        if folder_path:
+        if not folder_path:
+            continue
+        try:
             _delete_deployment_artifacts(folder_path, project_id)
+        except Exception as e:  # the rows are gone, so one bad folder must not stop the rest
+            logger.warning(f"Could not clean up artifacts in {folder_path}: {e}")
 
 
 def _delete_deployment_artifacts(
