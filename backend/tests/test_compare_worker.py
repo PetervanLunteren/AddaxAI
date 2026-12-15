@@ -21,12 +21,20 @@ from app.workers import compare_worker
 from tests.conftest import make_job
 
 DETECTED = {
-    "images": [{"file": "a.jpg", "detections": [{"category": "1", "conf": 0.9, "bbox": [0.1, 0.1, 0.2, 0.2]}]}],
+    "images": [
+        {
+            "file": "a.jpg",
+            "detections": [{"category": "1", "conf": 0.9, "bbox": [0.1, 0.1, 0.2, 0.2]}],
+        }
+    ],
     "detection_categories": {"1": "animal", "2": "person", "3": "vehicle"},
 }
 LABELS = {
     "fox-model": ("red fox", "red fox;mammalia;carnivora;canidae;vulpes;vulpes vulpes;red fox"),
-    "cat-model": ("wild cat", "wild cat;mammalia;carnivora;felidae;felis;felis silvestris;wild cat"),
+    "cat-model": (
+        "wild cat",
+        "wild cat;mammalia;carnivora;felidae;felis;felis silvestris;wild cat",
+    ),
 }
 
 
