@@ -375,3 +375,28 @@ def test_cancel_lands_inside_a_module_not_only_between_them(
     assert job.status == "cancelled"
     copies = list((out / MEDIA_SUBDIR).rglob("IMG_*.jpg"))
     assert len(copies) == 1
+
+
+def test_a_missing_source_folder_keeps_the_earlier_copies(db, tmp_path, monkeypatch):
+    """Saving again with the photo drive unplugged cleared the copies of the
+    save before, wrote nothing and reported success."""
+    project_id, out = _seed_run(db, tmp_path)
+    _run_save(db, monkeypatch, project_id, out)
+    (tmp_path / "source").rename(tmp_path / "unplugged")
+
+    job = _run_save(db, monkeypatch, project_id, out)
+
+    assert job.status == "failed"
+    assert str(tmp_path / "source") in job.error
+    copies = sorted(p.name for p in (out / MEDIA_SUBDIR).rglob("IMG_*.jpg"))
+    assert copies == ["IMG_000.jpg", "IMG_001.jpg"]
+
+
+def test_a_missing_source_folder_does_not_stop_the_tables(db, tmp_path, monkeypatch):
+    """The tables come from the database, so they need no photos."""
+    project_id, out = _seed_run(db, tmp_path)
+    (tmp_path / "source").rename(tmp_path / "unplugged")
+
+    job = _run_save(db, monkeypatch, project_id, out, separate_folders=False, csv=True)
+
+    assert job.status == "completed"

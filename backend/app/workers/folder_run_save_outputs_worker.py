@@ -40,6 +40,9 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
 from app.api.crud import job as job_crud
 from app.api.crud import project as project_crud
 from app.core.confidence import DEFAULT_COUNTING_THRESHOLD
@@ -119,6 +122,24 @@ def _check_cancelled(job_id: str) -> None:
         raise JobCancelledError()
 
 
+def _require_source_folders(db: Session, project_id: str, scope: MediaScope) -> None:
+    """Raise when a folder to copy from is not there (an unplugged drive, a
+    moved folder). Runs before the earlier copies are cleared, or a save
+    would replace them with nothing."""
+    folders = db.scalars(
+        select(Deployment.folder_path)
+        .where(Deployment.project_id == project_id)
+        .where(*scope.deployment_clauses())
+    )
+    missing = [f for f in folders if f and not Path(f).is_dir()]
+    if missing:
+        more = f" and {len(missing) - 1} more" if len(missing) > 1 else ""
+        raise FileNotFoundError(
+            f"Source folder not found: {missing[0]}{more}. Connect its drive "
+            "and try again. Nothing was changed."
+        )
+
+
 async def process_save_outputs_job(job_id: str) -> None:
     """Run the picked postprocess modules for a folder-run save job."""
     db = next(get_db())
@@ -170,6 +191,9 @@ async def process_save_outputs_job(job_id: str) -> None:
         )
         loop = asyncio.get_event_loop()
         if media_active:
+            await loop.run_in_executor(
+                None, _require_source_folders, db, project_id, scope
+            )
             # Rebuild the media tree from scratch. A save only ever
             # places copies, so the tree holds nothing the user can
             # lose, and without this every retry of a failed save
@@ -260,8 +284,6 @@ async def process_save_outputs_job(job_id: str) -> None:
         # Resolve the per-call exclusion list once. The export
         # modules want a list of label name strings (not UUIDs); see
         # the folder_runs router for the rationale.
-        from sqlalchemy import func, select
-
         from app.models import File
 
         # The label filter scopes the MEDIA outputs only (separate /
