@@ -23,6 +23,7 @@ from app import __version__
 from app.api.routers import (
     backup_router,
     calibration_router,
+    compare_router,
     deployment_queue_router,
     deployments_router,
     detections_router,
@@ -339,6 +340,14 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     except Exception as e:
         logger.error(f"Removing unfinished backups failed: {e}", exc_info=True)
 
+    # Model comparisons (#151) a previous process left in the temp folder.
+    try:
+        from app.workers.compare_worker import remove_comparisons
+
+        remove_comparisons()
+    except Exception as e:
+        logger.error(f"Removing old model comparisons failed: {e}", exc_info=True)
+
     # Start background tasks (non-blocking)
     backup_task = asyncio.create_task(_timed("Daily backup", _daily_backup()))
     sync_task = asyncio.create_task(
@@ -512,6 +521,7 @@ def create_app() -> FastAPI:
     app.include_router(tracks_router)
     app.include_router(calibration_router)
     app.include_router(undo_router)
+    app.include_router(compare_router)
     app.include_router(websocket_router)
 
     # Health check endpoint
