@@ -59,9 +59,7 @@ def remove_comparisons(job_id: str | None = None) -> None:
     """Remove one comparison's folder, or with no job, every one: at
     startup nothing can still be running, so any folder is a leftover."""
     folders = (
-        [comparison_dir(job_id)]
-        if job_id
-        else Path(tempfile.gettempdir()).glob(f"{DIR_PREFIX}*")
+        [comparison_dir(job_id)] if job_id else Path(tempfile.gettempdir()).glob(f"{DIR_PREFIX}*")
     )
     for folder in folders:
         shutil.rmtree(folder, ignore_errors=True)
@@ -144,7 +142,9 @@ async def _run(job_id: str, payload: dict[str, Any], work: Path) -> dict:
 
         video_json = work / "videos.json"
         model = VideoDetectionModel(detector.weights, envs, env_name=detector.manifest.env)
-        report = _progress(job_id, "detection", 0.0, 0.5 * len(videos) / (len(videos) + len(images)))
+        report = _progress(
+            job_id, "detection", 0.0, 0.5 * len(videos) / (len(videos) + len(images))
+        )
         await loop.run_in_executor(
             None,
             lambda: model.detect_videos_to_json(
@@ -219,7 +219,9 @@ async def _run(job_id: str, payload: dict[str, Any], work: Path) -> dict:
         md = json.loads(classified[model_id].read_text(encoding="utf-8"))
         results[side], ranks[side] = _label(md, settings, run.species_model_dir, job_id)
 
-    result = compare_results(results["model_a"], ranks["model_a"], results["model_b"], ranks["model_b"])
+    result = compare_results(
+        results["model_a"], ranks["model_a"], results["model_b"], ranks["model_b"]
+    )
     write_json_verified(work / RESULT_FILE, result)
     return result
 
@@ -240,7 +242,5 @@ def _label(md: dict, settings: dict, model_dir: Path | None, job_id: str) -> tup
     if rows:
         taxa, taxonomy_file = taxa_list_taxa(rows, model_dir)
         md = run_taxa_list(md, rows, taxonomy_file, job_id)
-        list_ranks = {
-            label: dict(taxon.ranks) for label, taxon in shared_taxa(rows, taxa).items()
-        }
+        list_ranks = {label: dict(taxon.ranks) for label, taxon in shared_taxa(rows, taxa).items()}
     return md, label_ranks(md, list_ranks)

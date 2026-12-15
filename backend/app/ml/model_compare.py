@@ -48,9 +48,8 @@ def label_ranks(md_results: dict, list_ranks: dict[str, Ranks] | None = None) ->
         # as in `add_taxa_list_ancestor_rows`.
         tokens = (descriptions.get(cid) or "").split("|")[0].split(";")
         ranks = tokens[1:6] if len(tokens) == 7 else []
-        result[name] = {
-            lvl: value.lower() for lvl, value in zip(TAXONOMY_LEVELS, ranks) if value
-        }
+        pairs = zip(TAXONOMY_LEVELS, ranks, strict=False)
+        result[name] = {lvl: value.lower() for lvl, value in pairs if value}
     return result
 
 
@@ -62,9 +61,7 @@ def _items(md_results: dict, threshold: float) -> list[tuple[int, int]]:
     track has the same label, so the card speaks for the whole animal."""
     cards: dict[tuple[int, int], tuple[float, int, int]] = {}
     items: list[tuple[int, int]] = []
-    for img_idx, det_idx, det in extract_wildlife_detections(
-        md_results, min_confidence=threshold
-    ):
+    for img_idx, det_idx, det in extract_wildlife_detections(md_results, min_confidence=threshold):
         track_id = det.get("track_id")
         if track_id is None or det.get("frame_number") is None:
             items.append((img_idx, det_idx))
@@ -130,8 +127,7 @@ def compare_results(
     categories_a = results_a.get("classification_categories") or {}
     categories_b = results_b.get("classification_categories") or {}
     levels = {
-        lvl: {"named_a": 0, "named_b": 0, "named_both": 0, "agree": 0}
-        for lvl in TAXONOMY_LEVELS
+        lvl: {"named_a": 0, "named_b": 0, "named_both": 0, "agree": 0} for lvl in TAXONOMY_LEVELS
     }
     pairs: dict[tuple[str | None, str | None], list[tuple[float, int, int]]] = defaultdict(list)
 
@@ -157,19 +153,21 @@ def compare_results(
     pair_rows = []
     for (label_a, label_b), boxes in pairs.items():
         boxes.sort(key=lambda box: (-box[0], box[1], box[2]))
-        pair_rows.append({
-            "label_a": label_a,
-            "label_b": label_b,
-            "count": len(boxes),
-            "lowest_agreeing_level": lowest_agreeing_level(
-                ranks_a.get(label_a, {}) if label_a else {},
-                ranks_b.get(label_b, {}) if label_b else {},
-            ),
-            "examples": [
-                {"image": img_idx, "box": det_idx, "file": images_a[img_idx]["file"]}
-                for _, img_idx, det_idx in boxes[:EXAMPLES_PER_PAIR]
-            ],
-        })
+        pair_rows.append(
+            {
+                "label_a": label_a,
+                "label_b": label_b,
+                "count": len(boxes),
+                "lowest_agreeing_level": lowest_agreeing_level(
+                    ranks_a.get(label_a, {}) if label_a else {},
+                    ranks_b.get(label_b, {}) if label_b else {},
+                ),
+                "examples": [
+                    {"image": img_idx, "box": det_idx, "file": images_a[img_idx]["file"]}
+                    for _, img_idx, det_idx in boxes[:EXAMPLES_PER_PAIR]
+                ],
+            }
+        )
     pair_rows.sort(key=lambda row: (-row["count"], row["label_a"] or "", row["label_b"] or ""))
 
     return {

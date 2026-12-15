@@ -46,10 +46,20 @@ def _finished(db, temp, photos, status="completed"):
     work = compare_worker.comparison_dir(job.id)
     work.mkdir()
     (work / "compare.json").write_text(json.dumps({"boxes": 1, "levels": [], "pairs": []}))
-    (work / "detections.json").write_text(json.dumps({"images": [{
-        "file": "a.jpg",
-        "detections": [{"category": "1", "conf": 0.9, "bbox": [0.25, 0.25, 0.5, 0.5]}],
-    }]}))
+    (work / "detections.json").write_text(
+        json.dumps(
+            {
+                "images": [
+                    {
+                        "file": "a.jpg",
+                        "detections": [
+                            {"category": "1", "conf": 0.9, "bbox": [0.25, 0.25, 0.5, 0.5]}
+                        ],
+                    }
+                ]
+            }
+        )
+    )
     return job
 
 
@@ -70,7 +80,9 @@ def test_start_is_refused_while_a_job_runs(client, db, tmp_path, started):
     make_job(db, status="running")
     db.commit()
 
-    response = client.post("/api/comparisons", json={"folder": str(tmp_path), "model_a": SIDE, "model_b": SIDE})
+    response = client.post(
+        "/api/comparisons", json={"folder": str(tmp_path), "model_a": SIDE, "model_b": SIDE}
+    )
 
     assert response.status_code == 409
     assert started == []
@@ -87,7 +99,9 @@ def test_start_refuses_a_taxa_list_the_model_cannot_apply(client, tmp_path, star
     monkeypatch.setattr(router, "taxa_for_model", lambda model_id: taxa)
     side = {"model_id": "fox-model", "taxa_rows": [{"latin": "felis catus", "label": "cat"}]}
 
-    response = client.post("/api/comparisons", json={"folder": str(tmp_path), "model_a": SIDE, "model_b": side})
+    response = client.post(
+        "/api/comparisons", json={"folder": str(tmp_path), "model_a": SIDE, "model_b": side}
+    )
 
     assert response.status_code == 422
     assert "felis catus" in response.json()["detail"]
@@ -95,9 +109,15 @@ def test_start_refuses_a_taxa_list_the_model_cannot_apply(client, tmp_path, star
 
 
 def test_start_refuses_a_taxa_list_with_a_country(client, tmp_path, started):
-    side = {"model_id": "fox-model", "country_code": "USA", "taxa_rows": [{"latin": "vulpes vulpes", "label": "fox"}]}
+    side = {
+        "model_id": "fox-model",
+        "country_code": "USA",
+        "taxa_rows": [{"latin": "vulpes vulpes", "label": "fox"}],
+    }
 
-    response = client.post("/api/comparisons", json={"folder": str(tmp_path), "model_a": SIDE, "model_b": side})
+    response = client.post(
+        "/api/comparisons", json={"folder": str(tmp_path), "model_a": SIDE, "model_b": side}
+    )
 
     assert response.status_code == 422
     assert started == []
@@ -140,9 +160,22 @@ def test_a_crop_is_never_read_outside_the_folder(client, db, temp, tmp_path):
 def test_a_video_crop_is_the_trackers_crop(client, db, temp, tmp_path):
     job = _finished(db, temp, tmp_path)
     work = compare_worker.comparison_dir(job.id)
-    detections = {"images": [{"file": "clips/v.mp4", "detections": [
-        {"category": "1", "conf": 0.9, "bbox": [0, 0, 1, 1], "track_id": 7, "frame_number": 3},
-    ]}]}
+    detections = {
+        "images": [
+            {
+                "file": "clips/v.mp4",
+                "detections": [
+                    {
+                        "category": "1",
+                        "conf": 0.9,
+                        "bbox": [0, 0, 1, 1],
+                        "track_id": 7,
+                        "frame_number": 3,
+                    },
+                ],
+            }
+        ]
+    }
     (work / "detections.json").write_text(json.dumps(detections))
     crop = work / "track_crops" / "clips" / "v.mp4" / "track000007.jpg"
     crop.parent.mkdir(parents=True)

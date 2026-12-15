@@ -61,7 +61,10 @@ def levels(result):
 
 
 def pairs(result):
-    return {(p["label_a"], p["label_b"]): (p["count"], p["lowest_agreeing_level"]) for p in result["pairs"]}
+    return {
+        (p["label_a"], p["label_b"]): (p["count"], p["lowest_agreeing_level"])
+        for p in result["pairs"]
+    }
 
 
 def test_the_same_species_agrees_on_every_level():
@@ -132,7 +135,9 @@ def test_a_taxa_list_label_takes_the_taxon_its_rows_share():
     """A taxa list label has no taxonomy.csv line: its ranks come from the
     rows, passed in as ``list_ranks``."""
     labels_b = {"fox": "fox;;;;;;fox"}
-    list_ranks = {"fox": {"class": "mammalia", "order": "carnivora", "family": "canidae", "genus": "vulpes"}}
+    list_ranks = {
+        "fox": {"class": "mammalia", "order": "carnivora", "family": "canidae", "genus": "vulpes"}
+    }
 
     result = compare([[("red fox", 0.9)]], [[("fox", 0.9)]], list_ranks, labels_b)
 
@@ -144,8 +149,12 @@ def test_a_video_counts_one_box_per_track_at_its_card():
     """Two tracks in one clip, three frames each: two compared boxes,
     each the track's most confident frame (its card)."""
     clip = [
-        ("red fox", 0.6, 1, 0), ("red fox", 0.95, 1, 3), ("red fox", 0.7, 1, 6),
-        ("roe deer", 0.8, 2, 0), ("roe deer", 0.8, 2, 3), ("roe deer", 0.6, 2, 6),
+        ("red fox", 0.6, 1, 0),
+        ("red fox", 0.95, 1, 3),
+        ("red fox", 0.7, 1, 6),
+        ("roe deer", 0.8, 2, 0),
+        ("roe deer", 0.8, 2, 3),
+        ("roe deer", 0.6, 2, 6),
     ]
     result = compare([clip], [clip])
 
@@ -158,7 +167,9 @@ def test_a_video_counts_one_box_per_track_at_its_card():
 
 
 def test_boxes_below_the_counting_threshold_are_not_compared():
-    result = compare([[("red fox", 0.9), ("wild cat", 0.3)]], [[("red fox", 0.9), ("red fox", 0.3)]])
+    result = compare(
+        [[("red fox", 0.9), ("wild cat", 0.3)]], [[("red fox", 0.9), ("red fox", 0.3)]]
+    )
 
     assert result["boxes"] == 1
     assert pairs(result) == {("red fox", "red fox"): (1, "species")}

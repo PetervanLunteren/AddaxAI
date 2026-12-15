@@ -62,14 +62,19 @@ def _check_model(model_id: str, *, species: bool) -> None:
     try:
         manifest = ManifestManager().get_model(model_id)
     except ValueError:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"Unknown model '{model_id}'") from None
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY, f"Unknown model '{model_id}'"
+        ) from None
     if species and box_source_of(manifest) != DETECTOR:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_ENTITY,
-            f"{manifest.friendly_name} does not classify a detector's boxes, so it cannot be compared",
+            f"{manifest.friendly_name} does not classify a detector's boxes, "
+            "so it cannot be compared",
         )
     if not ModelStorage().check_weights_ready(manifest):
-        raise HTTPException(status.HTTP_409_CONFLICT, f"{manifest.friendly_name} is not downloaded yet")
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, f"{manifest.friendly_name} is not downloaded yet"
+        )
 
 
 def _check_taxa_list(side: Side) -> None:
@@ -92,9 +97,13 @@ def _check_taxa_list(side: Side) -> None:
 def start_comparison(body: CompareRequest, db: Session = Depends(get_db)) -> CompareStarted:
     """Start a comparison. 409 while another job runs."""
     if job_crud.has_active_jobs(db):
-        raise HTTPException(status.HTTP_409_CONFLICT, "Another job is running. Wait for it to finish.")
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Another job is running. Wait for it to finish."
+        )
     if not Path(body.folder).is_dir():
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"Folder not found: {body.folder}")
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY, f"Folder not found: {body.folder}"
+        )
     _check_model(body.detection_model_id, species=False)
     _check_model(body.model_a.model_id, species=True)
     _check_model(body.model_b.model_id, species=True)
@@ -102,9 +111,7 @@ def start_comparison(body: CompareRequest, db: Session = Depends(get_db)) -> Com
     _check_taxa_list(body.model_b)
 
     job = job_crud.create_job(db, JobCreate(type=JOB_TYPE, payload=body.model_dump()))
-    ws_manager.register_start(
-        job.id, lambda jid=job.id: compare_worker.process_comparison_job(jid)
-    )
+    ws_manager.register_start(job.id, lambda jid=job.id: compare_worker.process_comparison_job(jid))
     return CompareStarted(job_id=job.id)
 
 
@@ -129,7 +136,9 @@ def get_comparison(job_id: str, db: Session = Depends(get_db)) -> dict:
 
 
 @router.get("/{job_id}/crops/{image}/{box}")
-def get_comparison_crop(job_id: str, image: int, box: int, db: Session = Depends(get_db)) -> Response:
+def get_comparison_crop(
+    job_id: str, image: int, box: int, db: Session = Depends(get_db)
+) -> Response:
     """The crop of one compared box, by its position in the run's
     detections: a photo is cut from the user's file, a video track
     answers with the crop the tracker kept of it."""
@@ -148,7 +157,12 @@ def get_comparison_crop(job_id: str, image: int, box: int, db: Session = Depends
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "File path is outside the folder")
 
     if det.get("track_id") is not None:
-        path = comparison_dir(job_id) / TRACK_CROPS / entry["file"] / track_crop_filename(int(det["track_id"]))
+        path = (
+            comparison_dir(job_id)
+            / TRACK_CROPS
+            / entry["file"]
+            / track_crop_filename(int(det["track_id"]))
+        )
         if not path.is_file():
             raise HTTPException(status.HTTP_404_NOT_FOUND, "No crop for this track")
         crop = Image.open(path).convert("RGB")
