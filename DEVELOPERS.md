@@ -903,7 +903,7 @@ The two overlap in their names, and that is deliberate rather than duplication. 
 
 Until 2026-09-11 about twenty places asked `category == "animal"` instead, and a shark was therefore neither wildlife nor a person: `GET /deployments/{id}/info` reported `animal: 0` and no top species beside eight observations, the dashboard collapsed every marine species into one `elasmobranch` bar carrying another species' taxonomy id, `_species_label` exported the category in place of the species, and Camtrap DP wrote 701 media observations with no `scientificName` while the sequence row for the same species carried one. The three remaining literal comparisons are deliberate: the anonymise blur asks for `person`, Camtrap DP translates `person` to its fixed `human` vocabulary, and the deployment and site counters count persons and vehicles as themselves.
 
-`observation_type` is denormalised, so it is recomputed at ingest, after postprocessing, on any detection edit, and on a project threshold change. A rule change therefore needs a data migration; `5e6f7a8b9c0d` is the worked example, with its data test in `tests/db/test_migration_data.py`.
+`observation_type` is denormalised, so it is recomputed at ingest, after postprocessing, on any detection edit, and on a project threshold change (`recount_for_new_threshold` in `crud/file.py`, only for the files with a box between the old and the new value). A rule change therefore needs a data migration; `5e6f7a8b9c0d` is the worked example, with its data test in `tests/db/test_migration_data.py`.
 
 ## Export tables carry their context
 

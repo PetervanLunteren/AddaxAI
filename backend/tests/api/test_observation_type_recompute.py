@@ -8,7 +8,7 @@ on detection changes, and when the threshold itself changes.
 
 from app.api.crud.file import (
     recalculate_observation_type,
-    recalculate_observation_types_for_project,
+    recount_for_new_threshold,
 )
 from tests.conftest import (
     make_deployment,
@@ -63,18 +63,14 @@ def test_threshold_change_flips_files_project_wide(db):
     f = make_file(db, deployment_id=dep.id, observation_type="animal")
     make_detection(db, file_id=f.id, category="animal", confidence=0.4)
 
-    # At threshold 0.5 the 0.4 box does not pass → blank.
-    changed = recalculate_observation_types_for_project(db, project.id)
+    # Above the box → it no longer passes → blank.
+    recount_for_new_threshold(db, project.id, 0.3, 0.5)
     db.refresh(f)
-    assert changed == 1
     assert f.observation_type == "blank"
 
-    # Lower the threshold below the box → it passes again → animal.
-    project.counting_threshold = 0.3
-    db.commit()
-    changed = recalculate_observation_types_for_project(db, project.id)
+    # Below the box → it passes again → animal.
+    recount_for_new_threshold(db, project.id, 0.5, 0.3)
     db.refresh(f)
-    assert changed == 1
     assert f.observation_type == "animal"
 
 
@@ -193,9 +189,9 @@ def test_video_without_a_best_frame_is_blank(db):
 
 
 def test_project_threshold_change_gates_videos_too(db):
-    """The project-wide recompute takes the other lane (a joined query
-    rather than a per-file one), so it needs its own pin."""
-    project = make_project(db, name="vid-project", counting_threshold=0.2)
+    """The recount after a threshold change has its own query, so it needs
+    its own pin."""
+    project = make_project(db, name="vid-project", counting_threshold=0.95)
     dep = make_deployment(db, project_id=project.id)
     video = _video(db, dep.id, best_frame_number=3)
     make_detection(
@@ -205,7 +201,7 @@ def test_project_threshold_change_gates_videos_too(db):
     make_detection(db, file_id=image.id, category="animal", confidence=0.9)
     db.commit()
 
-    recalculate_observation_types_for_project(db, project.id)
+    recount_for_new_threshold(db, project.id, 0.95, 0.2)
     db.refresh(video)
     db.refresh(image)
 

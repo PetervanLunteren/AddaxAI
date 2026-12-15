@@ -97,11 +97,11 @@ def test_update_project_rejects_invalid_timezone(client, db):
 
 
 def _file_a_recount_would_blank(db, project):
-    """A file stored as "animal" whose only box (0.4) is below the project
-    threshold. A recount turns it "blank", so its type tells whether one ran."""
+    """A file stored as "animal" whose only box (0.55) passes 0.5 and not
+    0.6. A recount to 0.6 turns it "blank", so its type tells whether one ran."""
     dep = make_deployment(db, project_id=project.id)
     f = make_file(db, deployment_id=dep.id, observation_type="animal")
-    make_detection(db, file_id=f.id, category="animal", confidence=0.4)
+    make_detection(db, file_id=f.id, category="animal", confidence=0.55)
     return f
 
 
@@ -141,7 +141,7 @@ def test_a_failed_recount_can_be_repeated_by_saving_again(client, db):
     db.commit()
 
     with patch(
-        "app.api.crud.project.recalculate_observation_types_for_project",
+        "app.api.crud.project.recount_for_new_threshold",
         side_effect=RuntimeError("database is locked"),
     ):
         resp = client.patch(f"/api/projects/{p.id}", json={"counting_threshold": 0.6})

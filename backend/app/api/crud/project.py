@@ -13,8 +13,7 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.api.crud.file import recalculate_observation_types_for_project
-from app.api.crud.sequence_observation import recalculate_max_n_for_project
+from app.api.crud.file import recount_for_new_threshold
 from app.api.crud.statistics import get_trap_nights
 from app.api.schemas.project import (
     ProjectCreate,
@@ -255,9 +254,9 @@ def update_project(db: Session, project_id: str, project: ProjectUpdate) -> Proj
     # By value too: the recount takes minutes on a large project.
     if db_project.counting_threshold != stored_threshold:
         db.flush()
-        recalculate_max_n_for_project(db, project_id)
-        # A file with only boxes below the threshold is "blank".
-        recalculate_observation_types_for_project(db, project_id)
+        recount_for_new_threshold(
+            db, project_id, stored_threshold, db_project.counting_threshold
+        )
     db.commit()
     db.refresh(db_project)
     return db_project

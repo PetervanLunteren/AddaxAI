@@ -393,47 +393,12 @@ def _rows_in_stored_order(db: Session, sequence_id: str) -> list[SequenceObserva
     )
 
 
-def recalculate_max_n_for_project(
-    db: Session,
-    project_id: str,
-) -> int:
-    """
-    Recalculate MaxN for all sequences in a project.
-
-    Returns the total number of SequenceObservation rows created.
-    """
-    project = db.query(Project).filter(Project.id == project_id).first()
-    if not project:
-        raise ValueError(f"Project {project_id} not found")
-
-    threshold = project.counting_threshold
-
-    # Get all sequence IDs for this project
-    sequence_ids = (
-        db.query(Sequence.id)
-        .join(Deployment, Deployment.id == Sequence.deployment_id)
-        .filter(Deployment.project_id == project_id)
-        .all()
-    )
-
-    total_observations = 0
-    for (sequence_id,) in sequence_ids:
-        obs = calculate_max_n_for_sequence(db, sequence_id, threshold)
-        total_observations += len(obs)
-
-    logger.info(
-        f"Recalculated MaxN for project {project_id}: "
-        f"{len(sequence_ids)} sequences, {total_observations} observations"
-    )
-    return total_observations
-
-
 def recalculate_max_n_for_sequences(
     db: Session,
     sequence_ids: list[str],
     counting_threshold: float,
 ) -> None:
-    """Recalculate MaxN for specific sequences (after verify/relabel)."""
+    """Recalculate MaxN for specific sequences, the ones an edit touched."""
     for sequence_id in sequence_ids:
         calculate_max_n_for_sequence(db, sequence_id, counting_threshold)
 

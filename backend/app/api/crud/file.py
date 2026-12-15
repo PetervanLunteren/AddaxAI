@@ -2,6 +2,7 @@
 CRUD operations for files.
 """
 
+from collections import defaultdict
 from collections.abc import Iterable
 from datetime import UTC, datetime
 from typing import NamedTuple
@@ -31,6 +32,7 @@ from app.api.schemas.file import (
 )
 from app.api.schemas.undo import DetectionState, FileState, UndoSnapshot
 from app.core.confidence import effective_floor
+from app.db.sql_params import iter_id_chunks
 from app.ml.detection_visibility import (
     on_representative_frame,
     on_visible_frame,
@@ -977,49 +979,46 @@ def _set_observation_type(db: Session, file: File, threshold: float) -> None:
     file.observation_type = derive_observation_type(detections, threshold)
 
 
-def recalculate_observation_types_for_project(
-    db: Session, project_id: str
-) -> int:
-    """Re-derive observation_type for every file in a project.
+def recount_for_new_threshold(
+    db: Session, project_id: str, old: float, new: float
+) -> None:
+    """Bring MaxN and ``observation_type`` in line with a new project
+    threshold. Does not commit: the caller saves the threshold and the
+    recount together.
 
-    Run when the project detection threshold changes: the threshold feeds
-    the passing rule, so a file whose only detection now falls below it
-    flips to ``"blank"`` (and vice-versa). Returns the number of files
-    whose observation_type actually changed. Does not commit: the caller
-    saves the threshold and the recount together.
+    Only for the files it can change: those with a box between the two
+    values that no person verified, because a verified box counts at any
+    threshold. Recounting all of them held the database lock for ten
+    minutes on a run of 930,000 photos.
     """
-    project = db.get(Project, project_id)
-    if project is None:
-        return 0
-    threshold = project.counting_threshold
-
-    files = (
-        db.query(File)
-        .join(Deployment, Deployment.id == File.deployment_id)
-        .filter(Deployment.project_id == project_id)
-        .all()
-    )
-    detections = (
-        db.query(Detection)
+    low, high = sorted((old, new))
+    changed_files = (
+        select(Detection.file_id)
         .join(File, File.id == Detection.file_id)
         .join(Deployment, Deployment.id == File.deployment_id)
-        .filter(Deployment.project_id == project_id)
+        .where(Deployment.project_id == project_id)
+        .where(Detection.confidence >= low, Detection.confidence < high)
+        .where(Detection.verified.is_(False))
+        .distinct()
+    )
+    sequence_ids = db.scalars(
+        select(sequence_files.c.sequence_id)
+        .where(sequence_files.c.file_id.in_(changed_files))
+        .distinct()
+    ).all()
+    recalculate_max_n_for_sequences(db, list(sequence_ids), new)
+
+    for chunk in iter_id_chunks(db.scalars(changed_files)):
+        boxes: dict[str, list[Detection]] = defaultdict(list)
         # A video is only its best frame; File is joined, so the column
         # form of the rule applies directly.
-        .filter(on_visible_frame())
-        .all()
-    )
-    by_file: dict[str, list[Detection]] = {}
-    for det in detections:
-        by_file.setdefault(det.file_id, []).append(det)
-
-    changed = 0
-    for file in files:
-        new_type = derive_observation_type(
-            by_file.get(file.id, []), threshold
-        )
-        if file.observation_type != new_type:
-            file.observation_type = new_type
-            changed += 1
-    db.flush()
-    return changed
+        for det in db.scalars(
+            select(Detection)
+            .join(File, File.id == Detection.file_id)
+            .where(Detection.file_id.in_(chunk))
+            .where(on_visible_frame())
+        ):
+            boxes[det.file_id].append(det)
+        for file in db.scalars(select(File).where(File.id.in_(chunk))):
+            file.observation_type = derive_observation_type(boxes[file.id], new)
+        db.flush()

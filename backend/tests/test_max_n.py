@@ -8,6 +8,7 @@ single image within a sequence.
 import uuid
 from datetime import datetime, timedelta
 
+import pytest
 from sqlalchemy import insert
 
 from app.api.crud.sequence_observation import (
@@ -16,7 +17,6 @@ from app.api.crud.sequence_observation import (
     delete_sequence_observation,
     get_sequence_ids_for_detections,
     list_sequence_observations,
-    recalculate_max_n_for_project,
     relabel_observation,
     reset_sequence_to_ai,
     set_human_count,
@@ -26,6 +26,7 @@ from app.api.crud.sequence_observation import (
     set_sequence_notes,
     split_observation,
 )
+from app.models.detection import Detection
 from app.models.sequence import Sequence, sequence_files
 from app.models.sequence_observation import SequenceObservation
 from app.models.track import Track
@@ -266,32 +267,46 @@ def test_peak_file_id_correct(db):
     assert obs[0].max_n_file_id == files[1].id
 
 
-def test_recalculate_max_n_for_project(db):
-    """Project-wide recalculation updates all sequences."""
-    project = make_project(db, counting_threshold=0.5)
-    site = make_site(db, project_id=project.id)
-    dep = make_deployment(db, site_id=site.id)
+@pytest.mark.parametrize(("old", "new"), [(0.5, 0.3), (0.3, 0.5), (0.2, 0.21)])
+def test_a_threshold_recount_equals_counting_everything_again(db, old, new):
+    """Only files with an unverified box between the two values are counted
+    again. The result must be what counting every sequence gives: boxes on
+    either bound, verified ones, and a person's own count included."""
+    from app.api.crud.file import recount_for_new_threshold
 
-    ev1, _, _ = _make_sequence_with_detections(db, dep.id, datetime(2024, 1, 1, 12), [
-        {"detections": [("cow", "animal", 0.9)] * 3},
-    ])
-    ev2, _, _ = _make_sequence_with_detections(db, dep.id, datetime(2024, 1, 2, 12), [
-        {"detections": [("deer", "animal", 0.9)] * 2},
-    ])
-    db.commit()
+    project = make_project(db, counting_threshold=old)
+    dep = make_deployment(db, project_id=project.id)
+    confidences = [0.1, 0.2, 0.205, 0.21, 0.3, 0.4, 0.5, 0.9]
+    sequences = [
+        _make_sequence_with_detections(db, dep.id, datetime(2024, 1, day + 1, 12), [
+            {"detections": [("cow", "animal", c), ("cow", "animal", 0.9)]},
+            {"detections": [("deer", "animal", c)]},
+        ])[0]
+        for day, c in enumerate(confidences)
+    ]
+    weak_but_verified = db.query(Detection).filter_by(confidence=0.1).first()
+    weak_but_verified.verified = True
+    db.flush()
 
-    total = recalculate_max_n_for_project(db, project.id)
-    db.commit()
+    def counts():
+        db.flush()
+        return sorted(
+            (o.sequence_id, o.label, o.max_n, o.max_n_file_id, o.human_count)
+            for o in db.query(SequenceObservation)
+        )
 
-    assert total == 2  # 2 observations total (cow in ev1, deer in ev2)
+    for sequence in sequences:
+        calculate_max_n_for_sequence(db, sequence.id, old)
+    db.flush()
+    db.query(SequenceObservation).filter_by(label="cow").first().human_count = 7
+    db.flush()
 
-    # Verify stored values
-    obs1 = db.query(SequenceObservation).filter(SequenceObservation.sequence_id == ev1.id).all()
-    obs2 = db.query(SequenceObservation).filter(SequenceObservation.sequence_id == ev2.id).all()
-    assert len(obs1) == 1
-    assert obs1[0].max_n == 3
-    assert len(obs2) == 1
-    assert obs2[0].max_n == 2
+    recount_for_new_threshold(db, project.id, old, new)
+    narrow = counts()
+    for sequence in sequences:
+        calculate_max_n_for_sequence(db, sequence.id, new)
+
+    assert narrow == counts()
 
 
 def test_recalculation_replaces_old_values(db):
