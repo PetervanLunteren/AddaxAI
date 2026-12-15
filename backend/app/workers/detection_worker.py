@@ -1109,7 +1109,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                     if result.skipped_video_failures:
                         logger.warning(
                             f"Skipped {len(result.skipped_video_failures)} "
-                            "video(s) that the detector could not decode"
+                            "file(s) that the detector could not read"
                         )
                         warning_entries.extend(
                             {
