@@ -82,6 +82,27 @@ def test_start_refuses_a_missing_folder(client, tmp_path, started):
     assert client.post("/api/comparisons", json=body).status_code == 422
 
 
+def test_start_refuses_a_taxa_list_the_model_cannot_apply(client, tmp_path, started, monkeypatch):
+    taxa = {"vulpes vulpes": {"species": "vulpes vulpes"}}
+    monkeypatch.setattr(router, "taxa_for_model", lambda model_id: taxa)
+    side = {"model_id": "fox-model", "taxa_rows": [{"latin": "felis catus", "label": "cat"}]}
+
+    response = client.post("/api/comparisons", json={"folder": str(tmp_path), "model_a": SIDE, "model_b": side})
+
+    assert response.status_code == 422
+    assert "felis catus" in response.json()["detail"]
+    assert started == []
+
+
+def test_start_refuses_a_taxa_list_with_a_country(client, tmp_path, started):
+    side = {"model_id": "fox-model", "country_code": "USA", "taxa_rows": [{"latin": "vulpes vulpes", "label": "fox"}]}
+
+    response = client.post("/api/comparisons", json={"folder": str(tmp_path), "model_a": SIDE, "model_b": side})
+
+    assert response.status_code == 422
+    assert started == []
+
+
 def test_the_result_is_read_from_the_folder(client, db, temp, tmp_path):
     job = _finished(db, temp, tmp_path)
 
@@ -101,6 +122,19 @@ def test_a_photo_crop_is_cut_from_the_users_file(client, db, temp, tmp_path):
     assert Image.open(io.BytesIO(response.content)).size == (256, 256)
     assert client.get(f"/api/comparisons/{job.id}/crops/0/1").status_code == 404
     assert client.get(f"/api/comparisons/{job.id}/crops/-1/0").status_code == 404
+
+
+def test_a_crop_is_never_read_outside_the_folder(client, db, temp, tmp_path):
+    photos = tmp_path / "photos"
+    photos.mkdir()
+    Image.new("RGB", (400, 300), "red").save(tmp_path / "a.jpg")
+    job = _finished(db, temp, photos)
+    work = compare_worker.comparison_dir(job.id)
+    detections = json.loads((work / "detections.json").read_text())
+    detections["images"][0]["file"] = "../a.jpg"
+    (work / "detections.json").write_text(json.dumps(detections))
+
+    assert client.get(f"/api/comparisons/{job.id}/crops/0/0").status_code == 400
 
 
 def test_a_video_crop_is_the_trackers_crop(client, db, temp, tmp_path):
