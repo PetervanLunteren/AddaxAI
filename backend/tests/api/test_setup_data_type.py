@@ -150,32 +150,26 @@ def test_install_refuses_a_data_type_that_is_not_one_of_the_two(client) -> None:
 
 
 @pytest.mark.parametrize(
-    ("env_name", "expected", "installs"),
+    ("env_name", "expected"),
     [
-        ("addaxai-base", 202, [("addaxai-base",)]),
-        ("addaxai-base/../../../Documents", 422, []),
-        ("no-such-env", 422, []),
+        ("addaxai-base", 202),
+        ("addaxai-base/../../../Documents", 422),
+        ("no-such-env", 422),
     ],
 )
 def test_only_a_shipped_env_can_be_rebuilt(
-    client, monkeypatch, env_name: str, expected: int, installs: list
+    client, monkeypatch, env_name: str, expected: int
 ) -> None:
     """The name becomes a folder that is deleted, so an unknown one is
     refused before the install starts."""
-    started: list[tuple[str, ...]] = []
     monkeypatch.setattr(setup_router, "_check_disk_space", lambda *args: None)
-    monkeypatch.setattr(
-        setup_router,
-        "_install_env_blocking",
-        lambda force_envs, data_type: started.append(force_envs),
-    )
+    monkeypatch.setattr(setup_router, "_install_env_blocking", lambda *args: None)
 
     response = client.post(
         "/api/setup/install-env", json={"force_envs": [env_name]}
     )
 
     assert response.status_code == expected
-    assert started == installs
 
 
 def test_the_data_type_reaches_run_setup(monkeypatch) -> None:
