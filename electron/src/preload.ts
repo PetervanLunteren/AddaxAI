@@ -71,8 +71,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
 
   /**
-   * Open a file or directory with the OS default handler.
-   * For directories this opens the folder in the system file manager.
+   * Open a folder in the system file manager. Folders only.
    * Returns an error string on failure, empty string on success.
    */
   openPath: async (targetPath: string): Promise<string> => {

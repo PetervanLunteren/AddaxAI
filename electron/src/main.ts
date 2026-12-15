@@ -1568,11 +1568,14 @@ ipcMain.handle('shell:showItemInFolder', async (_event, filePath: string) => {
   shell.showItemInFolder(filePath);
 });
 
-// Open a file or directory in the OS default handler. For directories
-// this opens the folder's contents in Finder / Explorer / etc, rather
-// than highlighting it in the parent (which is what showItemInFolder
-// does). Returns an error string on failure, empty string on success.
+// Open a folder's contents in Finder / Explorer / etc, rather than
+// highlighting it in the parent (which is what showItemInFolder does).
+// Folders only: the path can come from an imported bundle, and opening a
+// file would start it. Returns an error string on failure, empty string
+// on success.
 ipcMain.handle('shell:openPath', async (_event, targetPath: string) => {
+  const stats = await fs.promises.stat(targetPath).catch(() => null);
+  if (!stats?.isDirectory()) return 'This folder cannot be found.';
   return await shell.openPath(targetPath);
 });
 
