@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, status
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from app.core.config import get_settings
 from app.core.logging_config import get_logger
@@ -35,6 +35,7 @@ from app.ml.environment_manager import (
     NonAsciiPathError,
     TlsRevocationCheckError,
     allow_revocation_skip,
+    shipped_env_names,
 )
 from app.ml.hf_downloader import NetworkBlockedError
 from app.ml.model_storage import ModelStorage
@@ -497,6 +498,15 @@ class InstallEnvRequest(BaseModel):
 
     force_envs: list[str] | None = None
     data_type: DataType = DEFAULT_DATA_TYPE
+
+    @field_validator("force_envs")
+    @classmethod
+    def _only_shipped_envs(cls, names: list[str] | None) -> list[str] | None:
+        """Each name becomes a folder that is deleted, so take no other."""
+        unknown = set(names or ()) - set(shipped_env_names())
+        if unknown:
+            raise ValueError(f"Unknown environments: {sorted(unknown)}")
+        return names
 
 
 @router.post("/install-env", status_code=status.HTTP_202_ACCEPTED)

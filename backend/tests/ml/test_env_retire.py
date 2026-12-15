@@ -60,6 +60,21 @@ def test_retire_moves_the_env_aside_and_deletes_it(tmp_path: Path) -> None:
     assert old_copies(mgr) == []
 
 
+def test_a_folder_outside_the_envs_folder_is_refused(tmp_path: Path) -> None:
+    """Retiring deletes, so a path that climbs out of the envs folder
+    must stop before anything is moved."""
+    mgr = make_manager(tmp_path)
+    make_env(mgr)
+    photo = tmp_path / "Documents" / "photo.jpg"
+    photo.parent.mkdir()
+    photo.write_text("")
+
+    with pytest.raises(ValueError, match="outside"):
+        mgr.retire_env(mgr.envs_dir / "env-probe/../../Documents")
+
+    assert photo.is_file()
+
+
 def test_a_refused_move_leaves_the_env_whole(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

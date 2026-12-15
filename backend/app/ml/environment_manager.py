@@ -1278,7 +1278,12 @@ class EnvironmentManager:
         reaches the user and the environment is untouched. A copy that
         cannot be deleted afterwards is harmless: `_create_env` sweeps
         `.{name}.old-*` before every build.
+
+        This deletes a folder, so anything that is not directly in the
+        envs folder is refused.
         """
+        if env_path.parent != self.envs_dir:
+            raise ValueError(f"Refusing to delete a folder outside {self.envs_dir}: {env_path}")
         old = env_path.parent / f".{env_path.name}.old-{uuid.uuid4().hex[:8]}"
         logger.info(f"Moving environment {env_path} aside to {old}")
         _rename_with_retries(env_path, old, what="move the old environment aside")
