@@ -156,11 +156,19 @@ def csv_writer(
     format is set: the default ``csv`` dialect, ``\\r\\n`` line ends,
     UTF-8 without a BOM. ``delimiter="\\t"`` makes it a TSV. Values are
     written as they are: a table people open in a spreadsheet goes
-    through ``write_csv(..., escape_formulas=True)``."""
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        writer = csv.writer(f, delimiter=delimiter)
-        writer.writerow(headers)
-        yield writer
+    through ``write_csv(..., escape_formulas=True)``.
+
+    Written under a ``.partial`` name and renamed when complete, so a
+    failed export leaves the table of an earlier one as it was."""
+    partial = path.with_name(path.name + ".partial")
+    try:
+        with open(partial, "w", encoding="utf-8", newline="") as f:
+            writer = csv.writer(f, delimiter=delimiter)
+            writer.writerow(headers)
+            yield writer
+        partial.replace(path)
+    finally:
+        partial.unlink(missing_ok=True)
 
 
 def write_csv(

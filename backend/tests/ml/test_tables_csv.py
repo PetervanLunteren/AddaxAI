@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 from sqlalchemy import event
 
+from app.api.crud.export_formats import write_csv
 from app.ml.postprocessing_outputs.tables_csv import (
     COUNTS_FILENAME,
     DETECTIONS_FILENAME,
@@ -597,3 +598,19 @@ def test_no_table_query_reads_the_deployment_warnings(db, tmp_path):
 
     assert any("deployments.folder_path" in s for s in statements)
     assert not any("deployments.warnings" in s for s in statements)
+
+
+def test_a_failed_save_keeps_the_earlier_table(tmp_path):
+    path = tmp_path / DETECTIONS_FILENAME
+    write_csv(path, ["a"], [["good"]], escape_formulas=True)
+    before = path.read_bytes()
+
+    def rows():
+        yield ["half"]
+        raise RuntimeError("database or disk is full")
+
+    with pytest.raises(RuntimeError):
+        write_csv(path, ["a"], rows(), escape_formulas=True)
+
+    assert path.read_bytes() == before
+    assert list(tmp_path.iterdir()) == [path]
