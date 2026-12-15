@@ -16,7 +16,8 @@ to run, and ``project.mode`` says how to lay the copies out.
 
 Cancellation is checked between modules and, through the per-file
 progress callback, inside the two file-copying modules, so a
-project-sized copy stops within one file of the click. A cancelled
+project-sized copy stops within one file of the click. The tables and
+the recognition JSON check per row and per file (``check_cancelled``). A cancelled
 run leaves a half-written tree behind under the marker; the next save
 into that folder wipes it first.
 
@@ -37,6 +38,7 @@ from __future__ import annotations
 import asyncio
 import time
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -414,6 +416,7 @@ async def process_save_outputs_job(job_id: str) -> None:
                         project.id,
                         output_root,
                         deployment_id=deployment.id,
+                        check_cancelled=partial(_check_cancelled, job_id),
                     ).to_dict()
                 # The module id is the file format.
                 if m in ("csv", "tsv"):
@@ -423,6 +426,7 @@ async def process_save_outputs_job(job_id: str) -> None:
                         output_root,
                         include_frames=bool(payload.get("include_frames")),
                         file_format=m,
+                        check_cancelled=partial(_check_cancelled, job_id),
                     ).to_dict()
                 if m == "xlsx":
                     return write_tables_xlsx(
@@ -430,6 +434,7 @@ async def process_save_outputs_job(job_id: str) -> None:
                         project.id,
                         output_root,
                         include_frames=bool(payload.get("include_frames")),
+                        check_cancelled=partial(_check_cancelled, job_id),
                     ).to_dict()
                 if m == "run_readme":
                     return write_run_readme(

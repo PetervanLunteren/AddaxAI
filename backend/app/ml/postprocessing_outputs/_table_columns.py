@@ -35,7 +35,7 @@ key a user can group on is not a figure.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from typing import Any
 
 # Columns the shared builders emit that say nothing in a folder run.
@@ -61,15 +61,23 @@ OMITTED_COLUMNS = frozenset(
 def folder_run_table(
     headers: list[str],
     rows: Iterable[list[Any]],
+    check_cancelled: Callable[[], None] | None = None,
 ) -> tuple[list[str], Iterator[list[Any]]]:
     """Return `(headers, rows)` without `OMITTED_COLUMNS`.
 
     ``rows`` is mapped lazily, one row at a time, so a streamed table stays
     streamed. Input is not mutated. Tables that carry none of the omitted
     columns pass through unchanged.
+
+    ``check_cancelled`` runs per row and raises to stop the export. Every
+    table of a folder run passes here, so one check covers them all.
     """
     keep = [i for i, h in enumerate(headers) if h not in OMITTED_COLUMNS]
-    return (
-        [headers[i] for i in keep],
-        ([row[i] for i in keep] for row in rows),
-    )
+
+    def trimmed() -> Iterator[list[Any]]:
+        for row in rows:
+            if check_cancelled is not None:
+                check_cancelled()
+            yield [row[i] for i in keep]
+
+    return [headers[i] for i in keep], trimmed()

@@ -25,6 +25,7 @@ files are tab-separated and end in ``.tsv``.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -68,6 +69,7 @@ def write_tables_csv(
     *,
     include_frames: bool,
     file_format: str = "csv",
+    check_cancelled: Callable[[], None] | None = None,
 ) -> TablesCsvResult:
     """Write ``addaxai-summary.csv``, ``addaxai-counts.csv``,
     ``addaxai-files.csv``, ``addaxai-detections.csv`` and, when
@@ -102,14 +104,14 @@ def write_tables_csv(
     detections_path = table_path(DETECTIONS_FILENAME)
     detection_count = export_formats.write_csv(
         detections_path,
-        *folder_run_table(*export_crud.build_detection_rows(db, project)),
+        *folder_run_table(*export_crud.build_detection_rows(db, project), check_cancelled),
         delimiter=delimiter,
         escape_formulas=True,
     )
     summary_path = table_path(SUMMARY_FILENAME)
     summary_count = export_formats.write_csv(
         summary_path,
-        *folder_run_table(*export_crud.build_summary_rows(db, project)),
+        *folder_run_table(*export_crud.build_summary_rows(db, project), check_cancelled),
         delimiter=delimiter,
         escape_formulas=True,
     )
@@ -118,7 +120,7 @@ def write_tables_csv(
     counts_path = table_path(COUNTS_FILENAME)
     counts_count = export_formats.write_csv(
         counts_path,
-        *folder_run_table(*export_crud.build_observation_rows(db, project)),
+        *folder_run_table(*export_crud.build_observation_rows(db, project), check_cancelled),
         delimiter=delimiter,
         escape_formulas=True,
     )
@@ -128,7 +130,7 @@ def write_tables_csv(
     files_path = table_path(FILES_FILENAME)
     files_count = export_formats.write_csv(
         files_path,
-        *folder_run_table(*export_crud.build_files_rows(db, project)),
+        *folder_run_table(*export_crud.build_files_rows(db, project), check_cancelled),
         delimiter=delimiter,
         escape_formulas=True,
     )
@@ -144,7 +146,9 @@ def write_tables_csv(
         frame_count = export_formats.write_csv(
             frames_path,
             *folder_run_table(
-                export_crud.FRAMES_HEADERS, export_crud.iter_frames_rows(db, project)
+                export_crud.FRAMES_HEADERS,
+                export_crud.iter_frames_rows(db, project),
+                check_cancelled,
             ),
             delimiter=delimiter,
             escape_formulas=True,

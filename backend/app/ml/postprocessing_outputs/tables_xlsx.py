@@ -16,6 +16,7 @@ Writes ``<target_dir>/addaxai-spreadsheet.xlsx``.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -54,6 +55,7 @@ def write_tables_xlsx(
     target_dir: Path,
     *,
     include_frames: bool,
+    check_cancelled: Callable[[], None] | None = None,
 ) -> TablesXlsxResult:
     """Write ``addaxai-spreadsheet.xlsx``: Summary, Counts, Detections,
     Files, and Frames when ``include_frames`` is on and the run holds a
@@ -75,16 +77,21 @@ def write_tables_xlsx(
     # first sheet and this is the one that answers "what was found";
     # Counts next, the analysis-ready table.
     sheets = [
-        ("Summary", *folder_run_table(*export_crud.build_summary_rows(db, project))),
-        ("Counts", *folder_run_table(*export_crud.build_observation_rows(db, project))),
-        ("Detections", *folder_run_table(*export_crud.build_detection_rows(db, project))),
-        ("Files", *folder_run_table(*export_crud.build_files_rows(db, project))),
+        (title, *folder_run_table(*table, check_cancelled))
+        for title, table in (
+            ("Summary", export_crud.build_summary_rows(db, project)),
+            ("Counts", export_crud.build_observation_rows(db, project)),
+            ("Detections", export_crud.build_detection_rows(db, project)),
+            ("Files", export_crud.build_files_rows(db, project)),
+        )
     ]
     if include_frames and export_crud.scope_has_videos(db, project):
         sheets.append((
             "Frames",
             *folder_run_table(
-                export_crud.FRAMES_HEADERS, export_crud.iter_frames_rows(db, project)
+                export_crud.FRAMES_HEADERS,
+                export_crud.iter_frames_rows(db, project),
+                check_cancelled,
             ),
         ))
 

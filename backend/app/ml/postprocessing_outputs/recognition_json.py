@@ -44,7 +44,7 @@ from __future__ import annotations
 import json
 import textwrap
 from collections import defaultdict
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -240,6 +240,7 @@ def write_recognition_json(
     *,
     deployment_id: str,
     excluded_species: list[str] | None = None,
+    check_cancelled: Callable[[], None] | None = None,
 ) -> RecognitionJsonResult:
     """Serialise one deployment's analysis results to the canonical JSON
     shape, with file paths relative to that deployment's folder.
@@ -260,6 +261,8 @@ def write_recognition_json(
     per-detection ``classifications`` list. The detection itself
     stays (it's still a real detection) but its species attribution
     is suppressed.
+
+    ``check_cancelled`` runs per file and raises to stop the write.
     """
     project = db.get(Project, project_id)
     if project is None:
@@ -320,6 +323,9 @@ def write_recognition_json(
             image_count += 1
 
         for file, detections in _files_with_boxes(db, deployment.id):
+            if check_cancelled is not None:
+                check_cancelled()
+
             det_objs: list[dict] = []
             for det in detections:
                 category_id = category_to_id.get(det.category)

@@ -12,6 +12,7 @@ import asyncio
 import logging
 from pathlib import Path
 
+import pytest
 from PIL import Image
 
 from app.ml.postprocessing_outputs._output_context import MEDIA_SUBDIR
@@ -400,3 +401,34 @@ def test_a_missing_source_folder_does_not_stop_the_tables(db, tmp_path, monkeypa
     job = _run_save(db, monkeypatch, project_id, out, separate_folders=False, csv=True)
 
     assert job.status == "completed"
+
+
+@pytest.mark.parametrize(
+    ("output", "filename"),
+    [
+        ("csv", "addaxai-detections.csv"),
+        ("xlsx", "addaxai-spreadsheet.xlsx"),
+        ("recognition_json", "addaxai-recognitions.json"),
+    ],
+)
+def test_cancel_stops_a_data_file_and_keeps_the_earlier_one(
+    db, tmp_path, monkeypatch, output, filename
+):
+    import app.workers.folder_run_save_outputs_worker as worker
+
+    project_id, out = _seed_run(db, tmp_path, n_files=5)
+    only = {"separate_folders": False, output: True}
+    _run_save(db, monkeypatch, project_id, out, **only)
+    before = (out / filename).read_bytes()
+
+    # Asked once between the modules, then per row or file: cancel on the third.
+    asked = []
+    monkeypatch.setattr(
+        worker, "is_cancel_requested", lambda job_id: asked.append(1) or len(asked) > 2
+    )
+    job = _run_save(db, monkeypatch, project_id, out, **only)
+
+    assert job.status == "cancelled"
+    assert len(asked) == 3
+    assert (out / filename).read_bytes() == before
+    assert not list(out.glob("*.partial"))
