@@ -27,6 +27,7 @@ from app.ml.inference.image_io import open_image_rgb
 from app.ml.inference.scoring import track_crop_filename
 from app.ml.manifest_manager import ManifestManager
 from app.ml.model_storage import ModelStorage
+from app.ml.taxa_mapping import TaxaListError, check_rows, taxa_for_model
 from app.workers import compare_worker
 from app.workers.compare_worker import JOB_TYPE, RESULT_FILE, TRACK_CROPS, comparison_dir
 
@@ -71,6 +72,22 @@ def _check_model(model_id: str, *, species: bool) -> None:
         raise HTTPException(status.HTTP_409_CONFLICT, f"{manifest.friendly_name} is not downloaded yet")
 
 
+def _check_taxa_list(side: Side) -> None:
+    """Refuse a taxa list the run would only refuse at its end, and one
+    mixed with a country or exclusions, which a project never has."""
+    if not side.taxa_rows:
+        return
+    if side.country_code or side.state_code or side.excluded_classes:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "A taxa list replaces the country and the excluded classes",
+        )
+    try:
+        check_rows([row.model_dump() for row in side.taxa_rows], taxa_for_model(side.model_id))
+    except TaxaListError as e:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(e)) from None
+
+
 @router.post("", response_model=CompareStarted)
 def start_comparison(body: CompareRequest, db: Session = Depends(get_db)) -> CompareStarted:
     """Start a comparison. 409 while another job runs."""
@@ -81,6 +98,8 @@ def start_comparison(body: CompareRequest, db: Session = Depends(get_db)) -> Com
     _check_model(body.detection_model_id, species=False)
     _check_model(body.model_a.model_id, species=True)
     _check_model(body.model_b.model_id, species=True)
+    _check_taxa_list(body.model_a)
+    _check_taxa_list(body.model_b)
 
     job = job_crud.create_job(db, JobCreate(type=JOB_TYPE, payload=body.model_dump()))
     ws_manager.register_start(
@@ -123,6 +142,10 @@ def get_comparison_crop(job_id: str, image: int, box: int, db: Session = Depends
         det = entry["detections"][box]
     except (IndexError, KeyError, TypeError):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No such box") from None
+    folder = Path(job.payload["folder"]).resolve()
+    source = (folder / entry["file"]).resolve()
+    if not source.is_relative_to(folder):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "File path is outside the folder")
 
     if det.get("track_id") is not None:
         path = comparison_dir(job_id) / TRACK_CROPS / entry["file"] / track_crop_filename(int(det["track_id"]))
@@ -130,7 +153,7 @@ def get_comparison_crop(job_id: str, image: int, box: int, db: Session = Depends
             raise HTTPException(status.HTTP_404_NOT_FOUND, "No crop for this track")
         crop = Image.open(path).convert("RGB")
     else:
-        img = open_image_rgb(Path(job.payload["folder"]) / entry["file"])
+        img = open_image_rgb(source)
         left, top, right, bottom = compute_expanded_crop_region(*det["bbox"], *img.size)
         crop = crop_with_blur_fill(img, left, top, right, bottom)
     crop = crop.resize((CROP_SIZE, CROP_SIZE), Image.LANCZOS)

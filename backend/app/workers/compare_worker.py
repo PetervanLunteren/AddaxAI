@@ -130,7 +130,7 @@ async def _run(job_id: str, payload: dict[str, Any], work: Path) -> dict:
         )
         for side, settings in sides.items()
     }
-    work.mkdir(parents=True, exist_ok=True)
+    work.mkdir(mode=0o700)  # private, and never one that is already there
     loop = asyncio.get_running_loop()
 
     # --- Detection, once, for both models ---
@@ -192,10 +192,17 @@ async def _run(job_id: str, payload: dict[str, Any], work: Path) -> dict:
         if model_id not in classified:
             path = work / f"classified-{side}.json"
             shutil.copyfile(detections, path)
-            report = _progress(job_id, side, 0.5 + 0.25 * n, 0.25)
+            start = 0.5 + 0.25 * n
 
-            async def on_progress(message, phase_progress, _metrics=None, _r=report):
-                _r(message, phase_progress)
+            async def on_progress(message, phase_progress, metrics=None, _side=side, _start=start):
+                await ws_manager.send_progress(
+                    job_id,
+                    message,
+                    _start + 0.25 * phase_progress,
+                    phase=_side,
+                    phase_progress=phase_progress,
+                    data=metrics,
+                )
 
             await run_classification_on_json(
                 path,
@@ -231,8 +238,8 @@ def _label(md: dict, settings: dict, model_dir: Path | None, job_id: str) -> tup
     rows = settings.get("taxa_rows") or []
     list_ranks = None
     if rows:
-        taxa = taxa_list_taxa(rows, model_dir)
-        md = run_taxa_list(md, rows, model_dir, job_id)
+        taxa, taxonomy_file = taxa_list_taxa(rows, model_dir)
+        md = run_taxa_list(md, rows, taxonomy_file, job_id)
         list_ranks = {
             label: dict(taxon.ranks) for label, taxon in shared_taxa(rows, taxa).items()
         }

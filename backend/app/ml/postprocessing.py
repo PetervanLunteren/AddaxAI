@@ -340,15 +340,18 @@ def apply_taxa_mapping(
     from app.ml.taxa_mapping import sync_taxa_mapping_rows
 
     rows = project.taxa_mapping["rows"]
-    taxa = taxa_list_taxa(rows, cls_model_dir)
+    try:
+        taxa, taxonomy_file = taxa_list_taxa(rows, cls_model_dir)
+    except RuntimeError as e:
+        raise RuntimeError(f"Project {project.id}: {e}") from None
     sync_taxa_mapping_rows(db, project.id, project.classification_model_id, rows, taxa)
-    return run_taxa_list(md_results, rows, cls_model_dir, job_id)
+    return run_taxa_list(md_results, rows, taxonomy_file, job_id)
 
 
-def taxa_list_taxa(rows: list[dict[str, str]], cls_model_dir: Path | None) -> dict:
-    """The model's SpeciesNet taxa, after checking that every row of the
-    list is one of them. Fails loudly, naming the rows, if a model update
-    dropped a taxon."""
+def taxa_list_taxa(rows: list[dict[str, str]], cls_model_dir: Path | None) -> tuple[dict, Path]:
+    """The model's SpeciesNet taxa and the file they come from, after
+    checking that every row of the list is one of them. Fails loudly,
+    naming the rows, if a model update dropped a taxon."""
     from app.ml.taxa_mapping import check_rows, find_taxonomy_release_file, load_speciesnet_taxa
 
     taxonomy_file = (
@@ -361,21 +364,20 @@ def taxa_list_taxa(rows: list[dict[str, str]], cls_model_dir: Path | None) -> di
         )
     taxa = load_speciesnet_taxa(str(taxonomy_file))
     check_rows(rows, taxa)
-    return taxa
+    return taxa, taxonomy_file
 
 
 def run_taxa_list(
     md_results: dict,
     rows: list[dict[str, str]],
-    cls_model_dir: Path | None,
+    taxonomy_file: Path,
     job_id: str | None,
 ) -> dict:
     """Run a taxa list, checked by `taxa_list_taxa`, through
     `restrict_to_taxa_list`. Writes no label rows, so it needs no
     project: the model comparison (#151) uses it too."""
-    from app.ml.taxa_mapping import find_taxonomy_release_file, write_md_taxa_list
+    from app.ml.taxa_mapping import write_md_taxa_list
 
-    taxonomy_file = find_taxonomy_release_file(cls_model_dir)
     with tempfile.TemporaryDirectory() as tmp:
         taxa_list = Path(tmp) / "taxa_list.csv"
         write_md_taxa_list(rows, taxa_list)
