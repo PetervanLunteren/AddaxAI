@@ -43,6 +43,7 @@ interface FileEntry {
 export function OutputPreviewPanel({
   media,
   exportOpts,
+  hasVideos = false,
   outputDir,
   fallbackName,
   preview,
@@ -52,6 +53,8 @@ export function OutputPreviewPanel({
   media: MediaFormHandles;
   /** The folder run's data files. Absent in the project dialog. */
   exportOpts?: ExportState;
+  /** The run holds a video, so a frames table can be written. */
+  hasVideos?: boolean;
   outputDir: string;
   /** Tree root while no output folder is picked: the run or project name. */
   fallbackName: string;
@@ -60,18 +63,16 @@ export function OutputPreviewPanel({
   /** What to say while nothing would be written. */
   emptyMessage?: string;
 }) {
-  const { separate, visualise, anonymise, nothingInScope } = media;
+  const { separate, nothingInScope } = media;
 
   const tree = useMemo<{ folders: SubFolder[]; files: FileEntry[] }>(
-    () => buildTree({ preview, separate, exportOpts }),
-    [preview, separate, exportOpts],
+    () => buildTree({ preview, separate, exportOpts, hasVideos }),
+    [preview, separate, exportOpts, hasVideos],
   );
 
   const anyPicked =
     !nothingInScope &&
     (separate.enabled ||
-      visualise.enabled ||
-      anonymise.enabled ||
       (!!exportOpts &&
         exportOpts.enabled &&
         (exportOpts.spreadsheet ||
@@ -106,9 +107,9 @@ export function OutputPreviewPanel({
             for in that state, so an absent preview is not an error. */}
         {!anyPicked ? (
           <Placeholder>{emptyMessage}</Placeholder>
-        ) : isLoading && !preview ? (
+        ) : separate.enabled && isLoading && !preview ? (
           <Placeholder>Loading file counts...</Placeholder>
-        ) : !preview ? (
+        ) : separate.enabled && !preview ? (
           <Placeholder tone="error">Could not load the file counts.</Placeholder>
         ) : (
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border bg-muted/30">
@@ -117,7 +118,9 @@ export function OutputPreviewPanel({
               folders={tree.folders}
               files={tree.files}
             />
-            <SummaryFooter preview={preview} media={media} />
+            {separate.enabled && preview && (
+              <SummaryFooter preview={preview} anonymise={media.anonymise} />
+            )}
           </div>
         )}
       </CardContent>
@@ -149,10 +152,12 @@ function buildTree({
   preview,
   separate,
   exportOpts,
+  hasVideos,
 }: {
   preview: OutputPreview | undefined;
   separate: MediaFormHandles["separate"];
   exportOpts: ExportState | undefined;
+  hasVideos: boolean;
 }): { folders: SubFolder[]; files: FileEntry[] } {
   const folders: SubFolder[] = [];
   const files: FileEntry[] = [];
@@ -200,7 +205,7 @@ function buildTree({
         files.push({ name: `addaxai-files.${ext}` });
         files.push({ name: `addaxai-detections.${ext}` });
         // Written only when asked and the run holds a video (tables_csv.py).
-        if (exportOpts.includeFrames && (!preview || preview.video_count > 0))
+        if (exportOpts.includeFrames && hasVideos)
           files.push({ name: `addaxai-frames.${ext}` });
       }
     }
@@ -440,24 +445,22 @@ function TreeRow({
 
 function SummaryFooter({
   preview,
-  media,
+  anonymise,
 }: {
   preview: OutputPreview;
-  media: MediaFormHandles;
+  anonymise: MediaFormHandles["anonymise"];
 }) {
-  const { separate, anonymise } = media;
-
   // Each in-scope file lands in exactly one folder, so the number
   // written equals the in-scope count. Boxes / blur overwrite those
-  // same copies in place (and only run when separation is on), so they
-  // never add files. Exports + README are small data files, not counted.
-  const writtenTotal = separate.enabled ? preview.in_scope_files : 0;
+  // same copies in place, so they never add files. Exports + README are
+  // small data files, not counted.
+  const writtenTotal = preview.in_scope_files;
   // Videos are copied whole (or as their blurred still, which the
   // backend already accounts for), so this is the real media footprint
   // on disk. The video count sits beside it because it is what makes a
   // large number make sense: 300 clips explain 12 GB, 300 photos do not.
-  const videosWritten = separate.enabled ? preview.in_scope_video_count : 0;
-  const estimatedBytes = separate.enabled ? preview.in_scope_bytes : 0;
+  const videosWritten = preview.in_scope_video_count;
+  const estimatedBytes = preview.in_scope_bytes;
   const partialSize =
     preview.files_with_known_size > 0 &&
     preview.files_with_known_size < preview.total_files;
@@ -489,17 +492,13 @@ function SummaryFooter({
       <p className="font-medium text-foreground">
         {preview.total_files.toLocaleString()} source{" "}
         {preview.total_files === 1 ? "file" : "files"}
-        {separate.enabled && (
-          <>
-            {" → "}
-            {writtenTotal.toLocaleString()} written
-            {reasons.length > 0 && (
-              <span className="font-normal text-muted-foreground">
-                {" "}
-                ({reasons.join(", ")})
-              </span>
-            )}
-          </>
+        {" → "}
+        {writtenTotal.toLocaleString()} written
+        {reasons.length > 0 && (
+          <span className="font-normal text-muted-foreground">
+            {" "}
+            ({reasons.join(", ")})
+          </span>
         )}
       </p>
       {estimatedBytes > 0 && (

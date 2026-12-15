@@ -193,12 +193,19 @@ export function useMediaOptions({
   // until the form has been quiet for FILTER_DEBOUNCE_MS (the preview
   // does 3 SELECTs + a per-file loop, 1.6 s on 40k files).
   const previewFields = useDebouncedValue(requestFields, FILTER_DEBOUNCE_MS);
+  // The debounced copy is a parse of the serialised fields, so compare by
+  // content, as the debounce itself does.
+  const fieldsSettled =
+    JSON.stringify(previewFields) === JSON.stringify(requestFields);
   // Every field is in the key, so any change refetches and the preview
   // stays exact.
   const { data, isFetching, isPlaceholderData, isError } = useQuery({
     queryKey: ["media-preview", projectId, previewFields],
     queryFn: () => exportApi.previewImageCopies(projectId, previewFields),
-    enabled: !!projectId && !nothingInScope,
+    // Only with the copies on: on a large run the preview reads every box,
+    // half a minute of work, and nothing else needs it.
+    enabled:
+      !!projectId && separate.enabled && !nothingInScope && fieldsSettled,
     staleTime: 30_000,
     placeholderData: keepPreviousData,
   });
@@ -207,12 +214,7 @@ export function useMediaOptions({
   // can be started. While a new preview loads, the previous one stays
   // on screen as placeholder data, which is not loaded either.
   const preview = isError ? undefined : data;
-  // The debounced copy is a parse of the serialised fields, so compare
-  // by content, as the debounce itself does.
-  const previewLoading =
-    isFetching ||
-    isPlaceholderData ||
-    JSON.stringify(previewFields) !== JSON.stringify(requestFields);
+  const previewLoading = isFetching || isPlaceholderData || !fieldsSettled;
   const hasFilesToCopy =
     !nothingInScope &&
     !previewLoading &&

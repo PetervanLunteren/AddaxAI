@@ -106,6 +106,7 @@ export function FolderRunSaveStep() {
           <OutputPreviewPanel
             media={form}
             exportOpts={form.exportOpts}
+            hasVideos={(run.queue_entry?.video_count ?? 0) > 0}
             outputDir={form.effectiveOutputDir}
             fallbackName={run.project.name}
             preview={form.preview}
