@@ -768,7 +768,11 @@ export function BackSaveBar({
         size="lg"
       >
         <Save className="h-4 w-4" />
-        {form.isSpawning ? "Starting..." : "Save outputs"}
+        {form.thresholdSaving
+          ? "Updating counts..."
+          : form.isSpawning
+            ? "Starting..."
+            : "Save outputs"}
       </Button>
     </StepActionBar>
   );

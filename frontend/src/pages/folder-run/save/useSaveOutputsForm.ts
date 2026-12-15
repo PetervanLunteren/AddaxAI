@@ -19,8 +19,11 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { QueryClient } from "@tanstack/react-query";
+import {
+  useIsMutating,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   folderRunsApi,
   type SaveOutputsRequest,
@@ -34,19 +37,6 @@ import {
   saveLastUsedSaveOutputs,
 } from "../../../lib/folderRunSettings";
 import { useMediaOptions, type MediaFormHandles } from "./useMediaOptions";
-
-/**
- * The refresh after a saved threshold, shared by the slider's save and the
- * save that runs when the step unmounts mid-drag. The backend recalculates
- * MaxN and observation types on a threshold change, so every cached count
- * and grid is stale: the Counts step one Back away included. Same refresh
- * the Refine results slideout does after it applies a change.
- */
-function refreshAfterThreshold(queryClient: QueryClient, runId: string): void {
-  invalidateProjectData(queryClient, runId);
-  void queryClient.invalidateQueries({ queryKey: ["folder-run", runId] });
-  void queryClient.invalidateQueries({ queryKey: ["media-preview"] });
-}
 
 export type { MediaFormHandles } from "./useMediaOptions";
 
@@ -97,6 +87,8 @@ export interface UseSaveOutputsFormResult extends MediaFormHandles {
   setCountingThreshold: (v: number) => void;
   /** Release: persist it and refresh the preview. */
   commitCountingThreshold: (v: number) => void;
+  /** A new threshold is being stored and the run recounted. Minutes on a
+   * large run, and saving outputs has to wait for it. */
   thresholdSaving: boolean;
 
   promoteOpen: boolean;
@@ -147,17 +139,33 @@ export function useSaveOutputsForm({
   const countingThreshold =
     draggedThreshold ?? projectThreshold ?? DEFAULT_COUNTING_THRESHOLD;
 
-  const thresholdMutation = useMutation({
-    mutationFn: (value: number) =>
-      projectsApi.update(runId, { counting_threshold: value }),
-    // Settled, not success: a failed save must also drop the local echo,
-    // so the handle springs back to what the server actually holds
-    // instead of showing a value nothing was written for.
-    onSettled: () => {
-      setDraggedThreshold(null);
-      refreshAfterThreshold(queryClient, runId);
-    },
-  });
+  // The backend recounts the whole run in the same transaction and holds
+  // the database lock while it does, so nothing else may write meanwhile:
+  // `scope` queues a second change behind the first, and `thresholdSaving`
+  // keeps the Save button off. It reads the mutation cache by key, not this
+  // hook's own state, because the recount outlives a visit to another step.
+  const thresholdKey = ["counting-threshold", runId];
+  const { mutate: saveThreshold, mutateAsync: saveThresholdAsync } =
+    useMutation({
+      mutationKey: thresholdKey,
+      scope: { id: thresholdKey.join(":") },
+      mutationFn: (value: number) =>
+        projectsApi.update(runId, { counting_threshold: value }),
+      // Settled, not success: a failed save must also drop the local echo,
+      // so the handle springs back to what the server actually holds
+      // instead of showing a value nothing was written for. Only its own
+      // echo: the handle may already be on a later value.
+      onSettled: (_data, _error, value) => {
+        setDraggedThreshold((current) => (current === value ? null : current));
+        // MaxN and the observation types changed, so every cached count and
+        // grid is stale, the Counts step one Back away included. Same
+        // refresh the Refine results slideout does after it applies a change.
+        invalidateProjectData(queryClient, runId);
+        void queryClient.invalidateQueries({ queryKey: ["folder-run", runId] });
+        void queryClient.invalidateQueries({ queryKey: ["media-preview"] });
+      },
+    });
+  const thresholdSaving = useIsMutating({ mutationKey: thresholdKey }) > 0;
 
   // Debounced, because a commit is not always one gesture. A mouse drag
   // commits once on release, but Radix has no release for the keyboard,
@@ -191,7 +199,7 @@ export function useSaveOutputsForm({
     const value = takePending();
     if (value === null) return;
     try {
-      await thresholdMutation.mutateAsync(value);
+      await saveThresholdAsync(value);
     } catch {
       // Already surfaced by the handle springing back to the server's
       // value; the save carries on with whatever is actually stored.
@@ -201,16 +209,9 @@ export function useSaveOutputsForm({
   useEffect(() => {
     return () => {
       const value = takePending();
-      if (value === null) return;
-      // The component is going away, so this cannot go through the
-      // mutation: its onSettled sets state. Write it directly and refresh
-      // the caches the rest of the app reads.
-      projectsApi
-        .update(runId, { counting_threshold: value })
-        .then(() => refreshAfterThreshold(queryClient, runId))
-        .catch(() => {});
+      if (value !== null) saveThreshold(value);
     };
-  }, [runId, queryClient]);
+  }, [runId, saveThreshold]);
 
   const commitCountingThreshold = (value: number) => {
     takePending();
@@ -223,7 +224,7 @@ export function useSaveOutputsForm({
     pendingThreshold.current = value;
     thresholdTimer.current = setTimeout(() => {
       const pending = takePending();
-      if (pending !== null) thresholdMutation.mutate(pending);
+      if (pending !== null) saveThreshold(pending);
     }, 400);
   };
 
@@ -367,6 +368,7 @@ export function useSaveOutputsForm({
   const canSave =
     !!effectiveOutputDir &&
     !spawn.isPending &&
+    !thresholdSaving &&
     jobId === null &&
     mediaOk &&
     (media.separate.enabled || exportPicked);
@@ -381,7 +383,7 @@ export function useSaveOutputsForm({
     countingThreshold,
     setCountingThreshold: setDraggedThreshold,
     commitCountingThreshold,
-    thresholdSaving: thresholdMutation.isPending,
+    thresholdSaving,
     promoteOpen,
     setPromoteOpen,
     jobId,
