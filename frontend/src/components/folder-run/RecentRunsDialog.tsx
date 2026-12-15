@@ -62,26 +62,7 @@ function formatRunFacts(run: FolderRunSummary, when: string): string {
     return `${when} · previous run did not finish`;
   }
   if (run.file_count === 0) return `${when} · not analysed yet`;
-  const files = `${run.file_count.toLocaleString()} files`;
-  return `${when} · ${files} · ${formatReview(run)}`;
-}
-
-/**
- * How far the review got. Only called once results exist, so there is
- * always something to check: every analysed file is at least one label.
- *
- * "Labels verified" is the Labels page's own fraction (cards checked plus
- * empty files signed off, over all of them), the same one the dashboard's
- * VerificationProgressChart and RerunConfirmDialog report. The backend
- * fills the two fields from the function behind that page, so the numbers
- * cannot drift. A run of only empty photos therefore reads "0% labels
- * verified" until they are signed off, as it does on the page itself.
- */
-function formatReview(run: FolderRunSummary): string {
-  const total = run.label_count;
-  const verified = run.verified_label_count;
-  if (verified === total) return "all labels verified";
-  return `${Math.round((verified / total) * 100)}% labels verified`;
+  return `${when} · ${run.file_count.toLocaleString()} files`;
 }
 
 /** Rows shown before "Show all". The rest are one click away, not gone. */

@@ -1042,17 +1042,6 @@ def _make_run(db, folder_path: str, *, updated=None, **kw):
     return project
 
 
-def _add_detections(db, project, *specs: tuple[float, bool]):
-    """Give a run one file carrying ``(confidence, verified)`` detections."""
-    deployment = make_deployment(db, project_id=project.id)
-    file = make_file(db, deployment_id=deployment.id)
-    for confidence, verified in specs:
-        make_detection(
-            db, file_id=file.id, confidence=confidence, verified=verified
-        )
-    db.flush()
-
-
 def test_list_folder_runs_newest_first(client, db, tmp_path):
     from datetime import UTC, datetime
 
@@ -1107,77 +1096,12 @@ def test_list_folder_runs_flags_missing_folder(client, db, tmp_path):
     assert by_path[str(tmp_path / "does-not-exist")]["folder_exists"] is False
 
 
-def test_list_folder_runs_reports_labels_verified(client, db, tmp_path):
-    """The two halves of the row's "labels verified" fraction."""
-    run = _make_run(db, str(tmp_path), counting_threshold=0.2)
-    _add_detections(db, run, (0.9, True), (0.9, False), (0.9, False), (0.9, False))
-
-    body = client.get("/api/folder-runs").json()
-
-    assert body[0]["label_count"] == 4
-    assert body[0]["verified_label_count"] == 1
-
-
-def test_list_folder_runs_labels_verified_applies_threshold_override(
-    client, db, tmp_path
-):
-    """The denominator counts what the run actually shows, so it carries the
-    threshold + verified override: a low-confidence detection is excluded
-    unless a human verified it (DEVELOPERS.md "Detection threshold and
-    verified override"). Getting this wrong would report a percentage against
-    a denominator the user never sees."""
-    run = _make_run(db, str(tmp_path), counting_threshold=0.5)
-    _add_detections(
-        db,
-        run,
-        (0.9, False),  # passes on confidence
-        (0.1, True),  # below threshold, but verified: still counted
-        (0.1, False),  # below threshold, unverified: excluded
-    )
-
-    body = client.get("/api/folder-runs").json()
-
-    assert body[0]["label_count"] == 2
-    assert body[0]["verified_label_count"] == 1
-
-
-def test_list_folder_runs_labels_verified_uses_each_runs_own_threshold(
-    client, db, tmp_path
-):
-    """Thresholds are per-project, so a page of runs must not be counted
-    against one shared value."""
-    strict = _make_run(db, str(tmp_path / "strict"), counting_threshold=0.5)
-    loose = _make_run(db, str(tmp_path / "loose"), counting_threshold=0.05)
-    for run in (strict, loose):
-        _add_detections(db, run, (0.1, False), (0.1, False))
-
-    by_id = {r["id"]: r for r in client.get("/api/folder-runs").json()}
-
-    # Below the strict threshold the file is one empty photo to sign off.
-    # Above the loose one it carries two cards.
-    assert by_id[strict.id]["label_count"] == 1
-    assert by_id[loose.id]["label_count"] == 2
-
-
-def test_list_folder_runs_reports_zero_for_unanalysed_run(client, db, tmp_path):
-    """A run with nothing analysed has no fraction to show; the UI renders
-    "not analysed yet" off these zeros rather than a meaningless 0%."""
-    _make_run(db, str(tmp_path))
-
-    body = client.get("/api/folder-runs").json()
-
-    assert body[0]["file_count"] == 0
-    assert body[0]["label_count"] == 0
-    assert body[0]["verified_label_count"] == 0
-
-
 def test_list_folder_runs_distinguishes_empty_result_from_unanalysed(
     client, db, tmp_path
 ):
     """Two runs have no detections for very different reasons, and the
     row must not call both "not analysed yet": a folder of empty images WAS
-    analysed, and saying otherwise invites the user to re-run it. Its
-    empty photos are labels to sign off, like on the Labels page.
+    analysed, and saying otherwise invites the user to re-run it.
 
     ``file_count`` is what separates them, because File rows are only written
     when results load (ml/json_pipeline.py). Pinned here so a future change to
@@ -1194,9 +1118,7 @@ def test_list_folder_runs_distinguishes_empty_result_from_unanalysed(
     by_id = {r["id"]: r for r in client.get("/api/folder-runs").json()}
 
     assert by_id[unanalysed.id]["file_count"] == 0
-    assert by_id[unanalysed.id]["label_count"] == 0
     assert by_id[empty_result.id]["file_count"] == 3
-    assert by_id[empty_result.id]["label_count"] == 3
 
 
 def test_list_folder_runs_carries_queue_status(client, db, tmp_path):
@@ -1486,12 +1408,12 @@ def _mixed_run(db, folder: str):
     return run
 
 
-def test_both_dialogs_report_the_labels_pages_own_fraction(client, db, tmp_path):
-    """The recent-runs row and the re-run dialog say "labels verified",
-    the words of the Labels page's bar, so they give its numbers. Each
-    used to count with its own query, and both counted every frame of a
-    clip against the one card a person can verify: a fully checked video
-    run read 3% in the dialog that says what a re-run throws away."""
+def test_the_rerun_dialog_reports_the_labels_pages_own_fraction(client, db, tmp_path):
+    """The re-run dialog says "labels verified", the words of the Labels
+    page's bar, so it gives its numbers. It used to count with its own
+    query, every frame of a clip against the one card a person can verify:
+    a fully checked video run read 3% in the dialog that says what a re-run
+    throws away."""
     from app.api.crud.file import get_label_progress
 
     run = _mixed_run(db, str(tmp_path))
@@ -1500,15 +1422,13 @@ def test_both_dialogs_report_the_labels_pages_own_fraction(client, db, tmp_path)
     # rejected photo, the bare one and the weak one.
     assert (progress.verified, progress.total) == (3, 7)
 
-    row = client.get("/api/folder-runs").json()[0]
     lookup = client.get(
         "/api/folder-runs/lookup", params={"folder": str(tmp_path)}
     ).json()
 
-    for body in (row, lookup):
-        assert body["verified_label_count"] == progress.verified
-        assert body["label_count"] == progress.total
-        assert body["file_count"] == progress.files == 6
+    assert lookup["verified_label_count"] == progress.verified
+    assert lookup["label_count"] == progress.total
+    assert lookup["file_count"] == progress.files == 6
     # One species, and the weak fox on the last photo is not what makes it so.
     assert lookup["species_count"] == 1
 
@@ -1534,13 +1454,11 @@ def test_a_fully_checked_clip_reads_all_labels_verified(client, db, tmp_path):
         )
     db.flush()
 
-    row = client.get("/api/folder-runs").json()[0]
     lookup = client.get(
         "/api/folder-runs/lookup", params={"folder": str(tmp_path)}
     ).json()
 
-    for body in (row, lookup):
-        assert (body["verified_label_count"], body["label_count"]) == (1, 1)
+    assert (lookup["verified_label_count"], lookup["label_count"]) == (1, 1)
 
 
 def test_verified_empties_count_as_work_a_rerun_throws_away(client, db, tmp_path):

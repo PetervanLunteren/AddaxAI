@@ -275,19 +275,12 @@ export interface SaveOutputsResult {
  *  plugged in — those runs can't be resumed, only deleted.
  *
  *  No `step`: resuming goes through `get(runId)`, which carries the persisted
- *  step itself.
- *
- *  `label_count` / `verified_label_count` are the two halves of the row's
- *  "labels verified" fraction, the Labels page's own numbers: one label
- *  per card and one per empty file. `label_count` is 0 only when the run
- *  has no files yet. */
+ *  step itself. */
 export interface FolderRunSummary {
   id: string;
   folder_path: string;
   updated_at_utc: string;
   file_count: number;
-  label_count: number;
-  verified_label_count: number;
   folder_exists: boolean;
   /** Queue entry status. "failed" means the run was interrupted (crash,
    * power cut) and has to be run again; the row says so instead of

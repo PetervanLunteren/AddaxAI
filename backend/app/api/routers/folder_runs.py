@@ -134,15 +134,10 @@ class FolderRunSummary(BaseModel):
     """One row in the step-1 "Show recent runs" list.
 
     Deliberately thin: enough to recognise a run (where it was, how big,
-    when, how far the review got) and to decide whether it can be resumed.
-    The step is not carried: resuming goes through ``GET /{run_id}``, which
-    reads the persisted step itself.
-
-    ``label_count`` / ``verified_label_count`` are the two halves of
-    the "labels verified" fraction the row shows. They are the Labels
-    page's own numbers (``crud_file.get_label_progress``): one label per
-    card on its Detections tab and one per empty file, so an analysed run
-    always has labels and a run with no files has none.
+    when) and to decide whether it can be resumed. The step is not carried:
+    resuming goes through ``GET /{run_id}``, which reads the persisted step
+    itself. Nor is the review progress: counting the labels of every run
+    took minutes with a few large ones.
 
     ``folder_exists`` is false when the source folder has moved, been
     deleted, or lives on a drive that isn't plugged in: the UI greys those
@@ -159,8 +154,6 @@ class FolderRunSummary(BaseModel):
     folder_path: str
     updated_at_utc: datetime
     file_count: int
-    label_count: int
-    verified_label_count: int
     folder_exists: bool
     queue_status: str
 
@@ -577,38 +570,35 @@ def list_folder_runs(db: Session = Depends(get_db)) -> list[FolderRunSummary]:
     """
     # A folder run has at most one queue entry, so this join yields one row
     # per run. Sorted newest-first, which makes the dedupe below "keep newest".
+    file_count = (
+        select(func.count())
+        .select_from(File)
+        .join(Deployment, Deployment.id == File.deployment_id)
+        .where(Deployment.project_id == Project.id)
+        .correlate(Project)
+        .scalar_subquery()
+    )
     rows = db.execute(
-        select(Project, DeploymentQueue.folder_path, DeploymentQueue.status)
+        select(
+            Project, DeploymentQueue.folder_path, DeploymentQueue.status, file_count
+        )
         .join(DeploymentQueue, DeploymentQueue.project_id == Project.id)
         .where(Project.mode == "folder_run")
         .order_by(Project.updated_at_utc.desc())
     ).all()
 
-    picked: list[tuple[Project, str, str]] = []
+    summaries: list[FolderRunSummary] = []
     seen_folders: set[str] = set()
-    for project, folder_path, queue_status in rows:
+    for project, folder_path, queue_status, files in rows:
         if not folder_path or folder_path in seen_folders:
             continue
         seen_folders.add(folder_path)
-        picked.append((project, folder_path, queue_status))
-
-    if not picked:
-        return []
-
-    summaries: list[FolderRunSummary] = []
-    for project, folder_path, queue_status in picked:
-        # The Labels page's own count, per run, so the row cannot say
-        # something else under the same words. An inline grouped query
-        # did this before and counted every frame of a clip.
-        progress = crud_file.get_label_progress(db, project.id)
         summaries.append(
             FolderRunSummary(
                 id=project.id,
                 folder_path=folder_path,
                 updated_at_utc=project.updated_at_utc,
-                file_count=progress.files,
-                label_count=progress.total,
-                verified_label_count=progress.verified,
+                file_count=files,
                 folder_exists=Path(folder_path).is_dir(),
                 queue_status=queue_status,
             )
