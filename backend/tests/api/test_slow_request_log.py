@@ -37,7 +37,7 @@ def make_client(monkeypatch: pytest.MonkeyPatch) -> Iterator:
 
         # Ahead of the SPA catch-all, which would match it first.
         app.routes.insert(0, APIRoute("/api/__test_500__", _boom, methods=["GET"]))
-        client = TestClient(app)
+        client = TestClient(app, base_url="http://localhost")
         clients.append(client)
         return client
 

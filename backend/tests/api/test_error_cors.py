@@ -53,7 +53,7 @@ def error_client():
         # returns an empty 500 body instead. With =True the inner
         # exception flows through the normal middleware chain and our
         # @app.exception_handler(Exception) intercepts it.
-        with TestClient(app) as c:
+        with TestClient(app, base_url="http://localhost") as c:
             yield c
 
 

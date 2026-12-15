@@ -338,6 +338,12 @@ Pre-init backups in lifespan are best-effort. If `~/AddaxAI/` is read-only or th
 
 **A progress write never uses the worker session.** The database load and postprocessing of an analysis run in a thread with their own session, and they hold SQLite's one write lock until they commit: 8 minutes for a 191k-image deployment. The job row's percent used to be written through the worker's session on the event loop during that time. It waited out the 30 s busy timeout (`BUSY_TIMEOUT_S` in `db/base.py`), froze the app for that long, failed, and left the worker session unusable, so the run failed at the finish (2026-11-22). `_write_job_percent` in `detection_worker.py` now writes it in a session of its own, in a thread, and a locked database costs one tick and a warning. The rule that follows: the worker session must not hold a flushed, uncommitted write while a progress callback is awaited, or that write waits on the worker's own lock. Pinned by `tests/db/test_job_progress.py`.
 
+## Only the app may call the backend
+
+The backend listens on 127.0.0.1, but the user's browser runs on that machine too, so any web page they have open can send it requests. CORS does not stop those, it only hides the answer. `LocalOnlyMiddleware` (`app/core/local_only.py`) refuses a request whose `Host`, or whose `Origin` if it has one, is not `localhost` or `127.0.0.1`. It covers every route and the WebSocket. Any port passes, because the dev server can be moved.
+
+Two things follow. **A `GET` never changes the user's data** (refreshing a cache is fine): a browser sends no `Origin` with a simple `GET`, so the guard cannot tell who asked. And a test that builds its own `TestClient` passes `base_url="http://localhost"`, because the default host is `testserver`. Pinned by `tests/api/test_local_only.py`.
+
 ## Endpoints and the event loop
 
 **An endpoint that touches the database is a plain `def`.** FastAPI runs a `def` endpoint in a worker thread and an `async def` endpoint on the event loop. A query in an `async def` endpoint stops every other request, `/health` included, until it returns. On the seeded 1M-photo database five dashboard cards finished in the same 0.1 s because they had all waited behind one `async` endpoint. There are no exceptions to this rule, because the two reasons to be async are gone:

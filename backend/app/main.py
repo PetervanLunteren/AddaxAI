@@ -47,6 +47,7 @@ from app.api.routers import (
 )
 from app.api.routers.ml_models import refresh_manifest_cache
 from app.core.config import get_settings
+from app.core.local_only import LocalOnlyMiddleware
 from app.core.logging_config import get_logger, log_duration, setup_logging
 from app.core.ssl_trust import enable_os_trust_store
 from app.core.startup_error import GENERIC_STARTUP_FAILURE, write_startup_error
@@ -488,6 +489,10 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    # Added last, so it is the outermost layer: a request from another web
+    # page is refused before anything else sees it.
+    app.add_middleware(LocalOnlyMiddleware)
 
     # Register API routers (already have /api prefix in their definitions)
     app.include_router(projects_router)

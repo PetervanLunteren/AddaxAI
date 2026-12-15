@@ -166,7 +166,9 @@ def client(db):
 
         app.dependency_overrides[get_db] = _override_get_db
 
-        with TestClient(app, raise_server_exceptions=False) as c:
+        with TestClient(
+            app, base_url="http://localhost", raise_server_exceptions=False
+        ) as c:
             yield c
 
 

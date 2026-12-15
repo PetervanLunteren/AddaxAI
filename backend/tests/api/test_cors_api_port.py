@@ -18,7 +18,7 @@ def _preflight(origin: str) -> str | None:
     """Send a CORS preflight from `origin`, return the allow-origin header."""
     from app.main import create_app
 
-    client = TestClient(create_app())
+    client = TestClient(create_app(), base_url="http://localhost")
     response = client.options(
         "/api/logs",
         headers={
