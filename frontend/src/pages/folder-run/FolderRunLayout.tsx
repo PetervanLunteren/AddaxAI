@@ -22,11 +22,14 @@
 
 import { createContext, useContext } from "react";
 import { Navigate, Outlet, useNavigate, useParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { ApiError } from "../../lib/api-client";
 import { HomeButton } from "../../components/layout/HomeButton";
+import { ApplySettingsModal } from "../../components/settings/ApplySettingsModal";
 import { StepProgress } from "../../components/folder-run/StepProgress";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useLabelColors } from "../../hooks/useLabelColors";
+import { countingThresholdKey } from "./save/useSaveOutputsForm";
 import { WideModeContext, useWideMode } from "../../components/verify/wide-mode";
 import {
   folderRunsApi,
@@ -39,6 +42,8 @@ interface FolderRunContextValue {
   run: FolderRunResponse | undefined;
   isLoading: boolean;
 }
+
+const RECOUNT_WINDOW_DELAY_MS = 500;
 
 const FolderRunContext = createContext<FolderRunContextValue | null>(null);
 
@@ -77,6 +82,14 @@ export function FolderRunLayout() {
       !(err instanceof ApiError && err.status === 404) && failureCount < 1,
   });
   const runIsGone = error instanceof ApiError && error.status === 404;
+
+  // A new threshold recounts the run and holds the database lock, so a
+  // verify or a count on another step would fail. Here and not on the Save
+  // step, because the recount goes on when the user leaves that step. The
+  // delay keeps the window away on a small run, where it takes a moment.
+  const recounting =
+    useIsMutating({ mutationKey: countingThresholdKey(runId) }) > 0;
+  const recountTakesLong = useDebouncedValue(recounting, RECOUNT_WINDOW_DELAY_MS);
 
   const currentStep = stepFromPath(window.location.pathname);
 
@@ -158,6 +171,12 @@ export function FolderRunLayout() {
             <Outlet />
           </WideModeContext.Provider>
         </main>
+
+        <ApplySettingsModal
+          open={recounting && recountTakesLong}
+          message="Updating counts..."
+          progress={0}
+        />
       </div>
     </FolderRunContext.Provider>
   );

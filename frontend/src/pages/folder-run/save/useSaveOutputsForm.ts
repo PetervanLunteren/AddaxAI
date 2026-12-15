@@ -38,6 +38,12 @@ import {
 } from "../../../lib/folderRunSettings";
 import { useMediaOptions, type MediaFormHandles } from "./useMediaOptions";
 
+/** The mutation key of a threshold save, for who has to wait for it. */
+export const countingThresholdKey = (runId: string | undefined) => [
+  "counting-threshold",
+  runId,
+];
+
 export type { MediaFormHandles } from "./useMediaOptions";
 
 export type SpreadsheetFormat = "csv" | "tsv" | "xlsx";
@@ -139,12 +145,12 @@ export function useSaveOutputsForm({
   const countingThreshold =
     draggedThreshold ?? projectThreshold ?? DEFAULT_COUNTING_THRESHOLD;
 
-  // The backend recounts the whole run in the same transaction and holds
-  // the database lock while it does, so nothing else may write meanwhile:
-  // `scope` queues a second change behind the first, and `thresholdSaving`
-  // keeps the Save button off. It reads the mutation cache by key, not this
-  // hook's own state, because the recount outlives a visit to another step.
-  const thresholdKey = ["counting-threshold", runId];
+  // The backend recounts the run in the same transaction and holds the
+  // database lock while it does, so nothing else may write meanwhile. The
+  // layout blocks the steps once it takes longer than a moment; until then
+  // `scope` queues a second change behind the first and `thresholdSaving`
+  // keeps the Save button off.
+  const thresholdKey = countingThresholdKey(runId);
   const { mutate: saveThreshold, mutateAsync: saveThresholdAsync } =
     useMutation({
       mutationKey: thresholdKey,

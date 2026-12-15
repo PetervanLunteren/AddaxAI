@@ -31,7 +31,7 @@ export function ApplySettingsModal({
     <Dialog open={open}>
       <DialogContent
         className="max-w-md"
-        onInteractOutside={(e) => e.preventDefault()}
+        nonDismissable
       >
         <DialogTitle className="sr-only">Applying settings</DialogTitle>
         <DialogDescription className="sr-only">

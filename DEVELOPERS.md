@@ -353,6 +353,8 @@ Two things follow. **A `GET` never changes the user's data** (refreshing a cache
 
 A streaming endpoint is a `def` too: it does its queries and returns a `StreamingResponse` over an async generator, which Starlette runs on the loop. The generator itself must not query (`stream_sort_async` and friends in `services/label_service.py` build their parameters before they return the stream). `tests/api/test_no_db_on_event_loop.py` fails when an `async def` route takes a session from `get_db`.
 
+**A threshold change owns it too.** The recount runs inside the `PATCH`, in one transaction that holds the write lock, so Settings, "Refine results" and the folder-run layout show `ApplySettingsModal` until it is done. A new place that changes `counting_threshold` has to do the same, or every other save fails after 30 s.
+
 **A job owns the app while it runs.** Jobs (analysis, reprocess, re-embed) are coroutines on that same loop, and they are the exception to the rule above. Each shows a progress window that cannot be closed, and the user is meant to wait: many run on a CPU laptop, where other work during inference is a bad idea. So a step inside a job may block the loop for a few seconds. Move one to a thread only when it blocks so long that the progress window looks dead, or longer than the two minutes after which Electron lets the laptop sleep (`KEEP_AWAKE_MAX_MISSES` in `electron/src/main.ts`). Those are the database load, postprocessing, sequence generation and the closing `ANALYZE`. The embedding save was looked at and left on the loop (30 s for 172,000 boxes): the window already shows "Finalizing..." with a spinner during it, so a thread would change nothing the user sees.
 
 ## The independent events cache
