@@ -707,6 +707,21 @@ def test_rerun_is_refused_before_the_wipe_while_a_job_runs(client, db):
     assert db.query(Deployment).filter_by(project_id=run_id).count() == 1
 
 
+def test_delete_is_refused_while_a_job_runs(client, db):
+    """A save that still reads the run would end "complete" with empty tables."""
+    from tests.conftest import make_job
+
+    run_id = client.post(
+        "/api/folder-runs", json={"source_folder": "/tmp/delete-busy"}
+    ).json()["project"]["id"]
+    make_job(db, status="running")
+
+    resp = client.delete(f"/api/folder-runs/{run_id}")
+
+    assert resp.status_code == 409
+    assert client.get(f"/api/folder-runs/{run_id}").status_code == 200
+
+
 def test_rerun_404_for_unknown_run(client):
     resp = client.post("/api/folder-runs/does-not-exist/rerun")
     assert resp.status_code == 404

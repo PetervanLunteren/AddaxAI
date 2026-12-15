@@ -606,6 +606,15 @@ def list_folder_runs(db: Session = Depends(get_db)) -> list[FolderRunSummary]:
     return summaries
 
 
+def _refuse_while_a_job_runs(db: Session) -> None:
+    """409 before the data of a run is removed under a running job."""
+    if job_crud.has_active_jobs(db):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Another job is running. Wait for it to finish, then try again.",
+        )
+
+
 @router.delete("/{run_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_folder_run(run_id: str, db: Session = Depends(get_db)) -> None:
     """Delete a folder run and everything it produced.
@@ -615,7 +624,8 @@ def delete_folder_run(run_id: str, db: Session = Depends(get_db)) -> None:
     ``delete_project`` would leave that cache behind, so it must not be used
     here. Irreversible: any verification work in the run goes with it.
 
-    404s for an unknown id or a research project, mirroring ``_load_run``.
+    404s for an unknown id or a research project, mirroring ``_load_run``,
+    and 409s while a job runs.
     """
     project = crud_project.get_project(db, run_id)
     if project is None or project.mode != "folder_run":
@@ -623,6 +633,8 @@ def delete_folder_run(run_id: str, db: Session = Depends(get_db)) -> None:
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Folder run with id '{run_id}' not found",
         )
+    # A save that is still reading the run would finish with empty tables.
+    _refuse_while_a_job_runs(db)
     crud_project.delete_folder_run(db, run_id)
     logger.info(f"Deleted folder run: project_id={run_id}")
 
@@ -794,11 +806,7 @@ def rerun_folder_run(
     # The analysis that follows is refused while a job runs
     # (``deployment_queue.process_queue``). Refused here too, before the
     # wipe, or the results would be gone with nothing to replace them.
-    if job_crud.has_active_jobs(db):
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Another job is running. Wait for it to finish, then run the analysis.",
-        )
+    _refuse_while_a_job_runs(db)
 
     # Timed so a slow re-run can be attributed from the log alone. The
     # reset covers both the DB wipe and the on-disk .addaxai cleanup, and
