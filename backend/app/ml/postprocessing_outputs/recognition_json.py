@@ -42,8 +42,9 @@ user's own files.
 from __future__ import annotations
 
 import json
+import textwrap
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -52,8 +53,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app import __version__ as APP_VERSION
+from app.api.crud.export_formats import complete_file
 from app.api.crud.ordering import detection_order_in_file, file_time_order
 from app.core.logging_config import get_logger
+from app.db.sql_params import SQL_VAR_CHUNK
 from app.ml.box_source import box_model_id
 from app.models import Deployment, Detection, File, LabelTaxonomy, Project
 
@@ -206,6 +209,30 @@ def _taxonomy_description(label: str, tax: LabelTaxonomy | None) -> str | None:
     return ";".join(tokens)
 
 
+def _files_with_boxes(
+    db: Session, deployment_id: str
+) -> Iterator[tuple[File, list[Detection]]]:
+    """Every file of the deployment by capture time, each with all its
+    boxes. Read a batch at a time, so memory does not grow with the run."""
+    files = db.scalars(
+        select(File)
+        .where(File.deployment_id == deployment_id)
+        .order_by(*file_time_order(newest_first=False))
+        .execution_options(yield_per=SQL_VAR_CHUNK)
+    )
+    for batch in files.partitions():
+        boxes: dict[str, list[Detection]] = defaultdict(list)
+        for det in db.scalars(
+            select(Detection)
+            .options(selectinload(Detection.track))
+            .where(Detection.file_id.in_([file.id for file in batch]))
+            .order_by(*detection_order_in_file())
+        ):
+            boxes[det.file_id].append(det)
+        for file in batch:
+            yield file, boxes[file.id]
+
+
 def write_recognition_json(
     db: Session,
     project_id: str,
@@ -253,24 +280,6 @@ def write_recognition_json(
 
     base_folder = deployment.folder_path
 
-    files = db.execute(
-        select(File)
-        .where(File.deployment_id == deployment.id)
-        .order_by(*file_time_order(newest_first=False))
-    ).scalars().all()
-
-    # Every box of the deployment in one query, grouped per file, instead
-    # of one query per file: a deployment can hold 100k files.
-    detections_by_file: dict[str, list[Detection]] = defaultdict(list)
-    for det in db.execute(
-        select(Detection)
-        .options(selectinload(Detection.track))
-        .join(File, File.id == Detection.file_id)
-        .where(File.deployment_id == deployment.id)
-        .order_by(*detection_order_in_file())
-    ).scalars():
-        detections_by_file[det.file_id].append(det)
-
     # Build a stable label -> id map as we walk detections, mirroring
     # the unified mapping merge_json_files produces. Alongside it, remember
     # each label's taxonomy row so we can rebuild the canonical
@@ -292,197 +301,206 @@ def write_recognition_json(
         ).scalars().all()
     )
 
-    images_out: list[dict] = []
+    image_count = 0
     unplaced: set[str] = set()
     detection_total = 0
     classification_total = 0
 
-    for file in files:
-        detections = detections_by_file.get(file.id, [])
-
-        det_objs: list[dict] = []
-        for det in detections:
-            category_id = category_to_id.get(det.category)
-            if category_id is None:
-                # Cannot happen: the map is built from these same rows.
-                # Kept as a guard rather than a crash, counted once per
-                # run instead of a log line per box (a marine clip has
-                # 12,731 of them).
-                unplaced.add(det.category)
-                continue
-
-            bbox = _bbox_for_detection(det)
-            if bbox is None:
-                # Box-less observation — no spatial annotation to
-                # write. The canonical Timelapse / AddaxAI JSON has
-                # no representation for this, so we skip.
-                continue
-
-            det_entry: dict = {
-                "category": category_id,
-                "conf": round(float(det.confidence), 4),
-                "bbox": [round(v, 6) for v in bbox],
-                # Whether a human has verified this specific detection.
-                "verified": bool(det.verified),
-            }
-
-            label_excluded = detection_is_excluded(det, excluded)
-            if (
-                det.label
-                and det.label_confidence is not None
-                and not label_excluded
-            ):
-                if det.label not in label_to_id:
-                    label_to_id[det.label] = str(next_label_id)
-                    next_label_id += 1
-                if det.label_taxonomy_id and det.label not in taxonomy_id_by_label:
-                    taxonomy_id_by_label[det.label] = det.label_taxonomy_id
-                det_entry["classifications"] = [
-                    [
-                        label_to_id[det.label],
-                        round(float(det.label_confidence), 4),
-                    ]
-                ]
-                classification_total += 1
-
-            if det.frame_number is not None:
-                det_entry["frame_number"] = int(det.frame_number)
-            # The track this box belongs to, the tracker's own number
-            # within the clip, so the file reads as the run's own JSON
-            # and re-ingests to the same tracks.
-            if det.track is not None:
-                det_entry["track_id"] = int(det.track.track_key)
-
-            det_objs.append(det_entry)
-            detection_total += 1
-
-        # Restore the per-image metadata MegaDetector writes (it runs with
-        # --include_exif_tags datetimeoriginal,gpsinfo) and merge_json_files
-        # passes through verbatim: image dimensions and the EXIF block
-        # (DateTimeOriginal, GPSInfo). Stored on the File row at ingestion.
-        image_entry: dict = {
-            "file": _relative_path(file.file_path, base_folder),
-        }
-        # Video fields, required by the MD output format 1.6 (Timelapse
-        # needs frame_rate to resolve frame numbers to timestamps).
-        # frames_processed is NULL for videos ingested before the column
-        # existed; omitted then, restored on re-analysis.
-        if file.frame_rate is not None:
-            image_entry["frame_rate"] = float(file.frame_rate)
-        if file.frames_processed is not None:
-            image_entry["frames_processed"] = [
-                int(n) for n in file.frames_processed
-            ]
-        image_entry["detections"] = det_objs
-        if file.width_px is not None:
-            image_entry["width"] = file.width_px
-        if file.height_px is not None:
-            image_entry["height"] = file.height_px
-        if file.exif_data:
-            image_entry["exif_metadata"] = file.exif_data
-        images_out.append(image_entry)
-
-    # Files the detector could not read have no File row, so the loop above
-    # cannot emit them and the JSON would quietly describe a smaller folder
-    # than the one analysed. MegaDetector's own format carries them as
-    # `{"file": ..., "failure": ...}`, which is what the internal
-    # results.json holds; re-emit them so this file is a complete account of
-    # the folder and a downstream tool can tell "nothing found" apart from
-    # "never looked at".
-    images_out.extend(_failure_entries(deployment))
-
-    if unplaced:
-        logger.warning(
-            f"recognition_json: {sorted(unplaced)} had no category id and "
-            f"their boxes were dropped"
-        )
-
-    classification_categories = {
-        cid: name for name, cid in label_to_id.items()
-    }
-
-    # Rebuild classification_category_descriptions from label_taxonomy, the
-    # same 7-token taxonomy strings results mode emits. Custom / unknown
-    # labels with no ranks get no entry, exactly as results mode omits
-    # labels missing from the model taxonomy.
-    tax_ids = set(taxonomy_id_by_label.values())
-    tax_by_id: dict[str, LabelTaxonomy] = {}
-    if tax_ids:
-        tax_by_id = {
-            t.id: t
-            for t in db.execute(
-                select(LabelTaxonomy).where(LabelTaxonomy.id.in_(tax_ids))
-            ).scalars().all()
-        }
-    classification_category_descriptions: dict[str, str] = {}
-    for label, cid in label_to_id.items():
-        tax = tax_by_id.get(taxonomy_id_by_label.get(label, ""))
-        desc = _taxonomy_description(label, tax)
-        if desc is not None:
-            classification_category_descriptions[cid] = desc
-
-    output_payload: dict = {
-        "images": images_out,
-        "detection_categories": {v: k for k, v in category_to_id.items()},
-        "classification_categories": classification_categories,
-    }
-    # Mirror results mode: only present when there's taxonomy to describe.
-    if classification_category_descriptions:
-        output_payload["classification_category_descriptions"] = (
-            classification_category_descriptions
-        )
-    output_payload["info"] = {
-        # MegaDetector output format version this file conforms to.
-        # 1.6 requires frame_rate + frames_processed on video entries
-        # and frame_number on their detections, all emitted above.
-        "format_version": "1.6",
-        "addaxai": {
-            "version": APP_VERSION,
-            "export_source": (
-                "folder-run" if project.mode == "folder_run" else "project"
-            ),
-            "classification_completion_time": (
-                datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
-            ),
-            "detection_model": box_model_id(project),
-            **(
-                {"classification_model": project.classification_model_id}
-                if project.classification_model_id
-                else {}
-            ),
-            **(
-                {"embedding_model": project.embedding_model_id}
-                if project.embedding_model_id
-                else {}
-            ),
-            # The result-affecting settings that produced this export, so a
-            # run is reproducible from the JSON alone. These are the
-            # project's current settings, which for a folder run are the
-            # settings that produced the outputs. No detection threshold:
-            # this file is the complete record down to the inference
-            # floor, nothing was filtered out.
-            "settings": {
-                # Detection confidence above which crops were classified
-                # and embedded. MD itself ran at its output cap (0.01).
-                "classification_gate": project.classification_gate,
-                "country_code": project.country_code,
-                "state_code": project.state_code,
-                "event_smoothing": project.sequence_smoothing,
-                "smoothing_strength": project.smoothing_strength,
-                "taxonomic_rollup": project.taxonomic_rollup,
-                "independence_interval_seconds": project.independence_interval,
-                "video_fps": project.video_fps,
-            },
-        }
-    }
-
     output_path = target_dir / RECOGNITION_JSON_FILENAME
-    with open(output_path, "w") as f:
-        json.dump(output_payload, f, indent=2)
+    # Written image by image: held in memory as one object, a run of
+    # 300,000 photos took 2.9 GB. The text is what `json.dump` of the whole
+    # object gives, so the layout of the file does not change.
+    with complete_file(output_path) as f:
+        f.write('{\n  "images": [')
+
+        def write_image(entry: dict) -> None:
+            nonlocal image_count
+            f.write(",\n" if image_count else "\n")
+            f.write(textwrap.indent(json.dumps(entry, indent=2), "    "))
+            image_count += 1
+
+        for file, detections in _files_with_boxes(db, deployment.id):
+            det_objs: list[dict] = []
+            for det in detections:
+                category_id = category_to_id.get(det.category)
+                if category_id is None:
+                    # Cannot happen: the map is built from these same rows.
+                    # Kept as a guard rather than a crash, counted once per
+                    # run instead of a log line per box (a marine clip has
+                    # 12,731 of them).
+                    unplaced.add(det.category)
+                    continue
+
+                bbox = _bbox_for_detection(det)
+                if bbox is None:
+                    # Box-less observation — no spatial annotation to
+                    # write. The canonical Timelapse / AddaxAI JSON has
+                    # no representation for this, so we skip.
+                    continue
+
+                det_entry: dict = {
+                    "category": category_id,
+                    "conf": round(float(det.confidence), 4),
+                    "bbox": [round(v, 6) for v in bbox],
+                    # Whether a human has verified this specific detection.
+                    "verified": bool(det.verified),
+                }
+
+                label_excluded = detection_is_excluded(det, excluded)
+                if (
+                    det.label
+                    and det.label_confidence is not None
+                    and not label_excluded
+                ):
+                    if det.label not in label_to_id:
+                        label_to_id[det.label] = str(next_label_id)
+                        next_label_id += 1
+                    if det.label_taxonomy_id and det.label not in taxonomy_id_by_label:
+                        taxonomy_id_by_label[det.label] = det.label_taxonomy_id
+                    det_entry["classifications"] = [
+                        [
+                            label_to_id[det.label],
+                            round(float(det.label_confidence), 4),
+                        ]
+                    ]
+                    classification_total += 1
+
+                if det.frame_number is not None:
+                    det_entry["frame_number"] = int(det.frame_number)
+                # The track this box belongs to, the tracker's own number
+                # within the clip, so the file reads as the run's own JSON
+                # and re-ingests to the same tracks.
+                if det.track is not None:
+                    det_entry["track_id"] = int(det.track.track_key)
+
+                det_objs.append(det_entry)
+                detection_total += 1
+
+            # Restore the per-image metadata MegaDetector writes (it runs with
+            # --include_exif_tags datetimeoriginal,gpsinfo) and merge_json_files
+            # passes through verbatim: image dimensions and the EXIF block
+            # (DateTimeOriginal, GPSInfo). Stored on the File row at ingestion.
+            image_entry: dict = {
+                "file": _relative_path(file.file_path, base_folder),
+            }
+            # Video fields, required by the MD output format 1.6 (Timelapse
+            # needs frame_rate to resolve frame numbers to timestamps).
+            # frames_processed is NULL for videos ingested before the column
+            # existed; omitted then, restored on re-analysis.
+            if file.frame_rate is not None:
+                image_entry["frame_rate"] = float(file.frame_rate)
+            if file.frames_processed is not None:
+                image_entry["frames_processed"] = [
+                    int(n) for n in file.frames_processed
+                ]
+            image_entry["detections"] = det_objs
+            if file.width_px is not None:
+                image_entry["width"] = file.width_px
+            if file.height_px is not None:
+                image_entry["height"] = file.height_px
+            if file.exif_data:
+                image_entry["exif_metadata"] = file.exif_data
+            write_image(image_entry)
+
+        # Files the detector could not read have no File row, so the loop above
+        # cannot emit them and the JSON would quietly describe a smaller folder
+        # than the one analysed. MegaDetector's own format carries them as
+        # `{"file": ..., "failure": ...}`, which is what the internal
+        # results.json holds; re-emit them so this file is a complete account of
+        # the folder and a downstream tool can tell "nothing found" apart from
+        # "never looked at".
+        for failure in _failure_entries(deployment):
+            write_image(failure)
+
+        if unplaced:
+            logger.warning(
+                f"recognition_json: {sorted(unplaced)} had no category id and "
+                f"their boxes were dropped"
+            )
+
+        classification_categories = {
+            cid: name for name, cid in label_to_id.items()
+        }
+
+        # Rebuild classification_category_descriptions from label_taxonomy, the
+        # same 7-token taxonomy strings results mode emits. Custom / unknown
+        # labels with no ranks get no entry, exactly as results mode omits
+        # labels missing from the model taxonomy.
+        tax_ids = set(taxonomy_id_by_label.values())
+        tax_by_id: dict[str, LabelTaxonomy] = {}
+        if tax_ids:
+            tax_by_id = {
+                t.id: t
+                for t in db.execute(
+                    select(LabelTaxonomy).where(LabelTaxonomy.id.in_(tax_ids))
+                ).scalars().all()
+            }
+        classification_category_descriptions: dict[str, str] = {}
+        for label, cid in label_to_id.items():
+            tax = tax_by_id.get(taxonomy_id_by_label.get(label, ""))
+            desc = _taxonomy_description(label, tax)
+            if desc is not None:
+                classification_category_descriptions[cid] = desc
+
+        output_payload: dict = {
+            "detection_categories": {v: k for k, v in category_to_id.items()},
+            "classification_categories": classification_categories,
+        }
+        # Mirror results mode: only present when there's taxonomy to describe.
+        if classification_category_descriptions:
+            output_payload["classification_category_descriptions"] = (
+                classification_category_descriptions
+            )
+        output_payload["info"] = {
+            # MegaDetector output format version this file conforms to.
+            # 1.6 requires frame_rate + frames_processed on video entries
+            # and frame_number on their detections, all emitted above.
+            "format_version": "1.6",
+            "addaxai": {
+                "version": APP_VERSION,
+                "export_source": (
+                    "folder-run" if project.mode == "folder_run" else "project"
+                ),
+                "classification_completion_time": (
+                    datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
+                ),
+                "detection_model": box_model_id(project),
+                **(
+                    {"classification_model": project.classification_model_id}
+                    if project.classification_model_id
+                    else {}
+                ),
+                **(
+                    {"embedding_model": project.embedding_model_id}
+                    if project.embedding_model_id
+                    else {}
+                ),
+                # The result-affecting settings that produced this export, so a
+                # run is reproducible from the JSON alone. These are the
+                # project's current settings, which for a folder run are the
+                # settings that produced the outputs. No detection threshold:
+                # this file is the complete record down to the inference
+                # floor, nothing was filtered out.
+                "settings": {
+                    # Detection confidence above which crops were classified
+                    # and embedded. MD itself ran at its output cap (0.01).
+                    "classification_gate": project.classification_gate,
+                    "country_code": project.country_code,
+                    "state_code": project.state_code,
+                    "event_smoothing": project.sequence_smoothing,
+                    "smoothing_strength": project.smoothing_strength,
+                    "taxonomic_rollup": project.taxonomic_rollup,
+                    "independence_interval_seconds": project.independence_interval,
+                    "video_fps": project.video_fps,
+                },
+            }
+        }
+        # The other keys follow the list: their own `{` is left out.
+        f.write("\n  ]," + json.dumps(output_payload, indent=2)[1:])
 
     logger.info(
         f"recognition_json: project={project_id} "
-        f"images={len(images_out)} "
+        f"images={image_count} "
         f"detections={detection_total} "
         f"classifications={classification_total} "
         f"path={output_path}"
@@ -490,7 +508,7 @@ def write_recognition_json(
 
     return RecognitionJsonResult(
         output_path=str(output_path),
-        image_count=len(images_out),
+        image_count=image_count,
         detection_count=detection_total,
         classification_count=classification_total,
     )

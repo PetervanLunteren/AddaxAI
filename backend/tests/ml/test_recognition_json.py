@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from app.ml.postprocessing_outputs import recognition_json
 from app.ml.postprocessing_outputs.recognition_json import (
     RECOGNITION_JSON_FILENAME,
     write_recognition_json,
@@ -871,3 +872,26 @@ def test_a_deployment_of_another_project_is_refused(db, tmp_path):
 
     with pytest.raises(ValueError, match="not found in project"):
         write_recognition_json(db, mine.id, tmp_path / "out", deployment_id=dep.id)
+
+
+@pytest.mark.parametrize("n_files", [0, 1, 5])
+def test_the_file_reads_as_one_json_dump(db, tmp_path, monkeypatch, n_files):
+    """Written image by image and read in batches, it must stay the text
+    `json.dump` gives, with every box on its own file."""
+    monkeypatch.setattr(recognition_json, "SQL_VAR_CHUNK", 2)
+    project = make_project(db, name="json-stream")
+    dep = make_deployment(db, project_id=project.id)
+    for i in range(n_files):
+        file = make_file(db, deployment_id=dep.id, file_path=f"/d/{i}.jpg")
+        for _ in range(i):
+            make_detection(db, file_id=file.id, label='"quoted"\nünïcode')
+    db.commit()
+
+    result = write_recognition_json(db, project.id, tmp_path, deployment_id=dep.id)
+
+    text = Path(result.output_path).read_text()
+    data = json.loads(text)
+    assert sorted(len(i["detections"]) for i in data["images"]) == list(range(n_files))
+    assert result.image_count == n_files
+    if n_files:
+        assert text == json.dumps(data, indent=2)

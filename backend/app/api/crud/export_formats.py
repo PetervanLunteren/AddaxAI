@@ -26,7 +26,7 @@ from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TextIO
 
 if TYPE_CHECKING:
     from openpyxl import Workbook
@@ -148,6 +148,20 @@ TEXT_DELIMITERS = {"csv": ",", "tsv": "\t"}
 
 
 @contextmanager
+def complete_file(path: Path, *, newline: str | None = None) -> Iterator[TextIO]:
+    """``path`` opened for writing as UTF-8 text, under a ``.partial`` name
+    until the block ends. So a write that fails or is cancelled part way
+    leaves the file of an earlier export as it was."""
+    partial = path.with_name(path.name + ".partial")
+    try:
+        with open(partial, "w", encoding="utf-8", newline=newline) as f:
+            yield f
+        partial.replace(path)
+    finally:
+        partial.unlink(missing_ok=True)
+
+
+@contextmanager
 def csv_writer(
     path: Path, headers: list[str], *, delimiter: str = ","
 ) -> Iterator[Any]:
@@ -156,19 +170,11 @@ def csv_writer(
     format is set: the default ``csv`` dialect, ``\\r\\n`` line ends,
     UTF-8 without a BOM. ``delimiter="\\t"`` makes it a TSV. Values are
     written as they are: a table people open in a spreadsheet goes
-    through ``write_csv(..., escape_formulas=True)``.
-
-    Written under a ``.partial`` name and renamed when complete, so a
-    failed export leaves the table of an earlier one as it was."""
-    partial = path.with_name(path.name + ".partial")
-    try:
-        with open(partial, "w", encoding="utf-8", newline="") as f:
-            writer = csv.writer(f, delimiter=delimiter)
-            writer.writerow(headers)
-            yield writer
-        partial.replace(path)
-    finally:
-        partial.unlink(missing_ok=True)
+    through ``write_csv(..., escape_formulas=True)``."""
+    with complete_file(path, newline="") as f:
+        writer = csv.writer(f, delimiter=delimiter)
+        writer.writerow(headers)
+        yield writer
 
 
 def write_csv(
