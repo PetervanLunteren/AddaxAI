@@ -1046,6 +1046,79 @@ def test_split_fails_when_file_missing_from_parent_json(
     assert "missing" in resp.json()["detail"].lower()
 
 
+def test_a_failed_split_keeps_the_results_of_other_projects(
+    client, db, tmp_path
+):
+    """One folder can be analysed in several projects, each with its own
+    part of `.addaxai`. Cleaning up a failed split used to delete them all."""
+    root, d = _seed_deployment_with_files(
+        db, tmp_path, {"siteA": 2, "siteB": 1}
+    )
+    files = list(db.execute(select(File)).scalars())
+    _seed_parent_results_json(root, d.project_id, files[1:])
+    projects_dir = root / "siteA" / ".addaxai" / "projects"
+    other = projects_dir / "another-project" / "results.json"
+    other.parent.mkdir(parents=True)
+    other.write_text("{}")
+
+    resp = client.post(
+        f"/api/deployments/{d.id}/split", json={"depth": 1}
+    )
+
+    assert resp.status_code == 400
+    assert other.is_file()
+    assert not (projects_dir / d.project_id).exists()
+
+
+def test_split_refuses_a_subfolder_that_is_already_a_deployment(
+    client, db, tmp_path
+):
+    """The split would write over that deployment's results, so it is
+    refused before anything is copied, and the preview already says so."""
+    root, d = _seed_deployment_with_files(
+        db, tmp_path, {"siteA": 2, "siteB": 1}
+    )
+    files = list(db.execute(select(File)).scalars())
+    _seed_parent_results_json(root, d.project_id, files)
+    make_deployment(
+        db, project_id=d.project_id, folder_path=str(root / "siteA")
+    )
+    db.commit()
+    own = root / "siteA" / ".addaxai" / "projects" / d.project_id / "results.json"
+    own.parent.mkdir(parents=True)
+    own.write_text("its own results")
+
+    preview = client.get(f"/api/deployments/{d.id}/split-preview?depth=1")
+    resp = client.post(
+        f"/api/deployments/{d.id}/split", json={"depth": 1}
+    )
+
+    assert resp.status_code == 409
+    assert "siteA" in resp.json()["detail"]
+    assert preview.json()["blocked_reason"] == resp.json()["detail"]
+    assert own.read_text() == "its own results"
+    assert not (root / "siteB" / ".addaxai").exists()
+
+
+def test_split_ignores_the_same_subfolder_in_another_project(
+    client, db, tmp_path
+):
+    root, d = _seed_deployment_with_files(
+        db, tmp_path, {"siteA": 2, "siteB": 1}
+    )
+    other = make_project(db, name="Another project")
+    make_deployment(
+        db, project_id=other.id, folder_path=str(root / "siteA")
+    )
+    db.commit()
+
+    resp = client.post(
+        f"/api/deployments/{d.id}/split", json={"depth": 1}
+    )
+
+    assert resp.status_code == 200
+
+
 def test_split_rolls_back_on_validation_failure(
     client, db, tmp_path, monkeypatch
 ):

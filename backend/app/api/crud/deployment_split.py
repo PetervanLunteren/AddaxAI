@@ -278,6 +278,31 @@ def _find_blocking_activity(
     return None
 
 
+def _find_taken_folder(
+    db: Session, project_id: str, buckets: list[_TargetBucket]
+) -> str | None:
+    """
+    Return why these targets cannot be created, or None when they can.
+
+    A target folder that is already a deployment of this project keeps its
+    results in the place the split writes to, and would be counted twice.
+    """
+    taken = db.scalars(
+        select(Deployment.folder_path).where(
+            Deployment.project_id == project_id,
+            Deployment.folder_path.is_not(None),
+        )
+    )
+    targets = {b.folder_path for b in buckets}
+    clashes = sorted(p.name for p in map(Path, taken) if p in targets)
+    if not clashes:
+        return None
+    return (
+        f"Already a deployment in this project: {', '.join(clashes)}. "
+        "Choose another depth, or delete that deployment first."
+    )
+
+
 # ---------------------------------------------------------------------------
 # Preview
 # ---------------------------------------------------------------------------
@@ -311,8 +336,6 @@ def build_split_preview(
         )
 
     root = Path(deployment.folder_path)
-    blocked_reason = _find_blocking_activity(db, deployment)
-
     # Only image/video File rows after 2026-05; both live at the
     # camera's actual on-disk path and feed the walker directly.
     bucketable = list(deployment.files)
@@ -324,6 +347,9 @@ def build_split_preview(
         for b in _descend(root, effective_depth, bucketable)
         if b.folder_path != root
     ]
+    blocked_reason = _find_blocking_activity(db, deployment) or _find_taken_folder(
+        db, deployment.project_id, buckets
+    )
 
     targets: list[SplitPreviewTarget] = []
     for b in buckets:
@@ -535,17 +561,10 @@ def _validate_child_artifacts(
                 )
 
 
-def _remove_child_artifacts(children: list[_TargetBucket]) -> None:
-    """Best-effort cleanup of partially written child `.addaxai` dirs."""
+def _remove_child_artifacts(children: list[_TargetBucket], project_id: str) -> None:
+    """Clean up the partial copies. Other projects keep their results here."""
     for child in children:
-        target = child.folder_path / ".addaxai"
-        try:
-            if target.exists():
-                shutil.rmtree(target)
-        except OSError as exc:
-            logger.warning(
-                f"Failed to clean up partial artifacts at {target}: {exc}"
-            )
+        _delete_deployment_artifacts(str(child.folder_path), project_id)
 
 
 # ---------------------------------------------------------------------------
@@ -773,7 +792,7 @@ def split_deployment(
 
     Raises SplitError on any precondition failure or I/O problem. The DB
     transaction is either fully committed or fully rolled back; on rollback,
-    any partial child `.addaxai` directories are also removed from disk.
+    the children's partial artifacts are also removed from disk.
     """
     if depth < 1:
         raise SplitError("Split depth must be >= 1")
@@ -806,6 +825,9 @@ def split_deployment(
             "Split produces fewer than 2 non-empty deployments. Try a "
             "different depth."
         )
+    taken = _find_taken_folder(db, project_id, buckets)
+    if taken is not None:
+        raise SplitError(taken, status_code=409)
 
     # --- Parent results.json (read once; used by copy step) ------------------
     parent_json_path = (
@@ -834,7 +856,7 @@ def split_deployment(
             for bucket in buckets:
                 _validate_child_artifacts(bucket, project_id)
         except Exception:
-            _remove_child_artifacts(buckets)
+            _remove_child_artifacts(buckets, project_id)
             raise
 
     # --- DB transaction ------------------------------------------------------
@@ -932,7 +954,7 @@ def split_deployment(
     except Exception:
         db.rollback()
         if parent_results is not None:
-            _remove_child_artifacts(buckets)
+            _remove_child_artifacts(buckets, project_id)
         raise
 
     # --- Post-commit: delete parent's old .addaxai ---------------------------
