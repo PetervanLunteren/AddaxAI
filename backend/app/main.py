@@ -8,6 +8,7 @@ Following DEVELOPERS.md principles:
 """
 
 import asyncio
+import os
 import time
 from collections.abc import AsyncGenerator, Coroutine
 from contextlib import asynccontextmanager
@@ -388,6 +389,22 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     logger.info("Shutting down AddaxAI Backend")
 
 
+def _frontend_file(frontend_dir: Path, requested: str) -> Path | None:
+    """
+    The front end file a request path names, or None when there is none.
+
+    `requested` can be absolute or climb with `..`, and joining either one
+    leaves `frontend_dir`. `abspath` and not `resolve`, because it only
+    works on the text: on Windows `resolve` would already contact the
+    server that a network path names.
+    """
+    root = Path(os.path.abspath(frontend_dir))
+    file_path = Path(os.path.abspath(root / requested))
+    if file_path.is_relative_to(root) and file_path.is_file():
+        return file_path
+    return None
+
+
 def create_app() -> FastAPI:
     """
     Create and configure FastAPI application.
@@ -566,8 +583,8 @@ def create_app() -> FastAPI:
             # If path looks like a file request, try to serve it.
             # Hashed Vite assets (under /assets/, mounted above) get default
             # caching. Other static files at the root are also cacheable.
-            file_path = frontend_dir / full_path
-            if file_path.is_file():
+            file_path = _frontend_file(frontend_dir, full_path)
+            if file_path is not None:
                 return FileResponse(str(file_path))
 
             # SPA entry point. Must never be cached: its URL is stable but it
