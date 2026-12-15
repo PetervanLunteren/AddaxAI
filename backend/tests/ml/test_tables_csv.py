@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 from sqlalchemy import event
 
-from app.api.crud.export_formats import write_csv
+from app.api.crud.export_formats import write_csv, write_xlsx_multi
 from app.ml.postprocessing_outputs.tables_csv import (
     COUNTS_FILENAME,
     DETECTIONS_FILENAME,
@@ -613,4 +613,26 @@ def test_a_failed_save_keeps_the_earlier_table(tmp_path):
         write_csv(path, ["a"], rows(), escape_formulas=True)
 
     assert path.read_bytes() == before
+    assert list(tmp_path.iterdir()) == [path]
+
+
+@pytest.mark.parametrize("name", ["table.csv", "table.xlsx"])
+def test_a_table_open_in_excel_is_named_and_kept(tmp_path, monkeypatch, name):
+    """Windows refuses to replace an open file. The user saw "[WinError 5]
+    Access is denied" with two paths."""
+    path = tmp_path / name
+    path.write_bytes(b"earlier")
+
+    def refuse(self, target):
+        raise PermissionError(13, "Access is denied")
+
+    monkeypatch.setattr(Path, "replace", refuse)
+
+    with pytest.raises(PermissionError, match=f"^{name} is open in another program"):
+        if name.endswith("csv"):
+            write_csv(path, ["a"], [["new"]], escape_formulas=True)
+        else:
+            write_xlsx_multi([("Sheet", ["a"], [["new"]])], path)
+
+    assert path.read_bytes() == b"earlier"
     assert list(tmp_path.iterdir()) == [path]

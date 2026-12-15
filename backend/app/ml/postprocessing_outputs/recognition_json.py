@@ -313,7 +313,10 @@ def write_recognition_json(
     # Written image by image: held in memory as one object, a run of
     # 300,000 photos took 2.9 GB. The text is what `json.dump` of the whole
     # object gives, so the layout of the file does not change.
-    with complete_file(output_path) as f:
+    with (
+        complete_file(output_path) as partial,
+        open(partial, "w", encoding="utf-8") as f,
+    ):
         f.write('{\n  "images": [')
 
         def write_image(entry: dict) -> None:

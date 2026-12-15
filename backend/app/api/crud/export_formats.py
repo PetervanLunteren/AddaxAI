@@ -26,7 +26,7 @@ from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, TextIO
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from openpyxl import Workbook
@@ -148,15 +148,21 @@ TEXT_DELIMITERS = {"csv": ",", "tsv": "\t"}
 
 
 @contextmanager
-def complete_file(path: Path, *, newline: str | None = None) -> Iterator[TextIO]:
-    """``path`` opened for writing as UTF-8 text, under a ``.partial`` name
-    until the block ends. So a write that fails or is cancelled part way
-    leaves the file of an earlier export as it was."""
+def complete_file(path: Path) -> Iterator[Path]:
+    """A ``.partial`` path to write to, renamed to ``path`` when the block
+    ends. So a write that fails or is cancelled part way leaves the file of
+    an earlier export as it was."""
     partial = path.with_name(path.name + ".partial")
     try:
-        with open(partial, "w", encoding="utf-8", newline=newline) as f:
-            yield f
-        partial.replace(path)
+        yield partial
+        try:
+            partial.replace(path)
+        except PermissionError as e:
+            # Windows does not replace a file that a program holds open.
+            raise PermissionError(
+                f"{path.name} is open in another program, such as Excel. "
+                "Close it and save again."
+            ) from e
     finally:
         partial.unlink(missing_ok=True)
 
@@ -171,7 +177,10 @@ def csv_writer(
     UTF-8 without a BOM. ``delimiter="\\t"`` makes it a TSV. Values are
     written as they are: a table people open in a spreadsheet goes
     through ``write_csv(..., escape_formulas=True)``."""
-    with complete_file(path, newline="") as f:
+    with (
+        complete_file(path) as partial,
+        open(partial, "w", encoding="utf-8", newline="") as f,
+    ):
         writer = csv.writer(f, delimiter=delimiter)
         writer.writerow(headers)
         yield writer
@@ -204,8 +213,8 @@ def write_xlsx_multi(
     sheets: list[tuple[str, list[str], Iterable[list[Any]]]],
     path: Path,
 ) -> int:
-    """One workbook with several sheets, saved straight to ``path``, and
-    the number of data rows written over all sheets.
+    """Write one workbook with several sheets to ``path`` and return the
+    number of data rows over all sheets.
 
     Each entry is ``(sheet_title, headers, rows)``; sheets are added in
     order and each ``rows`` is read once, so a sheet's generator runs its
@@ -236,7 +245,8 @@ def write_xlsx_multi(
     except BaseException:
         _discard_sheet_files(wb)
         raise
-    wb.save(str(path))
+    with complete_file(path) as partial:
+        wb.save(str(partial))
     return total
 
 
