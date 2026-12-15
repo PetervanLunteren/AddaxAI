@@ -14,6 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
+from sqlalchemy import event
 
 from app.ml.postprocessing_outputs.tables_csv import (
     COUNTS_FILENAME,
@@ -566,3 +567,33 @@ def test_unknown_file_format_is_refused(db, tmp_path):
             db, project.id, tmp_path / "out", include_frames=False, file_format="xls"
         )
     assert not (tmp_path / "out").exists()
+
+
+def test_no_table_query_reads_the_deployment_warnings(db, tmp_path):
+    """One entry per unread file, so 1 MB on a large run. Selected beside the
+    files it lands in SQLite's sort file once per row: a 931,000-file run
+    needed about 950 GB and failed with "database or disk is full"."""
+    project = make_project(db, name="csv-warnings")
+    dep = make_deployment(
+        db, project_id=project.id, warnings=[{"type": "missing_timestamp", "path": "a"}]
+    )
+    seq = make_sequence_with_files(
+        db, deployment_id=dep.id, sequence_start_local=datetime(2024, 6, 15, 9, 0, 0)
+    )
+    make_detection(db, file_id=seq.files[0].id, confidence=0.9, label="deer")
+    db.commit()
+
+    statements: list[str] = []
+
+    def record(conn, cursor, statement, *args):
+        statements.append(statement)
+
+    engine = db.get_bind()
+    event.listen(engine, "before_cursor_execute", record)
+    try:
+        write_tables_csv(db, project.id, tmp_path / "out", include_frames=True)
+    finally:
+        event.remove(engine, "before_cursor_execute", record)
+
+    assert any("deployments.folder_path" in s for s in statements)
+    assert not any("deployments.warnings" in s for s in statements)

@@ -130,7 +130,11 @@ class Deployment(Base):
     # on completion so the user can still see what was skipped after
     # the queue row gets cleaned up. NULL when the deployment ran
     # cleanly with nothing to flag.
-    warnings: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    # Deferred: one entry per file, so 1 MB on a large run. A query that
+    # joins files to their deployment would repeat it on every row.
+    warnings: Mapped[list | None] = mapped_column(
+        JSON, nullable=True, deferred=True
+    )
 
     # Distance estimation: the reference frame, the reference points and
     # their fit report, written whole by the distance reference routes
