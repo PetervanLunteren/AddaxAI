@@ -1,3681 +1,3681 @@
 {
   "about": {
     "citation": {
-      "help": "",
-      "models": "",
-      "title": "",
-      "version": ""
+      "help": "論文や報告書でAddaxAIが役に立った場合は、次のように引用してください：",
+      "models": "使用した個々のモデル（MegaDetector、DINOv2、種判別モデルなど）の引用情報は、プロジェクト設定の各モデルの下にある<details>モデルの詳細</details>から確認できます。",
+      "title": "引用",
+      "version": "特定のバージョンを引用する場合は、Zenodoにアーカイブされたリリースを使用してください：<doi/>"
     },
     "created": {
-      "commits_other": "",
-      "contributors": "",
-      "order": "",
-      "text": "",
-      "title": ""
+      "commits_other": "コミット{{count}}件",
+      "contributors": "コードの貢献者",
+      "order": "GitHubから直接取得しています。順番はコミット数によるもので、貢献の大きさではありません。",
+      "text": "Peter van Lunteren（<company/>、<email/>）が開発と保守を行っています。重要な協力者であり、難しい問題のすべてに惜しみなく助言をくださったDan Morrisさんなしには、今の形にはなりませんでした。",
+      "title": "作成者"
     },
     "license": {
-      "license": "",
-      "models": "",
-      "source": "",
-      "title": ""
+      "license": "AddaxAIのライセンス：<license/>",
+      "models": "AddaxAIには、さまざまな開発者による検出モデル、種判別モデル、埋め込みモデルも含まれています。これらのモデルは、すべてがAddaxAIの作成物や所有物というわけではありません。モデルごとに開発者、ライセンス、引用方法、想定された用途があります。各モデルは、そのライセンスに従って利用者の責任で使用してください。詳しくは、プロジェクト設定の各モデルの下にある<details>モデルの詳細</details>を開いてください。",
+      "source": "AddaxAIのソースコード：<repository/>",
+      "title": "ソースコードとライセンス"
     },
     "page": {
-      "title": ""
+      "title": "このアプリについて"
     },
     "what": {
-      "text": "",
-      "title": ""
+      "text": "AddaxAIは、自動撮影カメラの写真の解析を、保全に携わるすべての人が無料で使えるようにするオープンソースプロジェクトです。MITライセンスで公開されており、自由に使用、変更、共有できます。データはお使いのコンピューターから外に出ません。確認作業の内容も非公開のままです。何を解析し、結果をどこに送るかは、すべて自分で決められます。AddaxAIはモデルの共有の場でもあり、開発者が種判別モデルを無料で公開し、ほかの人が使えるようにできます。目的はシンプルです。生態学者が繰り返し作業の時間を減らし、意味のある仕事により多くの時間を使えるようにすることです。",
+      "title": "AddaxAIとは"
     }
   },
   "addDeployment": {
     "button": {
-      "add": "",
-      "adding": "",
-      "reprocess": ""
+      "add": "キューに追加",
+      "adding": "追加中...",
+      "reprocess": "フォルダーを再処理"
     },
     "card": {
-      "description": "",
-      "title": ""
+      "description": "フォルダーを選択してキューに追加します。",
+      "title": "新しい設置"
     },
-    "error": "",
-    "exists": "",
-    "missingDates": "",
+    "error": "問題が発生しました。もう一度お試しください。",
+    "exists": "このフォルダーは、すでにこのプロジェクトの設置として登録されています。",
+    "missingDates": "これらのファイルも検出と種判別の対象になりますが、日付がないため、時間に基づく統計、グラフ、カメラ日の撮影努力量には含まれません。",
     "options": {
-      "notesExample": "",
-      "notesHelp": "",
-      "tagKey": "",
-      "tagsHelp": "",
-      "tagValue": "",
-      "title": ""
+      "notesExample": "例：レンズがヒヒの指紋だらけだった",
+      "notesHelp": "自分用の記録を自由に入力できます。設置の情報パネルに表示されます。",
+      "tagKey": "例：季節",
+      "tagsHelp": "後で設置をグループ分けしたり絞り込んだりするためのラベルです。",
+      "tagValue": "例：雨季",
+      "title": "オプション"
     },
     "queued": {
-      "pending": "",
-      "processing": ""
+      "pending": "このフォルダーはすでにキューにあります（状態：<status>待機中</status>）。",
+      "processing": "このフォルダーはすでにキューにあります（状態：<status>処理中</status>）。"
     },
     "reprocess": {
-      "confirm": "",
-      "pending": "",
-      "title": "",
-      "warning": ""
+      "confirm": "上書きして再処理",
+      "pending": "再処理中...",
+      "title": "このフォルダーを再処理しますか？",
+      "warning": "このフォルダーはすでにデータベースにあります。もう一度処理すると、以前の予測が上書きされます。確認済みのラベル、確定した個体数、距離の基準点も失われます。この操作は元に戻せません。"
     },
     "why": {
-      "noImages": "",
-      "pending": "",
-      "processing": "",
-      "scanning": "",
-      "selectFolder": ""
+      "noImages": "選択したフォルダーに写真がありません",
+      "pending": "このフォルダーはすでにキューにあります（状態：待機中）。先にキューから削除してください。",
+      "processing": "このフォルダーはすでにキューにあります（状態：処理中）。先にキューから削除してください。",
+      "scanning": "フォルダーをスキャン中...",
+      "selectFolder": "フォルダーを選択してください"
     }
   },
   "addSite": {
     "button": {
-      "create": "",
-      "creating": "",
-      "save": "",
-      "saving": ""
+      "create": "調査地点を作成",
+      "creating": "作成中...",
+      "save": "変更を保存",
+      "saving": "保存中..."
     },
     "description": {
-      "add": "",
-      "edit": ""
+      "add": "このプロジェクトに自動撮影カメラの調査地点を新しく作成します。地図をクリックして位置を指定してください。",
+      "edit": "この調査地点の詳細を更新します。地図をクリックすると位置を変更できます。"
     },
     "example": {
-      "elevation": "",
-      "habitatType": "",
-      "latitude": "",
-      "longitude": "",
-      "name": "",
-      "notes": "",
-      "tagKey": "",
-      "tagValue": ""
+      "elevation": "例：2000",
+      "habitatType": "例：森林、草地",
+      "latitude": "例：44.4280",
+      "longitude": "例：-110.5885",
+      "name": "例：北の森の尾根",
+      "notes": "例：ラーテルがSDカードを何度も持っていく",
+      "tagKey": "例：アクセス",
+      "tagValue": "例：四輪駆動車のみ"
     },
     "failed": {
-      "create": "",
-      "update": ""
+      "create": "調査地点を作成できませんでした。{{reason}}",
+      "update": "調査地点を更新できませんでした。{{reason}}"
     },
     "field": {
-      "elevation": "",
-      "habitatType": "",
-      "latitude": "",
-      "location": "",
-      "longitude": "",
-      "name": ""
+      "elevation": "標高（メートル）",
+      "habitatType": "生息環境の種類",
+      "latitude": "緯度",
+      "location": "位置",
+      "longitude": "経度",
+      "name": "調査地点の名前"
     },
     "invalid": {
-      "latitude": "",
-      "latitudeRange": "",
-      "longitude": "",
-      "longitudeRange": "",
-      "name": "",
-      "zero": ""
+      "latitude": "-90から90までの緯度を入力してください",
+      "latitudeRange": "緯度は-90から90までの値にしてください",
+      "longitude": "-180から180までの経度を入力してください",
+      "longitudeRange": "経度は-180から180までの値にしてください",
+      "name": "調査地点の名前は必須です",
+      "zero": "0, 0は使用できません。おそらく入力の誤りです。実際の座標を入力してください。"
     },
     "map": {
-      "help": "",
-      "offline": "",
-      "retry": "",
-      "streets": ""
+      "help": "地図をクリックして調査地点のマーカーを置いてください",
+      "offline": "オフラインでは地図を表示できません。座標を直接入力してください。",
+      "retry": "地図を再読み込み",
+      "streets": "道路地図"
     },
     "title": {
-      "add": "",
-      "edit": ""
+      "add": "新しい調査地点を追加",
+      "edit": "調査地点を編集"
     }
   },
   "age": {
-    "adult": "",
-    "juvenile": "",
-    "subadult": ""
+    "adult": "成獣",
+    "juvenile": "幼獣",
+    "subadult": "亜成獣"
   },
   "analyses": {
     "folder": {
-      "change": "",
-      "choose": "",
-      "dateRange": "",
-      "drop": "",
-      "dropOrBrowse": "",
-      "fileDateRange": "",
-      "imageCount_other": "",
-      "label": "",
-      "noCaptureDates": "",
-      "noDates": "",
-      "noImages": "",
-      "offset": "",
-      "technical": "",
-      "unreadable": "",
-      "useFileDate": "",
-      "useFileDates": "",
-      "videoCount_other": ""
+      "change": "変更",
+      "choose": "フォルダーを選択…",
+      "dateRange": "日付の範囲はおよそ{{range}}です",
+      "drop": "ドロップしてフォルダーを選択",
+      "dropOrBrowse": "ここにフォルダーをドロップするか、クリックして選択",
+      "fileDateRange": "日付の範囲はおよそ{{range}}です（ファイルの日付による）",
+      "imageCount_other": "写真{{count}}枚",
+      "label": "フォルダー",
+      "noCaptureDates": "撮影日時が見つかりません。",
+      "noDates": "日付が見つかりません",
+      "noImages": "このフォルダーには写真がありません",
+      "offset": "補正{{offset}}",
+      "technical": "技術的な詳細",
+      "unreadable": "このフォルダーを読み込めませんでした。ドライブを確認して、もう一度お試しください。",
+      "useFileDate": "コンピューター上のファイルの日付を使用する（すべて{{date}}）",
+      "useFileDates": "コンピューター上のファイルの日付を使用する（{{first}}から{{last}}まで）",
+      "videoCount_other": "動画{{count}}件"
     },
     "interval": {
-      "disabled": "",
-      "minutes_other": "",
-      "unit": ""
+      "disabled": "無効",
+      "minutes_other": "{{count}}分",
+      "unit": "分"
     },
     "page": {
-      "subtitle": "",
-      "title": ""
+      "subtitle": "解析する設置をキューに追加",
+      "title": "処理"
     },
     "paired": {
-      "caption": "",
-      "label": "",
-      "readMore": ""
+      "caption": "カメラごとにサブフォルダーを1つ用意します。同じ動物に反応する、独立していないカメラのための設定です。ファイルは1つのシーケンスにまとめられ、カメラ日は1回だけ数えます。",
+      "label": "ペア設置のカメラ",
+      "readMore": "詳しく見る"
     },
     "phase": {
-      "embedding": "",
-      "imageClassification": "",
-      "imageDetection": "",
-      "refining": "",
-      "saving": "",
-      "videoClassification": "",
-      "videoDetection": "",
-      "videoFrames": ""
+      "embedding": "埋め込み",
+      "imageClassification": "写真の種判別",
+      "imageDetection": "写真の検出",
+      "refining": "結果の調整",
+      "saving": "保存",
+      "videoClassification": "動画の種判別",
+      "videoDetection": "動画の検出",
+      "videoFrames": "動画フレームの選択"
     },
     "progress": {
-      "amount": "",
-      "deployment": "",
-      "device": "",
-      "elapsed": "",
-      "finalizing": "",
-      "left": "",
-      "remaining": "",
-      "starting": ""
+      "amount": "{{current}} / {{total}}",
+      "deployment": "設置",
+      "device": "使用デバイス：",
+      "elapsed": "経過時間：",
+      "finalizing": "仕上げ中...",
+      "left": "残り{{time}}",
+      "remaining": "残り時間：",
+      "starting": "起動中..."
     },
     "run": {
-      "connecting": "",
-      "initializing": "",
-      "pausedAnalysis": "",
-      "pausedDistance": ""
+      "connecting": "進捗情報に接続中...",
+      "initializing": "準備中...",
+      "pausedAnalysis": "解析が終わるまでこのウィンドウは開いたままになり、その間AddaxAIのほかの機能は使えません。処理の負荷が高いため、実行中はほかの重い作業を避けてください。外に出て野鳥観察をするのにちょうどよい時間です。処理を中止してAddaxAIに戻るには「キャンセル」を押してください。",
+      "pausedDistance": "距離推定が終わるまでこのウィンドウは開いたままになり、その間AddaxAIのほかの機能は使えません。処理の負荷が高いため、実行中はほかの重い作業を避けてください。外に出て野鳥観察をするのにちょうどよい時間です。処理を中止してAddaxAIに戻るには「キャンセル」を押してください。"
     },
     "setting": {
-      "batchDefault": "",
-      "custom": "",
-      "modelDefault": ""
+      "batchDefault": "既定（GPUでは{{gpu}}、CPUでは{{cpu}}）",
+      "custom": "カスタム",
+      "modelDefault": "モデルの既定値"
     },
     "site": {
-      "caption": "",
-      "kilometers": "",
-      "label": "",
-      "meters": "",
-      "none": "",
-      "select": ""
+      "caption": "このカメラを地図と調査地点の比較に表示します。",
+      "kilometers": "{{distance}}km",
+      "label": "カメラの調査地点",
+      "meters": "{{distance}}m",
+      "none": "調査地点がありません。+をクリックして追加してください",
+      "select": "調査地点を選択（任意）"
     }
   },
   "backendDown": {
-    "help": "",
-    "retry": "",
-    "title": ""
+    "help": "AddaxAIのバックエンドが応答しなくなりました。多くの場合、起動中に異常終了したか、データベースの移行でエラーが発生しています。アプリのデータフォルダー（既定では<folder/>、Windowsでは<windowsFolder/>）にある<log/>を確認し、問題が続く場合は報告してください。",
+    "retry": "今すぐ再試行",
+    "title": "バックエンドが応答しません"
   },
   "backup": {
     "folder": {
-      "desktopOnly": "",
-      "help": "",
-      "title": ""
+      "desktopOnly": "デスクトップアプリでのみ使用できます。",
+      "help": "任意のフォルダーを選択できます。外付けドライブや写真の保管場所にコピーを残したいときに便利です。",
+      "title": "選択したフォルダーに保存…"
     },
     "kind": {
-      "automatic": "",
-      "daily": "",
-      "manual": "",
-      "manualHelp": "",
-      "preRestore": "",
-      "preUpgrade": ""
+      "automatic": "自動",
+      "daily": "毎日の自動バックアップ",
+      "manual": "手動",
+      "manualHelp": "手動で保存",
+      "preRestore": "復元の前に保存",
+      "preUpgrade": "アプリの更新前に保存"
     },
     "restore": {
-      "busy": "",
-      "choose": "",
-      "desktopOnly": "",
-      "empty": "",
-      "failed": "",
-      "fileType": "",
-      "fromFile": "",
-      "help": "",
-      "list": "",
-      "loading": "",
-      "select": "",
-      "submit": "",
-      "title": "",
-      "untouched": ""
+      "busy": "復元中…",
+      "choose": "別のフォルダーやドライブから.dbバックアップを選択",
+      "desktopOnly": "ファイルの選択はデスクトップアプリでのみ使用できます。",
+      "empty": "自動または手動のバックアップはまだありません。下のファイルからの復元は使用できます。",
+      "failed": "復元できませんでした。バックアップファイルが壊れている可能性があります。",
+      "fileType": "SQLiteデータベース",
+      "fromFile": "ファイルから復元…",
+      "help": "戻す時点を選択してください。入れ替えを完了するためにAddaxAIが再起動します。先に現在のデータベースのスナップショットが保存されるため、元に戻すこともできます。",
+      "list": "AddaxAI内のバックアップ",
+      "loading": "バックアップを読み込み中…",
+      "select": "データベースのバックアップを選択",
+      "submit": "復元して再起動",
+      "title": "バックアップからデータベースを復元",
+      "untouched": "写真と動画には一切影響しません。入れ替わるのはデータベースだけです。途中で中断された解析はどのバックアップにも含まれないため、その解析はもう一度実行してください。"
     },
     "ring": {
-      "help": "",
-      "title": ""
+      "help": "アプリのデータフォルダー内の<folder/>フォルダーにスナップショットを追加します。このフォルダーには、毎日のスナップショットのうち最新の5件が自動で保存されます。",
+      "title": "バックアップフォルダーに保存"
     },
     "save": {
-      "failed": "",
-      "help": "",
-      "note": "",
-      "noteHelp": "",
-      "notePlaceholder": "",
-      "reveal": "",
-      "saved": "",
-      "title": "",
-      "working": ""
+      "failed": "バックアップできませんでした：{{reason}}",
+      "help": "プロジェクトのデータベースのスナップショットを作成します。バックアップは1つにまとまった<extension/>ファイルで、元の写真と動画には影響しません。",
+      "note": "メモ",
+      "noteHelp": "任意です。ファイル名の一部になるため、復元するときに見分けやすくなります。",
+      "notePlaceholder": "例：大きな解析の前",
+      "reveal": "場所を表示",
+      "saved": "バックアップを保存しました",
+      "title": "データベースをバックアップ",
+      "working": "処理中…"
     }
   },
   "behaviour": {
-    "aggression": "",
-    "courtship": "",
-    "drinking": "",
-    "foraging": "",
-    "grooming": "",
-    "marking": "",
-    "nursing": "",
-    "resting": "",
-    "travelling": "",
-    "vigilance": ""
+    "aggression": "攻撃",
+    "courtship": "求愛",
+    "drinking": "飲水",
+    "foraging": "採食",
+    "grooming": "グルーミング",
+    "marking": "マーキング",
+    "nursing": "授乳",
+    "resting": "休息",
+    "travelling": "移動",
+    "vigilance": "警戒"
   },
   "bundle": {
     "done": {
-      "added_other": "",
-      "created_other": ""
+      "added_other": "設置{{number}}件を追加、{{replaced}}件を置き換え、{{skipped}}件はそのまま",
+      "created_other": "設置{{number}}件のプロジェクトを作成しました"
     },
     "import": {
-      "choose": "",
-      "failed": "",
-      "help": "",
-      "importing": "",
-      "mediaInside": "",
-      "nothing": "",
-      "readFailed": "",
-      "reading": "",
-      "starting": "",
-      "submit": "",
-      "title": ""
+      "choose": "AddaxAIバンドルを選択",
+      "failed": "インポートできませんでした",
+      "help": "AddaxAIバンドルは、別のAddaxAIの「エクスポート」ページで作成されたフォルダーで、名前の末尾が.addaxai-bundleです。新しいプロジェクトとして開きます。同じプロジェクトがすでにある場合は、そこに追加されます。",
+      "importing": "バンドルをインポート中",
+      "mediaInside": "写真はバンドルの中に残ります。バンドルは今の場所に置いたままにするか、インポートする前に最終的な保存場所へ移動してください。",
+      "nothing": "インポートするものがありません。このバンドルの設置はすべて登録済みです。バンドルの内容を使う場合は「バンドルの内容で置き換える」を選択してください。",
+      "readFailed": "バンドルを読み込めませんでした。",
+      "reading": "バンドルを読み込み中...",
+      "starting": "開始中...",
+      "submit": "インポート",
+      "title": "バンドルをインポート"
     },
     "preview": {
-      "add_other": "",
-      "addSome_other": "",
-      "create_other": "",
-      "dataOnly_other": "",
-      "madeWith": "",
-      "withMedia_other": ""
+      "add_other": "「{{project}}」に追加：新しい設置{{number}}件。",
+      "addSome_other": "「{{project}}」に追加：新しい設置{{number}}件、このコンピューターに登録済み{{existing}}件。",
+      "create_other": "設置{{number}}件のプロジェクト「{{project}}」を作成します。",
+      "dataOnly_other": "ファイル{{number}}件、データのみ、写真なし。",
+      "madeWith": "AddaxAI {{version}}で作成。",
+      "withMedia_other": "ファイル{{number}}件、写真と動画を含む。"
     },
     "replace": {
-      "help": "",
-      "label": "",
-      "submit": "",
-      "title": "",
-      "warning_other": ""
+      "help": "共同作業者から作業結果を受け取るときに使います。相手のラベル、修正、個体数が優先され、これらの設置についてこのコンピューターにあった内容は削除されます。",
+      "label": "バンドルの内容で置き換える",
+      "submit": "置き換えてインポート",
+      "title": "設置を置き換えますか？",
+      "warning_other": "このコンピューターにある設置{{number}}件を、バンドルの内容で置き換えます。ここで付けたラベル、修正、個体数も置き換わります。先にデータベースのバックアップが作成されます。"
     },
     "skip": {
-      "help": "",
-      "label": ""
+      "help": "まだ登録されていない設置だけを追加します。",
+      "label": "そのまま残す"
     }
   },
   "calendar": {
-    "next": "",
-    "previous": "",
-    "selected": "",
-    "today": ""
+    "next": "次の月へ",
+    "previous": "前の月へ",
+    "selected": "{{date}}、選択中",
+    "today": "今日、{{date}}"
   },
   "calibration": {
     "about": {
-      "how": "",
-      "howScope": "",
-      "what": "",
-      "whatCurve": ""
+      "how": "キャリブレーションでは、ラベルのスコア範囲全体から均等に選んだ検出について「これは…ですか？」と質問します。そのため、確認済みの検出のように誤りに偏ることがありません。「正しい」と「誤り」の回答がそれぞれ10件以上になると曲線を当てはめ、回答のあったスコアの範囲だけに描きます。「誤り」の回答が10件未満のラベルでは、代わりに、回答から保証できる正解の割合を表示します。「判断できない」の回答は保存されますが、当てはめには使いません。回答によって検出が確認済みになったり、ラベルが変わったりすることはありません。",
+      "howScope": "スコアは、このプロジェクトとこのモデルの組み合わせにだけ当てはまります。別の調査、カメラの設定、モデルには、それぞれのキャリブレーションが必要です。検出が{{min}}件未満のラベルは対象外です。曲線が表示されるころには、ほぼすべての検出に回答し終えているためです。",
+      "what": "AIが付けたラベルごとに1行あり、そのラベルの検出数、これまでの回答、3つのスコアを表示します。90%のスコア以上では、100件のラベルのうち少なくとも90件が正しいことを示します。95%と99%も同じです。「未到達」は、回答したスコアの範囲では曲線がそこに達しないという意味で、その信頼性でラベルを分けられるスコアはありません。",
+      "whatCurve": "行を開くと曲線が表示されます。左から右がAIのスコア、下から上が正しいラベルの割合です。色の付いた帯は95%の不確実性を示し、回答が増えると狭くなります。下の文章は同じ内容を言葉で説明したものです。個体数やエクスポートには、これらは一切使われません。"
     },
     "answer": {
-      "no": "",
-      "right": "",
-      "unsure": "",
-      "wrong": "",
-      "yes": ""
+      "no": "いいえ",
+      "right": "正しい",
+      "unsure": "判断できない",
+      "wrong": "誤り",
+      "yes": "はい"
     },
     "curve": {
-      "right": "",
-      "score": "",
-      "xAxis": "",
-      "yAxis": ""
+      "right": "{{percent}}が正しい（95%の帯：{{low}}～{{high}}）",
+      "score": "スコア{{score}}",
+      "xAxis": "AIのスコア",
+      "yAxis": "正しいラベル"
     },
     "dialog": {
-      "aiLabel": "",
-      "allAnswered": "",
-      "back": "",
-      "batchDone": "",
-      "description": "",
-      "enough": "",
-      "moreAnswers": "",
-      "nextBatch": "",
-      "photo": "",
-      "showResult": "",
-      "tally": "",
-      "title": ""
+      "aiLabel": "AIのラベル",
+      "allAnswered": "「{{name}}」の検出はすべて回答済みです",
+      "back": "戻る",
+      "batchDone": "この回は完了",
+      "description": "このラベルをどのスコアから信頼できるかを調べるには、すべてのスコアにわたって正しい例と誤りの例が必要です。写真は1枚ずつ独立に判断してください。ここでの回答によって検出が確認済みになったり、ラベルが変わったりすることはありません。",
+      "enough": "曲線に必要な回答がそろいました",
+      "moreAnswers": "回答が増えると、曲線のまわりの帯が狭くなります。",
+      "nextBatch": "次の回",
+      "photo": "AIが「{{name}}」と判別した検出",
+      "showResult": "結果を表示",
+      "tally": "正しい{{right}}件 · 誤り{{wrong}}件 · 判断できない{{unsure}}件",
+      "title": "AIのラベルは正しいですか？"
     },
     "needed": {
-      "both": "",
-      "right": "",
-      "wrong": ""
+      "both": "曲線にはあと「正しい」{{right}}件と「誤り」{{wrong}}件が必要です",
+      "right": "曲線にはあと「正しい」{{right}}件が必要です",
+      "wrong": "曲線にはあと「誤り」{{wrong}}件が必要です"
     },
     "page": {
-      "allLeftOut_other": "",
-      "leftOut_other": "",
-      "noLabels": "",
-      "subtitle": ""
+      "allLeftOut_other": "AIのラベル{{count}}件は、すべて検出が{{min}}件未満のため、キャリブレーションには足りません。",
+      "leftOut_other": "検出が{{min}}件未満のラベル{{count}}件は対象外です。",
+      "noLabels": "キャリブレーションには、種判別モデルが付けた種のラベルが必要です。このプロジェクトにはまだありません。",
+      "subtitle": "AIのラベルをどのスコアから信頼できるかを、ラベルごとに調べます"
     },
     "status": {
-      "share": "",
-      "shareBound": ""
+      "share": "{{judged}}件中{{right}}件が正しい",
+      "shareBound": "{{judged}}件中{{right}}件が正しい：少なくとも{{percent}}が正解"
     },
     "summary": {
-      "basedOn_other": "",
-      "noneReached": "",
-      "passes": "",
-      "passesSome": "",
-      "rises": "",
-      "slider": "",
-      "targetAt": ""
+      "basedOn_other": "{{count}}件の回答に基づいています。色の付いた帯は95%の不確実性です。",
+      "noneReached": "回答したスコアの範囲では、「{{name}}」のラベルの正解の割合がどのスコアでも{{lowest}}未満のため、{{targets}}に達するスコアはありません。",
+      "passes": "曲線は{{passes}}に達します。",
+      "passesSome": "曲線は{{passes}}に達しますが、回答したスコアの範囲では{{missed}}に達しません。",
+      "rises": "左から右へ見ると、スコアが高いほど「{{name}}」のラベルの正解の割合が高くなります。",
+      "slider": "「ラベル」ページの「その他」にある種判別の信頼度スライダーで、あるスコアより下または上の「{{name}}」のラベルを選べます。",
+      "targetAt": "{{score}}で{{percent}}"
     },
     "table": {
-      "answers": "",
-      "calibrate": "",
-      "continue": "",
-      "detections": "",
-      "done": "",
-      "notReached": "",
-      "share90": "",
-      "share95": "",
-      "share99": "",
-      "trust": ""
+      "answers": "回答",
+      "calibrate": "キャリブレーション",
+      "continue": "続行",
+      "detections": "検出",
+      "done": "完了",
+      "notReached": "未到達",
+      "share90": "正解90%",
+      "share95": "正解95%",
+      "share99": "正解99%",
+      "trust": "信頼できるスコアの下限"
     }
   },
   "class": {
-    "animal": "",
-    "blank": "",
-    "elasmobranch": "",
-    "falseDetection": "",
-    "fish": "",
-    "person": "",
-    "unclassified": "",
-    "vehicle": ""
+    "animal": "動物",
+    "blank": "何も写っていない",
+    "elasmobranch": "サメ・エイ類",
+    "falseDetection": "誤検出",
+    "fish": "魚",
+    "person": "人",
+    "unclassified": "未判別",
+    "vehicle": "車両"
   },
   "common": {
-    "age": "",
-    "any": "",
-    "behaviour": "",
-    "cancel": "",
-    "chooseFile": "",
-    "clear": "",
-    "clearAll": "",
-    "close": "",
-    "coordinates": "",
-    "copy": "",
-    "count": "",
-    "counts": "",
-    "dateRange": "",
-    "delete": "",
-    "deleteWarning": "",
-    "deleting": "",
-    "deploymentCount_other": "",
-    "deployments": "",
-    "details": "",
-    "dismiss": "",
-    "edit": "",
-    "empty": "",
-    "fileCounts": "",
-    "files": "",
-    "firstLastFile": "",
-    "fromTo": "",
-    "home": "",
-    "imageCount_other": "",
-    "importCsv": "",
-    "info": "",
-    "labelCount_other": "",
-    "labels": "",
-    "listAnd": "",
-    "loading": "",
-    "metadata": "",
-    "more": "",
-    "name": "",
-    "noClassifiedObservations": "",
-    "noSite": "",
-    "notAvailable": "",
-    "notes": "",
-    "notifications": "",
-    "observations": "",
-    "openFolderFailed": "",
-    "originalsKept": "",
-    "other": "",
-    "plusMore": "",
-    "projectIdMissing": "",
-    "rate": "",
-    "reference": "",
-    "resetDefault": "",
-    "retry": "",
-    "search": "",
-    "selectAll": "",
-    "sequences": "",
-    "sex": "",
-    "siteCount_other": "",
-    "sites": "",
-    "sizeOnDisk": "",
-    "tags": "",
-    "topSpecies": "",
-    "trapNights": "",
-    "tryAgain": "",
-    "unknown": "",
-    "update": "",
-    "verified": "",
-    "videoCount_other": "",
-    "view": ""
+    "age": "成長段階",
+    "any": "指定なし",
+    "behaviour": "行動",
+    "cancel": "キャンセル",
+    "chooseFile": "ファイルを選択",
+    "clear": "クリア",
+    "clearAll": "すべてクリア",
+    "close": "閉じる",
+    "coordinates": "座標",
+    "copy": "コピー",
+    "count": "件数",
+    "counts": "個体数",
+    "dateRange": "期間",
+    "delete": "削除",
+    "deleteWarning": "警告：次のデータが完全に削除されます",
+    "deleting": "削除中...",
+    "deploymentCount_other": "設置{{count}}件",
+    "deployments": "設置",
+    "details": "詳細",
+    "dismiss": "非表示",
+    "edit": "編集",
+    "empty": "何も写っていない",
+    "fileCounts": "合計{{total}}件（写真{{images}}枚、動画{{videos}}件）",
+    "files": "ファイル",
+    "firstLastFile": "最初 / 最後のファイル",
+    "fromTo": "{{from}}から{{to}}まで",
+    "home": "ホーム",
+    "imageCount_other": "写真{{count}}枚",
+    "importCsv": "CSVからインポート",
+    "info": "情報",
+    "labelCount_other": "ラベル{{count}}件",
+    "labels": "ラベル",
+    "listAnd": "{{items}}と{{last}}",
+    "loading": "読み込み中...",
+    "metadata": "メタデータ",
+    "more": "その他",
+    "name": "名前",
+    "noClassifiedObservations": "種判別された観察記録がありません。",
+    "noSite": "（調査地点なし）",
+    "notAvailable": "該当なし",
+    "notes": "メモ",
+    "notifications": "通知",
+    "observations": "観察記録",
+    "openFolderFailed": "フォルダーを開けませんでした：{{reason}}",
+    "originalsKept": "元の写真と動画は削除されません。AddaxAIが作成したデータだけが削除されます。",
+    "other": "その他",
+    "plusMore": "+ 他{{number}}件",
+    "projectIdMissing": "プロジェクトIDがありません",
+    "rate": "撮影頻度",
+    "reference": "参照情報",
+    "resetDefault": "既定値に戻す",
+    "retry": "再試行",
+    "search": "検索",
+    "selectAll": "すべて選択",
+    "sequences": "シーケンス",
+    "sex": "性別",
+    "siteCount_other": "調査地点{{count}}地点",
+    "sites": "調査地点",
+    "sizeOnDisk": "ディスク上のサイズ",
+    "tags": "タグ",
+    "topSpecies": "多く撮影された種",
+    "trapNights": "カメラ日",
+    "tryAgain": "再試行",
+    "unknown": "不明",
+    "update": "更新",
+    "verified": "確認済み",
+    "videoCount_other": "動画{{count}}件",
+    "view": "表示"
   },
   "confidence": {
-    "lowAdvice": ""
+    "lowAdvice": "検出の信頼度を下げるほど、誤検出が増えます。注意して確認してください。"
   },
   "controlBar": {
-    "removeFilter": ""
+    "removeFilter": "フィルターを解除：{{filter}}"
   },
   "counts": {
     "page": {
-      "check": "",
-      "empty": ""
+      "check": "AIが数えた個体数を確認し、誤りがあれば修正します（任意）",
+      "empty": "設置を解析すると始められます"
     }
   },
   "crash": {
-    "export": ""
+    "export": "レポートをエクスポート"
   },
   "csvImport": {
     "button": {
-      "importing": ""
+      "importing": "インポート中..."
     },
     "columns": {
-      "help": "",
-      "notes": "",
-      "optional": ""
+      "help": "1行目にはこれらの列名が必要です。列の順番は問いません。tag:列はいくつでも追加できます。値にコンマが含まれる場合は、二重引用符で囲んでください。表計算アプリでは自動的に囲まれます。",
+      "notes": "自分用の記録を自由に入力できます。",
+      "optional": "任意"
     },
     "file": {
-      "checking": "",
-      "chooseOther": "",
-      "example": ""
+      "checking": "ファイルを確認中...",
+      "chooseOther": "別のファイルを選択",
+      "example": "例をダウンロード"
     },
     "preview": {
-      "fine_other": ""
+      "fine_other": "問題のない行：{{count}}行"
     },
     "problem": {
-      "file": "",
-      "help": "",
-      "nothing": "",
-      "rows_other": "",
-      "unreadable": ""
+      "file": "このファイルはインポートできません",
+      "help": "問題がある間は何もインポートされません。ファイルを修正して、もう一度選択してください。",
+      "nothing": "何もインポートされませんでした",
+      "rows_other": "{{count}}行中{{bad}}行に問題があります",
+      "unreadable": "ファイルを読み込めませんでした"
     },
     "rows": {
-      "list_other": "",
-      "more": ""
+      "list_other": "{{count}}行：{{rows}}",
+      "more": "{{rows}}、他{{rest}}行"
     }
   },
   "dashboard": {
     "activity": {
-      "caption": "",
-      "clock": "",
-      "compare": "",
-      "day": "",
-      "info": "",
-      "infoBands": "",
-      "infoCompare": "",
-      "night": "",
-      "none": "",
-      "observationCount_other": "",
-      "title": "",
-      "twilight": ""
+      "caption": "時間帯別の観察記録",
+      "clock": "時間帯別の活動時計",
+      "compare": "種を比較",
+      "day": "昼",
+      "info": "上で選んだラベル、調査地点、日付について、観察記録を時間帯別に示します（各撮影の確定した個体数、未確定の場合はAIが数えた個体数）。",
+      "infoBands": "色の帯は、調査地点の座標とタイムゾーンから求めた夜、薄明、昼を示します。座標のある調査地点がない場合は表示されません。",
+      "infoCompare": "種を並べて比べるには「種を比較」を使います。同じ調査地点と日付で「日周活動の重複」が開きます。",
+      "night": "夜",
+      "none": "活動データがありません",
+      "observationCount_other": "観察記録{{count}}件",
+      "title": "活動パターン",
+      "twilight": "明け方・夕暮れ"
     },
     "demographics": {
-      "caption": "",
-      "captionCount_other": "",
-      "info": "",
-      "infoModels": "",
-      "title": ""
+      "caption": "性別、成長段階、行動は「個体数」ページでシーケンスごとに設定します。",
+      "captionCount_other": "観察記録{{number}}件に基づいています。性別、成長段階、行動は「個体数」ページで撮影ごとに設定します。",
+      "info": "個体数の各行に記録された内容で観察記録を分けたものです。AIはこれらを入力しないため、人が設定していないものは「不明」になります。",
+      "infoModels": "種名の一部として性別や成長段階を予測するモデルの結果は、ここには含まれません。「個体数」ページの項目だけが対象です。",
+      "title": "性別、成長段階、行動"
     },
     "effort": {
-      "cameraCount_other": "",
-      "caption": "",
-      "empty": "",
-      "none": "",
-      "open": "",
-      "title": "",
-      "week_other": ""
+      "cameraCount_other": "カメラ{{count}}台",
+      "caption": "週ごとの稼働カメラ数",
+      "empty": "撮影努力量を表示できる撮影日時がありません",
+      "none": "なし",
+      "open": "設置タイムラインを開く",
+      "title": "撮影努力量",
+      "week_other": "{{date}}の週：カメラ{{count}}台"
     },
     "empty": {
-      "observations": ""
+      "observations": "この条件に合う観察記録がありません"
     },
     "filter": {
-      "anyTags": "",
-      "noSiteMatch": "",
-      "noTags": "",
-      "searchTags": "",
-      "siteTags": "",
-      "tagChip": ""
+      "anyTags": "指定なし",
+      "noSiteMatch": "これらのタグを持つ調査地点がありません。結果を見るには、別の調査地点またはタグを選択してください。",
+      "noTags": "調査地点のタグがありません。",
+      "searchTags": "タグを検索...",
+      "siteTags": "調査地点のタグ",
+      "tagChip": "タグ：{{tag}}"
     },
     "map": {
-      "caption": "",
-      "empty": "",
-      "open": "",
-      "title": "",
-      "withoutSite_other": ""
+      "caption": "色が濃い調査地点ほど、撮影頻度が高くなります",
+      "empty": "この条件では、位置情報のある調査地点がありません",
+      "open": "地図を開く",
+      "title": "場所",
+      "withoutSite_other": "設置{{count}}件は調査地点がないため、地図に表示されていません。"
     },
     "missingDates": {
-      "excluded_other": "",
-      "files_other": "",
-      "metrics_other": ""
+      "excluded_other": "撮影日時のないファイル{{number}}件を除きます。",
+      "files_other": "{{total}}件中{{missing}}件のファイルに撮影日時がありません。",
+      "metrics_other": "時間に基づく指標（活動、推移、カメラ日あたりの頻度）の対象は、日付のある{{number}}件だけです。"
     },
     "page": {
-      "explore": "",
-      "exploreCaption": "",
-      "overview": "",
-      "overviewCaption": "",
-      "views": ""
+      "explore": "詳しく見る",
+      "exploreCaption": "選択した調査地点と日付でラベルを自由に調べます",
+      "overview": "概要",
+      "overviewCaption": "プロジェクト全体の要約",
+      "views": "ダッシュボードの表示"
     },
     "photos": {
-      "heroCaption": "",
-      "heroTitle": "",
-      "none": "",
-      "open": "",
-      "refresh": "",
-      "refreshLabel": "",
-      "wallCaption": "",
-      "wallTitle": ""
+      "heroCaption": "開くたびに新しい写真が表示されます。クリックするとラベルを確認できます。",
+      "heroTitle": "ランダムな1枚",
+      "none": "この条件では、信頼度の高い動物の写真がありません",
+      "open": "{{name}}。このファイルを「ラベル」ページで開く",
+      "refresh": "別の写真を表示",
+      "refreshLabel": "別の写真を表示",
+      "wallCaption": "信頼度の高い検出から無作為に選んでいます",
+      "wallTitle": "無作為に選んだ写真"
     },
     "tile": {
-      "deploymentCount_other": "",
-      "detectedAt_other": "",
-      "events": "",
-      "siteCount_other": ""
+      "deploymentCount_other": "設置{{number}}件",
+      "detectedAt_other": "{{total}}地点中{{detected}}地点で検出",
+      "events": "独立した撮影",
+      "siteCount_other": "調査地点{{number}}地点"
     },
     "trend": {
-      "average12": "",
-      "average4": "",
-      "average7": "",
-      "caption": "",
-      "info": "",
-      "infoRate": "",
-      "none": "",
-      "open": "",
-      "title": ""
+      "average12": "12か月平均",
+      "average4": "4週間平均",
+      "average7": "7日間平均",
+      "caption": "観察記録の時間変化",
+      "info": "上で選んだラベル、調査地点、日付について、1日、1週間、または1か月あたりの観察記録を示します（各撮影の確定した個体数、未確定の場合はAIが数えた個体数）。検出の数ではありません。",
+      "infoRate": "これは頻度ではなく数なので、稼働するカメラが増えると多くなります。カメラ日あたりの頻度とその不確実性を見るには「推移を開く」を使います。同じラベル、調査地点、日付で「推移」が開きます。",
+      "none": "観察記録のデータがありません",
+      "open": "推移を開く",
+      "title": "観察記録の推移"
     },
     "verification": {
-      "caption": "",
-      "counts": "",
-      "info": "",
-      "labels": "",
-      "loadingTaxa": "",
-      "none": "",
-      "perTaxon": "",
-      "progress": "",
-      "progressEmpty": "",
-      "title": ""
+      "caption": "全体とラベルごとの進み具合",
+      "counts": "個体数の確定",
+      "info": "2つの作業があります。「ラベルの確認」は、「ラベル」ページで確認したラベルの割合です。検出のしきい値を超えるすべての枠と、AIが何も見つけなかったファイル1件につき1つを数えます。「個体数の確定」は、「個体数」ページで確定したシーケンスの割合です。下の一覧は枠だけを対象とします。AIが何も見つけなかったファイルには、分類する種がないためです。",
+      "labels": "ラベルの確認",
+      "loadingTaxa": "分類群ごとの一覧を読み込み中...",
+      "none": "確認するデータがありません",
+      "perTaxon": "分類群ごとの確認済みの検出",
+      "progress": "{{total}}件中{{verified}}件（{{percent}}）",
+      "progressEmpty": "{{total}}件中{{verified}}件",
+      "title": "確認"
     },
     "wideSpan": {
-      "text": ""
+      "text": "撮影日時が{{first}}から{{last}}までと広すぎるため、グラフを表示できません。「設置」ページで撮影日時を確認してください。"
     },
     "wildlife": {
-      "abundance": "",
-      "byEvents": "",
-      "byObservations": "",
-      "countBy": "",
-      "frequency": "",
-      "info": "",
-      "infoCount": "",
-      "none": "",
-      "rank": "",
-      "title": ""
+      "abundance": "個体数",
+      "byEvents": "独立した撮影の件数による上位10種類",
+      "byObservations": "観察記録の合計による上位10種類",
+      "countBy": "数え方",
+      "frequency": "頻度",
+      "info": "野生動物の分類群の上位10種類です。人、車両、「何も写っていない」や「誤検出」などのラベルは含みません。「頻度」は、その分類群を含む独立した撮影の件数です（RAIの基礎になります）。「個体数」は個体の数で、各撮影の確定した個体数、未確定の場合はAIが数えた個体数を使います。",
+      "infoCount": "AIが数える個体数は、1つのフレームに同時に写った最大の個体数です。そのため、同じ動物をフレームごとに重複して数えることはありません。棒をクリックすると、その分類群を詳しく調べられます。哺乳類と鳥類を綱のレベルで比べるなど、グループで比較するには上位の階級を選択してください。",
+      "none": "野生動物は検出されていません",
+      "rank": "分類階級",
+      "title": "検出された野生動物"
     }
   },
   "dataType": {
-    "cameraTrap": "",
-    "underwater": ""
+    "cameraTrap": "自動撮影カメラ",
+    "underwater": "水中"
   },
   "dateRange": {
-    "all": ""
+    "all": "全期間"
   },
   "deploymentEdit": {
     "dialog": {
-      "description": "",
-      "title": ""
+      "description": "この設置のメタデータを更新します",
+      "title": "設置を編集"
     },
     "notes": {
-      "example": "",
-      "help": ""
+      "example": "例：レンズがヒヒの指紋だらけだった",
+      "help": "自分用の記録を自由に入力できます。設置の情報パネルに表示されます。"
     },
     "offset": {
-      "label": "",
-      "relinkFirst": ""
+      "label": "日時の補正",
+      "relinkFirst": "日時を補正するには、先にフォルダーを再リンクしてください"
     },
     "paired": {
-      "regroup": "",
-      "removesPoints": ""
+      "regroup": "保存すると、この設置のシーケンスが組み直されます。確定した個体数は、同じファイルの組み合わせが保たれるシーケンスにだけ残ります。",
+      "removesPoints": "保存すると、この設置の基準点と距離も削除されます。ペア設置のカメラでは使用できないためです。"
     },
     "save": {
-      "busy": "",
-      "button": "",
-      "failed": "",
-      "regrouping": ""
+      "busy": "保存中...",
+      "button": "変更を保存",
+      "failed": "保存できませんでした：{{reason}}",
+      "regrouping": "シーケンスを組み直し中..."
     },
     "site": {
-      "splitHelp": ""
+      "splitHelp": "この設置に複数の調査地点のファイルが含まれる場合は、先に<split>分割</split>してから、それぞれに調査地点を割り当ててください。"
     },
     "tags": {
-      "help": "",
-      "keyExample": "",
-      "valueExample": ""
+      "help": "後で設置をグループ分けしたり絞り込んだりするためのラベルです。",
+      "keyExample": "例：季節",
+      "valueExample": "例：雨季"
     }
   },
   "deploymentInfo": {
     "dateless": {
-      "count_other": "",
-      "help": "",
-      "title": ""
+      "count_other": "{{count}}件のファイルに撮影日時がありませんでした。",
+      "help": "これらのファイルも解析され、データベースに入っていますが、時間に基づく統計、グラフ、カメラ日の撮影努力量には含まれません。",
+      "title": "日付のないファイル"
     },
     "folder": {
-      "desktopOnly": "",
-      "explorer": "",
-      "open": "",
-      "path": ""
+      "desktopOnly": "デスクトップアプリでのみ使用できます",
+      "explorer": "ファイルマネージャーで開く",
+      "open": "フォルダーを開く",
+      "path": "パス"
     },
     "paired": {
-      "no": "",
-      "yes": ""
+      "no": "いいえ",
+      "yes": "はい"
     },
     "section": {
-      "dates": "",
-      "location": "",
-      "notRun": ""
+      "dates": "日付",
+      "location": "位置",
+      "notRun": "実行されなかった処理"
     },
     "sheet": {
-      "description": "",
-      "failed": "",
-      "id": "",
-      "title": ""
+      "description": "この設置の調査用の概要です。",
+      "failed": "設置の情報を読み込めませんでした。",
+      "id": "設置ID",
+      "title": "設置の情報"
     },
     "skipped": {
-      "count_other": "",
-      "help": "",
-      "title": ""
+      "count_other": "{{count}}件のファイルが解析中にスキップされました。",
+      "help": "これらのファイルはデータベースになく、ダッシュボードにも表示されません。",
+      "title": "スキップされたファイル"
     },
     "warning": {
-      "frames": "",
-      "mediaFilter": "",
-      "unreadable": ""
+      "frames": "一部のフレームが解析されていません",
+      "mediaFilter": "「解析するメディア」の設定によりスキップ",
+      "unreadable": "読み込みできませんでした"
     }
   },
   "deployments": {
     "action": {
-      "estimate": "",
-      "split": ""
+      "estimate": "距離を推定",
+      "split": "分割"
     },
     "badge": {
-      "paired": ""
+      "paired": "ペア設置のカメラ"
     },
     "column": {
-      "distance": "",
-      "folder": "",
-      "period": "",
-      "site": ""
+      "distance": "距離",
+      "folder": "フォルダー",
+      "period": "期間",
+      "site": "調査地点"
     },
     "delete": {
-      "deployment": "",
-      "description": "",
-      "lossFiles": "",
-      "lossMetadata": "",
-      "lossVerifications": "",
-      "title": ""
+      "deployment": "設置",
+      "description": "この操作は元に戻せません。設置と関連するすべてのデータが完全に削除されます。",
+      "lossFiles": "すべてのファイル記録、観察記録、シーケンス",
+      "lossMetadata": "設置とそのすべてのメタデータ",
+      "lossVerifications": "これらの観察記録に対する人によるすべての確認",
+      "title": "設置を削除"
     },
     "empty": {
-      "noMatch": "",
-      "none": ""
+      "noMatch": "条件に一致する設置がありません。",
+      "none": "設置がまだありません。「処理」ページで設置を追加してください。"
     },
     "estimate": {
-      "failed": "",
-      "nothing": "",
-      "selected": ""
+      "failed": "距離推定を開始できませんでした",
+      "nothing": "選択した設置には、推定できる距離がありません",
+      "selected": "距離を推定（{{number}}）"
     },
     "folder": {
-      "missing": "",
-      "notSet": ""
+      "missing": "AddaxAIはこのフォルダーをディスク上で見つけられません。名前の変更や移動があったか、接続されていないドライブにある可能性があります。ページ上部のバナーから再リンクしてください。",
+      "notSet": "フォルダーのパスが設定されていません"
     },
     "noSite": {
-      "count_other": "",
-      "view": ""
+      "count_other": "{{count}}件の設置にカメラの調査地点がありません。",
+      "view": "設置を表示"
     },
     "page": {
-      "loading": "",
-      "new": "",
-      "select": "",
-      "selectAll": "",
-      "subtitle": ""
+      "loading": "設置を読み込み中...",
+      "new": "新しい設置",
+      "select": "{{folder}}を選択",
+      "selectAll": "すべての設置を選択",
+      "subtitle": "すべての調査地点でのカメラの設置期間"
     },
     "period": {
-      "days_other": "",
-      "sameDay": ""
+      "days_other": "{{from}} - {{to}}（{{count}}日間）",
+      "sameDay": "{{date}}（1日間）"
     },
-    "selected_other": "",
+    "selected_other": "設置{{count}}件中{{selected}}件を選択中",
     "site": {
-      "unknown": ""
+      "unknown": "不明"
     }
   },
   "deploymentsImport": {
-    "button": "",
-    "buttonCount_other": "",
+    "button": "設置をインポート",
+    "buttonCount_other": "設置{{count}}件をインポート",
     "columns": {
-      "folder": "",
-      "paired": "",
-      "site": "",
-      "tags": ""
+      "folder": "1台のカメラの1期間分の写真または動画が入ったフォルダーのフルパスです。例：/Volumes/Data/CAM01/deployment_001、D:\\Data\\CAM01\\deployment_001。サブフォルダーも含まれます。",
+      "paired": "フォルダーにカメラごとのサブフォルダーが1つずつあり、それらのカメラが同じ動物に反応する独立していないカメラの場合はtrueにします。ファイルは1つのシーケンスにまとめられ、カメラ日は1回だけ数えます。falseの場合は空欄にしてください。",
+      "site": "このプロジェクトにすでにある調査地点の名前です。後で設定する場合は空欄にしてください。",
+      "tags": "タグ1つにつき1列です。tag:の後ろがタグ名で、セルがその値です。例：値がReconyxのtag:camera列。その行にタグを付けない場合は、セルを空欄にしてください。タグは設置とエクスポートに表示されます。"
     },
-    "description": "",
-    "imported_other": "",
-    "preview_other": "",
+    "description": "表計算シートから多数のフォルダーを一度にキューへ追加します。シートをCSVファイルとして保存し、ここで選択してください。保存の前に、追加される内容を確認できます。キューを実行するまで解析は行われません。",
+    "imported_other": "設置{{count}}件をインポートしました",
+    "preview_other": "設置{{count}}件がインポートされます：",
     "row": {
-      "files": "",
-      "noSite": "",
-      "paired": ""
+      "files": "写真{{images}}枚、動画{{videos}}件",
+      "noSite": "調査地点なし",
+      "paired": "ペア"
     },
-    "title": ""
+    "title": "CSVから設置をインポート"
   },
   "diagnostics": {
-    "building": "",
-    "failed": "",
+    "building": "診断レポートを作成中…",
+    "failed": "診断レポートを作成できませんでした：{{reason}}",
     "reset": {
-      "busy": "",
-      "cache": "",
-      "database": "",
-      "databaseHelp": "",
-      "environments": "",
-      "help": "",
-      "logs": "",
-      "models": "",
-      "readOnly": "",
-      "submit": "",
-      "title": "",
-      "untouched": ""
+      "busy": "リセット中...",
+      "cache": "サムネイルのキャッシュと付属のmicromambaバイナリ",
+      "database": "プロジェクトのデータベースも削除する（元に戻せません）",
+      "databaseHelp": "addaxai.dbを削除します。すべてのプロジェクト、調査地点、設置、検出の記録が完全に失われます。データベース自体が壊れている場合や、完全に最初からやり直したい場合にだけ選択してください。",
+      "environments": "インストール済みの解析環境",
+      "help": "インストール済みの環境、モデル、ログ、その他のAddaxAIのファイルを消去します。消去後にアプリが終了します。もう一度起動すると、最初の状態から始められます。",
+      "logs": "すべてのログファイルとクラッシュダンプ",
+      "models": "インストール済みのモデルの重みファイル",
+      "readOnly": "AddaxAIが書き込むのは、自身のデータフォルダーだけです。ディスク上のファイルは読み取るだけで、変更しません。",
+      "submit": "リセットして終了",
+      "title": "アプリをリセット",
+      "untouched": "元の写真と動画には一切影響しません。"
     }
   },
   "dialog": {
-    "file": "",
-    "folder": "",
-    "folderMissing": "",
+    "file": "ファイルを選択",
+    "folder": "自動撮影カメラの写真が入ったフォルダーを選択",
+    "folderMissing": "このフォルダーが見つかりません。",
     "quit": {
-      "help": "",
-      "keep": "",
-      "quit": "",
-      "title": ""
+      "help": "今終了すると、解析、エクスポート、ダウンロードなどの実行中の作業が中止されます。",
+      "keep": "作業を続ける",
+      "quit": "終了",
+      "title": "AddaxAIはまだ作業中です"
     },
     "reset": {
-      "confirm": "",
-      "help": "",
-      "question": "",
-      "title": ""
+      "confirm": "データベースを削除",
+      "help": "プロジェクト、設置、確認の内容はこのデータベースに保存されており、すべて失われます。ディスク上の写真と動画には影響しません。\n\n先にバックアップフォルダーにコピーが保存されるため、後で元に戻すこともできます。",
+      "question": "AddaxAIのデータベースを削除しますか？",
+      "title": "データベースを削除して最初から始める"
     },
     "restore": {
-      "fileType": "",
-      "title": ""
+      "fileType": "AddaxAIデータベース",
+      "title": "復元するバックアップを選択"
     }
   },
   "distance": {
     "action": {
-      "back": "",
-      "checkPoints": "",
-      "oneCamera": "",
-      "save": "",
-      "usePicture": ""
+      "back": "戻る",
+      "checkPoints": "点を確認",
+      "oneCamera": "1台のカメラ、1つの位置",
+      "save": "保存",
+      "usePicture": "この画像を使用"
     },
     "advice": {
-      "number": "",
-      "spread": "",
-      "where": ""
+      "number": "少なくとも{{min}}点必要ですが、多いほど正確です。{{from}}～{{to}}点を目安にしてください。",
+      "spread": "およそ{{near}}mから{{far}}mまで、見通せる範囲に広く置いてください。最も遠い点より先の距離は推測になります。",
+      "where": "人、標識、その他のしっかりした物体の中央をクリックしてください。細い棒や茂みは避けてください。スクロールすると拡大できます。"
     },
     "camera": {
-      "noSubfolders": "",
-      "split": ""
+      "noSubfolders": "この設置には、分割に使えるサブフォルダーがありません",
+      "split": "この設置を分割"
     },
     "check": {
-      "drawing": "",
-      "help": "",
-      "loading": "",
-      "needsModel": "",
-      "picture": ""
+      "drawing": "距離の線を描画中...",
+      "help": "基準画像と、点のあるすべての画像でモデルを実行します。",
+      "loading": "深度モデルを読み込み中...",
+      "needsModel": "点の確認には深度モデルが必要です。",
+      "picture": "{{total}}枚中{{number}}枚目の画像を確認中..."
     },
     "close": {
-      "confirm": "",
-      "help": "",
-      "keep": "",
-      "title": ""
+      "confirm": "保存せずに閉じる",
+      "help": "{{name}}の基準点の変更は保存されていません。",
+      "keep": "編集を続ける",
+      "title": "保存せずに閉じますか？"
     },
     "deployment": {
-      "days_other": "",
-      "first": "",
-      "last": "",
-      "noFiles": "",
-      "noFolder": "",
-      "pictures": "",
-      "title": ""
+      "days_other": "{{count}}日間",
+      "first": "最初",
+      "last": "最後",
+      "noFiles": "この設置には写真も動画もありません。",
+      "noFolder": "なし",
+      "pictures": "画像",
+      "title": "設置"
     },
     "depthMap": {
-      "show": "",
-      "title": ""
+      "show": "深度マップを表示",
+      "title": "深度マップ"
     },
-    "depthModel": "",
+    "depthModel": "距離推定用の深度モデル",
     "fit": {
-      "average": "",
-      "averageHelp": "",
-      "distance": "",
-      "error": "",
-      "errorHelp": "",
-      "notChecked": "",
-      "title": ""
+      "average": "平均誤差",
+      "averageHelp": "下の誤差の大きさの平均です（符号は無視します）",
+      "distance": "距離",
+      "error": "誤差",
+      "errorHelp": "この点を除いて当てはめたときに、この点からどれだけずれるかを示します",
+      "notChecked": "未確認",
+      "title": "当てはまり"
     },
     "info": {
-      "distances": "",
-      "editPoints": "",
-      "noDistance": "",
-      "otherShape_other": "",
-      "paired": "",
-      "points": "",
-      "pointsError": "",
-      "setPoints": "",
-      "title": ""
+      "distances": "距離",
+      "editPoints": "基準点を編集",
+      "noDistance": "距離なし",
+      "otherShape_other": "{{count}}件のファイルは、基準画像と縦横比が異なります",
+      "paired": "距離推定には、1つの位置にある1台のカメラが必要です。カメラごとに基準点を設定するには、この設置を分割してください。",
+      "points": "基準点",
+      "pointsError": "{{points}}、平均誤差{{error}}",
+      "setPoints": "基準点を設定",
+      "title": "距離"
     },
     "picture": {
-      "empty": "",
-      "notEmpty": "",
-      "noTime": ""
+      "empty": "何も写っていない",
+      "notEmpty": "何か写っている",
+      "noTime": "撮影日時なし"
     },
     "points": {
-      "addMore": "",
-      "giveDistance": "",
-      "goTo": "",
-      "none": "",
-      "outOfRange": "",
-      "remove": "",
-      "tips": ""
+      "addMore": "先に少なくとも{{min}}点を追加してください",
+      "giveDistance": "すべての点に{{min}}～{{max}}mの距離を入力してください",
+      "goTo": "この点の画像へ移動",
+      "none": "点がまだありません。",
+      "outOfRange": "距離は{{min}}～{{max}}mにしてください。",
+      "remove": "この点を削除",
+      "tips": "ヒント"
     },
     "reference": {
-      "browse": "",
-      "noneEmpty": "",
-      "notEmpty": "",
-      "onlyEmpty": ""
+      "browse": "画像を探す",
+      "noneEmpty": "この設置には、何も写っていない画像がありません。手前をさえぎるものが最も少ない画像を選択してください。",
+      "notEmpty": "基準画像に動物、人、または車両が写っています。できれば何も写っていない画像を選択してください。",
+      "onlyEmpty": "正午前後の何も写っていない画像だけを表示"
     },
     "remove": {
-      "busy": "",
-      "button": "",
-      "confirm": "",
-      "done": "",
-      "failed": "",
-      "help": "",
-      "title": ""
+      "busy": "削除中...",
+      "button": "基準点を削除",
+      "confirm": "削除",
+      "done": "基準点を削除しました",
+      "failed": "基準点を削除できませんでした",
+      "help": "この設置の距離も、これらの点を使って推定されているため、一緒に削除されます。",
+      "title": "基準点を削除しますか？"
     },
     "run": {
-      "cancelled": "",
-      "cancelledHelp": "",
-      "cancelling": "",
-      "deployment": "",
-      "done": "",
-      "failed": "",
-      "failedFiles_other": "",
-      "fileCount_other": "",
-      "help": "",
-      "measured": "",
-      "moreFiles": "",
-      "row": "",
-      "stopping": "",
-      "title": ""
+      "cancelled": "距離推定をキャンセルしました",
+      "cancelledHelp": "これまでに計測した距離は保存されています。残りを計測するには、もう一度推定してください。",
+      "cancelling": "キャンセル中...",
+      "deployment": "設置",
+      "done": "距離を推定しました",
+      "failed": "距離推定に失敗しました",
+      "failedFiles_other": "{{count}}件のファイルは計測できず、距離がありません。次の実行時に再試行します。",
+      "fileCount_other": "ファイル{{count}}件",
+      "help": "各検出がカメラからどれだけ離れているかを計測しています。",
+      "measured": "{{deployments}}の{{files}}を計測しました。",
+      "moreFiles": "他{{number}}件",
+      "row": "距離",
+      "stopping": "距離推定を停止中...",
+      "title": "距離を推定中"
     },
     "save": {
-      "andNext": "",
-      "busy": "",
-      "done": "",
-      "failed": "",
-      "last": "",
-      "next": "",
-      "removesOld": ""
+      "andNext": "保存して次の設置へ",
+      "busy": "保存中...",
+      "done": "基準点を保存しました",
+      "failed": "基準点を保存できませんでした",
+      "last": "これは表の最後の設置です",
+      "next": "距離を推定するには、表で設置を選択してください。",
+      "removesOld": "これらの点を保存すると、以前の点で推定した距離は削除されます。"
     },
     "status": {
-      "estimated": "",
-      "none": "",
-      "ready": ""
+      "estimated": "推定済み",
+      "none": "未設定",
+      "ready": "推定できます"
     },
     "step": {
-      "camera": "",
-      "cameraHeading": "",
-      "cameraText": "",
-      "check": "",
-      "checkHeading": "",
-      "checkText": "",
-      "points": "",
-      "pointsHeading": "",
-      "pointsText": "",
-      "reference": "",
-      "referenceHeading": "",
-      "referenceText": ""
+      "camera": "カメラ",
+      "cameraHeading": "この設置が1つの位置にある1台のカメラであることを確認してください",
+      "cameraText": "これらの画像の間で写っている範囲が変わっている場合は、先に設置を分割し、それぞれについてこの設定を行ってください。",
+      "check": "確認して保存",
+      "checkHeading": "当てはまりを確認して保存",
+      "checkText": "深度マップと誤差の表を確認し、問題がなければ保存してください。誤差が大きい場合は、入力の誤りや点の位置のずれが考えられます。",
+      "points": "点",
+      "pointsHeading": "基準点を付ける",
+      "pointsText": "距離がわかる場所を画像の上でクリックし、メートル数を入力してください。必要な枚数の画像に付けられます。",
+      "reference": "基準画像",
+      "referenceHeading": "基準画像を選択",
+      "referenceText": "地面がよく見える日中の画像を選択してください。動物、霧、強い影がないものが適しています。"
     },
     "viewer": {
-      "frameBack": "",
-      "frameBackKey": "",
-      "frameOn": "",
-      "frameOnKey": "",
-      "next": "",
-      "picture": "",
-      "position": "",
-      "positionFrame": "",
-      "previous": ""
+      "frameBack": "1フレーム戻る",
+      "frameBackKey": "Shift + ←",
+      "frameOn": "1フレーム進む",
+      "frameOnKey": "Shift + →",
+      "next": "次へ（→）",
+      "picture": "画像",
+      "position": "{{number}} / {{total}}",
+      "positionFrame": "{{number}} / {{total}}、フレーム{{frame}}",
+      "previous": "前へ（←）"
     }
   },
   "download": {
-    "failed": "",
-    "saved": "",
-    "show": ""
+    "failed": "{{filename}}を保存できませんでした",
+    "saved": "{{filename}}をダウンロードフォルダーに保存しました",
+    "show": "フォルダーで表示"
   },
   "duration": {
-    "about": "",
-    "each": "",
-    "hours": "",
-    "hoursMinutes": "",
-    "lessThanMinute": "",
-    "minutes": "",
-    "perSecond": "",
-    "seconds": ""
+    "about": "約{{time}}",
+    "each": "1件{{time}}",
+    "hours": "{{hours}}時間",
+    "hoursMinutes": "{{hours}}時間{{minutes}}分",
+    "lessThanMinute": "1分未満",
+    "minutes": "{{minutes}}分",
+    "perSecond": "{{rate}}件/秒",
+    "seconds": "{{seconds}}秒"
   },
   "envRebuild": {
-    "done": "",
-    "failed": "",
-    "help": "",
-    "later": "",
-    "startFailed": "",
-    "starting": "",
-    "title": "",
-    "updateNow": ""
+    "done": "環境を更新しました。",
+    "failed": "再構築に失敗しました。",
+    "help": "このバージョンのアプリに合わせて、環境を消去して再構築します。コンピューターとインターネット接続によっては、10～30分かかることがあります。完了するまでアプリを開いたままにしてください。途中で終了しても問題はありません。プロジェクトとデータには影響せず、次にAddaxAIを開いたときに再構築が最初からやり直されます。",
+    "later": "今は都合が悪い場合は、キャンセルして後で更新できます。次にアプリを開いたときに、このお知らせがもう一度表示されます。",
+    "startFailed": "再構築を開始できませんでした",
+    "starting": "再構築を開始中...",
+    "title": "解析環境を更新中",
+    "updateNow": "今すぐ更新"
   },
   "export": {
     "bundle": {
-      "data": "",
-      "dataHelp": "",
-      "deployments_other": "",
-      "files_other": "",
-      "folder": "",
-      "help": "",
-      "media": "",
-      "mediaHelp": "",
-      "next": "",
-      "size": "",
-      "title": "",
-      "written": "",
-      "wroteData": "",
-      "wroteMedia": ""
+      "data": "データのみ",
+      "dataHelp": "ラベル、修正、個体数だけを含みます。写真と動画は、もう一方のコンピューターにすでにある必要があります。そこで各フォルダーを1回ずつ再リンクします。",
+      "deployments_other": "設置{{number}}件",
+      "files_other": "ファイル{{number}}件",
+      "folder": "バンドルは、選択したフォルダーの中に、プロジェクト名の付いた新しいフォルダーとして作成されます。",
+      "help": "選択した設置またはプロジェクト全体のラベルと修正を、別のAddaxAIで開くためのものです。別のコンピューターで作業を続けたり、チームのメンバーに確認してもらって受け取ったりできます。",
+      "media": "写真と動画を含む",
+      "mediaHelp": "単独で使えます。設置のフォルダーがバンドルにコピーされるため、サイズはそれらのフォルダーと同じです。インポートした後も、バンドルは同じ場所に置いたままにしてください。",
+      "next": "もう一方のコンピューターで、「ファイル」>「バンドルをインポート…」を選択してください。同じプロジェクトの新しいバンドルを後からインポートすると、新しい設置が追加され、すでにある設置を置き換えることもできます。",
+      "size": "{{deployments}}、{{files}}、約{{size}}。",
+      "title": "AddaxAIバンドル",
+      "written": "バンドルを作成しました",
+      "wroteData": "{{deployments}}、{{files}}、データのみ。",
+      "wroteMedia": "{{deployments}}、{{files}}、写真と動画を含む。"
     },
     "camtrap": {
-      "help": "",
-      "metadata": "",
-      "metadataHelp": "",
-      "noDate": "",
-      "oneCamera": "",
-      "thumbnails": "",
-      "thumbnailsHelp": ""
+      "help": "自動撮影カメラのデータを共有、保管するために、コミュニティが開発した標準の交換形式です。",
+      "metadata": "メタデータのみ",
+      "metadataHelp": "設置、メディア、観察記録を、標準で定められた3つの表にします。サイズは小さめです。",
+      "noDate": "撮影日時のないファイルはパッケージに含まれません。",
+      "oneCamera": "Camtrap DPでは、1件の設置は、1つの場所にある1台のカメラの1期間、つまり1枚のSDカードの写真であることが前提です。パッケージを共有する前に、<page>設置</page>を確認してください。",
+      "thumbnails": "サムネイルを含む",
+      "thumbnailsHelp": "すべてのファイルの小さな画像を加えるため、パッケージ単独で使えます。サイズが大きく、時間もかかります。"
     },
     "copies": {
-      "folder": "",
-      "help": "",
-      "nothing": "",
-      "pickDeployment": "",
-      "title": "",
-      "where": "",
-      "written_other": ""
+      "folder": "コピーは、選択したフォルダーの中のaddaxai-mediaフォルダーに作成されます。もう一度エクスポートすると置き換えられます。元のファイルには一切影響しません。",
+      "help": "写真を種ごとのフォルダーにコピーし、ラベルを写真のメタデータに書き込みます。元のファイルには一切影響しません。",
+      "nothing": "コピーされたファイルはありません",
+      "pickDeployment": "プレビューを見るには、設置を1件以上選択してください",
+      "title": "写真のコピー",
+      "where": "コピーはaddaxai-mediaフォルダーにあります。",
+      "written_other": "コピーを{{number}}件作成しました"
     },
     "dialog": {
-      "cancelled": "",
-      "cancelling": "",
-      "contents": "",
-      "failed": "",
-      "format": "",
-      "openFolder": "",
-      "openFolderHelp": "",
-      "savedIn": "",
-      "saveIn": "",
-      "start": "",
-      "writing": ""
+      "cancelled": "エクスポートをキャンセルしました。作成途中のファイルは残っていません。",
+      "cancelling": "キャンセル中...",
+      "contents": "内容",
+      "failed": "エクスポートに失敗しました",
+      "format": "形式",
+      "openFolder": "フォルダーを開く",
+      "openFolderHelp": "作成されたファイルをファイルマネージャーで表示します。",
+      "savedIn": "保存場所",
+      "saveIn": "保存先",
+      "start": "開始",
+      "writing": "書き込み中..."
     },
     "files": {
-      "written_other": ""
+      "written_other": "ファイルを{{count}}件作成しました"
     },
     "frames": {
-      "caption": "",
-      "label": ""
+      "caption": "動画のフレームごとに、枠1つにつき1行です。非常に大きくなることがあります。",
+      "label": "フレームの表を含める"
     },
     "noSite": {
-      "layers_other": "",
-      "package_other": ""
+      "layers_other": "選択した設置のうち{{count}}件は、カメラの調査地点がなく座標もないため、地理空間レイヤーに含まれません。<page>「設置」ページ</page>で調査地点を追加してください。",
+      "package_other": "選択した設置のうち{{count}}件は、カメラの調査地点がなく座標もないため、パッケージに含まれません。<page>「設置」ページ</page>で調査地点を追加してください。"
     },
     "page": {
-      "copies": "",
-      "export": "",
-      "help": "",
-      "recognition": "",
-      "spatial": "",
-      "title": ""
+      "copies": "写真を種ごとのフォルダーにコピーし、ラベルを写真のメタデータに書き込みます。枠とぼかしも追加できます。",
+      "export": "エクスポート…",
+      "help": "プロジェクトのデータを標準の形式でエクスポートします",
+      "recognition": "Timelapseが読み込むファイルです。ラベルと修正を含み、各設置のフォルダーに作成されます。",
+      "spatial": "GISツール（QGIS、ArcGIS）用のポイントレイヤーです。",
+      "title": "エクスポート"
     },
     "progress": {
-      "starting": ""
+      "starting": "開始中..."
     },
     "recognition": {
-      "help": "",
-      "skipped_other": "",
-      "title": "",
-      "where": "",
-      "written_other": ""
+      "help": "Timelapseが読み込むファイルです。MegaDetectorの出力形式で、ラベルと修正を含みます。",
+      "skipped_other": "スキップしたフォルダー{{number}}件：",
+      "title": "認識ファイル",
+      "where": "選択したすべての設置のフォルダーに<file/>を作成します。パスはそのフォルダーからの相対パスです。すでに同じファイルがある場合は置き換えられます。Timelapseで設置のフォルダーを開いてインポートしてください。",
+      "written_other": "{{number}}件のフォルダーに作成しました"
     },
     "scope": {
-      "all": "",
-      "deployments_other": "",
-      "noFolder": "",
-      "none": "",
-      "noSite": "",
-      "nothing": "",
-      "selected": "",
-      "unknownSite": "",
-      "wholeProject": ""
+      "all": "すべて",
+      "deployments_other": "設置{{count}}件中{{selected}}件",
+      "noFolder": "（フォルダーなし）",
+      "none": "選択できる設置がありません。",
+      "noSite": "調査地点なし",
+      "nothing": "何も選択されていません",
+      "selected": "{{total}}件中{{selected}}件を選択中",
+      "unknownSite": "不明な調査地点",
+      "wholeProject": "プロジェクト全体"
     },
     "spatial": {
-      "geojsonHelp": "",
-      "gpkgHelp": "",
-      "help": "",
-      "shapefile": "",
-      "shapefileHelp": "",
-      "title": ""
+      "geojsonHelp": "ウェブ地図やスクリプトに適したプレーンテキストです。",
+      "gpkgHelp": "両方のレイヤーが入った1つのファイルです。QGISとArcGISで直接開けます。",
+      "help": "GISツール用のポイントレイヤーが2つあります。カメラごとに1点のレイヤーと、カメラと種の組み合わせごとに1点のレイヤーです。",
+      "shapefile": "シェープファイル",
+      "shapefileHelp": "レイヤーごとに1つのシェープファイルが入ったZIPです。古いGISツールに適しています。",
+      "title": "地理空間データ"
     },
     "spreadsheet": {
-      "csvHelp": "",
-      "excel": "",
-      "excelHelp": "",
-      "help": "",
-      "title": "",
-      "tsvHelp": ""
+      "csvHelp": "同じ5つの表を5つのファイルにします。R、Python、表計算アプリで使えます。",
+      "excel": "Excelブック（XLSX）",
+      "excelHelp": "表ごとに1つのシートが入った1つのファイルです：Summary、Counts、Detections、Files、Deployments。",
+      "help": "概要、個体数、検出、ファイル、設置の表です。種のラベルと修正を含みます。",
+      "title": "スプレッドシート",
+      "tsvHelp": "CSVと同じ内容で、区切りがタブです。"
     }
   },
   "files": {
     "empty": {
-      "finished_other": "",
-      "goToDetections": "",
-      "none": "",
-      "otherTab_other": "",
-      "outsideFilters_other": ""
+      "finished_other": "この表示のファイル{{number}}件はすべて確認済みです。",
+      "goToDetections": "「検出」へ移動",
+      "none": "この表示にはファイルがありません。",
+      "otherTab_other": "「検出」には検出が{{number}}件あります。そちらもご覧ください。",
+      "outsideFilters_other": "フィルターの対象外のファイルがあと{{number}}件あります。"
     },
     "grid": {
-      "moreSpecies_other": "",
-      "sequence": ""
+      "moreSpecies_other": "他{{count}}件",
+      "sequence": "シーケンス"
     },
     "page": {
-      "loading": "",
-      "next": "",
-      "previous": "",
-      "showing_other": "",
-      "showingDetections_other": "",
-      "showingEmpty_other": ""
+      "loading": "（読み込み中...）",
+      "next": "次へ",
+      "previous": "前へ",
+      "showing_other": "ファイル{{total}}件中{{from}}～{{to}}件目を表示中",
+      "showingDetections_other": "検出のあるファイル{{total}}件中{{from}}～{{to}}件目を表示中",
+      "showingEmpty_other": "何も見つからなかったファイル{{total}}件中{{from}}～{{to}}件目を表示中"
     },
     "picture": {
-      "noCaptureTime": ""
+      "noCaptureTime": "撮影日時なし"
     },
     "signOff": {
-      "confirm": "",
-      "description": "",
-      "manyClips_other": "",
-      "oneClip_other": "",
-      "title": ""
+      "confirm": "すべて正しいとする",
+      "description": "1回のクリックで、すべての検出をAIが付けたラベルのまま正しいとします。1件ずつ見て確認した場合と同じ扱いです。「確認を取り消し」を使うと、動画全体が元に戻ります。自分で確認した検出も含めてすべて未確認になり、その動画は最初からやり直しになります。",
+      "manyClips_other": "これらの動画{{clips}}件には検出が{{number}}件あり、そのうち{{unchecked}}件がまだ未確認です。",
+      "oneClip_other": "この動画には検出が{{number}}件あり、そのうち{{unchecked}}件がまだ未確認です。",
+      "title": "すべての検出を正しいとしますか？"
     },
     "threshold": {
-      "empty": "",
-      "minimum": ""
+      "empty": "検出の信頼度が{{confidence}}を超えるものが見つからなかったファイルを「何も写っていない」とします。このしきい値は<setting/>で設定します。",
+      "minimum": "下限は設定<setting/>の値（{{confidence}}）です。"
     },
     "toast": {
-      "noBoxes": ""
+      "noBoxes": "選択範囲に表示中の枠がありません"
     },
     "type": {
-      "image": "",
-      "video": ""
+      "image": "写真",
+      "video": "動画"
     }
   },
   "filterBar": {
-    "all": "",
-    "search": "",
-    "select": ""
+    "all": "すべて",
+    "search": "検索...",
+    "select": "選択..."
   },
   "filterChip": {
-    "from": "",
-    "site": "",
-    "to": ""
+    "from": "開始日：{{date}}",
+    "site": "調査地点：{{name}}",
+    "to": "終了日：{{date}}"
   },
   "folderRun": {
     "advanced": {
-      "augmentation": "",
-      "classificationBatch": "",
-      "custom_other": "",
-      "detectionBatch": "",
-      "embeddingBatch": "",
-      "frameRate": "",
-      "gate": "",
-      "imageSize": "",
-      "media": "",
-      "restore": ""
+      "augmentation": "画像の水増し",
+      "classificationBatch": "種判別のバッチサイズ",
+      "custom_other": "カスタム設定{{count}}件",
+      "detectionBatch": "検出のバッチサイズ",
+      "embeddingBatch": "埋め込みのバッチサイズ",
+      "frameRate": "動画のフレームレート",
+      "gate": "種判別する検出の下限",
+      "imageSize": "検出の画像サイズ",
+      "media": "解析するメディア",
+      "restore": "初期設定に戻す"
     },
     "classifier": {
-      "label": "",
-      "none": "",
-      "noneHelp": "",
-      "select": ""
+      "label": "種判別モデル",
+      "none": "種判別モデルなし",
+      "noneHelp": "動物の検出だけを行い、種は手動で判別します",
+      "select": "種判別モデルを選択"
     },
     "counts": {
-      "help": "",
-      "title": ""
+      "help": "この手順は任意です。AIが数えた個体数を確定するか、誤りを修正してください。そのまま保存に進むこともできます。",
+      "title": "個体数を確認"
     },
     "delete": {
-      "button": "",
-      "deleting": "",
-      "failed": "",
-      "help": "",
-      "title": ""
+      "button": "解析を削除",
+      "deleting": "削除中…",
+      "failed": "解析を削除できませんでした：{{reason}}",
+      "help": "<folder/>の解析を、確認済みのラベルも含めて削除します。写真、動画、保存した結果には影響しません。この操作は元に戻せません。",
+      "title": "この解析を削除しますか？"
     },
     "detector": {
-      "label": "",
-      "select": ""
+      "label": "検出モデル",
+      "select": "検出モデルを選択"
     },
     "embedding": {
-      "label": "",
-      "none": "",
-      "noneHelp": "",
-      "select": ""
+      "label": "埋め込みモデル",
+      "none": "埋め込みモデルなし",
+      "noneHelp": "類似度での並べ替えやグループ化が不要な場合は省略できます",
+      "select": "埋め込みモデルを選択"
     },
     "finished": {
-      "review": "",
-      "reviewHelp": "",
-      "save": "",
-      "saveHelp": ""
+      "review": "ラベルを確認して編集",
+      "reviewHelp": "人の目で確かめる手順です。各検出のラベルを確認し、必要に応じて編集します。",
+      "save": "そのまま保存へ進む",
+      "saveHelp": "AIのラベルと個体数をそのまま使い、結果やメディアのコピーをその後の分析用に保存します。"
     },
     "folder": {
-      "label": "",
-      "missingDates": "",
-      "required": ""
+      "label": "フォルダー",
+      "missingDates": "これらのファイルも検出と種判別の対象になりますが、結果の日付の列は空欄になります。",
+      "required": "フォルダーを選択してください"
     },
     "gate": {
-      "loading": ""
+      "loading": "解析を読み込み中..."
     },
     "labels": {
-      "help": "",
-      "title": ""
+      "help": "この手順は任意です。AIが間違えたラベルを修正するか、個体数へ進んでください。",
+      "title": "ラベルを確認"
     },
     "layout": {
-      "help": "",
-      "title": "",
-      "updatingCounts": ""
+      "help": "フォルダーを1回だけ手早く解析します",
+      "title": "フォルダーを解析",
+      "updatingCounts": "個体数を更新中..."
     },
     "notice": {
-      "done": "",
-      "failed": "",
-      "skip": ""
+      "done": "このフォルダーはすでに解析済みです",
+      "failed": "前回の解析は完了していません。結果を得るには、もう一度実行してください",
+      "skip": "解析を省略"
     },
     "progress": {
-      "cancelling": ""
+      "cancelling": "キャンセル中..."
     },
     "promote": {
-      "create": "",
-      "creating": "",
-      "description": "",
-      "failed": "",
-      "help": "",
-      "name": "",
-      "placeholder": "",
-      "title": ""
+      "create": "プロジェクトを作成",
+      "creating": "作成中...",
+      "description": "説明",
+      "failed": "解析をプロジェクトに変換できませんでした",
+      "help": "このフォルダー解析をプロジェクトとして残し、種ごとの個体数、確認の履歴、ダッシュボード、地図、エクスポートを使えるようにします。実行済みの解析はそのまま引き継がれ、再実行はされません。",
+      "name": "プロジェクト名",
+      "placeholder": "目的、場所、チームのメンバーなどのメモ",
+      "title": "この解析をプロジェクトにする"
     },
     "recent": {
-      "delete": "",
-      "deleteFor": "",
-      "failed": "",
-      "files_other": "",
-      "folderGone": "",
-      "help": "",
-      "loading": "",
-      "none": "",
-      "notAnalysed": "",
-      "show": "",
-      "showAll": "",
-      "showing_other": "",
-      "title": ""
+      "delete": "この解析を削除",
+      "deleteFor": "{{folder}}の解析を削除",
+      "failed": "前回の解析は未完了",
+      "files_other": "ファイル{{number}}件",
+      "folderGone": "フォルダーが見つかりません。移動または削除されたか、ドライブが接続されていません",
+      "help": "前回の続きから再開できます。解析を開くと、最後に作業していた手順に戻ります。",
+      "loading": "最近の解析を読み込み中…",
+      "none": "以前の解析はまだありません。",
+      "notAnalysed": "未解析",
+      "show": "最近の解析を表示",
+      "showAll": "すべて表示",
+      "showing_other": "解析{{count}}件中{{shown}}件を表示中",
+      "title": "最近の解析"
     },
     "refine": {
-      "applied": "",
-      "apply": "",
-      "applying": "",
-      "failed": "",
-      "help": "",
-      "saving": "",
-      "title": ""
+      "applied": "変更を適用しました",
+      "apply": "適用して再処理",
+      "applying": "適用中...",
+      "failed": "設定を適用できませんでした",
+      "help": "モデルを再実行せずに、下の結果に適用します。",
+      "saving": "設定を保存中...",
+      "title": "結果を調整"
     },
     "rerun": {
-      "allCountsConfirmed_other": "",
-      "allLabelsVerified_other": "",
-      "analysed": "",
-      "backup": "",
-      "button": "",
-      "clearing": "",
-      "continue": "",
-      "continueTitle": "",
-      "detectionDone_other": "",
-      "detectionPartial_other": "",
-      "failedHelp": "",
-      "failedTitle": "",
-      "files_other": "",
-      "help": "",
-      "progressLost": "",
-      "run": "",
-      "someCountsConfirmed_other": "",
-      "someLabelsVerified_other": "",
-      "species_other": "",
-      "startOver": "",
-      "title": ""
+      "allCountsConfirmed_other": "個体数{{number}}件をすべて確定済み",
+      "allLabelsVerified_other": "ラベル{{number}}件をすべて確認済み",
+      "analysed": "解析日：{{date}}",
+      "backup": "元に戻したくなった場合は、今日作成されたデータベースのスナップショットがバックアップフォルダーにあります。",
+      "button": "解析を再実行",
+      "clearing": "以前の結果を消去中…",
+      "continue": "続行",
+      "continueTitle": "解析を続行しますか？",
+      "detectionDone_other": "中断される前に、写真{{total}}枚すべての検出が完了していました。続行すると検出は省略され、検出より後の手順がもう一度実行されます。",
+      "detectionPartial_other": "中断される前に、写真{{total}}枚中{{done}}枚の検出が完了していました。続行すると、その続きから始まります。検出より後の手順はもう一度実行されます。",
+      "failedHelp": "前回の解析は中断されました。結果を復元できないため、最初から解析します。",
+      "failedTitle": "解析をもう一度実行しますか？",
+      "files_other": "ファイル{{number}}件",
+      "help": "再実行すると、既存の解析結果が削除され、最初からやり直しになります。",
+      "progressLost": "ラベルの確認と個体数の確定の進み具合は失われます。",
+      "run": "解析を実行",
+      "someCountsConfirmed_other": "個体数{{number}}件中{{done}}件を確定済み（{{percent}}）",
+      "someLabelsVerified_other": "ラベル{{number}}件中{{done}}件を確認済み（{{percent}}）",
+      "species_other": "{{number}}種",
+      "startOver": "最初からやり直す",
+      "title": "解析を再実行しますか？"
     },
     "setup": {
-      "advanced": "",
-      "help": "",
-      "title": "",
-      "unknownError": ""
+      "advanced": "詳細設定",
+      "help": "フォルダーとAIモデルを選択します。必要に応じて設定を調整してください。",
+      "title": "解析の設定",
+      "unknownError": "不明なエラー"
     },
     "species": {
-      "label": ""
+      "label": "種の選択"
     },
     "start": {
-      "button": "",
-      "failed": "",
-      "modelsNotReady": "",
-      "nothingToDo": "",
-      "pickFolder": "",
-      "prepareModels": "",
-      "scanning": "",
-      "starting": "",
-      "unknownReason": "",
-      "viewResults": "",
-      "waitForScan": ""
+      "button": "解析を開始",
+      "failed": "解析を開始できませんでした：{{reason}}",
+      "modelsNotReady": "選択したモデルの中に、実行前の準備が必要なものがあります。上のモデルの行を確認してください。",
+      "nothingToDo": "解析するものがありません。このフォルダーはすでに処理済みのようです。",
+      "pickFolder": "先にフォルダーを選択してください",
+      "prepareModels": "先にモデルの準備が必要です",
+      "scanning": "フォルダーをスキャン中...",
+      "starting": "開始中...",
+      "unknownReason": "不明なエラー",
+      "viewResults": "結果を表示",
+      "waitForScan": "フォルダーのスキャンを待っています"
     },
     "step": {
-      "back": "",
-      "continue": "",
-      "counts": "",
-      "labels": "",
-      "save": "",
-      "setup": ""
+      "back": "戻る",
+      "continue": "続行",
+      "counts": "個体数",
+      "labels": "ラベル",
+      "save": "保存",
+      "setup": "設定"
     }
   },
   "home": {
     "folder": {
-      "help": "",
-      "start": "",
-      "title": ""
+      "help": "1回だけの解析です。フォルダーを指定すると、独自の分析に使える結果のファイルが得られます。事前の設定は不要です。",
+      "start": "フォルダー解析を開始",
+      "title": "フォルダーを解析"
     },
     "page": {
-      "help": "",
-      "newHere": "",
-      "title": "",
-      "tutorials": ""
+      "help": "どちらも同じAIと同じ確認手順を使います。違うのは最後に得られるものです。",
+      "newHere": "初めての方へ",
+      "title": "何をしますか？",
+      "tutorials": "動画チュートリアルを見る"
     },
     "project": {
-      "help": "",
-      "start": "",
-      "title": ""
+      "help": "繰り返し開いてデータを追加していく作業場所です。撮影場所を登録すると、フォルダーを追加するたびに充実していくダッシュボード、地図、推移が作成されます。",
+      "start": "プロジェクトを開く",
+      "title": "プロジェクトを作る"
     }
   },
   "infoSheet": {
     "categories": {
-      "title": ""
+      "title": "観察記録の区分"
     },
     "id": {
-      "copy": ""
+      "copy": "IDをコピー"
     }
   },
   "labelPicker": {
     "add": {
-      "applied": "",
-      "named": "",
-      "new": ""
+      "applied": "ラベル「{{name}}」を作成して適用しました",
+      "named": "新しいラベル「{{name}}」を追加",
+      "new": "新しいラベルを追加"
     },
     "delete": {
-      "checking": "",
-      "confirm": "",
-      "consequence": "",
-      "failed": "",
-      "help": "",
-      "title": "",
-      "unused": "",
-      "usedManyProjects_other": "",
-      "usedOneProject_other": ""
+      "checking": "このラベルの使用箇所を確認中...",
+      "confirm": "ラベルを削除",
+      "consequence": "これらの枠は未確認に戻ってラベルがなくなり、ラベルを付け直せる状態になります。カスタムラベルはAddaxAI全体で共有されているため、すべての場所から削除されます。",
+      "failed": "ラベルを削除できませんでした",
+      "help": "ラベルを削除（すべての場所から）",
+      "title": "「{{name}}」を削除しますか？",
+      "unused": "このラベルはまだどの検出にも使われていません。AddaxAI全体で共有されているため、すべての場所から削除されます。",
+      "usedManyProjects_other": "このラベルは、{{projects}}件のプロジェクトの検出{{count}}件に使われています。",
+      "usedOneProject_other": "このラベルは、1件のプロジェクトの検出{{count}}件に使われています。"
     },
     "edit": {
-      "title": ""
+      "title": "ラベルを編集"
     },
     "group": {
-      "custom": "",
-      "general": "",
-      "model": "",
-      "quick": "",
-      "recent": ""
+      "custom": "カスタムラベル",
+      "general": "一般",
+      "model": "モデルのラベル",
+      "quick": "クイックラベル",
+      "recent": "最近使用"
     },
     "list": {
-      "capped": "",
-      "empty": "",
-      "noTaxonomy": "",
-      "search": "",
-      "title": ""
+      "capped": "ラベル{{number}}件中50件を表示中。入力して検索できます。",
+      "empty": "ラベルが見つかりません。",
+      "noTaxonomy": "分類情報なし",
+      "search": "ラベルを検索...",
+      "title": "ラベルを選択"
     },
     "trigger": {
-      "placeholder": ""
+      "placeholder": "ラベルを選択..."
     }
   },
   "labels": {
     "badge": {
-      "confirmed": "",
-      "flagged": "",
-      "liked": ""
+      "confirmed": "確定済み",
+      "flagged": "フラグ付き",
+      "liked": "いいね済み"
     },
     "bulk": {
-      "deselect": "",
-      "deselectHelp": "",
-      "markFalse": "",
-      "relabel": "",
-      "selected_other": "",
-      "setTo": "",
-      "setToHelp_other": "",
-      "undo": "",
-      "undoHelp": "",
-      "unknown": "",
-      "unknownHelp": "",
-      "unverify": "",
-      "unverifyHelp": "",
-      "verify": ""
+      "deselect": "選択を解除",
+      "deselectHelp": "選択を解除（Esc）",
+      "markFalse": "誤検出にする",
+      "relabel": "ラベルを変更",
+      "selected_other": "{{count}}件を選択中",
+      "setTo": "<name/>に変更",
+      "setToHelp_other": "{{count}}件すべてのラベルを「{{name}}」に変更して確認済みにします",
+      "undo": "元に戻す",
+      "undoHelp": "最後の操作を元に戻します",
+      "unknown": "不明",
+      "unknownHelp": "種不明の動物として確認済みにします",
+      "unverify": "確認を取り消し",
+      "unverifyHelp": "確認済みの印を外します。ラベルはそのまま残ります。",
+      "verify": "確認"
     },
     "cap": {
-      "allVerified_other": "",
-      "notLoaded_other": "",
-      "reload": "",
-      "sequences": "",
-      "similar": "",
-      "similarity": "",
-      "suggestions": ""
+      "allVerified_other": "読み込んだラベル{{number}}件はすべて確認済みです。",
+      "notLoaded_other": "あと{{number}}件がまだ読み込まれていません。",
+      "reload": "再読み込み",
+      "sequences": "動作を軽く保つため、検出{{total}}件のうち新しい{{loaded}}件だけを表示しています。続きを表示するには、いくつか確認してから再読み込みするか、フィルターで絞り込んでください。",
+      "similar": "動作を軽く保つため、埋め込みのある検出{{total}}件のうち新しい{{loaded}}件だけを検索しました。残りを検索するには、戻って調査地点または期間を選択してください。",
+      "similarity": "動作を軽く保つため、埋め込みのある検出{{total}}件のうち新しい{{loaded}}件だけを表示しています。続きを表示するには、いくつか確認してから再読み込みするか、フィルターで絞り込んでください。",
+      "suggestions": "動作を軽く保つため、埋め込みのある検出{{total}}件のうち新しい{{loaded}}件だけから提案を探しました。残りを調べるには、戻って調査地点または期間を選択してください。"
     },
     "cohort": {
-      "accept": "",
-      "acceptHelp_other": "",
-      "dismiss": "",
-      "dismissHelp_other": "",
-      "title_other": ""
+      "accept": "提案を採用（{{number}}）",
+      "acceptHelp_other": "観察記録{{count}}件のラベルを「{{name}}」に変更し、確認済みにします。",
+      "dismiss": "却下（{{number}}）",
+      "dismissHelp_other": "この提案を非表示にします。観察記録{{count}}件は今のラベルと未確認の状態のまま残るため、通常の並び順でラベルを変更できます。",
+      "title_other": "「<current/>」の観察記録<number>{{count}}</number>件は「<suggested/>」に似ています"
     },
     "crop": {
-      "frameCount_other": "",
-      "noLabel": "",
-      "openTrack": ""
+      "frameCount_other": "{{count}}フレーム",
+      "noLabel": "（ラベルなし）",
+      "openTrack": "AIが追跡したフレームを開く（T）。"
     },
     "embed": {
-      "missing_other": "",
-      "missingHelp": "",
-      "needed": "",
-      "neededEmbed": "",
-      "neededModel": "",
-      "neededRun": "",
-      "now": ""
+      "missing_other": "{{count}}件の検出が表示されていません",
+      "missingHelp": "「類似度で並べ替え」では、埋め込みのある検出だけが表示されます。自分で描いた枠や、設定で埋め込みをオフにして解析したものには埋め込みがありません。すべて表示するには「シーケンスで並べ替え」に切り替えるか、「今すぐ埋め込み」をクリックして埋め込みを作成してください。",
+      "needed": "「類似度で並べ替え」には埋め込みが必要です",
+      "neededEmbed": "これらの検出を確認するには「シーケンスで並べ替え」に切り替えてください。埋め込みを作成すると、類似度で並べ替えられるようになります。",
+      "neededModel": "これらの検出を確認するには「シーケンスで並べ替え」に切り替えてください。プロジェクト設定で埋め込みモデルを選択すると、類似度で並べ替えられるようになります。",
+      "neededRun": "これらの検出を確認するには「シーケンスで並べ替え」に切り替えてください。埋め込みモデルを使って解析すると、類似度で並べ替えられるようになります。",
+      "now": "今すぐ埋め込み"
     },
     "empty": {
-      "allDone": "",
-      "clearFilters": "",
-      "finished_other": "",
-      "goToFiles": "",
-      "none": "",
-      "nothingLeft": "",
-      "otherTab_other": "",
-      "outsideFilters_other": ""
+      "allDone": "完了しました。すべてのラベルが確認済みです。",
+      "clearFilters": "絞り込みをクリア",
+      "finished_other": "この表示の検出{{number}}件はすべて確認済みです。",
+      "goToFiles": "「ファイル」へ移動",
+      "none": "この表示には検出がありません。",
+      "nothingLeft": "この表示で確認するものはもうありません。",
+      "otherTab_other": "「ファイル」にはファイルが{{number}}件あります。そちらもご覧ください。",
+      "outsideFilters_other": "フィルターの対象外の検出があと{{number}}件あります。"
     },
     "error": {
-      "title": ""
+      "title": "この表示を読み込めませんでした"
     },
     "focused": {
-      "backDetections": "",
-      "backSuggestions": "",
-      "frames": "",
-      "framesOf": "",
-      "similar": "",
-      "suggestions": "",
-      "suggestionsLeft": ""
+      "backDetections": "検出に戻る",
+      "backSuggestions": "提案に戻る",
+      "frames": "AIが追跡したフレーム",
+      "framesOf": "AIが追跡したフレーム、{{file}}",
+      "similar": "この切り抜きに似たもの、{{scope}}",
+      "suggestions": "提案、{{scope}}",
+      "suggestionsLeft": "残りの提案：{{number}}件、{{scope}}"
     },
     "loading": {
-      "detections": "",
-      "embeddings": "",
-      "narrowTip": "",
-      "neighbors": "",
-      "sort": ""
+      "detections": "検出を読み込み中",
+      "embeddings": "埋め込みを読み込み中",
+      "narrowTip": "フィルターで絞り込むと速くなります。",
+      "neighbors": "似た検出を比較中",
+      "sort": "類似度で並べ替え中"
     },
     "page": {
-      "subtitle": ""
+      "subtitle": "AIのラベルを確認し、誤りがあれば修正します（任意）"
     },
     "process": {
-      "help": "",
-      "now": "",
-      "title_other": ""
+      "help": "これらの検出は、この解析で種を判別した信頼度を下回っているため、確認用に処理されていません。処理すると、ラベルのない動物としてここに表示されます。データのエクスポートには、処理の有無にかかわらず含まれます。",
+      "now": "今すぐ処理",
+      "title_other": "この信頼度の範囲には、ほかに{{number}}件の検出があります"
     },
     "quick": {
-      "add": "",
-      "choose": "",
-      "remove": "",
-      "save": "",
-      "setTo": ""
+      "add": "クイックラベルを追加",
+      "choose": "キー{{key}}のラベルを選択",
+      "remove": "キー<key/>のクイックラベルを解除",
+      "save": "キー{{key}}にラベルを登録",
+      "setTo": "{{name}}に変更"
     },
     "sequence": {
-      "none": "",
-      "select": ""
+      "none": "シーケンスなし",
+      "select": "選択"
     },
     "settings": {
-      "tileSize": "",
-      "title": ""
+      "tileSize": "タイルのサイズ",
+      "title": "表示オプション"
     },
     "similar": {
-      "empty": "",
-      "emptyTitle": "",
-      "failed": "",
-      "fewer": "",
-      "find": "",
-      "howMany": "",
-      "loading": "",
-      "more": "",
-      "showing_other": ""
+      "empty": "ここに表示できる未確認の検出はもうありません。検出に戻って確認を続けてください。",
+      "emptyTitle": "似た切り抜きはもうありません",
+      "failed": "似た切り抜きを検索できませんでした",
+      "fewer": "減らす",
+      "find": "似たものを検索",
+      "howMany": "表示する似た切り抜きの数",
+      "loading": "似た切り抜きを検索中...",
+      "more": "増やす",
+      "showing_other": "最も似ている{{number}}件を表示中"
     },
     "sort": {
-      "newest": "",
-      "oldest": "",
-      "path": "",
-      "random": "",
-      "sequences": "",
-      "shuffle": "",
-      "similarity": ""
+      "newest": "新しい順に並べ替え",
+      "oldest": "古い順に並べ替え",
+      "path": "フォルダーで並べ替え",
+      "random": "ランダムに並べ替え",
+      "sequences": "シーケンスで並べ替え",
+      "shuffle": "もう一度シャッフル",
+      "similarity": "類似度で並べ替え"
     },
     "suggestions": {
-      "count_other": "",
-      "empty": "",
-      "emptyTitle": "",
-      "review": ""
+      "count_other": "提案<number>{{count}}</number>件",
+      "empty": "ここで確認するラベルの提案は、今のところもうありません。ラベルに戻って確認を続けてください。",
+      "emptyTitle": "提案はもうありません",
+      "review": "提案を見る"
     },
     "tab": {
-      "boxesLeft_other": "",
-      "detections": "",
-      "files": "",
-      "filesLeft_other": ""
+      "boxesLeft_other": "未確認の枠があと{{number}}件",
+      "detections": "検出",
+      "files": "ファイル",
+      "filesLeft_other": "未確認のファイルがあと{{number}}件"
     },
     "toast": {
-      "allVerified": "",
-      "dismissed_other": "",
-      "dismissFailed": "",
-      "embedFailed": "",
-      "noLabels": "",
-      "processFailed": "",
-      "relabelFailed": "",
-      "relabelled_other": ""
+      "allVerified": "すべてのラベルを確認済み",
+      "dismissed_other": "提案{{count}}件を却下しました。",
+      "dismissFailed": "却下できませんでした",
+      "embedFailed": "埋め込みを開始できませんでした",
+      "noLabels": "選択範囲に適用できるラベルがありません",
+      "processFailed": "処理を開始できませんでした",
+      "relabelFailed": "ラベルを変更できませんでした",
+      "relabelled_other": "{{count}}件のラベルを「{{name}}」に変更しました。"
     },
     "toolbar": {
-      "exitFullWidth": "",
-      "fullWidth": ""
+      "exitFullWidth": "全幅表示を終了",
+      "fullWidth": "全幅表示"
     },
     "track": {
-      "failed": "",
-      "loading": ""
+      "failed": "この軌跡のフレームを読み込めませんでした。",
+      "loading": "フレームを読み込み中..."
     },
     "undo": {
-      "failed": "",
-      "partly": ""
+      "failed": "元に戻せませんでした",
+      "partly": "一部の枠はすでに存在しません。残りは元に戻しました。"
     },
     "wait": {
-      "frame": "",
-      "slowDrive": ""
+      "frame": "フレームを読み込み中…",
+      "slowDrive": "処理を続けています。フレームは動画ファイルから読み込まれます。より速いドライブや直接接続を使うと速くなります。"
     },
     "welcome": {
-      "gotIt": "",
-      "guide": "",
-      "intro": "",
-      "tiles": "",
-      "title": "",
-      "video": ""
+      "gotIt": "了解",
+      "guide": "ツールバーの<icon/>をクリックすると、いつでも詳しいガイドを開けます。",
+      "intro": "すべての検出には、すでにAIがラベルを付けています。ここでは、ラベルを確認し、誤りがあれば修正できます。任意の作業ですが、AIは間違えることがあるため、ざっと確認するだけでもデータの信頼性が高まります。",
+      "tiles": "1つのタイルが1件の検出です。「類似度で並べ替え」を使うと似たものが隣に並ぶため、誤ったラベルが目立ちます。タイルをクリックして選択し、別のタイルをShiftキーを押しながらクリックすると、その間をまとめて選択できます。その後、選択範囲全体を確認するか、ラベルを変更してください。タイルをダブルクリックすると開きます。",
+      "title": "AIのラベルを確認",
+      "video": "動画チュートリアルを見る"
     }
   },
   "labelsProgress": {
-    "counting": "",
-    "title": ""
+    "counting": "確認するラベルを数えています",
+    "title": "ラベル{{total}}件中{{verified}}件を確認済み：検出のしきい値を超えるすべての枠と、AIが何も見つけなかったファイル1件につき1つを数えます"
   },
   "legacy": {
     "action": {
-      "dontAsk": "",
-      "remove": "",
-      "removing": "",
-      "skip": ""
+      "dontAsk": "今後は確認しない",
+      "remove": "削除",
+      "removing": "削除中...",
+      "skip": "今回はスキップ"
     },
     "status": {
-      "clean": "",
-      "found": "",
-      "gone": "",
-      "macPermission": "",
-      "manual": "",
-      "reinstall": "",
-      "untouched": ""
+      "clean": "古いバージョンのAddaxAIは見つかりませんでした。",
+      "found": "{{version}}がまだこのコンピューターに残っています。新しいバージョンには不要で、多くの容量を使っています。",
+      "gone": "{{version}}はこのコンピューターから削除されました。",
+      "macPermission": "macOSがデスクトップへのアクセス許可を求めます。古いショートカットを削除するためのものです。",
+      "manual": "このフォルダーの削除には管理者権限が必要なため、手動で削除してください：",
+      "reinstall": "古いバージョンは、AddaxAIのウェブサイトからいつでも再インストールできます。",
+      "untouched": "写真、動画、結果には影響しません。"
     },
     "title": {
-      "ask": "",
-      "removed": ""
+      "ask": "古いAddaxAIを削除しますか？",
+      "removed": "古いAddaxAIを削除しました"
     }
   },
   "map": {
     "about": {
-      "how": "",
-      "what": "",
-      "whatCounts": ""
+      "how": "撮影頻度 = 観察記録数 / カメラ日。「表示」>「頻度の単位」で選んだ単位で示します。調査地点ごとにすべての設置を合計し、選択中の日付とラベルのフィルターを適用します。プロジェクトの検出のしきい値を適用しますが、確認済みの検出はしきい値を下回っていても含まれます。六角形の色の濃さは表示のたびに決まるため、現在の表示の中での順位を示すものであり、プロジェクト間の絶対的な比較には使えません。",
+      "what": "調査地点ごとに1つのマーカーを、撮影頻度に応じた色で表示します。1つの調査地点には時期の異なる複数の設置があることがあり、マーカーはそれらをまとめたものです。表示方法は3つあります。「六角形」は近くの調査地点を六角形の格子にまとめ、「点」は調査地点を1つずつ示し、「クラスター」は近くの点を1つの円にまとめて全体の頻度を中に表示します。ラベルのフィルターを使うと、選択した分類群の観察記録だけを数えます。",
+      "whatCounts": "観察記録は個体数で数えます。各撮影の確定した個体数、未確定の場合はAIが数えた個体数を使います。AIの個体数は1つのフレームに同時に写った最大の個体数なので、同じ動物を重複して数えることはありません。1カメラ日は、1台のカメラが1日稼働したことを表します。"
     },
     "background": {
-      "satellite": "",
-      "street": "",
-      "topographic": ""
+      "satellite": "衛星写真",
+      "street": "道路地図",
+      "topographic": "地形図"
     },
     "empty": {
-      "help": "",
-      "title": ""
+      "help": "フィルターに一致する調査地点がありません。フィルターをクリアするか、「処理」ページで解析を実行すると地図に表示されます。",
+      "title": "表示する調査地点がありません"
     },
-    "failed": "",
+    "failed": "地図を読み込めませんでした：{{reason}}",
     "filter": {
-      "clusters": "",
-      "colours": "",
-      "hexbins": "",
-      "points": "",
-      "viewMode": ""
+      "clusters": "クラスター",
+      "colours": "色",
+      "hexbins": "六角形",
+      "points": "点",
+      "viewMode": "表示方法"
     },
-    "fullscreen": "",
-    "loading": "",
+    "fullscreen": "全画面表示を切り替え",
+    "loading": "地図データを読み込み中...",
     "page": {
-      "noSite": "",
-      "subtitle": ""
+      "noSite": "これらは地図に表示されません。",
+      "subtitle": "調査地点の間で撮影頻度を比較します"
     },
     "popup": {
-      "aggregated": "",
-      "empty": "",
-      "nights": "",
-      "observations": "",
-      "rate": "",
-      "siteList_other": "",
-      "totalNights": "",
-      "totalObservations": ""
+      "aggregated": "集計値",
+      "empty": "（なし）",
+      "nights": "カメラ日：{{nights}}",
+      "observations": "観察記録：{{number}}件",
+      "rate": "頻度：{{rate}}",
+      "siteList_other": "調査地点（{{count}}）",
+      "totalNights": "カメラ日の合計",
+      "totalObservations": "観察記録の合計"
     }
   },
   "matrix": {
     "about": {
-      "how": "",
-      "what": ""
+      "how": "確認済みの検出だけを対象とします。予測の列は、解析時に記録したAIの元の出力で、上位の階級への集約、平滑化、ラベルの変更の影響を受けません。クラスは、選択した分類階級でまとめます。上位N件のフィルターは件数の多いクラスを残し、それ以外を「その他」の行と列にまとめるため、合計は変わりません。",
+      "what": "1つの検出が1つのセルに入ります。行は人が確認した後の現在のラベル、列はAIが最初に予測したラベルです。対角線上のセルは一致を示します。それ以外のセルは、AIがどのクラスをどのクラスと間違えたかを示します。セルの色は、その行（適合率モードでは列）に占める割合が大きいほど濃くなるため、多い組み合わせが目立ちます。"
     },
     "axis": {
-      "predicted": "",
-      "true": ""
+      "predicted": "予測（AI）",
+      "true": "正解（確認済み）"
     },
     "cell": {
-      "ofColumn": "",
-      "ofRow": ""
+      "ofColumn": "{{number}}（列の{{percent}}）",
+      "ofRow": "{{number}}（行の{{percent}}）"
     },
     "empty": {
-      "loading": "",
-      "predictions": "",
-      "predictionsHelp": "",
-      "unverified": "",
-      "unverifiedHelp": ""
+      "loading": "行列を計算中...",
+      "predictions": "比較できる予測が保存されていません",
+      "predictionsHelp": "このプロジェクトは、予測の履歴を保存する列ができる前に解析されたため、AIの元のラベルが現在のラベルとは別に残っていません。ここに表示したい設置の解析を再実行してください。新しい検出がこの行列に自動的に表示されます。",
+      "unverified": "比較できる確認済みの観察記録がありません",
+      "unverifiedHelp": "「ラベル」ページで観察記録をいくつか確認してください。AIがラベルを付け、人が確認または変更した観察記録がここに表示されます。"
     },
     "page": {
-      "subtitle": ""
+      "subtitle": "AIのラベルと人のラベルの一致"
     }
   },
   "menu": {
     "app": {
-      "about": "",
-      "exit": "",
-      "hide": "",
-      "hideOthers": "",
-      "quit": "",
-      "quitMac": "",
-      "services": "",
-      "showAll": "",
-      "updates": ""
+      "about": "AddaxAIについて",
+      "exit": "終了",
+      "hide": "AddaxAIを非表示",
+      "hideOthers": "ほかを非表示",
+      "quit": "終了",
+      "quitMac": "AddaxAIを終了",
+      "services": "サービス",
+      "showAll": "すべてを表示",
+      "updates": "アップデートを確認…"
     },
-    "backupsFailed": "",
+    "backupsFailed": "バックアップフォルダーが見つかりませんでした：{{reason}}",
     "edit": {
-      "copy": "",
-      "cut": "",
-      "delete": "",
-      "paste": "",
-      "redo": "",
-      "selectAll": "",
-      "title": "",
-      "undo": ""
+      "copy": "コピー",
+      "cut": "切り取り",
+      "delete": "削除",
+      "paste": "貼り付け",
+      "redo": "やり直し",
+      "selectAll": "すべて選択",
+      "title": "編集",
+      "undo": "元に戻す"
     },
     "file": {
-      "analyse": "",
-      "backup": "",
-      "backups": "",
-      "home": "",
-      "importBundle": "",
-      "newProject": "",
-      "restore": "",
-      "title": "",
-      "userData": ""
+      "analyse": "フォルダーを解析…",
+      "backup": "データベースをバックアップ…",
+      "backups": "バックアップフォルダーを開く",
+      "home": "ホーム",
+      "importBundle": "バンドルをインポート…",
+      "newProject": "新しいプロジェクト…",
+      "restore": "バックアップから復元…",
+      "title": "ファイル",
+      "userData": "ユーザーデータフォルダーを開く"
     },
     "help": {
-      "diagnostics": "",
-      "documentation": "",
-      "removeOld": "",
-      "reset": "",
-      "title": "",
-      "troubleshooting": "",
-      "videos": ""
+      "diagnostics": "診断レポートをエクスポート",
+      "documentation": "ドキュメント",
+      "removeOld": "古いAddaxAIを削除…",
+      "reset": "アプリをリセット…",
+      "title": "ヘルプ",
+      "troubleshooting": "トラブルシューティング",
+      "videos": "動画チュートリアル"
     },
     "rateUnit": {
-      "hundred": "",
-      "month": "",
-      "night": "",
-      "week": ""
+      "hundred": "100カメラ日あたり",
+      "month": "1か月（30カメラ日）あたり",
+      "night": "1カメラ日あたり",
+      "week": "1週間（7カメラ日）あたり"
     },
-    "userDataUnknown": "",
-    "versionUnknown": "",
+    "userDataUnknown": "ユーザーデータのパスが不明です。",
+    "versionUnknown": "（不明）",
     "view": {
-      "cameraTrap": "",
-      "common": "",
-      "dark": "",
-      "dataType": "",
-      "devTools": "",
-      "forceReload": "",
-      "fullScreen": "",
-      "helpTranslate": "",
-      "language": "",
-      "light": "",
-      "rateUnit": "",
-      "reload": "",
-      "resetZoom": "",
-      "scientific": "",
-      "speciesNames": "",
-      "system": "",
-      "theme": "",
-      "title": "",
-      "underwater": "",
-      "zoomIn": "",
-      "zoomOut": ""
+      "cameraTrap": "自動撮影カメラ",
+      "common": "一般名",
+      "dark": "ダーク",
+      "dataType": "データの種類",
+      "devTools": "開発者ツールの表示を切り替え",
+      "forceReload": "強制的に再読み込み",
+      "fullScreen": "全画面表示を切り替え",
+      "helpTranslate": "翻訳の改善に協力",
+      "language": "言語",
+      "light": "ライト",
+      "rateUnit": "頻度の単位",
+      "reload": "再読み込み",
+      "resetZoom": "実際のサイズ",
+      "scientific": "学名",
+      "speciesNames": "種名",
+      "system": "システム",
+      "theme": "テーマ",
+      "title": "表示",
+      "underwater": "水中",
+      "zoomIn": "拡大",
+      "zoomOut": "縮小"
     },
     "window": {
-      "front": "",
-      "minimize": "",
-      "title": "",
-      "zoom": ""
+      "front": "すべてを手前に移動",
+      "minimize": "最小化",
+      "title": "ウィンドウ",
+      "zoom": "拡大/縮小"
     }
   },
   "missingFolders": {
-    "help": "",
-    "title_other": ""
+    "help": "移動や名前の変更があったか、ドライブの接続が解除された可能性があります。再リンクの手順をご案内します。",
+    "title_other": "{{count}}件の設置のフォルダーが見つかりませんでした"
   },
   "models": {
     "info": {
-      "cameraTrap": "",
-      "citation": "",
-      "classes": "",
-      "classification": "",
-      "description": "",
-      "detection": "",
-      "developer": "",
-      "dimensions": "",
-      "embedding": "",
-      "license": "",
-      "madeFor": "",
-      "moreClasses": "",
-      "moreInformation": "",
-      "owner": "",
-      "pleaseUpdate": "",
-      "released": "",
-      "runsOnUltralytics": "",
-      "specifications": "",
-      "trainingImage": "",
-      "trainingImages": "",
-      "underwater": "",
-      "versionOk": "",
-      "versions": "",
-      "versionTitle": ""
+      "cameraTrap": "自動撮影カメラの映像",
+      "citation": "引用",
+      "classes": "クラス（{{number}}）",
+      "classification": "種判別モデル",
+      "description": "説明",
+      "detection": "検出モデル",
+      "developer": "開発者",
+      "dimensions": "{{number}}次元の特徴ベクトル",
+      "embedding": "埋め込みモデル",
+      "license": "ライセンス",
+      "madeFor": "対象",
+      "moreClasses": "{{classes}} … 他{{number}}件",
+      "moreInformation": "詳しい情報",
+      "owner": "所有者",
+      "pleaseUpdate": "<update>AddaxAIを更新<icon/></update>してください。",
+      "released": "公開日",
+      "runsOnUltralytics": "ultralytics（AGPL-3.0）で動作",
+      "specifications": "仕様",
+      "trainingImage": "{{model}}の学習画像",
+      "trainingImages": "学習画像",
+      "underwater": "水中の映像",
+      "versionOk": "このまま使用できます。",
+      "versions": "必要なAddaxAIのバージョンは{{required}}以上です。現在のバージョンは{{current}}です。",
+      "versionTitle": "必要なバージョン"
     },
     "licence": {
-      "accept": "",
-      "allowed": "",
-      "notAllowed": "",
-      "once": "",
-      "others": "",
-      "read": "",
-      "saveFailed": "",
-      "saving": "",
-      "title": ""
+      "accept": "了解しました",
+      "allowed": "{{model}}を使って自分の写真や動画を解析し、その結果を研究、商用、個人の目的で利用できます。",
+      "notAllowed": "他者に提供または販売するアプリ、ウェブサイト、サービスに組み込むことはできません。ただし、そのソフトウェアのソースコードを同じライセンス（AGPL-3.0）で公開する場合は可能です。",
+      "once": "この画面が表示されるのは一度だけです。",
+      "others": "{{models}}にも同じ条件が適用されます。",
+      "read": "ライセンスを読む",
+      "saveFailed": "選択を保存できませんでした。もう一度お試しください。",
+      "saving": "保存中...",
+      "title": "このモデルは独自のライセンスを持つソフトウェアを使用しています"
     },
     "noClassifier": {
-      "chosen": "",
-      "forDataType": ""
+      "chosen": "種判別モデルがない場合、AddaxAIは動物を検出しますが、種は判別しません。「ラベル」ページで自分でラベルを付けられます。",
+      "forDataType": "このデータの種類に対応する種判別モデルはまだありません。AddaxAIは動物を見つけますが、種は判別しません。「ラベル」ページで自分でラベルを付けられます。"
     },
-    "noDetector": "",
+    "noDetector": "{{model}}は検出モデルを使わないため、ここで選択するものはありません。",
     "select": {
-      "details": "",
-      "needsVersion": ""
+      "details": "モデルの詳細",
+      "needsVersion": "AddaxAI {{version}}以降が必要"
     },
     "setup": {
-      "helpOne": "",
-      "helpSome": "",
-      "needsBoth": "",
-      "needsEnvironment": "",
-      "needsSetup": "",
-      "needsWeights": "",
-      "position": "",
-      "start": "",
-      "titleOne": "",
-      "titleSome": ""
+      "helpOne": "続行するには、次のモデルをダウンロードまたは再構築する必要があります。",
+      "helpSome": "続行するには、次のモデルをダウンロードまたは再構築する必要があります。",
+      "needsBoth": "重みファイルと環境が必要",
+      "needsEnvironment": "環境が必要",
+      "needsSetup": "準備が必要",
+      "needsWeights": "重みファイルが必要",
+      "position": "{{model}}（{{number}} / {{total}}）",
+      "start": "準備",
+      "titleOne": "このモデルは準備が必要です",
+      "titleSome": "準備が必要なモデルがあります"
     }
   },
   "multiSelect": {
-    "none": ""
+    "none": "結果がありません。"
   },
   "nav": {
-    "activityOverlap": "",
-    "calibration": "",
-    "classPerformance": "",
-    "confusionMatrix": "",
-    "counts": "",
-    "dashboard": "",
-    "export": "",
-    "insights": "",
-    "labels": "",
-    "map": "",
-    "process": "",
-    "settings": "",
-    "speciesRates": "",
-    "timeline": "",
-    "trend": ""
+    "activityOverlap": "日周活動の重複",
+    "calibration": "キャリブレーション",
+    "classPerformance": "クラス別の性能",
+    "confusionMatrix": "混同行列",
+    "counts": "個体数",
+    "dashboard": "ダッシュボード",
+    "export": "エクスポート",
+    "insights": "分析",
+    "labels": "ラベル",
+    "map": "地図",
+    "process": "処理",
+    "settings": "設定",
+    "speciesRates": "種別の撮影頻度",
+    "timeline": "設置タイムライン",
+    "trend": "推移"
   },
   "offset": {
     "camera": {
-      "all": "",
-      "label": "",
-      "only": ""
+      "all": "すべてのカメラ",
+      "label": "カメラ",
+      "only": "{{camera}}のみ"
     },
     "date": {
-      "extracted": "",
-      "notAvailable": "",
-      "question": "",
-      "set": "",
-      "unknown": "",
-      "unreadable": ""
+      "extracted": "ファイルから取得した日付",
+      "notAvailable": "このファイルの日付は取得できません",
+      "question": "実際の日付はいつですか？",
+      "set": "クリックして日付を設定",
+      "unknown": "不明",
+      "unreadable": "このファイルから日付を読み取れませんでした。日付のあるファイルに移動するか、上のボタンを使用してください。"
     },
-    "day_other": "",
+    "day_other": "{{count}}日",
     "fix": {
-      "minus12Hours": "",
-      "minus1Hour": "",
-      "minus1Second": "",
-      "plus12Hours": "",
-      "plus1Hour": "",
-      "plus1Second": "",
-      "title": ""
+      "minus12Hours": "-12時間",
+      "minus1Hour": "-1時間",
+      "minus1Second": "-1秒",
+      "plus12Hours": "+12時間",
+      "plus1Hour": "+1時間",
+      "plus1Second": "+1秒",
+      "title": "よくある補正"
     },
-    "hour_other": "",
-    "minute_other": "",
+    "hour_other": "{{count}}時間",
+    "minute_other": "{{count}}分",
     "modal": {
-      "allFiles": "",
-      "apply": "",
-      "description": "",
-      "noDates": "",
-      "oneCamera": "",
-      "pairedHint": "",
-      "position": "",
-      "title": ""
+      "allFiles": "設置のすべてのファイルに同じ補正が適用されます。",
+      "apply": "補正を適用",
+      "description": "カメラの時計のずれは、すべてのファイルに同じように影響します。スクロールして拡大し、写真に焼き込まれた日付を読み取ってください。取得した日付と一致しない場合は、1枚の写真に正しい日付を設定し、ほかの写真もいくつか見て補正が正しいことを確かめてから、適用をクリックしてください。",
+      "noDates": "このフォルダーには、日時のメタデータを持つファイルがありません。",
+      "oneCamera": "ペア設置のカメラの時計は、互いにずれていくことがあります。カメラを1台選ぶと、そのカメラだけを補正できます。",
+      "pairedHint": "この設置には、独立していない複数のカメラが含まれていますか？先に「オプション」で「ペア設置のカメラ」を選択すると、カメラごとに時刻を補正できます。",
+      "position": "{{number}} / {{total}}",
+      "title": "日付を補正"
     },
-    "none": "",
-    "noneApplied": "",
-    "second_other": "",
+    "none": "補正なし",
+    "noneApplied": "補正は適用されていません",
+    "second_other": "{{count}}秒",
     "shift": {
-      "all": "",
-      "camera": "",
-      "clear": "",
-      "noChange": ""
+      "all": "すべての日付のずらし幅",
+      "camera": "{{camera}}だけのずらし幅",
+      "clear": "補正をクリア",
+      "noChange": "変更なし"
     }
   },
   "overlap": {
     "about": {
-      "how": "",
-      "what": ""
+      "how": "検出は、プロジェクトの独立間隔を使って独立した撮影にまとめられ、各撮影の種ごとのMaxNが、その撮影の時刻におけるサンプル数になります。サンプルには、[0, 24)時間の240点の格子上で、フォン・ミーゼス分布による円周カーネル密度（κ = 5）を当てはめます。重複係数Δ（Ridout & Linkie 2009）は、1日全体の∫ min(f<sub>a</sub>, f<sub>b</sub>) dtです。表示は、Rパッケージ`overlap`の慣例に従い、小さい方のサンプルサイズに応じてΔ<sub>1</sub>とΔ<sub>4</sub>を切り替えます（最小Nが50以上ならΔ<sub>4</sub>、50未満ならΔ<sub>1</sub>）。95%信頼区間は、固定シードによる1000回の再標本化から求めたパーセンタイルブートストラップ区間です。活動時間帯の分類はBennie et al. 2014に従います。活動密度の70%以上が1つの時間帯（プロジェクトの太陽の帯で定義される昼、薄明、夜）に入る場合はその分類とし、それ以外は周日行性とします。「太陽時刻」を選ぶと、各検出の時計の時刻をVazquez et al. 2019の二重アンカー法で変換します。その日の日の出と日の入り（astralによる計算、プロジェクトのタイムゾーン）を、データセットの平均の日の出と日の入りに合うように伸縮させます。日の出が定義されない日付（極夜または白夜）の観察記録は除外し、その件数を凡例に示します。",
+      "what": "種ごとに1本、合わせて2本の滑らかな曲線で、1日のどの時刻にどのくらい検出されたかを示します。各曲線は、下の面積の合計が1になるように正規化されています。山はその種が活動する時間を示すもので、検出の件数を示すものではありません。2つの種を選択すると、曲線の間の色の付いた部分が重複係数Δになります。下端の短い線は、各曲線のもとになった実際の検出時刻です。"
     },
     "chart": {
-      "density": "",
-      "hour": "",
-      "overlap": ""
+      "density": "活動の密度",
+      "hour": "時刻（カメラの現地時間）",
+      "overlap": "重複"
     },
     "diel": {
-      "cathemeral": "",
-      "crepuscular": "",
-      "diurnal": "",
-      "nocturnal": "",
-      "rule": ""
+      "cathemeral": "周日行性",
+      "crepuscular": "薄明薄暮性",
+      "diurnal": "昼行性",
+      "nocturnal": "夜行性",
+      "rule": "活動密度の70%以上がこの時間帯に入ります。しきい値はBennie et al. 2014によります。"
     },
     "filter": {
-      "clockTime": "",
-      "labelA": "",
-      "labelB": "",
-      "pick": "",
-      "pickSecond": "",
-      "sunTime": "",
-      "timeAxis": ""
+      "clockTime": "時計の時刻",
+      "labelA": "ラベルA",
+      "labelB": "ラベルB",
+      "pick": "ラベルを選択",
+      "pickSecond": "2つ目のラベルを選択",
+      "sunTime": "太陽時刻",
+      "timeAxis": "時間軸"
     },
     "footer": {
-      "independence": "",
-      "sunBands": "",
-      "timezone": ""
+      "independence": "独立間隔：{{minutes}}分",
+      "sunBands": "太陽の帯は期間の中間日（{{date}}）のもの",
+      "timezone": "タイムゾーン：{{timezone}}"
     },
     "page": {
-      "empty": "",
-      "emptyHelp": "",
-      "loading": "",
-      "noCoordinates": "",
-      "subtitle": ""
+      "empty": "表示する活動がありません",
+      "emptyHelp": "上のメニューでラベルを選択すると始められます。",
+      "loading": "活動の密度を計算中...",
+      "noCoordinates": "「太陽時刻」には、GPS座標のあるカメラの調査地点が少なくとも1つ必要です。調査地点に位置を設定するか、時間軸を「時計の時刻」に切り替えてください。",
+      "subtitle": "2つのラベルの1日の活動パターンを比較します"
     },
     "phase": {
-      "all": "",
-      "day": "",
-      "mixed": "",
-      "night": "",
-      "twilight": ""
+      "all": "昼{{day}}% · 薄明{{twilight}}% · 夜{{night}}%",
+      "day": "昼{{percent}}",
+      "mixed": "混合",
+      "night": "夜{{percent}}",
+      "twilight": "薄明{{percent}}"
     },
     "picker": {
-      "clear": "",
-      "loading": "",
-      "none": "",
-      "search": ""
+      "clear": "選択を解除",
+      "loading": "ラベルを読み込み中...",
+      "none": "ラベルが見つかりません。",
+      "search": "ラベルを検索..."
     },
     "readout": {
-      "bootstrap_other": "",
-      "interval": ""
+      "bootstrap_other": "ブートストラップ{{count}}回 · n_min = {{min}}",
+      "interval": "95%信頼区間：{{low}} – {{high}}"
     },
     "sample": {
-      "count": "",
-      "droppedPolar_other": "",
-      "low30": "",
-      "low50": "",
-      "low75": ""
+      "count": "n = {{number}}",
+      "droppedPolar_other": "{{count}}件を除外（極夜・白夜の日付）",
+      "low30": "検出が少なすぎるため、解釈に注意してください",
+      "low50": "サンプルが少ないためΔ₁を使用",
+      "low75": "n=75未満ではΔ₄の信頼性が低い可能性があります"
     },
     "sun": {
-      "dawn": "",
-      "day": "",
-      "dusk": "",
-      "midnight": "",
-      "night": "",
-      "noon": "",
-      "sunrise": "",
-      "sunset": ""
+      "dawn": "明け方",
+      "day": "昼",
+      "dusk": "夕暮れ",
+      "midnight": "真夜中",
+      "night": "夜",
+      "noon": "正午",
+      "sunrise": "日の出",
+      "sunset": "日の入り"
     }
   },
   "pageError": {
-    "help": "",
-    "home": "",
-    "title": ""
+    "help": "このページの描画中に問題が発生しました。別のページを開くか、AddaxAIを再起動してください。繰り返し発生する場合は、「ヘルプ」メニューから診断レポートを送信してください。",
+    "home": "ホームへ移動",
+    "title": "このページを表示できませんでした"
   },
   "performance": {
     "about": {
-      "how": "",
-      "what": ""
+      "how": "混同行列と同じ確認済みの検出を使います。AIの予測は、解析時に保存した元の第1候補で、後処理後のラベルではありません。クラスは、選択した分類階級でまとめます。上位N件のフィルターは件数の多いクラスを残し、それ以外を「その他」の行に入れます。「その他」の行は表に表示されますが、マクロ平均と加重平均には含まれません。",
+      "what": "クラスごとに1行です。「件数」は各クラスの確認済みの検出数です。「適合率」は、AIがそのクラスと予測したときに正しかった割合です。「再現率」は、そのクラスの実際の検出をAIが見つけた割合です。「F1」は、適合率と再現率を1つの数値にまとめたものです。マクロ平均は、すべてのクラスを同じ重みで扱います。加重平均は、件数の多いクラスほど重みを大きくします。"
     },
     "class": {
-      "higherLevel": "",
-      "noTaxonomy": ""
+      "higherLevel": "上位の階級の分類群",
+      "noTaxonomy": "分類情報なし"
     },
     "filter": {
-      "display": "",
-      "rank": "",
-      "show": ""
+      "display": "表示",
+      "rank": "分類階級",
+      "show": "表示"
     },
     "footer": {
-      "basedOn_other": "",
-      "excluded_other": "",
-      "unverified_other": ""
+      "basedOn_other": "絞り込んだ範囲の検出{{total}}件のうち、確認済みの{{number}}件に基づいています",
+      "excluded_other": "{{number}}件を除外（予測が保存されていません。含めるには解析を再実行してください）",
+      "unverified_other": "{{number}}件が未確認"
     },
     "mode": {
-      "counts": "",
-      "countsTitle": "",
-      "precision": "",
-      "precisionTitle": "",
-      "recall": "",
-      "recallTitle": ""
+      "counts": "件数",
+      "countsTitle": "実際の件数",
+      "precision": "適合率",
+      "precisionTitle": "適合率：列ごとに正規化（対角線 = クラス別の適合率）",
+      "recall": "再現率",
+      "recallTitle": "再現率：行ごとに正規化（対角線 = クラス別の再現率）"
     },
     "page": {
-      "subtitle": ""
+      "subtitle": "クラス別の適合率、再現率、F1スコア"
     },
     "show": {
-      "all": "",
-      "allTitle": "",
-      "top10": "",
-      "top10Title": "",
-      "top20": "",
-      "top20Title": ""
+      "all": "すべて",
+      "allTitle": "すべてのクラス",
+      "top10": "上位10",
+      "top10Title": "上位10クラス",
+      "top20": "上位20",
+      "top20Title": "上位20クラス"
     },
     "table": {
-      "class": "",
-      "empty": "",
-      "emptyHelp": "",
-      "f1": "",
-      "loading": "",
-      "macro": "",
-      "notAveraged": "",
-      "precision": "",
-      "recall": "",
-      "support": "",
-      "weighted": ""
+      "class": "クラス",
+      "empty": "評価できるものがまだありません",
+      "emptyHelp": "適合率、再現率、F1の計算には確認済みの検出が必要です。「ラベル」ページで検出をいくつか確認すると、この表に表示されます。",
+      "f1": "F1",
+      "loading": "指標を計算中...",
+      "macro": "マクロ平均",
+      "notAveraged": "下のマクロ平均と加重平均の行には含まれません",
+      "precision": "適合率",
+      "recall": "再現率",
+      "support": "件数",
+      "weighted": "加重平均"
     }
   },
   "plots": {
     "download": {
-      "button": "",
-      "csv": "",
-      "png": ""
+      "button": "ダウンロード",
+      "csv": "データ（CSV）",
+      "png": "画像（PNG）"
     },
     "explainer": {
-      "how": "",
-      "references": "",
-      "title": "",
-      "what": ""
+      "how": "計算方法",
+      "references": "参考文献",
+      "title": "この画面について",
+      "what": "表示内容"
     },
     "ratePage": {
-      "failed": "",
-      "noSite": ""
+      "failed": "このページを読み込めませんでした：{{reason}}",
+      "noSite": "数える対象となる調査地点がないため、ここには含まれません。"
     }
   },
   "progress": {
     "bundle": {
-      "cancelled": "",
-      "check": "",
-      "connect": "",
-      "create": "",
-      "folders": "",
-      "imported": "",
-      "media": "",
-      "prepare": "",
-      "replace": "",
-      "table": "",
-      "written": ""
+      "cancelled": "エクスポートをキャンセルしました",
+      "check": "バンドルを確認中",
+      "connect": "フォルダーをリンク中",
+      "create": "プロジェクト、調査地点、ラベルを作成中",
+      "folders": "フォルダーを確認中",
+      "imported": "バンドルをインポートしました",
+      "media": "写真と動画をコピー中",
+      "prepare": "バンドルを準備中",
+      "replace": "置き換えられた設置を削除中",
+      "table": "{{table}}をコピー中",
+      "written": "バンドルを作成しました"
     },
     "camtrap": {
-      "done": "",
-      "tables": "",
-      "thumbnails": "",
-      "zip": ""
+      "done": "エクスポートを作成しました",
+      "tables": "表を作成中...",
+      "thumbnails": "サムネイルを作成中（{{done}}/{{total}}）",
+      "zip": "ZIPを作成中..."
     },
     "classify": {
-      "load": "",
-      "run": ""
+      "load": "種判別モデルを読み込み中...",
+      "run": "種を判別中..."
     },
     "detect": {
-      "done": "",
-      "load": "",
-      "prepare": "",
-      "resume": "",
-      "run": ""
+      "done": "検出が完了しました",
+      "load": "検出モデルを準備中...",
+      "prepare": "MegaDetectorを準備中...",
+      "resume": "検出が中断したところから続行中：写真{{total}}枚中{{done}}枚が完了済み",
+      "run": "写真{{images}}枚で検出を実行中..."
     },
     "distance": {
-      "cancelled": "",
-      "done": "",
-      "estimate": "",
-      "load": ""
+      "cancelled": "距離推定をキャンセルしました",
+      "done": "距離を推定しました",
+      "estimate": "距離を推定中...",
+      "load": "深度モデルを読み込み中..."
     },
     "download": {
-      "cached": "",
-      "done": "",
-      "failed": "",
-      "files": "",
-      "info": "",
-      "model": "",
-      "relay": "",
-      "speed": "",
-      "start": ""
+      "cached": "モデルはダウンロード済みです",
+      "done": "ダウンロードが完了しました",
+      "failed": "ダウンロードに失敗しました：{{reason}}",
+      "files": "ファイル{{files}}件（{{size}} GB）をダウンロード中...",
+      "info": "{{repo}}のリポジトリ情報を取得中...",
+      "model": "HuggingFaceから{{model}}をダウンロード中...",
+      "relay": "AddaxAIの中継サーバーからダウンロード中...",
+      "speed": "モデルをダウンロード中（{{speed}} MB/秒）",
+      "start": "ダウンロードを開始中..."
     },
     "embedding": {
-      "collect": "",
-      "compute": "",
-      "done": "",
-      "doneWithErrors": "",
-      "load": "",
-      "nothing": "",
-      "start": ""
+      "collect": "埋め込みを作成する切り抜きを収集中...",
+      "compute": "埋め込みを計算中...",
+      "done": "設置{{deployments}}件の検出{{detections}}件の埋め込みを再作成しました",
+      "doneWithErrors": "{{result}}（エラー{{errors}}件）",
+      "load": "埋め込みモデルを読み込み中...",
+      "nothing": "埋め込みを作成する検出がありません",
+      "start": "埋め込みを開始中..."
     },
     "environment": {
-      "compile": "",
-      "condaDone": "",
-      "downloadPackages": "",
-      "downloadPython": "",
-      "finalize": "",
-      "index": "",
-      "installed": "",
-      "installPackages": "",
-      "installPython": "",
-      "pythonDone": "",
-      "ready": "",
-      "resolve": "",
-      "start": "",
-      "wait": ""
+      "compile": "インストールの仕上げとしてファイルをコンパイル中（数分かかることがあります）...",
+      "condaDone": "Condaパッケージをインストールしました",
+      "downloadPackages": "パッケージをダウンロード中...",
+      "downloadPython": "Pythonパッケージをダウンロード中...",
+      "finalize": "環境を仕上げ中...",
+      "index": "パッケージの一覧を読み込み中...",
+      "installed": "パッケージをインストールしました",
+      "installPackages": "パッケージをインストール中...",
+      "installPython": "Pythonパッケージをインストール中...",
+      "pythonDone": "Pythonパッケージをインストールしました",
+      "ready": "環境の準備ができました",
+      "resolve": "依存関係を解決中...",
+      "start": "パッケージのインストールを開始中...",
+      "wait": "{{name}}の別の再構築が実行中です。完了を待っています..."
     },
     "prepare": {
-      "already": "",
-      "cancelled": "",
-      "done": "",
-      "environment": "",
-      "installing": "",
-      "start": "",
-      "weights": "",
-      "weightsDone": ""
+      "already": "モデルは準備済みです",
+      "cancelled": "モデルの準備をキャンセルしました",
+      "done": "モデルの準備が完了しました",
+      "environment": "環境を構築中...",
+      "installing": "インストール中：{{what}}",
+      "start": "モデルの準備を開始中...",
+      "weights": "HuggingFaceからモデルの重みファイルをダウンロード中...",
+      "weightsDone": "重みファイルをダウンロードしました"
     },
     "recognition": {
-      "done": "",
-      "written": ""
+      "done": "認識ファイルを作成しました",
+      "written": "設置のフォルダー{{total}}件中{{done}}件に作成済み"
     },
     "reprocess": {
-      "deployment": "",
-      "done": "",
-      "doneWithSkipped": "",
-      "none": "",
-      "nothing": "",
-      "start": ""
+      "deployment": "設置を処理中（{{number}}/{{total}}）...",
+      "done": "フォルダー{{total}}件中{{done}}件に設定を適用しました（検出{{updated}}件を更新）",
+      "doneWithSkipped": "{{result}}、{{skipped}}件をスキップ",
+      "none": "どのフォルダーにも設定を適用できませんでした",
+      "nothing": "処理する種判別の結果がありません",
+      "start": "後処理を開始中..."
     },
     "run": {
-      "complete": "",
-      "deployment": "",
-      "frames": "",
-      "images": "",
-      "load": "",
-      "merge": "",
-      "models": "",
-      "processed": "",
-      "refine": "",
-      "refineCount": "",
-      "reuse": "",
-      "save": "",
-      "start": "",
-      "videos": ""
+      "complete": "完了",
+      "deployment": "設置の解析を開始中...",
+      "frames": "動画フレームを選択中：{{done}}/{{total}}",
+      "images": "写真を準備中...",
+      "load": "データベースに読み込み中...",
+      "merge": "結果を統合中...",
+      "models": "AIモデルを準備中...",
+      "processed": "設置{{deployments}}件を処理しました",
+      "refine": "結果を調整中...",
+      "refineCount": "結果を調整中：{{done}}/{{total}}",
+      "reuse": "中断された解析で検出は完了しているため、その結果を使用します",
+      "save": "データベースに保存中：{{done}}/{{total}}",
+      "start": "処理を開始しました。準備中...",
+      "videos": "動画を準備中..."
     },
     "save": {
-      "annotated": "",
-      "cancelled": "",
-      "complete": "",
-      "count": "",
-      "csv": "",
-      "done": "",
-      "readme": "",
-      "recognition": "",
-      "separate": "",
-      "start": "",
-      "tsv": "",
-      "xlsx": ""
+      "annotated": "注釈付きコピーを作成中",
+      "cancelled": "保存をキャンセルしました",
+      "complete": "結果の保存が完了しました",
+      "count": "{{part}}（{{done}} / {{total}}）",
+      "csv": "CSVを書き込み中",
+      "done": "完了",
+      "readme": "解析の詳細を書き込み中",
+      "recognition": "認識ファイル（JSON）を書き込み中",
+      "separate": "ファイルを振り分け中",
+      "start": "開始中",
+      "tsv": "TSVを書き込み中",
+      "xlsx": "XLSXを書き込み中"
     },
     "setup": {
-      "done": "",
-      "start": ""
+      "done": "インストールが完了しました",
+      "start": "インストールを開始中..."
     },
     "step": {
-      "prefix": ""
+      "prefix": "手順{{number}}/{{total}} - {{message}}"
     },
     "video": {
-      "done": "",
-      "start": "",
-      "track": ""
+      "done": "動画の検出が完了しました",
+      "start": "動画の検出を開始中...",
+      "track": "フレームを追跡中（{{current}}/{{total}}）"
     }
   },
   "progressUnit": {
     "animal": {
-      "perSecond": "",
-      "processing": "",
-      "timePer": ""
+      "perSecond": "1秒あたりの動物数",
+      "processing": "動物を処理中：",
+      "timePer": "動物1件あたりの時間"
     },
     "crop": {
-      "perSecond": "",
-      "processing": "",
-      "timePer": ""
+      "perSecond": "1秒あたりの切り抜き数",
+      "processing": "切り抜きを処理中：",
+      "timePer": "切り抜き1件あたりの時間"
     },
     "deployment": {
-      "perSecond": "",
-      "processing": "",
-      "timePer": ""
+      "perSecond": "1秒あたりの設置数",
+      "processing": "設置を処理中：",
+      "timePer": "設置1件あたりの時間"
     },
     "file": {
-      "perSecond": "",
-      "processing": "",
-      "timePer": ""
+      "perSecond": "1秒あたりのファイル数",
+      "processing": "ファイルを処理中：",
+      "timePer": "ファイル1件あたりの時間"
     },
     "frame": {
-      "perSecond": "",
-      "processing": "",
-      "timePer": ""
+      "perSecond": "1秒あたりのフレーム数",
+      "processing": "フレームを処理中：",
+      "timePer": "フレーム1枚あたりの時間"
     },
     "image": {
-      "perSecond": "",
-      "processing": "",
-      "timePer": ""
+      "perSecond": "1秒あたりの写真数",
+      "processing": "写真を処理中：",
+      "timePer": "写真1枚あたりの時間"
     },
     "item": {
-      "perSecond": "",
-      "processing": "",
-      "timePer": ""
+      "perSecond": "1秒あたりの項目数",
+      "processing": "項目を処理中：",
+      "timePer": "項目1件あたりの時間"
     },
     "picture": {
-      "perSecond": "",
-      "processing": "",
-      "timePer": ""
+      "perSecond": "1秒あたりの画像数",
+      "processing": "画像を処理中：",
+      "timePer": "画像1枚あたりの時間"
     },
     "video": {
-      "perSecond": "",
-      "processing": "",
-      "timePer": ""
+      "perSecond": "1秒あたりの動画数",
+      "processing": "動画を処理中：",
+      "timePer": "動画1件あたりの時間"
     }
   },
   "projectForm": {
     "classifier": {
-      "label": "",
-      "none": "",
-      "noneHelp": "",
-      "select": ""
+      "label": "種判別モデル",
+      "none": "種判別モデルなし",
+      "noneHelp": "動物の検出だけを行い、種は手動で判別します",
+      "select": "種判別モデルを選択"
     },
     "description": {
-      "label": "",
-      "placeholder": "",
-      "tooLong": ""
+      "label": "説明",
+      "placeholder": "目的、場所、チームのメンバーなどのメモ",
+      "tooLong": "説明が長すぎます"
     },
     "detector": {
-      "label": "",
-      "required": "",
-      "select": ""
+      "label": "検出モデル",
+      "required": "検出モデルは必須です",
+      "select": "検出モデルを選択"
     },
     "image": {
-      "drop": "",
-      "help": "",
-      "label": "",
-      "limits": "",
-      "preview": "",
-      "tooLarge": "",
-      "wrongType": ""
+      "drop": "画像をドラッグ＆ドロップするか、クリックして選択",
+      "help": "プロジェクトのカードに表示されます。空欄の場合は、プロジェクトの動物の写真が1枚使われます。",
+      "label": "プロジェクトの画像",
+      "limits": "JPEGまたはPNG、最大5 MB",
+      "preview": "プロジェクトの画像のプレビュー",
+      "tooLarge": "画像は5 MB未満にしてください",
+      "wrongType": "使用できる画像はJPEGとPNGだけです"
     },
     "labels": {
-      "label": ""
+      "label": "ラベルの選択"
     },
     "name": {
-      "label": "",
-      "required": "",
-      "tooLong": ""
+      "label": "プロジェクト名",
+      "required": "プロジェクト名は必須です",
+      "tooLong": "名前が長すぎます"
     },
     "prepare": {
-      "back": "",
-      "busy": "",
-      "cancel": "",
-      "cancelHelp": "",
-      "cancelling": "",
-      "cancelTitle": "",
-      "causeDisk": "",
-      "causeNetwork": "",
-      "causes": "",
-      "causeServer": "",
-      "continue": "",
-      "downloading": "",
-      "duration": "",
-      "failed": "",
-      "failedHelp": "",
-      "help": "",
-      "needed": "",
-      "oneTime": "",
-      "required": "",
-      "retry": "",
-      "start": "",
-      "startFailed": "",
-      "steps": "",
-      "title": "",
-      "unknownError": ""
+      "back": "フォームに戻る",
+      "busy": "準備中...",
+      "cancel": "準備をキャンセル",
+      "cancelHelp": "モデルの準備は{{percent}}まで完了しています。キャンセルすると準備が止まり、途中までの作業は破棄されます。後でもう一度準備できます。",
+      "cancelling": "キャンセル中...",
+      "cancelTitle": "準備をキャンセルしますか？",
+      "causeDisk": "ディスクの空き容量不足",
+      "causeNetwork": "ネットワーク接続の中断",
+      "causes": "よくある原因：",
+      "causeServer": "ダウンロードサーバーの一時的な停止",
+      "continue": "準備を続ける",
+      "downloading": "ダウンロードとインストールを実行中...",
+      "duration": "数分かかることがあります。",
+      "failed": "準備に失敗しました",
+      "failedHelp": "モデルの準備中にエラーが発生しました",
+      "help": "数分かかることがあります。下のボタンでキャンセルし、後でもう一度準備できます。",
+      "needed": "先にモデルの準備が必要です",
+      "oneTime": "このモデルを使用するには、最初に一度だけ準備が必要です。",
+      "required": "準備が必要です",
+      "retry": "準備を再試行",
+      "start": "準備を開始",
+      "startFailed": "モデルの準備を開始できませんでした",
+      "steps": "モデルをダウンロードし、環境を準備します。",
+      "title": "モデルを準備中...",
+      "unknownError": "不明なエラーが発生しました"
     },
     "save": {
-      "busy": "",
-      "submit": ""
+      "busy": "保存中...",
+      "submit": "変更を保存"
     }
   },
   "projects": {
     "card": {
-      "deployments_other": "",
-      "files_other": "",
-      "observations_other": "",
-      "trapNights_other": ""
+      "deployments_other": "設置{{number}}件",
+      "files_other": "ファイル{{number}}件",
+      "observations_other": "観察記録{{number}}件",
+      "trapNights_other": "{{number}}カメラ日"
     },
     "create": {
-      "creating": "",
-      "failed": "",
-      "help": "",
-      "namePlaceholder": "",
-      "submit": "",
-      "title": ""
+      "creating": "作成中...",
+      "failed": "プロジェクトを作成できませんでした",
+      "help": "プロジェクトは、繰り返し開いてデータを追加していく作業場所です。撮影場所を登録すると、フォルダーを追加するたびに充実していくダッシュボード、地図、推移が作成されます。",
+      "namePlaceholder": "例：ケニア調査2026",
+      "submit": "プロジェクトを作成",
+      "title": "新しいプロジェクトを作成"
     },
     "delete": {
-      "deploymentCount_other": "",
-      "description": "",
-      "files_other": "",
-      "metadata": "",
-      "results": "",
-      "siteCount_other": "",
-      "slow": "",
-      "title": ""
+      "deploymentCount_other": "設置{{number}}件",
+      "description": "この操作は元に戻せません。プロジェクトと関連するすべてのデータが完全に削除されます。",
+      "files_other": "写真と動画{{number}}件の記録と、それらに対するAIのすべての予測と種判別",
+      "metadata": "すべてのメタデータとデータベースの記録",
+      "results": "すべての観察記録と解析結果",
+      "siteCount_other": "調査地点{{number}}地点",
+      "slow": "大きなプロジェクトの削除には数分かかることがあります。完了するまでお待ちください。",
+      "title": "プロジェクトを削除"
     },
     "duplicate": {
-      "baseline": "",
-      "busy": "",
-      "carryOver": "",
-      "created": "",
-      "deploymentsHelp": "",
-      "failed": "",
-      "help": "",
-      "namePlaceholder": "",
-      "notesPlaceholder": "",
-      "settings": "",
-      "settingsHelp": "",
-      "sitesHelp": "",
-      "title": ""
+      "baseline": "元のプロジェクトをそのまま複製するのではなく、同じ設定から新しいプロジェクトを始めるための機能です。コピーされるのは設定とメタデータだけで、解析結果、確認の内容、確定した個体数、写真と動画はコピーされません。",
+      "busy": "複製中...",
+      "carryOver": "「{{name}}」から引き継ぐ内容",
+      "created": "「{{name}}」を作成しました",
+      "deploymentsHelp": "既存の設置は、結果と一緒にコピーすることはできません。設置のフォルダーがこのプロジェクトのキューに追加され、再処理の対象になります。",
+      "failed": "プロジェクトを複製できませんでした",
+      "help": "「{{name}}」から新しいプロジェクトを作成します。引き継ぐ内容を選択してください。",
+      "namePlaceholder": "{{name}}（コピー）",
+      "notesPlaceholder": "{{name}}の複製",
+      "settings": "設定",
+      "settingsHelp": "検出モデル、埋め込みモデル、バッチサイズ、フレームレート、検出のしきい値、平滑化、上位の階級への集約、独立間隔、その他の処理オプションです。オフにすると初期設定から始まります。",
+      "sitesHelp": "名前、位置、生息環境、タグなどのメタデータを含む、すべてのカメラの調査地点です。",
+      "title": "プロジェクトを複製"
     },
     "edit": {
-      "failed": "",
-      "help": "",
-      "namePlaceholder": "",
-      "note": "",
-      "title": ""
+      "failed": "プロジェクトを更新できませんでした",
+      "help": "プロジェクトの詳細を更新します",
+      "namePlaceholder": "例：イエローストーン自動撮影カメラ調査",
+      "note": "<bold>注：</bold>その他のプロジェクトの設定は、プロジェクト設定のページで編集できます。",
+      "title": "プロジェクトを編集"
     },
     "page": {
-      "duplicate": "",
-      "empty": "",
-      "loading": "",
-      "new": "",
-      "subtitle": "",
-      "title": ""
+      "duplicate": "複製",
+      "empty": "プロジェクトがまだありません。<create>ここをクリック</create>して最初のプロジェクトを作成してください。",
+      "loading": "プロジェクトを読み込み中...",
+      "new": "新しいプロジェクト",
+      "subtitle": "野生動物モニタリングのプロジェクトを管理",
+      "title": "プロジェクト"
     }
   },
   "queue": {
     "about": {
-      "cancelled": "",
-      "cancelledFolder": "",
-      "complete": "",
-      "completeFolder": "",
-      "failed": "",
-      "preparing": "",
-      "preparingFolder": "",
-      "running": "",
-      "stopping": "",
-      "stoppingFolder": ""
+      "cancelled": "中止するまでに完了した内容を確認してください。完了した検出の結果は、そのフォルダーを次に解析するときのために保存されています。",
+      "cancelledFolder": "解析は完了前に中止されました。完了した検出の結果は、このフォルダーを次に解析するときのために保存されています。",
+      "complete": "AddaxAIが見つけた内容を登録しました。結果をそのまま使うこともできますが、AIは間違えることがあるため、簡単に確認することをお勧めします。",
+      "completeFolder": "フォルダーの解析が完了しました。ラベルと個体数を確認するか、そのまま保存に進むことができます。",
+      "failed": "解析は完了前に停止しました。下の詳細を確認してください。",
+      "preparing": "設置のキューを準備中...",
+      "preparingFolder": "解析を準備中...",
+      "running": "AddaxAIがファイルを解析中...",
+      "stopping": "現在の設置の処理を停止中...",
+      "stoppingFolder": "解析を停止中..."
     },
     "button": {
-      "closing": "",
-      "more": ""
+      "closing": "閉じています...",
+      "more": "さらにデータを解析"
     },
     "cancelled": {
-      "before": "",
-      "completed_other": "",
-      "failed_other": "",
-      "partly": "",
-      "returned_other": ""
+      "before": "フォルダーの処理が完了する前に、解析が中止されました。",
+      "completed_other": "設置{{count}}件中{{done}}件が完了しました。",
+      "failed_other": "{{count}}件が失敗しました。",
+      "partly": "解析が中止されるまでに、フォルダーの一部が処理されました。",
+      "returned_other": "{{count}}件をキューに戻しました。"
     },
     "card": {
-      "empty": "",
-      "hide": "",
-      "pending_other": "",
-      "showMore": "",
-      "title": ""
+      "empty": "キューに設置がまだありません",
+      "hide": "{{number}}件を非表示",
+      "pending_other": "待機中の設置{{count}}件",
+      "showMore": "あと{{number}}件を表示",
+      "title": "解析キュー"
     },
-    "dateless_other": "",
+    "dateless_other": "{{count}}件のファイルに撮影日時がありませんでした。これらのファイルも解析され、データに含まれていますが、時間に基づく統計とグラフには含まれません。",
     "done": {
-      "deploymentsFailed_other": "",
-      "images_other": "",
-      "issues": "",
-      "processed": "",
-      "processedFolder": "",
-      "processedMedia": "",
-      "skipped_other": "",
-      "someDeployments_other": "",
-      "success": "",
-      "successFolder": "",
-      "successMedia": "",
-      "videos_other": ""
+      "deploymentsFailed_other": "設置{{count}}件が失敗しました",
+      "images_other": "写真{{count}}枚",
+      "issues": "詳細は下をご覧ください：{{issues}}。",
+      "processed": "{{items}}を処理しました。",
+      "processedFolder": "フォルダーを処理しました。",
+      "processedMedia": "{{deployments}}（{{media}}）を処理しました。",
+      "skipped_other": "ファイル{{count}}件をスキップしました",
+      "someDeployments_other": "設置{{count}}件中{{done}}件",
+      "success": "{{items}}を正常に処理しました。",
+      "successFolder": "フォルダーを正常に処理しました。",
+      "successMedia": "{{deployments}}（{{media}}）を正常に処理しました。",
+      "videos_other": "動画{{count}}件"
     },
-    "exportReport": "",
+    "exportReport": "診断レポートをエクスポート",
     "failed": {
-      "help": "",
-      "title": ""
+      "help": "上のメッセージがドライブ、フォルダー、アクセス許可に関するものである場合は、ドライブを接続し直してもう一度実行してください。それ以外の場合は、原因を調べるために必要なログを診断レポートにまとめ、ダウンロードフォルダーに保存できます。",
+      "title": "解析中に問題が発生しました"
     },
     "issue": {
-      "framesFailed": "",
-      "jobFailed": "",
-      "mediaFilter": "",
-      "noTimestamp": "",
-      "smoothingFailed": "",
-      "unreadable": ""
+      "framesFailed": "一部のフレームが解析されていません",
+      "jobFailed": "設置の処理に失敗しました",
+      "mediaFilter": "「解析するメディア」の設定によりスキップ",
+      "noTimestamp": "撮影日時なし",
+      "smoothingFailed": "平滑化が実行されませんでした",
+      "unreadable": "読み込みできませんでした"
     },
     "item": {
-      "created": "",
-      "dateRange": "",
-      "error": "",
-      "fileCounts": "",
-      "files": "",
-      "gps": "",
-      "gpsFound": "",
-      "gpsNotFound": "",
-      "hideDetails": "",
-      "noFiles": "",
-      "notes": "",
-      "pairedCameras": "",
-      "pairedHelp": "",
-      "roughDates": "",
-      "roughFileDates": "",
-      "scanning": "",
-      "site": "",
-      "tags": "",
-      "timeOffset": "",
-      "viewDetails": ""
+      "created": "作成日時：",
+      "dateRange": "期間：",
+      "error": "エラー：",
+      "fileCounts": "{{total}}件（写真{{images}}枚、動画{{videos}}件）",
+      "files": "ファイル：",
+      "gps": "GPS：",
+      "gpsFound": "EXIFから取得",
+      "gpsNotFound": "見つかりません",
+      "hideDetails": "詳細を非表示",
+      "noFiles": "ファイルなし",
+      "notes": "メモ：",
+      "pairedCameras": "ペア設置のカメラ：",
+      "pairedHelp": "サブフォルダーをまとめて1台のカメラとして数えます",
+      "roughDates": "およそ{{range}}",
+      "roughFileDates": "およそ{{range}}（ファイルの日付による）",
+      "scanning": "スキャン中...",
+      "site": "調査地点：",
+      "tags": "タグ：",
+      "timeOffset": "時刻の補正：",
+      "viewDetails": "詳細を表示"
     },
     "list": {
-      "empty": "",
-      "emptyHelp": ""
+      "empty": "キューに設置がありません",
+      "emptyHelp": "左のフォームから設置を追加してください"
     },
     "log": {
-      "deployment": "",
-      "detail": "",
-      "download": "",
-      "errorBadge": "",
-      "errors_other": "",
-      "issues_other": "",
-      "severity": "",
-      "type": "",
-      "unknownError": "",
-      "warningBadge": "",
-      "warnings_other": ""
+      "deployment": "設置",
+      "detail": "詳細",
+      "download": "ログ",
+      "errorBadge": "エラー",
+      "errors_other": "エラー{{count}}件",
+      "issues_other": "問題{{count}}件",
+      "severity": "重大度",
+      "type": "種類",
+      "unknownError": "不明なエラー",
+      "warningBadge": "警告",
+      "warnings_other": "警告{{count}}件"
     },
     "next": {
-      "counts": "",
-      "countsHelp": "",
-      "dashboard": "",
-      "dashboardHelp": "",
-      "labels": "",
-      "labelsHelp": "",
-      "title": ""
+      "counts": "個体数を確定",
+      "countsHelp": "観察記録ごとにAIが数えた個体数を確認します。",
+      "dashboard": "ダッシュボードを開く",
+      "dashboardHelp": "見つかったものの概要を表示します。",
+      "labels": "ラベルを確認",
+      "labelsHelp": "各検出のラベルを確認し、修正します。",
+      "title": "次の手順"
     },
     "run": {
-      "button": "",
-      "failed": "",
-      "needSetup": ""
+      "button": "キューを実行（{{number}}）",
+      "failed": "処理を開始できませんでした：{{reason}}",
+      "needSetup": "このプロジェクトには、解析の前に準備が必要なモデルがあります。"
     },
     "status": {
-      "completed": "",
-      "failed": "",
-      "pending": "",
-      "processing": ""
+      "completed": "完了",
+      "failed": "失敗",
+      "pending": "待機中",
+      "processing": "処理中"
     },
     "title": {
-      "cancelled": "",
-      "cancelling": "",
-      "complete": "",
-      "failed": "",
-      "running": ""
+      "cancelled": "解析をキャンセルしました",
+      "cancelling": "キャンセル中...",
+      "complete": "解析が完了しました",
+      "failed": "解析に失敗しました",
+      "running": "解析中"
     }
   },
   "ramp": {
-    "heat": "",
-    "rainbow": "",
-    "teal": "",
-    "thermal": ""
+    "heat": "ヒート",
+    "rainbow": "レインボー",
+    "teal": "青緑",
+    "thermal": "サーマル"
   },
   "rank": {
-    "all": "",
-    "class": "",
-    "family": "",
-    "genus": "",
-    "order": "",
-    "species": ""
+    "all": "最も詳細な階級",
+    "class": "綱",
+    "family": "科",
+    "genus": "属",
+    "order": "目",
+    "species": "種"
   },
   "rate": {
-    "hundred": "",
-    "hundredShort": "",
-    "month": "",
-    "monthShort": "",
-    "night": "",
-    "nightShort": "",
-    "week": "",
-    "weekShort": ""
+    "hundred": "/ 100カメラ日",
+    "hundredShort": "/ 100日",
+    "month": "/ 30カメラ日",
+    "monthShort": "/ 30日",
+    "night": "/ カメラ日",
+    "nightShort": "/ 日",
+    "week": "/ 7カメラ日",
+    "weekShort": "/ 7日"
   },
   "reembed": {
     "progress": {
-      "count": "",
-      "detecting": "",
-      "device": "",
-      "elapsed": "",
-      "heading": "",
-      "remaining": ""
+      "count": "{{current}} / {{total}}",
+      "detecting": "検出中...",
+      "device": "使用デバイス：",
+      "elapsed": "経過時間：",
+      "heading": "埋め込み",
+      "remaining": "残り時間："
     },
     "result": {
-      "complete": "",
-      "failed": ""
+      "complete": "埋め込みの再作成が完了しました。",
+      "failed": "埋め込みの再作成に失敗しました"
     },
     "status": {
-      "complete": "",
-      "initializing": "",
-      "starting": "",
-      "waiting": ""
+      "complete": "完了",
+      "initializing": "準備中...",
+      "starting": "起動中...",
+      "waiting": "待機中..."
     },
     "title": {
-      "complete": "",
-      "running": ""
+      "complete": "埋め込みの再作成が完了しました",
+      "running": "観察記録の埋め込みを再作成中"
     }
   },
   "region": {
-    "africa": "",
-    "americas": "",
-    "asia": "",
-    "europe": "",
-    "global": "",
-    "oceania": "",
-    "other": ""
+    "africa": "アフリカ",
+    "americas": "南北アメリカ",
+    "asia": "アジア",
+    "europe": "ヨーロッパ",
+    "global": "全世界",
+    "oceania": "オセアニア",
+    "other": "その他"
   },
   "relink": {
     "banner": {
-      "choose": "",
-      "confirm": "",
-      "nowAt": "",
-      "reject": "",
-      "title_other": "",
-      "titleIn_other": "",
-      "wasAt": ""
+      "choose": "フォルダーを選択",
+      "confirm": "はい、正しいです",
+      "nowAt": "現在は次の場所にあるようです",
+      "reject": "いいえ、場所を指定します",
+      "title_other": "設置{{count}}件のファイルが見つかりません",
+      "titleIn_other": "<folder/>にある設置{{count}}件のファイルが見つかりません",
+      "wasAt": "以前のデータの場所"
     },
     "dialog": {
-      "checking": "",
-      "description": "",
-      "failed": "",
-      "find_other": "",
-      "isNow": "",
-      "title": "",
-      "titleFor": "",
-      "was": "",
-      "willUpdate_other": ""
+      "checking": "ファイルを確認中...",
+      "description": "これらのファイルの現在の場所を指定してください。更新の前に、いくつかのファイルを調べて正しいフォルダーかどうかを確認します。",
+      "failed": "問題が発生しました：{{reason}}",
+      "find_other": "フォルダー{{count}}件を探す",
+      "isNow": "変更後",
+      "title": "フォルダーを探す",
+      "titleFor": "{{folder}}のフォルダーを探す",
+      "was": "変更前",
+      "willUpdate_other": "設置{{count}}件中{{selected}}件を更新します"
     },
     "missing": {
-      "button": "",
-      "help_other": "",
-      "title": ""
+      "button": "再リンク",
+      "help_other": "設置のフォルダー{{count}}件が移動したか、名前が変わったか、接続されていないため、写真がここに表示されません。ラベルと個体数は失われていません。",
+      "title": "一部の写真を表示できません"
     },
     "result": {
-      "chooseOther": "",
-      "done": "",
-      "failed_other": "",
-      "help": "",
-      "notThere": "",
-      "sampleFiles_other": ""
+      "chooseOther": "別のフォルダーを選択",
+      "done": "完了",
+      "failed_other": "設置{{count}}件が一致しませんでした",
+      "help": "別のフォルダーを選択してみてください。フォルダーの中で写真の場所が変わっている場合は再リンクできないため、フォルダーを新しい設置として追加し直す方が簡単です。",
+      "notThere": "そのフォルダーはそこにありませんでした",
+      "sampleFiles_other": "調べたファイルのうち{{count}}件が一致しませんでした"
     },
     "site": {
-      "unknown": ""
+      "unknown": "不明な調査地点"
     },
     "toast": {
-      "done_other": "",
-      "partly": "",
-      "seeWhy": "",
-      "tryOther": ""
+      "done_other": "設置{{count}}件を再リンクしました",
+      "partly": "{{total}}件中{{successes}}件を再リンクしました。一致しないものがありました。",
+      "seeWhy": "これらのファイルは一致しません。一致しなかった内容を確認してください。",
+      "tryOther": "これらのファイルは一致しません。別のフォルダーを試してください。"
     }
   },
   "reprocess": {
     "failed": {
-      "help": "",
-      "title": ""
+      "help": "変更は保存されましたが、結果を作り直せませんでした：{{reason}}",
+      "title": "保存しましたが、結果には適用されていません"
     },
     "skipped": {
-      "folderMissing_other": "",
-      "noFolder_other": "",
-      "noResults_other": "",
-      "title_other": "",
-      "unreadable_other": ""
+      "folderMissing_other": "AddaxAIは{{count}}件のフォルダーを見つけられません。例：\n{{path}}\n移動や名前の変更があったか、ドライブが取り外された可能性があります。「設置」ページで再リンクしてから、もう一度設定を適用してください。",
+      "noFolder_other": "設置{{count}}件にはフォルダーが設定されていないため、再処理するものがありません。「設置」ページで開き、フォルダーを選択してください。",
+      "noResults_other": "フォルダー{{count}}件でAIの元の結果が見つかりません。例：\n{{path}}\nAddaxAIは、各フォルダーの中にある隠しサブフォルダー.addaxaiに結果を保存しています。フォルダーのコピーや整理をすると、隠しファイルが残されてしまうことがよくあります。新しい設定を適用するには、これらのフォルダーをもう一度解析してください。",
+      "title_other": "フォルダー{{count}}件に設定が適用されていません",
+      "unreadable_other": "フォルダー{{count}}件のAIの結果を読み込めませんでした。例：\n{{path}}\nファイルが破損しているか、フォルダーがロックされている可能性があります。結果を作り直すには、これらのフォルダーをもう一度解析してください。"
     }
   },
   "saveResults": {
-    "countsHelp": "",
-    "countsKept": "",
-    "labelsHelp": "",
-    "labelsKept": "",
-    "noChange": "",
-    "saved": "",
-    "seeBoth": "",
-    "seeCounts": "",
-    "seeLabels": "",
-    "title": "",
-    "unchanged_other": ""
+    "countsHelp": "種ごとに数えた個体数です。",
+    "countsKept": "個体数の{{percent}}は確定済みのため、変更されていません。",
+    "labelsHelp": "種のラベルごとにまとめた検出です。",
+    "labelsKept": "ラベルの{{percent}}は確認済みのため、変更されていません。",
+    "noChange": "変更はありません。",
+    "saved": "設定を保存しました。",
+    "seeBoth": "ラベルと個体数への影響を見る",
+    "seeCounts": "個体数への影響を見る",
+    "seeLabels": "ラベルへの影響を見る",
+    "title": "統計への影響",
+    "unchanged_other": "その他のラベル{{count}}件は変更なし"
   },
   "saveStep": {
     "bar": {
-      "failed": "",
-      "save": "",
-      "starting": "",
-      "unknownReason": "",
-      "updatingCounts": ""
+      "failed": "結果を保存できませんでした：{{reason}}",
+      "save": "結果を保存",
+      "starting": "開始中...",
+      "unknownReason": "不明",
+      "updatingCounts": "個体数を更新中..."
     },
     "done": {
-      "another": "",
-      "delete": "",
-      "deleteHelp": "",
-      "next": "",
-      "open": "",
-      "openHelp": "",
-      "processed_other": "",
-      "promote": "",
-      "promoteHelp": "",
-      "savedTo": "",
-      "title": "",
-      "written": ""
+      "another": "別のフォルダーを解析",
+      "delete": "この解析を削除",
+      "deleteHelp": "AddaxAIから解析を削除し、ディスクの空き容量を増やします。写真、動画、保存した結果には影響しません。",
+      "next": "次の手順",
+      "open": "保存先フォルダーを開く",
+      "openHelp": "AddaxAIが作成したファイルを表示します。",
+      "processed_other": "元のファイル{{number}}件を処理しました",
+      "promote": "プロジェクトにする",
+      "promoteHelp": "カメラの場所を追加すると、ダッシュボード、地図、カメラ日あたりの撮影頻度を使えます。",
+      "savedTo": "保存場所",
+      "title": "結果を保存しました",
+      "written": "結果をディスクに書き込みました"
     },
     "files": {
-      "allLabels": "",
-      "confidence": "",
-      "confidenceHelp": "",
-      "dates": "",
-      "datesHelp": "",
-      "deployments": "",
-      "empty": "",
-      "emptyHelp": "",
-      "labels": "",
-      "liked": "",
-      "likedHelp": "",
-      "someLabels_other": "",
-      "title": "",
-      "verified": "",
-      "verifiedHelp": ""
+      "allLabels": "すべてのラベル",
+      "confidence": "メディアの信頼度",
+      "confidenceHelp": "このスコアを下回る検出はコピーに含まれません。確認済みの検出は含まれます。",
+      "dates": "撮影日",
+      "datesHelp": "日付を設定すると、撮影日時のないファイルは含まれません",
+      "deployments": "コピーするカメラ",
+      "empty": "何も写っていないファイルをコピー",
+      "emptyHelp": "動物、人、車両が写っていない写真と動画",
+      "labels": "コピーして枠を描くラベル",
+      "liked": "いいね済みのファイルのみ",
+      "likedHelp": "「ラベル」ページでハートを付けたファイル",
+      "someLabels_other": "ラベル{{count}}件中{{included}}件",
+      "title": "対象のファイル",
+      "verified": "確認済みのファイルのみ",
+      "verifiedHelp": "すべての枠が確認済みのファイル"
     },
     "folder": {
-      "help": "",
-      "label": ""
+      "help": "すべての結果の保存先です。既定では、解析したフォルダーになります。元の写真と動画が上書きされることはありません。",
+      "label": "保存先フォルダー"
     },
     "folders": {
-      "flat": "",
-      "none": "",
-      "order": "",
-      "orderHelp": "",
-      "sequences": "",
-      "sequencesHelp": "",
-      "speciesFirst": "",
-      "speciesLast": "",
-      "structure": "",
-      "structureHelp": "",
-      "taxonomic": "",
-      "title": ""
+      "flat": "種ごとに1フォルダー",
+      "none": "サブフォルダーなし",
+      "order": "フォルダーの順序",
+      "orderHelp": "種のフォルダーと元のフォルダーのどちらを上にするか",
+      "sequences": "シーケンスをまとめて保存",
+      "sequencesHelp": "シーケンスのすべてのファイルを1つのフォルダーに入れます。最も多く確認した種、なければ信頼度が最も高い検出で決まります",
+      "speciesFirst": "種のフォルダーが上",
+      "speciesLast": "種のフォルダーが下",
+      "structure": "フォルダー構成",
+      "structureHelp": "コピーの整理方法",
+      "taxonomic": "分類階級ごとの階層",
+      "title": "フォルダー"
     },
     "issues": {
-      "more_other": "",
-      "title_other": ""
+      "more_other": "他{{count}}件（アプリのデータフォルダーにあるlogs/backend.logをご覧ください）",
+      "title_other": "保存中に{{count}}件の問題がありました"
     },
     "look": {
-      "blur": "",
-      "blurHelp": "",
-      "boxes": "",
-      "boxesAndBlur": "",
-      "draw": "",
-      "drawHelp": ""
+      "blur": "人と車両をぼかす",
+      "blurHelp": "すべての写真で人と車両をぼかします。動画はぼかせないため、ぼかした静止画としてのみ保存されます",
+      "boxes": "枠",
+      "boxesAndBlur": "枠とぼかし",
+      "draw": "検出の枠を描画",
+      "drawHelp": "すべての写真に枠とラベルを描きます。動画には枠付きの静止画が添えられ、動画自体は変更されません"
     },
     "media": {
-      "help": "",
-      "title": ""
+      "help": "写真と動画をフォルダーに整理します。コピーだけを作成し、元のファイルは今の場所に残ります。",
+      "title": "メディアのコピーを保存"
     },
     "page": {
-      "help": "",
-      "title": ""
+      "help": "ディスクに書き込む内容と保存先を選択します。",
+      "title": "結果を保存"
     },
     "preview": {
-      "empty_other": "",
-      "failed": "",
-      "filtered_other": "",
-      "help": "",
-      "loading": "",
-      "more_other": "",
-      "moreFolders": "",
-      "partial": "",
-      "pickOutput": "",
-      "title": "",
-      "videos_other": "",
-      "videosAsStills_other": "",
-      "written_other": ""
+      "empty_other": "何も写っていない{{number}}件",
+      "failed": "ファイル数を読み込めませんでした。",
+      "filtered_other": "{{number}}件を除外",
+      "help": "保存先フォルダーに書き込まれる内容",
+      "loading": "ファイル数を読み込み中...",
+      "more_other": "… 他{{number}}件",
+      "moreFolders": "… その他のフォルダー",
+      "partial": "（推定値、サイズのデータは一部のみ）",
+      "pickOutput": "プレビューを見るには、左で出力を1つ以上選択してください",
+      "title": "出力のプレビュー",
+      "videos_other": "動画{{number}}件",
+      "videosAsStills_other": "静止画として保存する動画{{number}}件",
+      "written_other": "元のファイル{{number}}件 → 書き込み{{written}}件"
     },
     "progress": {
-      "annotated": "",
-      "csv": "",
-      "details": "",
-      "media": "",
-      "recognition": "",
-      "title": "",
-      "tsv": "",
-      "xlsx": ""
+      "annotated": "注釈付きコピーを作成中",
+      "csv": "CSVを書き込み中",
+      "details": "解析の詳細を書き込み中",
+      "media": "ファイルを振り分け中",
+      "recognition": "認識ファイル（JSON）を書き込み中",
+      "title": "結果を保存中",
+      "tsv": "TSVを書き込み中",
+      "xlsx": "XLSXを書き込み中"
     },
     "results": {
-      "csv": "",
-      "details": "",
-      "detailsHelp": "",
-      "format": "",
-      "formatHelp": "",
-      "help": "",
-      "jsonHelp": "",
-      "spreadsheet": "",
-      "spreadsheetHelp": "",
-      "threshold": "",
-      "thresholdHelp": "",
-      "title": "",
-      "tsv": "",
-      "xlsx": ""
+      "csv": "CSV、表ごとに1ファイル",
+      "details": "解析の詳細",
+      "detailsHelp": "この解析に使ったモデル、設定、詳細を記載したテキストファイル",
+      "format": "形式",
+      "formatHelp": "同じ表を、1つのブックまたは表ごとのファイルにします",
+      "help": "データの表と認識ファイルです。メディアには影響しません。",
+      "jsonHelp": "Timelapse用の認識ファイル。MegaDetectorの出力形式で、検出のみ",
+      "spreadsheet": "スプレッドシート",
+      "spreadsheetHelp": "種の概要、個体数、検出、ファイルの表",
+      "threshold": "含める検出",
+      "thresholdHelp": "この検出の信頼度以上のすべての検出と、確認済みのすべての検出です。",
+      "title": "結果をエクスポート",
+      "tsv": "TSV、表ごとに1ファイル",
+      "xlsx": "Excel、表ごとに1シート"
     }
   },
   "scope": {
-    "allDates": "",
-    "allSites": "",
-    "from": "",
-    "sitesAndDates": "",
-    "until": ""
+    "allDates": "全期間",
+    "allSites": "すべての調査地点",
+    "from": "{{date}}から",
+    "sitesAndDates": "{{sites}}、{{dates}}",
+    "until": "{{date}}まで"
   },
   "sequence": {
     "add": {
-      "button": "",
-      "title": ""
+      "button": "種を追加",
+      "title": "AIが見落とした種を追加（N）"
     },
     "card": {
-      "imageCount_other": "",
-      "mixedCount": "",
-      "videoCount_other": ""
+      "imageCount_other": "写真{{count}}枚",
+      "mixedCount": "写真{{images}}枚 + 動画{{videos}}件",
+      "videoCount_other": "動画{{count}}件"
     },
     "confirm": {
-      "button": "",
-      "done": "",
-      "reset": ""
+      "button": "確定",
+      "done": "確定済み",
+      "reset": "AIの値に戻す"
     },
     "empty": {
-      "clear": "",
-      "noMatch": "",
-      "noMatchHelp": "",
-      "none": "",
-      "noneHelp": ""
+      "clear": "すべてのフィルターをクリア",
+      "noMatch": "フィルターに一致するシーケンスがありません",
+      "noMatchHelp": "ほかのシーケンスを見るには、フィルターを調整またはクリアしてください。",
+      "none": "シーケンスがまだありません",
+      "noneHelp": "シーケンスは、設置を解析すると自動的に作成されます。自動撮影カメラの写真を時間でまとめたものです。"
     },
     "failed": {
-      "addSpecies": "",
-      "changeSpecies": "",
-      "copyLast": "",
-      "details": "",
-      "note": "",
-      "removeSpecies": "",
-      "reset": "",
-      "setCount": "",
-      "split": ""
+      "addSpecies": "種を追加できませんでした",
+      "changeSpecies": "種を変更できませんでした",
+      "copyLast": "前回の個体数をコピーできませんでした",
+      "details": "詳細を保存できませんでした",
+      "note": "メモを保存できませんでした",
+      "removeSpecies": "種を削除できませんでした",
+      "reset": "個体数を元に戻せませんでした",
+      "setCount": "個体数を設定できませんでした",
+      "split": "行を分けられませんでした"
     },
     "filmstrip": {
-      "resize": "",
-      "start": "",
-      "title": ""
+      "resize": "ドラッグしてフィルムストリップのサイズを変更",
+      "start": "開始",
+      "title": "このシーケンスのファイル · {{media}}"
     },
     "key": {
-      "click": "",
-      "enter": "",
-      "escape": "",
-      "holdI": "",
-      "scroll": "",
-      "shiftArrows": "",
-      "shiftScroll": "",
-      "space": ""
+      "click": "クリック",
+      "enter": "Enter",
+      "escape": "Esc",
+      "holdI": "Iを押したまま",
+      "scroll": "スクロール",
+      "shiftArrows": "Shift + ← / →",
+      "shiftScroll": "Shift + スクロール",
+      "space": "スペース"
     },
     "list": {
-      "exitWide": "",
-      "loading": "",
-      "next": "",
-      "previous": "",
-      "showing_other": "",
-      "wide": ""
+      "exitWide": "全幅表示を終了",
+      "loading": "（読み込み中...）",
+      "next": "次へ",
+      "previous": "前へ",
+      "showing_other": "シーケンス{{count}}件中{{from}}～{{to}}件目を表示中",
+      "wide": "全幅表示"
     },
     "loop": {
-      "start": "",
-      "stop": ""
+      "start": "シーケンスを繰り返し再生（スペース）",
+      "stop": "停止（スペース）"
     },
     "maxN": {
-      "at": "",
-      "atFirst": "",
-      "first": "",
-      "number": "",
-      "show": "",
-      "showTitle": ""
+      "at": "MaxN {{number}}（{{time}}）",
+      "atFirst": "MaxN {{number}}（{{time}}）、最初{{first}}",
+      "first": "MaxN {{number}}、最初{{first}}",
+      "number": "MaxN {{number}}",
+      "show": "表示",
+      "showTitle": "この個体数のもとになったフレームを表示"
     },
     "modal": {
-      "title": "",
-      "viewing": ""
+      "title": "シーケンスビューアー",
+      "viewing": "{{file}}を表示中（{{number}} / {{total}}）"
     },
     "nav": {
-      "next": "",
-      "nextUnconfirmed": "",
-      "previous": ""
+      "next": "次のシーケンス（→）",
+      "nextUnconfirmed": "次の未確定のシーケンス",
+      "previous": "前のシーケンス（←）"
     },
     "notes": {
-      "add": "",
-      "done": "",
-      "label": "",
-      "placeholder": ""
+      "add": "+ メモを追加",
+      "done": "完了",
+      "label": "このシーケンスのメモ",
+      "placeholder": "このシーケンスについてのメモを追加..."
     },
     "row": {
-      "changeSpecies": "",
-      "decrease": "",
-      "increase": "",
-      "none": "",
-      "remove": "",
-      "split": ""
+      "changeSpecies": "{{name}}：クリックして種を変更",
+      "decrease": "減らす",
+      "increase": "増やす",
+      "none": "種の記録がありません",
+      "remove": "種を削除",
+      "split": "2行に分ける"
     },
     "sameAsLast": {
-      "button": "",
-      "none": "",
-      "title": ""
+      "button": "前回と同じ",
+      "none": "今回の作業ではまだ何も確定していません",
+      "title": "最後に確定したシーケンスと同じ行（C）"
     },
     "shortcuts": {
-      "addSpecies": "",
-      "adjustCount": "",
-      "boxes": "",
-      "changeSpecies": "",
-      "close": "",
-      "confirm": "",
-      "flag": "",
-      "focus": "",
-      "hide": "",
-      "lifeStage": "",
-      "loop": "",
-      "sameAsLast": "",
-      "selectRow": "",
-      "setCount": "",
-      "sex": "",
-      "show": "",
-      "stepFrame": "",
-      "stepSequence": "",
-      "storedBoxes": "",
-      "title": "",
-      "watch": "",
-      "zoom": ""
+      "addSpecies": "種を追加",
+      "adjustCount": "個体数を1ずつ変更",
+      "boxes": "AIの枠を表示 / 非表示",
+      "changeSpecies": "種を変更",
+      "close": "閉じる",
+      "confirm": "確定して次のシーケンスへ",
+      "flag": "フラグを付ける / 外す",
+      "focus": "サムネイルを選ぶ",
+      "hide": "キーボードショートカットを非表示",
+      "lifeStage": "成長段階：成獣 / 亜成獣 / 幼獣",
+      "loop": "シーケンスを繰り返し再生",
+      "sameAsLast": "最後に確定したものと同じ",
+      "selectRow": "種の行を選択",
+      "setCount": "個体数を設定（12、130…は続けて入力）",
+      "sex": "性別：オス / メス",
+      "show": "キーボードショートカットを表示",
+      "stepFrame": "前 / 次のフレーム",
+      "stepSequence": "前 / 次のシーケンス",
+      "storedBoxes": "保存されたすべての枠を表示",
+      "title": "ショートカット",
+      "watch": "選択中の動画を見る",
+      "zoom": "画像を拡大・縮小"
     },
     "welcome": {
-      "card": "",
-      "dismiss": "",
-      "intro": "",
-      "keys": "",
-      "title": "",
-      "video": ""
+      "card": "シーケンスは、短い間隔で撮影されたファイルをまとめたものです。各カードは、最も多くの動物が写っている瞬間で開くため、種と個体数を一目で確認できます。下の帯にはシーケンスの残りが並び、動画の場合は動画全体のフレームが表示されます。クリックすると詳しく見られます。",
+      "dismiss": "了解",
+      "intro": "各シーケンスの種の個体数は、すでにAIが数えています。ここでは、その個体数を確認して確定できます。任意の作業ですが、AIは間違えることがあるため、重要なものを確定するとデータの信頼性が高まります。",
+      "keys": "<key>Enter</key>を押すと、確定して次の未確定のシーケンスに移動します。ツールバーの<help/>をクリックすると、いつでも詳しいガイドを開けます。",
+      "title": "AIが数えた個体数を確認",
+      "video": "動画チュートリアルを見る"
     }
   },
   "settings": {
     "analysis": {
-      "augmentation": "",
-      "frameRate": "",
-      "gate": "",
-      "help": "",
-      "imageSize": "",
-      "media": "",
-      "newOnly": "",
-      "retroactive": "",
-      "threshold": "",
-      "title": ""
+      "augmentation": "画像の水増し",
+      "frameRate": "動画のフレームレート",
+      "gate": "種判別する検出の下限",
+      "help": "検出の絞り込み、独立した撮影へのまとめ方、数え方を設定します。",
+      "imageSize": "検出の画像サイズ",
+      "media": "解析するメディア",
+      "newOnly": "新しい解析にだけ適用されます。",
+      "retroactive": "すべての統計とエクスポートに、過去の分も含めて適用されます。",
+      "threshold": "集計する検出の下限",
+      "title": "解析と集計"
     },
     "apply": {
-      "help": "",
-      "saving": "",
-      "starting": "",
-      "title": ""
+      "help": "AddaxAIが設定を適用しています。しばらくかかることがあります。",
+      "saving": "設定を保存中...",
+      "starting": "開始中...",
+      "title": "設定を適用中"
     },
     "caption": {
-      "augmentation": "",
-      "classificationBatch": "",
-      "classifier": "",
-      "detectionBatch": "",
-      "detector": "",
-      "embedding": "",
-      "embeddingBatch": "",
-      "folder": "",
-      "frameRate": "",
-      "fullImage": "",
-      "gate": "",
-      "imageSize": "",
-      "independence": "",
-      "mediaFilter": "",
-      "rollup": "",
-      "selfDetecting": "",
-      "smoothing": "",
-      "threshold": ""
+      "augmentation": "速度は遅くなりますが、難しい写真やフレームで動物を少し多く見つけられる検出モードです。誤検出が増えることもあります。既定はオフです。",
+      "classificationBatch": "種判別モデルが一度に処理する切り抜きの数です。既定値はどのコンピューターでも安全に使えます。高性能なGPUでは、数を増やすと速くなることがありますが、GPUメモリも多く必要です。よくわからない場合は変更しないでください。",
+      "classifier": "写真や動画に写っている種を判別します。",
+      "detectionBatch": "検出モデルが一度に処理する画像の数です。既定値はどのコンピューターでも安全に使えます。高性能なGPUでは、数を増やすと速くなることがありますが、GPUメモリも多く必要です。よくわからない場合は変更しないでください。",
+      "detector": "写真や動画フレームに写っている動物を見つけます。",
+      "embedding": "動物ごとに見た目の特徴を数値にします。「ラベル」ページで類似度による並べ替えと検索に使います。任意です。",
+      "embeddingBatch": "埋め込みモデルが一度に処理する切り抜きの数です。既定値はどのコンピューターでも安全に使えます。高性能なGPUでは、数を増やすと速くなることがありますが、GPUメモリも多く必要です。よくわからない場合は変更しないでください。",
+      "folder": "解析する写真または動画が入ったフォルダーです。サブフォルダーも含まれます。",
+      "frameRate": "動画で1秒あたりに何フレームをAIが見るかを設定します。既定は3フレームです。少なくすると、AIがフレーム間で動物を見失いやすくなり、1頭の動物が複数の検出に分かれて確認に時間がかかります。",
+      "fullImage": "このモデルは写真全体から種を判別するため、検出モデルは実行されません。この設定は適用されません。",
+      "gate": "この信頼度を下回る検出は、種判別モデルと埋め込みモデルの処理とラベルの確認の対象になりませんが、保存とエクスポートはされます。既定は{{percent}}です。",
+      "imageSize": "検出の前に、写真と動画フレームをこのサイズに変更します。大きくすると小さい動物や遠くの動物を見つけやすくなりますが、処理が遅くなり、メモリも多く使います。ほとんどの場合はモデルの既定値が最適です。",
+      "independence": "この時間内に同じカメラで撮影された同じ種のシーケンスは、1件の独立した撮影として数えます。2分以下にすると、すべてのシーケンスがそれぞれ1件になります。既定は30分です。",
+      "mediaFilter": "AIが見るファイルの種類です。対象外のファイルは解析されず、結果にも表示されません。既定は写真と動画です。",
+      "rollup": "モデルが種を確実に判別できない場合に、属や科などの上位の分類群のラベルを付けます。例：2種のシカのどちらか確実でない場合、一方を推測するのではなく「シカ」とします。既定はオンです。",
+      "selfDetecting": "このモデルは検出と同時に種を判別するため、この設定は適用されません。",
+      "smoothing": "1つのシーケンスにまとめられた写真全体を見て、1つだけ異なるラベルをほかに合わせて変更します。例：ほとんどがアカシカで1枚だけノロジカになっている連続写真では、その1枚をアカシカに修正します。",
+      "threshold": "このスコアを下回る検出はノイズとして扱い、一覧に表示せず、アプリが表示、保存する結果にも含めません。このスコアを超える検出がないファイルは「何も写っていない」とします。確認済みの検出は常に含まれます。既定は{{percent}}です。"
     },
     "embedding": {
-      "label": "",
-      "none": "",
-      "noneHelp": "",
-      "select": ""
+      "label": "埋め込みモデル",
+      "none": "埋め込みモデルなし",
+      "noneHelp": "類似度での並べ替えやグループ化が不要な場合は省略できます",
+      "select": "埋め込みモデルを選択"
     },
     "fps": {
-      "every10": "",
-      "every2": "",
-      "every4": "",
-      "four": "",
-      "one": "",
-      "ten": "",
-      "three": "",
-      "two": ""
+      "every10": "10秒ごとに1フレーム",
+      "every2": "2秒ごとに1フレーム",
+      "every4": "4秒ごとに1フレーム",
+      "four": "1秒あたり4フレーム",
+      "one": "1秒あたり1フレーム",
+      "ten": "1秒あたり10フレーム",
+      "three": "1秒あたり3フレーム",
+      "two": "1秒あたり2フレーム"
     },
     "interval": {
-      "label": "",
-      "retroactive": ""
+      "label": "独立間隔",
+      "retroactive": "過去の分も含め、すべての統計に影響します。"
     },
     "media": {
-      "all": "",
-      "images": "",
-      "videos": ""
+      "all": "写真と動画",
+      "images": "写真のみ",
+      "videos": "動画のみ"
     },
     "models": {
-      "help": "",
-      "title": ""
+      "help": "写真の解析に使うモデルです。変更は新しい解析にだけ適用されます。",
+      "title": "モデル"
     },
     "page": {
-      "loading": "",
-      "notFound": "",
-      "oneLabel": "",
-      "saveFailed": "",
-      "subtitle": "",
-      "title": "",
-      "updateFailed": ""
+      "loading": "プロジェクト設定を読み込み中...",
+      "notFound": "プロジェクトが見つかりません",
+      "oneLabel": "少なくとも1つのラベルを含める必要があります",
+      "saveFailed": "設定を保存できませんでした",
+      "subtitle": "AIモデル、ラベル、解析の条件を設定します",
+      "title": "プロジェクト設定",
+      "updateFailed": "プロジェクト設定を更新できませんでした"
     },
     "performance": {
-      "classification": "",
-      "detection": "",
-      "embedding": "",
-      "help": "",
-      "title": ""
+      "classification": "種判別のバッチサイズ",
+      "detection": "検出のバッチサイズ",
+      "embedding": "埋め込みのバッチサイズ",
+      "help": "各モデルが一度に処理する画像の数です。多いほど速くなりますが、メモリも多く使います。メモリ不足のエラーが出ない限り、変更しないでください。",
+      "title": "処理性能"
     },
     "prepare": {
-      "help": "",
-      "title": ""
+      "help": "AddaxAIが選択したモデルをダウンロードして準備しています。",
+      "title": "モデルを準備中"
     },
     "reembed": {
-      "confirm": "",
-      "failed": "",
-      "help_other": "",
-      "keep": "",
-      "none": "",
-      "title": ""
+      "confirm": "はい、再作成します",
+      "failed": "埋め込みの再作成を開始できませんでした",
+      "help_other": "埋め込みモデルを<from/>から<to/>に変更するには、観察記録<number/>件の埋め込みを再作成する必要があります。時間がかかることがあります。",
+      "keep": "いいえ、現在のモデルのままにします",
+      "none": "なし",
+      "title": "観察記録の埋め込みを再作成しますか？"
     },
     "removeModel": {
-      "confirm": "",
-      "help": "",
-      "title": ""
+      "confirm": "モデルを削除",
+      "help": "既存の種判別の結果は残りますが、今後の設置では新しく作成されません。種判別はいつでも再び有効にできます。",
+      "title": "種判別モデルを削除しますか？"
     },
     "rollup": {
-      "label": ""
+      "label": "上位の階級への集約"
     },
     "save": {
-      "defaults": "",
-      "reset": "",
-      "unsaved": ""
+      "defaults": "初期設定に戻す",
+      "reset": "変更をリセット",
+      "unsaved": "保存していない変更があります"
     },
     "smoothing": {
-      "label": ""
+      "label": "平滑化"
     },
     "species": {
-      "label": ""
+      "label": "種の選択"
     },
     "timezone": {
-      "auto": "",
-      "help": "",
-      "label": ""
+      "auto": "自動（調査地点の位置から）",
+      "help": "カメラのタイムゾーンです。エクスポートと活動のグラフに使います。ファイルの撮影日時は変わりません。「自動」のままにすると、最初の調査地点の位置を使います。夏時間のある地域の時刻には都市を、固定の時差にはUTC±Nを選択してください。",
+      "label": "カメラのタイムゾーン"
     }
   },
   "setup": {
     "help": {
-      "blocked": "",
-      "blockedLink": "",
-      "managed": "",
-      "managedLink": "",
-      "smartApp": "",
-      "smartAppLink": "",
-      "variable": "",
-      "variableLink": ""
+      "blocked": "IT部門にダウンロードサーバーを許可してもらうか、別のコンピューターからモデルを移すことができます。",
+      "blockedLink": "方法を読む",
+      "managed": "職場や大学のコンピューターをお使いですか？",
+      "managedLink": "制限のあるコンピューターやネットワークでのセットアップ方法を読む",
+      "smartApp": "Windowsのスマート アプリ コントロールがオンになっており、解析ソフトウェアの一部がブロックされることがあります。",
+      "smartAppLink": "確認と対処の方法を読む",
+      "variable": "上のメッセージに、設定する変数の名前が示されています。",
+      "variableLink": "設定方法を読む"
     },
     "page": {
-      "checking": "",
-      "complete": "",
-      "environment": "",
-      "failed": "",
-      "help": "",
-      "installing": "",
-      "internet": "",
-      "language": "",
-      "models": "",
-      "notReady": "",
-      "progress": "",
-      "question": "",
-      "questionHelp": "",
-      "ready": "",
-      "start": "",
-      "starting": "",
-      "title": ""
+      "checking": "セットアップの状態を確認中...",
+      "complete": "セットアップが完了しました。AddaxAIを開いています...",
+      "environment": "解析環境",
+      "failed": "セットアップに失敗しました",
+      "help": "AddaxAIが写真と動画を解析するには、AIモデルとその環境が必要です。足りないものを今からダウンロードします。インストール済みのものはそのまま使われます。インターネット接続によっては、10～30分かかることがあります。",
+      "installing": "インストール中...",
+      "internet": "インターネット接続が必要です。",
+      "language": "言語",
+      "models": "既定のモデル",
+      "notReady": "未完了",
+      "progress": "{{percent}}完了。アプリを閉じて後で再開できます。完了したダウンロードは保存されます。",
+      "question": "どのようなデータを扱いますか？",
+      "questionHelp": "これにより、インストールして使用できるAIモデルが決まります。後で変更できます。",
+      "ready": "準備完了",
+      "start": "セットアップを開始",
+      "starting": "開始中...",
+      "title": "セットアップ"
     },
     "revocation": {
-      "continue": "",
-      "failed": "",
-      "help": "",
-      "more": "",
-      "starting": ""
+      "continue": "失効確認なしで続行",
+      "failed": "選択を保存できませんでした。もう一度お試しください。",
+      "help": "IT部門に、AddaxAIのダウンロードサーバーを通信検査の対象外にするよう依頼してください。それができない場合は、この確認なしで続行できます。証明書の検証は引き続き行われ、失効しているかどうかの確認だけが省略されます。",
+      "more": "詳しく見る",
+      "starting": "開始中..."
     }
   },
   "sex": {
-    "female": "",
-    "male": ""
+    "female": "メス",
+    "male": "オス"
   },
   "shortcuts": {
     "action": {
-      "browseDetections": "",
-      "browseFiles": "",
-      "browseFrames": "",
-      "deselectAll": "",
-      "drawBox": "",
-      "escCrops": "",
-      "escFiles": "",
-      "extendRange": "",
-      "flag": "",
-      "flagFile": "",
-      "hideBoxes": "",
-      "markCorrect": "",
-      "markFalse": "",
-      "markUnknown": "",
-      "matchMajority": "",
-      "matchSelection": "",
-      "nextBox": "",
-      "nextSequence": "",
-      "openDetail": "",
-      "openFile": "",
-      "openFrames": "",
-      "play": "",
-      "relabel": "",
-      "relabelSelected": "",
-      "savedLabel": "",
-      "select": "",
-      "selectAll": "",
-      "selectPage": "",
-      "showStored": "",
-      "takeSuggestion": "",
-      "toggleSelect": "",
-      "undo": "",
-      "undoLabel": "",
-      "verify": "",
-      "verifySelected": "",
-      "zoom": ""
+      "browseDetections": "前 / 次の検出",
+      "browseFiles": "前 / 次のファイル",
+      "browseFrames": "前 / 次のフレーム",
+      "deselectAll": "すべての選択を解除",
+      "drawBox": "枠を描く",
+      "escCrops": "選択を解除 / 閉じる",
+      "escFiles": "選択を解除。ビューアーでは描画を中止または閉じる",
+      "extendRange": "選択範囲を広げる",
+      "flag": "要確認の印を付ける",
+      "flagFile": "ファイルに要確認の印を付ける",
+      "hideBoxes": "枠を非表示 / 表示",
+      "markCorrect": "正しいとして次へ",
+      "markFalse": "誤検出にする",
+      "markUnknown": "不明にする（識別不能）",
+      "matchMajority": "最も多いラベルに変更",
+      "matchSelection": "選択範囲で最も多いラベルに変更",
+      "nextBox": "次 / 前の枠を選択",
+      "nextSequence": "次に確認するシーケンスを選択（シーケンス順）",
+      "openDetail": "詳細を開く",
+      "openFile": "ファイルを開く",
+      "openFrames": "選択した動物のフレームを開く（動画）",
+      "play": "動画を再生 / フレームに戻る",
+      "relabel": "ラベルを変更",
+      "relabelSelected": "選択したもののラベルを変更",
+      "savedLabel": "登録したラベルを適用",
+      "select": "選択",
+      "selectAll": "すべて選択",
+      "selectPage": "このページのすべてを選択",
+      "showStored": "保存されたすべての枠を表示",
+      "takeSuggestion": "似た切り抜きが示すラベルを採用",
+      "toggleSelect": "選択を切り替え",
+      "undo": "最後の操作を元に戻す",
+      "undoLabel": "最後のラベル操作を元に戻す",
+      "verify": "確認",
+      "verifySelected": "選択したものを確認",
+      "zoom": "画像を拡大・縮小"
     },
     "keys": {
-      "backspace": "",
-      "click": "",
-      "clickOutside": "",
-      "cmd": "",
-      "ctrl": "",
-      "doubleClick": "",
-      "enter": "",
-      "esc": "",
-      "holdI": "",
-      "modClick": "",
-      "scroll": "",
-      "shiftArrows": "",
-      "shiftClick": "",
-      "shiftScroll": "",
-      "tab": ""
+      "backspace": "X / Backspace",
+      "click": "クリック",
+      "clickOutside": "外側をクリック",
+      "cmd": "Cmd",
+      "ctrl": "Ctrl",
+      "doubleClick": "ダブルクリック",
+      "enter": "Enter",
+      "esc": "Esc",
+      "holdI": "Iを押したまま",
+      "modClick": "{{mod}} + クリック",
+      "scroll": "スクロール",
+      "shiftArrows": "Shift + ← / →",
+      "shiftClick": "Shift + クリック",
+      "shiftScroll": "Shift + スクロール",
+      "tab": "Tab / Shift + Tab"
     },
     "list": {
-      "changeTo": "",
-      "title": ""
+      "changeTo": "選択したものを<label/>に変更",
+      "title": "キーボードショートカット"
     }
   },
   "sidebar": {
-    "attention": "",
-    "back": "",
-    "collapse": "",
-    "collapseShort": "",
-    "expand": ""
+    "attention": "要対応",
+    "back": "プロジェクト一覧に戻る",
+    "collapse": "サイドバーを折りたたむ",
+    "collapseShort": "折りたたむ",
+    "expand": "サイドバーを展開"
   },
   "sites": {
     "column": {
-      "elevation": "",
-      "habitatType": ""
+      "elevation": "標高",
+      "habitatType": "生息環境の種類"
     },
     "delete": {
-      "blocked": "",
-      "blockedHelp": "",
-      "deploymentCount_other": "",
-      "description": "",
-      "goToDeployments": "",
-      "lossMetadata": "",
-      "lossTags": "",
-      "title": ""
+      "blocked": "設置があるため、この調査地点は削除できません。",
+      "blockedHelp": "データが孤立しないように、先に設置を処理する必要があります。「設置」ページで別の調査地点に割り当てるか、削除してください。",
+      "deploymentCount_other": "この調査地点には設置が{{count}}件あります",
+      "description": "この操作は元に戻せません。調査地点が完全に削除されます。",
+      "goToDeployments": "設置へ移動",
+      "lossMetadata": "調査地点とそのすべてのメタデータ",
+      "lossTags": "すべてのタグとカスタム項目",
+      "title": "調査地点を削除"
     },
     "empty": {
-      "noMatch": "",
-      "none": "",
-      "title": ""
+      "noMatch": "検索に一致する調査地点がありません。",
+      "none": "調査地点がまだありません。「新しい調査地点」ボタンで追加するか、CSVファイルからまとめてインポートしてください。",
+      "title": "調査地点はまだありません"
     },
     "field": {
-      "all": "",
-      "count_other": "",
-      "none": "",
-      "search": ""
+      "all": "すべての調査地点",
+      "count_other": "調査地点{{count}}地点",
+      "none": "調査地点が見つかりません。",
+      "search": "調査地点を検索..."
     },
     "filter": {
-      "allHabitats": "",
-      "allTagKeys": "",
-      "habitat": "",
-      "habitatCount_other": "",
-      "searchPlaceholder": "",
-      "tagCount_other": "",
-      "tagKeys": "",
-      "withDeployments": "",
-      "withoutDeployments": ""
+      "allHabitats": "すべての生息環境",
+      "allTagKeys": "すべてのタグ名",
+      "habitat": "生息環境",
+      "habitatCount_other": "生息環境{{count}}件",
+      "searchPlaceholder": "名前、IDなどを検索...",
+      "tagCount_other": "タグ{{count}}件",
+      "tagKeys": "タグ名",
+      "withDeployments": "設置あり",
+      "withoutDeployments": "設置なし"
     },
     "info": {
-      "description": "",
-      "failed": "",
-      "id": "",
-      "openMaps": "",
-      "show": "",
-      "title": ""
+      "description": "この調査地点の調査用の概要です。",
+      "failed": "調査地点の情報を読み込めませんでした。",
+      "id": "調査地点ID",
+      "openMaps": "Googleマップで開く",
+      "show": "表示",
+      "title": "調査地点の情報"
     },
     "page": {
-      "loading": "",
-      "new": "",
-      "subtitle": ""
+      "loading": "調査地点を読み込み中...",
+      "new": "新しい調査地点",
+      "subtitle": "モニタリングの場所を管理"
     }
   },
   "sitesImport": {
-    "button": "",
-    "buttonCount_other": "",
+    "button": "調査地点をインポート",
+    "buttonCount_other": "調査地点{{count}}地点をインポート",
     "columns": {
-      "elevation": "",
-      "habitat": "",
-      "latitude": "",
-      "longitude": "",
-      "name": "",
-      "tags": ""
+      "elevation": "海抜高度（メートル）です。例：1620、1702.5。桁区切りは使用しないでください。",
+      "habitat": "自由に入力できます。例：森林、草地。",
+      "latitude": "-90から90までの十進度です。例：52.0907。コンマではなくピリオドを使用してください。",
+      "longitude": "-180から180までの十進度です。例：5.1214。コンマではなくピリオドを使用してください。",
+      "name": "調査地点の名前です。このプロジェクトの中で重複しない名前にしてください。",
+      "tags": "タグ1つにつき1列です。tag:の後ろがタグ名で、セルがその値です。例：値がAboriginal landのtag:tenure列。その行にタグを付けない場合は、セルを空欄にしてください。タグは調査地点とエクスポートに表示されます。"
     },
-    "description": "",
-    "imported_other": "",
-    "preview_other": "",
-    "title": ""
+    "description": "表計算シートから多数の調査地点を一度に追加します。シートをCSVファイルとして保存し、ここで選択してください。保存の前に、追加される内容を確認できます。",
+    "imported_other": "調査地点{{count}}地点をインポートしました",
+    "preview_other": "調査地点{{count}}地点がインポートされます：",
+    "title": "CSVから調査地点をインポート"
   },
   "smoothing": {
-    "aggressive": "",
-    "aggressiveHelp": "",
-    "mild": "",
-    "mildHelp": "",
-    "normal": "",
-    "normalHelp": "",
-    "off": "",
-    "offHelp": ""
+    "aggressive": "強い",
+    "aggressiveHelp": "より多くの外れたラベルを、最も多い種に置き換えます。複数の種を含むシーケンスが少ない場合に適しています。",
+    "mild": "弱い",
+    "mildHelp": "明らかに外れたラベルだけを修正します。",
+    "normal": "標準",
+    "normalHelp": "ほとんどのプロジェクトに適した設定です。",
+    "off": "オフ",
+    "offHelp": "外れたものも含め、AIのラベルをそのまま残します。"
   },
   "speciesRates": {
     "about": {
-      "how": "",
-      "what": ""
+      "how": "調査地点ごとに、撮影頻度 = 観察記録数 / カメラ日を計算し、「表示」>「頻度の単位」で選んだ単位で示します。期間内に少なくとも1カメラ日がある調査地点をすべて対象とし、その種が一度も撮影されなかった調査地点の頻度は0とします。次に、n地点の平均と標準偏差、および95%信頼区間 = 平均 ± t × SD / √nを求めます。tは自由度n − 1のスチューデントのt分布の値で、ニュージーランドの自動撮影カメラによる捕獲指数の方法です（Sweetapple & Hickling 2024）。下限は0で止めます。調査地点が1つの場合はばらつきを測れないため、SDと区間は空欄になります。調査地点のない設置は含みません。種のラベルがない観察記録は、検出モデルのクラスとして示します。",
+      "what": "上で選んだ調査地点と日付について、種ごとに1行を表示します。種の撮影頻度を調査地点ごとに計算します。「平均」は調査地点ごとの頻度の平均、「SD」は調査地点の間のばらつき、95%信頼区間は平均の確かさを示します。平均の高い順に並びます。ほかの種と比べるのではなく、同じ種を期間や調査地点の間で比べてください。撮影頻度は種の検出しやすさにも左右されるため、頻度が高くても動物が多いとは限りません（Sollmann et al. 2013）。防除の前と後など、2つの期間を比べるには、期間を一方に設定して表をダウンロードし、次にもう一方に設定してください。"
     },
     "page": {
-      "subtitle": ""
+      "subtitle": "種ごとの撮影頻度とその不確実性"
     },
     "table": {
-      "caption_other": "",
-      "ci": "",
-      "interval": "",
-      "mean": "",
-      "sd": ""
+      "caption_other": "観察記録 {{unit}}：調査地点{{count}}地点の頻度の平均",
+      "ci": "95%信頼区間",
+      "interval": "{{low}}～{{high}}",
+      "mean": "平均",
+      "sd": "SD"
     }
   },
   "speciesSelection": {
-    "required": ""
+    "required": "国、分類群リスト、または「すべてのラベル」を選択してください。"
   },
   "split": {
     "button": {
-      "busy": "",
-      "ok": ""
+      "busy": "分割中...",
+      "ok": "OK"
     },
     "depth": {
-      "decrease": "",
-      "increase": "",
-      "label": ""
+      "decrease": "階層を浅くする",
+      "increase": "階層を深くする",
+      "label": "分割する階層"
     },
     "dialog": {
-      "description": "",
-      "original": "",
-      "title": ""
+      "description": "1件の設置は、1つの場所で1台のカメラが続けて記録したもので、通常は1回のSDカードの回収で得られるデータです。フォルダーに複数の設置が混ざっている場合は、フォルダーの階層に沿って分割し、それぞれを1件の設置にしてください。元の写真と動画は、ディスク上の今の場所に残ります。距離推定の基準点と距離は引き継がれません。",
+      "original": "元のフォルダー",
+      "title": "設置を分割"
     },
-    "done_other": "",
+    "done_other": "{{count}}件の設置に分割しました",
     "preview": {
-      "loading": "",
-      "none": "",
-      "onlyOne": "",
-      "willCreate_other": ""
+      "loading": "プレビューを読み込み中...",
+      "none": "この階層には、メディアのあるサブフォルダーがありません。",
+      "onlyOne": "ここでファイルがあるフォルダーは1つだけなので、分割するものがありません。分割するには、それぞれファイルの入ったサブフォルダーが少なくとも2つ必要です。",
+      "willCreate_other": "設置{{count}}件を作成します："
     },
     "target": {
-      "counts": ""
+      "counts": "写真{{images}}枚、動画{{videos}}件"
     },
     "toast": {
-      "failed": ""
+      "failed": "分割できませんでした"
     }
   },
   "startup": {
     "button": {
-      "logs": "",
-      "quit": "",
-      "reset": "",
-      "restore": ""
+      "logs": "ログフォルダーを開く",
+      "quit": "終了",
+      "reset": "データベースを削除して最初から始める…",
+      "restore": "バックアップから復元…"
     },
     "error": {
-      "dataFolder": "",
-      "otherBackend": "",
-      "port": "",
-      "stopped": "",
-      "title": ""
+      "dataFolder": "AddaxAIはデータフォルダー{{folder}}に書き込めません。このフォルダーが存在し（または作成可能で）、お使いのユーザーアカウントで書き込める必要があります。環境変数ADDAXAI_USER_DATA_DIRが設定されている場合は、書き込み権限のあるフォルダーを指していることを確認してから、「再試行」をクリックしてください。",
+      "otherBackend": "別のAddaxAIバックエンド（バージョン{{version}}）がポート{{port}}で実行中のため、置き換えられませんでした。ほかのAddaxAIのウィンドウをすべて完全に終了してから、もう一度起動してください。",
+      "port": "ポート{{port}}は別のアプリケーションが使用しています。使用中のアプリケーションを終了してからAddaxAIをもう一度起動するか、ADDAXAI_BACKEND_PORTに空いているポートを設定してください。",
+      "stopped": "バックエンドが起動中に停止しました（{{detail}}）。詳しくはログをご覧ください。",
+      "title": "AddaxAIを起動できませんでした"
     },
     "slow": {
-      "help": "",
-      "leave": "",
-      "title": ""
+      "help": "AddaxAIの起動にいつもより時間がかかっています。データの量が多い場合、データベースの更新に数分かかることがあります。",
+      "leave": "このまま実行しておいてかまいません。",
+      "title": "処理を続けています…"
     },
     "splash": {
-      "first": "",
-      "later": "",
-      "title": ""
+      "first": "初回の起動は、準備のために1分ほどかかることがあります。",
+      "later": "通常は数秒で完了します。",
+      "title": "AddaxAIを起動中…"
     }
   },
   "tableSelection": {
-    "clear": ""
+    "clear": "選択を解除"
   },
   "tags": {
-    "add": "",
-    "duplicate": "",
-    "keyExample": "",
-    "remove": "",
-    "valueExample": ""
+    "add": "タグを追加",
+    "duplicate": "同じタグ名は使用できません。後の項目が前の項目を上書きします。",
+    "keyExample": "例：ヒヒのリスク",
+    "remove": "タグを削除",
+    "valueExample": "例：高い"
   },
   "taxonomy": {
     "count": {
-      "detections_other": "",
-      "files_other": "",
-      "sequences_other": ""
+      "detections_other": "検出{{count}}件",
+      "files_other": "ファイル{{count}}件",
+      "sequences_other": "シーケンス{{count}}件"
     },
     "countOf": {
-      "detections_other": "",
-      "files_other": "",
-      "sequences_other": ""
+      "detections_other": "検出{{count}}件中{{selected}}件",
+      "files_other": "ファイル{{count}}件中{{selected}}件",
+      "sequences_other": "シーケンス{{count}}件中{{selected}}件"
     },
     "field": {
-      "allIncluded": "",
-      "allLabels": "",
-      "captionCountry": "",
-      "captionSpecies": "",
-      "change": "",
-      "chooseFile": "",
-      "countryFailed": "",
-      "download": "",
-      "editSpecies": "",
-      "howTo": "",
-      "included": "",
-      "namedTaxaList": "",
-      "noLocation": "",
-      "refused": "",
-      "remove": "",
-      "searchAllLabels": "",
-      "searchPlaceholder": "",
-      "searchTaxaList": "",
-      "selectCountry": "",
-      "selectSpecies": "",
-      "taxaList": "",
-      "taxaListOption": "",
-      "unreadable": ""
+      "allIncluded": "すべての種が対象",
+      "allLabels": "すべてのラベル",
+      "captionCountry": "国または自分の分類群リストで種を絞り込みます。",
+      "captionSpecies": "AIが判別できる種を選択して、誤検出を減らします。",
+      "change": "変更",
+      "chooseFile": ".csvファイルを選択",
+      "countryFailed": "その国の種のリストを読み込めませんでした",
+      "download": "ダウンロード",
+      "editSpecies": "種を編集",
+      "howTo": "作り方",
+      "included": "{{total}}件中{{included}}件が対象",
+      "namedTaxaList": "分類群リスト：{{file}}",
+      "noLocation": "地域が見つかりません。",
+      "refused": "{{file}}を使用できませんでした",
+      "remove": "削除",
+      "searchAllLabels": "絞り込まない すべてのラベルを表示",
+      "searchPlaceholder": "国または州を検索...",
+      "searchTaxaList": "カスタム分類群リスト csvファイル {{file}}",
+      "selectCountry": "国を選択",
+      "selectSpecies": "種を選択",
+      "taxaList": "カスタム分類群リスト",
+      "taxaListOption": "カスタム分類群リスト（.csv）",
+      "unreadable": "ファイルを読み込めませんでした。"
     },
     "modal": {
-      "apply": "",
-      "description": "",
-      "invalidFile": "",
-      "kept_other": "",
-      "load": "",
-      "loaded_other": "",
-      "noMatch": "",
-      "otherModel": "",
-      "save": "",
-      "savedFor": "",
-      "title": "",
-      "unreadable": ""
+      "apply": "適用",
+      "description": "AIが判別できる種を設定します。選択していない種が見つかった場合、上位の階級への集約により、科など、選択した中で最も近い上位の分類群が報告されます。集約がオフの場合は、選択した種の中で次に可能性の高い種になりますが、通常スコアは非常に低くなります。",
+      "invalidFile": "このファイルは有効な種の選択ではありません",
+      "kept_other": "このモデルにある{{count}}種を残しました。それ以外は対象外です。",
+      "load": "選択を読み込む",
+      "loaded_other": "{{count}}種を読み込みました",
+      "noMatch": "このモデルに一致する種がありません",
+      "otherModel": "この選択は別のモデル用に保存されたものです",
+      "save": "選択を保存",
+      "savedFor": "このファイルは{{model}}用に保存されたものです。",
+      "title": "調査地点にいる種",
+      "unreadable": "ファイルを読み込めませんでした"
     },
     "tree": {
-      "collapseAll": "",
-      "counting": "",
-      "empty": "",
-      "excludeAll": "",
-      "expandAll": "",
-      "includeAll": "",
-      "included": "",
-      "includedExcluded": "",
-      "loading": "",
-      "noMatch": "",
-      "noTaxonomy": "",
-      "search": "",
-      "selected_other": ""
+      "collapseAll": "すべて折りたたむ",
+      "counting": "集計中…",
+      "empty": "使用できるラベルがありません",
+      "excludeAll": "すべて対象外にする",
+      "expandAll": "すべて展開",
+      "includeAll": "すべて対象にする",
+      "included": "現在{{total}}件中{{included}}件が対象",
+      "includedExcluded": "現在{{total}}件中{{included}}件が対象（{{excluded}}件は対象外）",
+      "loading": "分類情報を読み込み中...",
+      "noMatch": "一致するラベルがありません",
+      "noTaxonomy": "このモデルには分類情報がありません",
+      "search": "ラベルを検索...",
+      "selected_other": "{{count}}件の区分のうち{{selected}}件を選択中"
     }
   },
   "taxonomySheet": {
     "description": {
-      "create": "",
-      "edit": ""
+      "create": "カスタムラベルを作成します。分類情報は任意です。カスタムラベルはAddaxAI全体で共有されます。",
+      "edit": "このカスタムラベルを編集します。分類情報は任意です。変更は、使われているすべての場所に適用されます。"
     },
     "gbif": {
-      "caption": "",
-      "label": "",
-      "noResults": "",
-      "search": "",
-      "unreachable": ""
+      "caption": "任意です。分類情報を検索すると、ラベルが分類の階層に組み込まれます。「ライオン」ではなく「Panthera leo」のように、学名で検索するのが確実です。「餌」のようなラベルには不要です。",
+      "label": "GBIFで検索",
+      "noResults": "結果が見つかりません",
+      "search": "分類情報を検索...",
+      "unreachable": "GBIFに接続できませんでした"
     },
     "name": {
-      "caption": "",
-      "example": ""
+      "caption": "検出とラベルのフィルターに表示されます。",
+      "example": "例：ブチハイエナ"
     },
     "rank": {
-      "class": "",
-      "example": "",
-      "family": "",
-      "genus": "",
-      "order": "",
-      "species": ""
+      "class": "綱",
+      "example": "例：{{example}}",
+      "family": "科",
+      "genus": "属",
+      "order": "目",
+      "species": "種"
     },
     "status": {
-      "none": "",
-      "set": ""
+      "none": "分類情報なし（任意）",
+      "set": "分類情報を設定済み"
     },
     "submit": {
-      "createWith": "",
-      "createWithout": "",
-      "saveWith": "",
-      "saveWithout": ""
+      "createWith": "分類情報付きで作成",
+      "createWithout": "分類情報なしで作成",
+      "saveWith": "分類情報付きで保存",
+      "saveWithout": "分類情報なしで保存"
     },
     "title": {
-      "add": "",
-      "addCustom": "",
-      "edit": ""
+      "add": "新しいラベルを追加",
+      "addCustom": "カスタムラベルを追加",
+      "edit": "カスタムラベルを編集"
     },
     "toast": {
-      "created": "",
-      "createFailed": "",
-      "nameRequired": "",
-      "saved": "",
-      "saveFailed": ""
+      "created": "ラベル「{{name}}」を作成しました",
+      "createFailed": "ラベルを作成できませんでした",
+      "nameRequired": "名前は必須です",
+      "saved": "分類情報を保存しました",
+      "saveFailed": "分類情報を保存できませんでした"
     }
   },
   "time": {
-    "daysAgo_other": "",
-    "today": "",
-    "yesterday": ""
+    "daysAgo_other": "{{count}}日前",
+    "today": "今日、{{time}}",
+    "yesterday": "昨日、{{time}}"
   },
   "timeline": {
     "about": {
-      "how": "",
-      "howHeatmap": "",
-      "howStacked": "",
-      "what": "",
-      "whatBars": "",
-      "whatHeatmap": ""
+      "how": "青緑の棒は、それぞれ1回の連続したカメラの稼働期間で、そのカメラの最初の撮影から最後の撮影までを示します。期間中に撮影のない日も、自動撮影カメラの文献で一般的な方法に従い、稼働したカメラ日として数えます。同じ行の棒の間の空白は、その調査地点がモニタリングされていなかったことを示します。",
+      "howHeatmap": "ヒートマップの1つのセルは、その日にその調査地点で撮影されたすべての写真と動画を数えたもので、調査地点のすべてのカメラを1行にまとめています。これはカメラが作動した量であり、通った野生動物の量ではありません。揺れる植物に反応したカメラも、動物がよく通る獣道と同じくらい濃く表示されます。色は最も少ない件数から範囲の上位3分の1までで変化するため、1日だけ極端に多い日があっても、ほかの調査地点が見えにくくなることはありません。表示期間が1年を超えると、見やすいようにセルが週単位になります。撮影日時のないファイルは、このページのほかの部分と同じく含まれませんが、棒のツールチップのファイル数には含まれます。",
+      "howStacked": "1つの行に棒が重なっている場合は、同時に稼働した複数のカメラのファイルが設置に含まれていることを示します。上の同時稼働カメラのグラフは、各日に記録していたカメラの台数を示します。空白の多い行や、棒が多く重なる設置は、撮影努力量の偏りを示すことが多いため、方法の記述や後の分析で考慮する価値があります。",
+      "what": "調査地点ごとに1行です。上の面グラフは、調査全体を通して各日に稼働していたカメラの台数を示します。上の日付の軸を横にドラッグすると、特定の期間を拡大できます。",
+      "whatBars": "棒の表示は、調査地点がいつモニタリングされたかを示します。青緑の棒は、それぞれ1つのサブフォルダーでのカメラの最初のファイルから最後のファイルまでの期間で、カメラ日の計算に使われます。同じ行の棒の間の空白は、その調査地点がモニタリングされていなかった期間です。",
+      "whatHeatmap": "ヒートマップの表示は、各調査地点でどれだけ撮影されたかを示します。1日につき1つのセルで、ファイルが少ない淡い黄色から多い濃い青緑までの色で表します。セルの後ろの薄い帯は、設置に設定された期間です。帯があるのにセルがない部分は、カメラを設置していたのに何も記録されなかったことを示します。これは棒の表示ではわかりません。"
     },
     "bar": {
-      "camera": "",
-      "files": "",
-      "period": "",
-      "trapNights": ""
+      "camera": "カメラ：{{model}}",
+      "files": "ファイル：{{number}}件",
+      "period": "期間：{{from}} → {{to}}",
+      "trapNights": "カメラ日：{{number}}"
     },
     "chart": {
-      "camerasOn_other": "",
-      "concurrent": "",
-      "empty": "",
-      "emptyHelp": "",
-      "fileCount_other": "",
-      "loading": "",
-      "noDates": "",
-      "openSite": ""
+      "camerasOn_other": "{{date}}、カメラ{{count}}台",
+      "concurrent": "同時稼働カメラ",
+      "empty": "表示する設置がありません",
+      "emptyHelp": "「処理」ページでフォルダーを解析すると、タイムラインに表示されます。設置は、ファイルの処理が終わるとここに表示されます。",
+      "fileCount_other": "ファイル{{number}}件",
+      "loading": "タイムラインを計算中...",
+      "noDates": "タイムラインを表示できません。設置にまだ期間がありません。",
+      "openSite": "{{site}}：クリックすると、この調査地点で絞り込んだ「設置」ページを開きます"
     },
     "filter": {
-      "bars": "",
-      "compact": "",
-      "density": "",
-      "heatmap": "",
-      "normal": "",
-      "sort": "",
-      "view": ""
+      "bars": "棒：各調査地点をモニタリングした時期",
+      "compact": "コンパクト：細い線、調査地点名なし",
+      "density": "表示密度",
+      "heatmap": "ヒートマップ：各日のファイル数",
+      "normal": "標準：調査地点名を表示",
+      "sort": "並べ替え",
+      "view": "表示"
     },
     "legend": {
-      "perDay": "",
-      "perDays_other": "",
-      "perWeek": ""
+      "perDay": "1日あたりのファイル数",
+      "perDays_other": "{{count}}日あたりのファイル数",
+      "perWeek": "1週間あたりのファイル数"
     },
     "metrics": {
-      "days": "",
-      "max": "",
-      "maxFull": "",
-      "median": "",
-      "medianFull": ""
+      "days": "{{number}}日",
+      "max": "最大カメラ数",
+      "maxFull": "同時に稼働したカメラの最大数",
+      "median": "期間の中央値",
+      "medianFull": "設置期間の中央値"
     },
     "page": {
-      "noSite": "",
-      "subtitle": ""
+      "noSite": "これらはタイムラインの一番下の別の行に表示されます。",
+      "subtitle": "調査地点ごとの撮影努力量の時間変化"
     },
     "sort": {
-      "alpha": "",
-      "chrono": "",
-      "deployments": "",
-      "recent": "",
-      "trapNights": ""
+      "alpha": "調査地点の名前（名前順）",
+      "chrono": "最初の設置（古い順）",
+      "deployments": "設置の件数（多い順）",
+      "recent": "最新の活動",
+      "trapNights": "カメラ日（多い順）"
     }
   },
   "timezone": {
-    "fixed": "",
-    "fixedGroup": "",
-    "locations": "",
-    "none": "",
-    "search": "",
-    "select": ""
+    "fixed": "{{offset}}（固定、夏時間なし）",
+    "fixedGroup": "固定の時差",
+    "locations": "地域",
+    "none": "タイムゾーンが見つかりません。",
+    "search": "国または都市を検索...",
+    "select": "タイムゾーンを選択"
   },
   "trend": {
     "about": {
-      "how": "",
-      "what": ""
+      "how": "調査地点ごとに、撮影頻度 = 観察記録数 / カメラ日を計算し、「表示」>「頻度の単位」で選んだ単位で示します。撮影努力量があり観察記録がない調査地点の頻度は0とします。次に、n地点の平均と標準偏差、および95%信頼区間 = 平均 ± t × SD / √nを求めます。tは自由度n − 1のスチューデントのt分布の値で、ニュージーランドの自動撮影カメラによる捕獲指数の方法です（Sweetapple & Hickling 2024）。下限は0で止めます。調査地点は、週または月の日数の80%以上で稼働していた場合にだけ、その期間の対象になります。そのため、途中で稼働を始めたり終えたりしたカメラが結果をゆがめることはありません。対象となる調査地点がない期間は0ではなく空白になり、選択した期間の端で途切れる週や月も同じです。調査地点のない設置は含みません。調査地点が少ないと、区間は広く大まかになります。横に表示される調査地点の数もあわせてご覧ください。",
+      "what": "調査地点ごとに撮影頻度を計算します。線は週または月ごとの調査地点の頻度の平均で、帯はその平均の確かさを示します。調査地点が多いほど、また調査地点の値がそろっているほど、帯は狭くなります。「線」では、線が表すものを選びます。「合計」はフィルターのすべてのラベルをまとめて1本の線で、「種ごと」は最大4種をそれぞれ1本の線で示します。「種ごとに1つのグラフ」は種ごとに別のグラフと目盛りを使うため、少ない種と多い種を並べて見るのに適しています。点にカーソルを合わせると、日付、95%信頼区間、もとになった調査地点の数が表示されます。観察記録は個体数で数え、各撮影の確定した個体数、未確定の場合はAIが数えた個体数を使います。1カメラ日は、1台のカメラが1日稼働したことを表します。調査地点の稼働期間が異なる場合、ここでの平均はダッシュボードの頻度とは異なります。ここではすべての調査地点を同じ重みで扱うためです。撮影頻度は動物の数の指標であり、数そのものではありません。生息密度とよく対応することもありますが（Rovero & Marshall 2009）、季節による違いなど、動物の活発さによっても増減します。"
     },
     "chart": {
-      "axis": "",
-      "interval": "",
-      "meanRate": ""
+      "axis": "観察記録 {{unit}}",
+      "interval": "95%信頼区間",
+      "meanRate": "平均撮影頻度"
     },
     "empty": {
-      "noEffort": "",
-      "partMonth": "",
-      "partWeek": "",
-      "pickSpecies": "",
-      "singleMonth": "",
-      "singleWeek": ""
+      "noEffort": "この条件では、カメラが稼働した調査地点がありません",
+      "partMonth": "この条件では、どの月も80%以上稼働した調査地点がありません。「種別の撮影頻度」では、すべての調査地点が対象になります。",
+      "partWeek": "この条件では、どの週も80%以上稼働した調査地点がありません。「種別の撮影頻度」では、すべての調査地点が対象になります。",
+      "pickSpecies": "1～4種を選ぶと種ごとに線が表示されます。または「線」を「合計」にしてください。",
+      "singleMonth": "この期間は1か月だけのため、推移を表示するには短すぎます。「種別の撮影頻度」をご覧ください。",
+      "singleWeek": "この期間は1週間だけのため、推移を表示するには短すぎます。「種別の撮影頻度」をご覧ください。"
     },
     "filter": {
-      "lines": "",
-      "period": ""
+      "lines": "線",
+      "period": "期間"
     },
     "lines": {
-      "charts": "",
-      "species": "",
-      "summed": ""
+      "charts": "種ごとに1つのグラフ",
+      "species": "種ごと",
+      "summed": "合計"
     },
     "page": {
-      "subtitle": ""
+      "subtitle": "撮影頻度の時間変化とその不確実性"
     },
     "period": {
-      "daily": "",
-      "monthly": "",
-      "weekly": ""
+      "daily": "日ごと",
+      "monthly": "月ごと",
+      "weekly": "週ごと"
     },
     "tooltip": {
-      "interval": "",
-      "mean": "",
-      "rate": ""
+      "interval": "95%信頼区間：{{low}}～{{high}}",
+      "mean": "平均",
+      "rate": "{{name}}：{{rate}} {{unit}}"
     }
   },
   "typeToConfirm": {
-    "copy": "",
-    "prompt": "",
-    "working": ""
+    "copy": "{{word}}をコピー",
+    "prompt": "続行するには<word/>と入力してください",
+    "working": "処理中です。経過時間：{{elapsed}}"
   },
   "updates": {
     "app": {
-      "available": "",
-      "running": ""
+      "available": "AddaxAI {{version}}を利用できます",
+      "running": "現在のバージョンは{{version}}です。"
     },
     "check": {
-      "ahead": "",
-      "allNotes": "",
-      "checking": "",
-      "download": "",
-      "failed": "",
-      "help": "",
-      "installed": "",
-      "latest": "",
-      "newer": "",
-      "title": "",
-      "upToDate": ""
+      "ahead": "最新のリリースより新しいビルドを使用しています。",
+      "allNotes": "すべてのリリースノート",
+      "checking": "確認中...",
+      "download": "最新バージョンをダウンロード",
+      "failed": "アップデートを確認できませんでした：{{reason}}。インターネット接続を確認してください。",
+      "help": "インストール済みのバージョンを最新のリリースと比較します。",
+      "installed": "インストール済み",
+      "latest": "最新",
+      "newer": "新しいバージョンがあります。",
+      "title": "アップデートを確認",
+      "upToDate": "最新バージョンを使用しています。"
     },
-    "environmentHelp": "",
-    "environments_other": "",
-    "models_other": "",
-    "newModels_other": "",
+    "environmentHelp": "このコンピューターにインストールされているものより新しいバージョンの解析環境があります。このバージョンのアプリに合わせて再構築してください。",
+    "environments_other": "環境の更新があります",
+    "models_other": "更新があります",
+    "newModels_other": "新しいモデルがあります",
     "state": {
-      "updated": "",
-      "updating": ""
+      "updated": "更新済み",
+      "updating": "更新中"
     }
   },
   "verifyFilter": {
     "chip": {
-      "classificationFrom": "",
-      "classificationRange": "",
-      "classificationTo": "",
-      "detectionFrom": "",
-      "detectionRange": "",
-      "detectionTo": "",
-      "emptyOnly": "",
-      "withEmpty": "",
-      "withoutEmpty": ""
+      "classificationFrom": "種判別：≥ {{percent}}",
+      "classificationRange": "種判別：{{from}} – {{to}}",
+      "classificationTo": "種判別：≤ {{percent}}",
+      "detectionFrom": "検出：≥ {{percent}}",
+      "detectionRange": "検出：{{from}} – {{to}}",
+      "detectionTo": "検出：≤ {{percent}}",
+      "emptyOnly": "何も写っていないもののみ",
+      "withEmpty": "何も写っていないものを含む",
+      "withoutEmpty": "何も写っていないものを除く"
     },
     "confidence": {
-      "classification": "",
-      "classificationFloor": "",
-      "countingFloor": "",
-      "detection": ""
+      "classification": "種判別の信頼度",
+      "classificationFloor": "この解析には{{percent}}未満の種判別はありません。",
+      "countingFloor": "集計は設定「{{setting}}」の値（{{percent}}）から始まります。プロジェクト設定で変更できます。",
+      "detection": "検出の信頼度"
     },
     "labelModal": {
-      "apply": "",
-      "empty": "",
-      "help": "",
-      "title": ""
+      "apply": "適用",
+      "empty": "観察記録のあるラベルがありません",
+      "help": "結果に含めるラベルを選択してください。件数にはページのほかのフィルターも反映されます。",
+      "title": "ラベルで絞り込み"
     },
     "labels": {
-      "all": "",
-      "none": "",
-      "search": ""
+      "all": "すべてのラベル",
+      "none": "ラベルが見つかりません。",
+      "search": "ラベルを検索..."
     },
     "option": {
-      "all": "",
-      "confirmed": "",
-      "flagged": "",
-      "hideEmpty": "",
-      "liked": "",
-      "notFlagged": "",
-      "notLiked": "",
-      "showEmpty": "",
-      "unconfirmed": "",
-      "unverified": ""
+      "all": "すべて",
+      "confirmed": "確定済み",
+      "flagged": "フラグ付き",
+      "hideEmpty": "何も写っていないものを非表示",
+      "liked": "いいね済み",
+      "notFlagged": "フラグなし",
+      "notLiked": "いいねなし",
+      "showEmpty": "何も写っていないもののみ表示",
+      "unconfirmed": "未確定",
+      "unverified": "未確認"
     }
   },
   "viewer": {
     "action": {
-      "accept": "",
-      "markCorrect": "",
-      "markFalse": "",
-      "markUnknown": "",
-      "relabel": "",
-      "setAllMajority": "",
-      "setAllTo": "",
-      "title": ""
+      "accept": "「{{name}}」を採用",
+      "markCorrect": "正しいとする",
+      "markFalse": "誤検出にする",
+      "markUnknown": "不明にする",
+      "relabel": "ラベルを変更",
+      "setAllMajority": "すべてを最も多いラベルに変更",
+      "setAllTo": "すべてを{{label}}に変更",
+      "title": "操作"
     },
     "box": {
-      "saveFailed": ""
+      "saveFailed": "枠を保存できませんでした"
     },
     "boxes": {
-      "hide": "",
-      "noneStored": "",
-      "show": "",
-      "storedHold": "",
-      "storedPaused": ""
+      "hide": "AIの枠を非表示（B）",
+      "noneStored": "このフレームにはほかの枠がありません",
+      "show": "AIの枠を表示（B）",
+      "storedHold": "押している間、保存されたすべての枠を表示（I）",
+      "storedPaused": "保存されたすべての枠を表示するには、動画を一時停止してください"
     },
     "context": {
-      "agreement_other": "",
-      "current": "",
-      "sequence": "",
-      "sequenceCaption": "",
-      "similarity": "",
-      "similarityCaption": "",
-      "suggestion": ""
+      "agreement_other": "似た切り抜き10件中{{count}}件が同じラベルです",
+      "current": "{{time}} · 確認中の切り抜き",
+      "sequence": "シーケンスの前後",
+      "sequenceCaption": "このシーケンスのほかのフレーム",
+      "similarity": "似ているもの",
+      "similarityCaption": "見た目の似た切り抜き",
+      "suggestion": "最も多い候補：<name/>"
     },
     "defaultLabel": {
-      "ask": "",
-      "help": "",
-      "reset": "",
-      "title": ""
+      "ask": "毎回選択",
+      "help": "種を選択すると、描いた枠すべてにその種のラベルが付きます。毎回ラベルを検索する手間が省けます。",
+      "reset": "毎回選択する設定に戻します",
+      "title": "既定のラベル"
     },
     "detection": {
-      "centroid": "",
-      "openFile": "",
-      "scope": "",
-      "similarity": "",
-      "title": "",
-      "unknown": "",
-      "unknownTitle": "",
-      "unverify": "",
-      "verify": ""
+      "centroid": "重心までの距離：{{distance}}",
+      "openFile": "ファイル全体をすべての枠と一緒に表示し、ファイル自体を確認します",
+      "scope": "操作の対象は強調表示された枠だけです。すべての枠を対象にするには、<files>ファイルの表示</files>でファイルを開いてください。",
+      "similarity": "類似度：{{percent}}",
+      "title": "{{name}}の検出の詳細",
+      "unknown": "不明",
+      "unknownTitle": "種不明の動物として確認済みにします",
+      "unverify": "<name/>の確認を取り消し",
+      "verify": "<name/>を確認"
     },
     "download": {
-      "crop": "",
-      "cropFailed": "",
-      "image": "",
-      "video": ""
+      "crop": "切り抜きをダウンロード",
+      "cropFailed": "切り抜きを取得できませんでした（{{status}}）",
+      "image": "写真をダウンロード",
+      "video": "動画をダウンロード"
     },
     "draw": {
-      "start": "",
-      "startTitle": "",
-      "stop": "",
-      "stopTitle": "",
-      "titleMissed": ""
+      "start": "枠を描く",
+      "startTitle": "画像の上をドラッグして枠を描きます。Escで描画を中止します。",
+      "stop": "描画を中止",
+      "stopTitle": "描画を中止（DまたはEsc）",
+      "titleMissed": "AIが見落とした動物をドラッグして枠で囲み、名前を付けます（D）"
     },
     "file": {
-      "flag": "",
-      "like": "",
-      "loadingNext": "",
-      "openExplorer": "",
-      "showInFolder": "",
-      "unflag": "",
-      "unlike": ""
+      "flag": "要確認の印を付ける（{{key}}）",
+      "like": "いいね",
+      "loadingNext": "次のファイルを読み込み中",
+      "openExplorer": "ファイルマネージャーで開く",
+      "showInFolder": "フォルダーで表示",
+      "unflag": "フラグを外す",
+      "unlike": "いいねを取り消す"
     },
     "image": {
-      "alt": "",
-      "brightness": "",
-      "contrast": "",
-      "frameUnreadable": "",
-      "missing": "",
-      "reset": "",
-      "title": ""
+      "alt": "元の写真",
+      "brightness": "明るさ",
+      "contrast": "コントラスト",
+      "frameUnreadable": "このフレームを動画から読み込めませんでした。",
+      "missing": "この画像がディスク上に見つかりません",
+      "reset": "{{percent}}に戻す",
+      "title": "画像（明るさ、コントラスト）"
     },
     "markFalse": {
-      "all_other": "",
-      "box": "",
-      "frame_other": "",
-      "none": ""
+      "all_other": "{{count}}件の枠をすべて誤検出として確認済みにします",
+      "box": "枠を誤検出として確認済みにします",
+      "frame_other": "このフレームの枠{{count}}件を誤検出として確認済みにします",
+      "none": "枠を誤検出として確認済みにします"
     },
     "markUnknown": {
-      "all_other": "",
-      "box": "",
-      "frame_other": "",
-      "none": ""
+      "all_other": "{{count}}件の枠をすべて種不明の動物として確認済みにします",
+      "box": "枠を種不明の動物として確認済みにします",
+      "frame_other": "このフレームの枠{{count}}件を種不明の動物として確認済みにします",
+      "none": "枠を種不明の動物として確認済みにします"
     },
     "nav": {
-      "next": "",
-      "nextUnverified": "",
-      "position": "",
-      "previous": ""
+      "next": "次へ（→）",
+      "nextUnverified": "次の未確認へ",
+      "position": "{{number}} / {{total}}",
+      "previous": "前へ（←）"
     },
     "progress": {
-      "confirmed": "",
-      "counting": "",
-      "verified": ""
+      "confirmed": "{{percent}}確定済み",
+      "counting": "集計中…",
+      "verified": "{{percent}}確認済み"
     },
     "relabel": {
-      "all_other": "",
-      "box": "",
-      "frame_other": "",
-      "none": ""
+      "all_other": "{{count}}件の枠すべてのラベルを変更して確認済みにします",
+      "box": "枠のラベルを変更して確認済みにします",
+      "frame_other": "このフレームの枠{{count}}件のラベルを変更して確認済みにします",
+      "none": "枠のラベルを変更して確認済みにします"
     },
     "relabelTo": {
-      "all_other": "",
-      "box": "",
-      "detection": "",
-      "frame_other": "",
-      "none": ""
+      "all_other": "{{count}}件の枠すべてのラベルを{{label}}に変更して確認済みにします",
+      "box": "枠のラベルを{{label}}に変更して確認済みにします",
+      "detection": "この検出のラベルを{{label}}に変更して確認済みにします",
+      "frame_other": "このフレームの枠{{count}}件のラベルを{{label}}に変更して確認済みにします",
+      "none": "枠のラベルを{{label}}に変更して確認済みにします"
     },
     "scope": {
-      "all_other": "",
-      "empty": "",
-      "emptyFrame": "",
-      "emptyFrameBars": "",
-      "frame_other": "",
-      "pickedVideo": "",
-      "pickVideo": "",
-      "selected": ""
+      "all_other": "{{count}}件の枠すべてが操作の対象です。枠をクリックすると1つを選択できます。",
+      "empty": "操作の対象になる枠がありません。",
+      "emptyFrame": "このフレームには枠がありません。",
+      "emptyFrameBars": "このフレームには枠がありません。バーをクリックすると1つを選択できます。",
+      "frame_other": "このフレームの枠{{count}}件が操作の対象です。枠またはバーをクリックすると1つを選択できます。",
+      "pickedVideo": "選択した枠が操作の対象です。描画するには一時停止（P）してください。",
+      "pickVideo": "バーを選択すると、その枠が操作の対象になります。描画するには一時停止（P）してください。",
+      "selected": "選択した枠が操作の対象です。枠の外側をクリックすると、すべてが対象に戻ります。"
     },
     "similar": {
-      "button": "",
-      "title": ""
+      "button": "似たものを検索",
+      "title": "これに最も似ている切り抜きを表示し、まとめて確認します"
     },
     "timeline": {
-      "allSpecies": "",
-      "bar": "",
-      "barUnverified": "",
-      "barVerified": "",
-      "maxN": "",
-      "maxNFrame": "",
-      "momentFrame": "",
-      "momentTime": "",
-      "mostCountFrame": "",
-      "mostCountTime": "",
-      "mostFrame": "",
-      "mostTime": "",
-      "resize": "",
-      "showingFrames_other": "",
-      "showingTime": "",
-      "wholeClip": "",
-      "zoom": "",
-      "zoomIn": "",
-      "zoomOut": ""
+      "allSpecies": "すべて",
+      "bar": "{{name}}、フレーム{{from}}～{{to}}",
+      "barUnverified": "{{name}}、未確認、フレーム{{from}}～{{to}}",
+      "barVerified": "{{name}}、確認済み、フレーム{{from}}～{{to}}",
+      "maxN": "MaxN",
+      "maxNFrame": "MaxNはフレーム{{frame}}",
+      "momentFrame": "フレーム{{frame}}",
+      "momentTime": "{{time}} · フレーム{{frame}}",
+      "mostCountFrame": "同時に写った{{name}}の最大数：{{number}}、フレーム{{frame}}",
+      "mostCountTime": "同時に写った{{name}}の最大数：{{number}}、{{time}}",
+      "mostFrame": "同時に写った{{name}}が最も多いフレーム：{{frame}}",
+      "mostTime": "同時に写った{{name}}が最も多い時刻：{{time}}",
+      "resize": "ドラッグしてタイムラインのサイズを変更",
+      "showingFrames_other": "{{count}}フレームを表示中",
+      "showingTime": "{{time}}を表示中",
+      "wholeClip": "動画全体",
+      "zoom": "タイムラインを拡大・縮小",
+      "zoomIn": "拡大",
+      "zoomOut": "縮小"
     },
     "toolbar": {
-      "guide": ""
+      "guide": "ガイドを開く"
     },
     "track": {
-      "frameCount_other": "",
-      "frames": "",
-      "seconds": "",
-      "times": ""
+      "frameCount_other": "{{count}}フレーム",
+      "frames": "フレーム{{from}}～{{to}}",
+      "seconds": "{{seconds}}秒",
+      "times": "{{start}}から{{end}}まで"
     },
     "undo": {
-      "button": "",
-      "title": ""
+      "button": "元に戻す",
+      "title": "最後の操作を元に戻します"
     },
     "verify": {
-      "all_other": "",
-      "clip": "",
-      "clipTitle": "",
-      "emptyClip": "",
-      "emptyPhoto": "",
-      "frame_other": "",
-      "frameTitle": "",
-      "photoTitle": "",
-      "thisFrame": "",
-      "unverify": "",
-      "unverifyTitle": ""
+      "all_other": "{{count}}件の枠をすべて確認",
+      "clip": "動画全体を確認",
+      "clipTitle": "まだ見ていないものも含め、この動画のすべての検出を確認済みにして次のファイルへ進みます。実行前に確認画面が表示されます。",
+      "emptyClip": "何も写っていない動画を確認",
+      "emptyPhoto": "何も写っていない写真を確認",
+      "frame_other": "このフレームの枠{{count}}件を確認",
+      "frameTitle": "このフレームの枠を確認済みにして、次の未確認の動物へ進みます",
+      "photoTitle": "この写真のすべての枠をそのまま確認済みにして、次のファイルへ進みます",
+      "thisFrame": "このフレームを確認",
+      "unverify": "確認を取り消し",
+      "unverifyTitle": "確認を取り消し：このファイルのすべての検出をAIの判定に戻します"
     },
     "verifyAs": {
-      "all_other": "",
-      "box": "",
-      "frame_other": "",
-      "none": "",
-      "selected": ""
+      "all_other": "{{count}}件の枠をすべて今のラベルで確認済みにします",
+      "box": "枠を今のラベルで確認済みにします",
+      "frame_other": "このフレームの枠{{count}}件を今のラベルで確認済みにします",
+      "none": "枠を今のラベルで確認済みにします",
+      "selected": "枠を今のラベルのまま確認済みにして、次へ進みます"
     },
     "video": {
-      "recording": "",
-      "recordingLeft": "",
-      "seeking": "",
-      "unsupported": "",
-      "watch": ""
+      "recording": "録画中…",
+      "recordingLeft": "{{percent}} · 残り{{seconds}}秒",
+      "seeking": "移動中…",
+      "unsupported": "この動画の形式は再生に対応していません",
+      "watch": "この動画を見る（P）"
     }
   },
   "wildlife": {
-    "eventCount_other": "",
-    "events": "",
-    "individualCount_other": "",
-    "rateTooltip_other": ""
+    "eventCount_other": "独立した撮影{{number}}件",
+    "events": "独立した撮影",
+    "individualCount_other": "個体数{{number}}",
+    "rateTooltip_other": "{{rate}} {{unit}}（{{nights}}カメラ日で{{counted}}）"
   }
 }
