@@ -1,0 +1,157 @@
+{
+  "class": {
+    "animal": "",
+    "elasmobranch": "",
+    "fish": "",
+    "person": "",
+    "vehicle": ""
+  },
+  "common": {
+    "any": "",
+    "cancel": "",
+    "chooseFile": "",
+    "coordinates": "",
+    "count": "",
+    "delete": "",
+    "deleteWarning": "",
+    "deleting": "",
+    "deployments": "",
+    "edit": "",
+    "empty": "",
+    "fileCounts": "",
+    "files": "",
+    "firstLastFile": "",
+    "fromTo": "",
+    "importCsv": "",
+    "info": "",
+    "loading": "",
+    "metadata": "",
+    "name": "",
+    "noClassifiedObservations": "",
+    "notAvailable": "",
+    "notes": "",
+    "observations": "",
+    "originalsKept": "",
+    "projectIdMissing": "",
+    "rate": "",
+    "reference": "",
+    "search": "",
+    "sequences": "",
+    "sites": "",
+    "sizeOnDisk": "",
+    "tags": "",
+    "topSpecies": "",
+    "trapNights": "",
+    "verified": ""
+  },
+  "csvImport": {
+    "button": {
+      "importing": ""
+    },
+    "columns": {
+      "help": "",
+      "notes": "",
+      "optional": ""
+    },
+    "file": {
+      "checking": "",
+      "chooseOther": "",
+      "example": ""
+    },
+    "preview": {
+      "fine_other": ""
+    },
+    "problem": {
+      "file": "",
+      "help": "",
+      "nothing": "",
+      "rows_other": "",
+      "unreadable": ""
+    },
+    "rows": {
+      "list_other": "",
+      "more": ""
+    }
+  },
+  "deploymentsImport": {
+    "button": "",
+    "buttonCount_other": "",
+    "imported_other": "",
+    "preview_other": ""
+  },
+  "infoSheet": {
+    "categories": {
+      "title": ""
+    },
+    "id": {
+      "copy": ""
+    }
+  },
+  "sites": {
+    "column": {
+      "elevation": "",
+      "habitatType": ""
+    },
+    "delete": {
+      "blocked": "",
+      "blockedHelp": "",
+      "deploymentCount_other": "",
+      "description": "",
+      "goToDeployments": "",
+      "lossMetadata": "",
+      "lossTags": "",
+      "title": ""
+    },
+    "empty": {
+      "noMatch": "",
+      "none": "",
+      "title": ""
+    },
+    "field": {
+      "all": "",
+      "count_other": "",
+      "none": "",
+      "search": ""
+    },
+    "filter": {
+      "allHabitats": "",
+      "allTagKeys": "",
+      "habitat": "",
+      "habitatCount_other": "",
+      "searchPlaceholder": "",
+      "tagCount_other": "",
+      "tagKeys": "",
+      "withDeployments": "",
+      "withoutDeployments": ""
+    },
+    "info": {
+      "description": "",
+      "failed": "",
+      "id": "",
+      "openMaps": "",
+      "show": "",
+      "title": ""
+    },
+    "page": {
+      "loading": "",
+      "new": "",
+      "subtitle": ""
+    }
+  },
+  "sitesImport": {
+    "button": "",
+    "buttonCount_other": "",
+    "columns": {
+      "elevation": "",
+      "habitat": "",
+      "latitude": "",
+      "longitude": "",
+      "name": "",
+      "tags": ""
+    },
+    "description": "",
+    "imported_other": "",
+    "preview_other": "",
+    "title": ""
+  }
+}

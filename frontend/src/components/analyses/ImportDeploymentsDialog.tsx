@@ -10,6 +10,7 @@
  */
 
 import { useQueryClient } from "@tanstack/react-query";
+import { t } from "i18next";
 
 import { deploymentQueueApi } from "@/api/deployment-queue";
 import type { DeploymentImportRow } from "@/api/types";
@@ -95,7 +96,27 @@ export function ImportDeploymentsDialog({
       onOpenChange={onOpenChange}
       title="Import deployments from CSV"
       description="Add many folders to the queue at once from a spreadsheet. Save your sheet as a CSV file and choose it here. You will see what will be added before anything is saved, and nothing is analysed until you run the queue."
-      noun={{ one: "deployment", many: "deployments" }}
+      texts={{
+        imported: (count) =>
+          t("deploymentsImport.imported", {
+            count,
+            defaultValue_one: "Imported {{count}} deployment",
+            defaultValue_other: "Imported {{count}} deployments",
+          }),
+        willBeImported: (count) =>
+          t("deploymentsImport.preview", {
+            count,
+            defaultValue_one: "{{count}} deployment will be imported:",
+            defaultValue_other: "{{count}} deployments will be imported:",
+          }),
+        importCount: (count) =>
+          t("deploymentsImport.buttonCount", {
+            count,
+            defaultValue_one: "Import {{count}} deployment",
+            defaultValue_other: "Import {{count}} deployments",
+          }),
+        importAny: t("deploymentsImport.button", "Import deployments"),
+      }}
       columns={COLUMNS}
       exampleFilename="example-deployments.csv"
       exampleCsv={EXAMPLE_CSV}

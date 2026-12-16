@@ -36,7 +36,7 @@ ADDAXAI_USER_DATA_DIR=/path/to/addaxai-dev venv/bin/python -m uvicorn app.main:a
 
 On Windows the interpreter is `venv\Scripts\python`, and the variable is set with `set` or `$env:` first.
 
-**Front end** (Node 20), in a second terminal:
+**Front end** (Node 22 or newer), in a second terminal:
 
 ```bash
 cd frontend
@@ -577,7 +577,7 @@ Aligning conftest surfaced three further failures of the same family (`test_sequ
 
 ```bash
 cd electron
-nvm use 20
+nvm use 22
 npm run test:e2e
 ```
 
@@ -943,6 +943,53 @@ One rule:
 **On macOS and Linux this changes one thing**: a deployment folder reached through a symlink now stores the symlink form, not the target. That is the same rule and matches what `normalize_folder` already promised.
 
 `tests/ml/test_media_paths_never_resolved.py` and its integration sibling pin it with a symlinked deployment folder, which diverges under `resolve()` exactly like a mapped drive, and a guard that fails when `.resolve()` reappears in the four files that produce or compare the stored form. The real thing is checked by hand on Windows: `subst U: C:\some\folder`, pick `U:\...` in the app, analyse a few videos.
+
+## Translations
+
+The app can be shown in several languages. The choice belongs to the device: View → Language, or the dropdown on the setup page. Who never chose one gets the computer's language when the app has it, otherwise English.
+
+**The rules**
+
+- English is written in the code, next to the call. There is no English file to edit.
+- A text without a translation shows English. A missing translation is never an error and never blocks a commit.
+- You never edit a translation file during normal work. `scripts/update-translation-files.sh` does that before a release, run by the `translation-partner` skill, so the files change in one commit and a changed English text is found again.
+- Words for the field (site, deployment, trap night) are in `glossary.csv`.
+
+**Not translated:** backend error messages (`detail=`), log lines, file names, export columns and their values, Camtrap DP words, species names, the descriptions of the models, words a user types to confirm (RESET), and text a user typed.
+
+**How to write a text**
+
+```tsx
+import { t } from "i18next";
+import { Trans } from "react-i18next";
+
+t("sites.empty.noMatch", "No sites match your search.")
+t("sites.add.failed", "Could not create site, {{reason}}", { reason })
+t("sites.field.count", {
+  count: n,
+  defaultValue_one: "{{count}} site",
+  defaultValue_other: "{{count}} sites",
+})
+<Trans i18nKey="setup.help" defaults="Read the <guide>guide</guide> first."
+  components={{ guide: <a href={url} /> }} />
+```
+
+- **Always `t` from `i18next`**, in a component and outside one. Not `useTranslation`: a change of language reloads the page, so a hook adds nothing but a dependency for every `useMemo`. Text at module level works too, because `main.tsx` loads the language before it imports the app. Never import `App` or a page from `main.tsx`.
+- **Keys** are fixed names, `page.area.text`, at most three parts. Words many pages use in the same role are under `common.`. Never build a key from a variable, the tool cannot find it then.
+- **One sentence, one text.** Never glue a sentence from pieces, the word order differs per language. A shared component gets whole texts, never a word such as `noun="site"` (see `CsvImportTexts` for the pattern).
+- **A plural** has `count` and one default per form. `{{count}}` prints the bare number. For "1,234" pass the written number as a second value.
+- **A sentence with a link or bold part** is a `<Trans>` with `defaults`. Never put the text between the tags: a changed English text is then not found. A name from a user goes in as an element in `components`, so it is never read as markup.
+- **Never compare on a shown text** or store it. Give it an id, the text changes with the language.
+- **Detector classes** ("animal", "fish") are stored in English and shown through `className` (`lib/class-name.ts`).
+- **Dates and numbers** go through `lib/datetime.ts`, `lib/auditTime.ts` and `lib/numbers.ts`. They take their locale from `formatLocale()` (`lib/locale.ts`): the language of the user, the region of the computer.
+
+**Finding what was forgotten.** `npm run lint` reports text that is not in `t()`. A string counts as text when it has more than one word or starts with a capital, so one lowercase word slips through. Class names in a constant go through `cn()`, which the rule skips. For the rest, run `localStorage.setItem("fake-language", "1")` in the console of `npm run dev` and reload: every text that goes through `t()` shows in brackets and 40% longer. Text without brackets was forgotten, and a text that does not fit will not fit in German either.
+
+**Where it lives.** `frontend/src/locales/languages.json` is the list of languages, also for Electron and the docs site. `frontend/src/locales/<code>/translation.json` holds the texts. `en` is generated for translators and never loaded by the app. `lib/i18n.ts` loads the chosen language, one file.
+
+**Adding a language.** First the words, then the texts. Add a column to `glossary.csv` and a line in `languages.json` (a BCP 47 tag), and run the `translation-partner` skill. It fills the glossary, stops so a speaker can look at the words, and makes the texts in a second run.
+
+The files are standard i18next JSON, which Weblate reads, so moving to a translation website later needs no change in the app.
 
 ## Datetime conventions
 

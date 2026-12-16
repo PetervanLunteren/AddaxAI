@@ -10,6 +10,8 @@ Issues labelled [help wanted](https://github.com/PetervanLunteren/AddaxAI/issues
 
 Your own idea is welcome too. Open an issue first, so we agree on it before you build it.
 
+A better translation needs no issue first. Change the word in `glossary.csv`, or the text in `frontend/src/locales/`, and send a pull request. How it works is under "Translations" in [DEVELOPERS.md](DEVELOPERS.md).
+
 ## Take an issue
 
 1. Check that the issue has no assignee and no open pull request. If it has one, somebody is already working on it.

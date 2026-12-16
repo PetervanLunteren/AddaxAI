@@ -17,7 +17,7 @@ import type { ComponentProps } from "react";
 import { cn } from "../../lib/utils";
 
 // react-day-picker's default stylesheet is imported once globally in
-// main.tsx (BEFORE index.css), so our `.rdp-root` brand-variable
+// render.tsx (BEFORE index.css), so our `.rdp-root` brand-variable
 // overrides in index.css load after the defaults and win the cascade.
 
 export type CalendarProps = ComponentProps<typeof DayPicker>;

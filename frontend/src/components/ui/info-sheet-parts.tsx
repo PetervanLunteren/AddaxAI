@@ -9,9 +9,11 @@
 
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
+import { t } from "i18next";
 
 import type { ClassCounts } from "../../api/types";
-import { capitalize } from "../../lib/utils";
+import { className } from "../../lib/class-name";
+import { formatDecimals, formatNumber } from "../../lib/numbers";
 
 export function Section({
   title,
@@ -54,17 +56,17 @@ export function ObservationCategoriesSection({
   categories: ClassCounts;
 }) {
   return (
-    <Section title="Observation categories">
+    <Section title={t("infoSheet.categories.title", "Observation categories")}>
       {Object.entries(categories.classes).map(([name, count]) => (
-        <Row key={name} label={capitalize(name)} value={count.toLocaleString()} />
+        <Row key={name} label={className(name)} value={formatNumber(count)} />
       ))}
-      <Row label="Empty" value={categories.empty.toLocaleString()} />
+      <Row label={t("common.empty", "Empty")} value={formatNumber(categories.empty)} />
     </Section>
   );
 }
 
 export function NotSet() {
-  return <span className="italic text-muted-foreground">n/a</span>;
+  return <span className="italic text-muted-foreground">{t("common.notAvailable", "n/a")}</span>;
 }
 
 /**
@@ -91,8 +93,8 @@ export function IdWithCopy({ value }: { value: string }) {
       <button
         type="button"
         onClick={copy}
-        title="Copy ID"
-        aria-label="Copy ID"
+        title={t("infoSheet.id.copy", "Copy ID")}
+        aria-label={t("infoSheet.id.copy", "Copy ID")}
         className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"
       >
         {justCopied ? (
@@ -115,5 +117,5 @@ export function formatBytes(bytes: number): string {
     n /= 1024;
     i += 1;
   }
-  return `${n.toFixed(n < 10 && i > 0 ? 1 : 0)} ${units[i]}`;
+  return `${formatDecimals(n, n < 10 && i > 0 ? 1 : 0)} ${units[i]}`;
 }

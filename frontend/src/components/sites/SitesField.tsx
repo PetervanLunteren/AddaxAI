@@ -7,6 +7,7 @@
  */
 
 import { useQuery } from "@tanstack/react-query";
+import { t } from "i18next";
 
 import { sitesApi } from "../../api/sites";
 import { useNoSiteDeployments } from "../../hooks/useNoSiteDeployments";
@@ -38,15 +39,21 @@ export function SitesField({
   const { data: noSite } = useNoSiteDeployments(projectId);
 
   return (
-    <ControlField label="Sites">
+    <ControlField label={t("common.sites", "Sites")}>
       <MultiSelect
         options={buildSiteOptions(sites, includeNoSite ? (noSite?.count ?? 0) : 0)}
         value={value}
         onChange={onChange}
-        placeholder="All sites"
-        searchPlaceholder="Search sites..."
-        emptyMessage="No sites found."
-        summary={(n) => `${n} site${n > 1 ? "s" : ""}`}
+        placeholder={t("sites.field.all", "All sites")}
+        searchPlaceholder={t("sites.field.search", "Search sites...")}
+        emptyMessage={t("sites.field.none", "No sites found.")}
+        summary={(n) =>
+          t("sites.field.count", {
+            count: n,
+            defaultValue_one: "{{count}} site",
+            defaultValue_other: "{{count}} sites",
+          })
+        }
       />
     </ControlField>
   );

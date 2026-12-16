@@ -1,0 +1,183 @@
+{
+  "class": {
+    "animal": "",
+    "elasmobranch": "",
+    "fish": "",
+    "person": "",
+    "vehicle": ""
+  },
+  "common": {
+    "any": "",
+    "cancel": "",
+    "chooseFile": "",
+    "coordinates": "",
+    "count": "",
+    "delete": "",
+    "deleteWarning": "",
+    "deleting": "",
+    "deployments": "",
+    "edit": "",
+    "empty": "",
+    "fileCounts": "",
+    "files": "",
+    "firstLastFile": "",
+    "fromTo": "",
+    "importCsv": "",
+    "info": "",
+    "loading": "",
+    "metadata": "",
+    "name": "",
+    "noClassifiedObservations": "",
+    "notAvailable": "",
+    "notes": "",
+    "observations": "",
+    "originalsKept": "",
+    "projectIdMissing": "",
+    "rate": "",
+    "reference": "",
+    "search": "",
+    "sequences": "",
+    "sites": "",
+    "sizeOnDisk": "",
+    "tags": "",
+    "topSpecies": "",
+    "trapNights": "",
+    "verified": ""
+  },
+  "csvImport": {
+    "button": {
+      "importing": ""
+    },
+    "columns": {
+      "help": "",
+      "notes": "",
+      "optional": ""
+    },
+    "file": {
+      "checking": "",
+      "chooseOther": "",
+      "example": ""
+    },
+    "preview": {
+      "fine_one": "",
+      "fine_many": "",
+      "fine_other": ""
+    },
+    "problem": {
+      "file": "",
+      "help": "",
+      "nothing": "",
+      "rows_one": "",
+      "rows_many": "",
+      "rows_other": "",
+      "unreadable": ""
+    },
+    "rows": {
+      "list_one": "",
+      "list_many": "",
+      "list_other": "",
+      "more": ""
+    }
+  },
+  "deploymentsImport": {
+    "button": "",
+    "buttonCount_one": "",
+    "buttonCount_many": "",
+    "buttonCount_other": "",
+    "imported_one": "",
+    "imported_many": "",
+    "imported_other": "",
+    "preview_one": "",
+    "preview_many": "",
+    "preview_other": ""
+  },
+  "infoSheet": {
+    "categories": {
+      "title": ""
+    },
+    "id": {
+      "copy": ""
+    }
+  },
+  "sites": {
+    "column": {
+      "elevation": "",
+      "habitatType": ""
+    },
+    "delete": {
+      "blocked": "",
+      "blockedHelp": "",
+      "deploymentCount_one": "",
+      "deploymentCount_many": "",
+      "deploymentCount_other": "",
+      "description": "",
+      "goToDeployments": "",
+      "lossMetadata": "",
+      "lossTags": "",
+      "title": ""
+    },
+    "empty": {
+      "noMatch": "",
+      "none": "",
+      "title": ""
+    },
+    "field": {
+      "all": "",
+      "count_one": "",
+      "count_many": "",
+      "count_other": "",
+      "none": "",
+      "search": ""
+    },
+    "filter": {
+      "allHabitats": "",
+      "allTagKeys": "",
+      "habitat": "",
+      "habitatCount_one": "",
+      "habitatCount_many": "",
+      "habitatCount_other": "",
+      "searchPlaceholder": "",
+      "tagCount_one": "",
+      "tagCount_many": "",
+      "tagCount_other": "",
+      "tagKeys": "",
+      "withDeployments": "",
+      "withoutDeployments": ""
+    },
+    "info": {
+      "description": "",
+      "failed": "",
+      "id": "",
+      "openMaps": "",
+      "show": "",
+      "title": ""
+    },
+    "page": {
+      "loading": "",
+      "new": "",
+      "subtitle": ""
+    }
+  },
+  "sitesImport": {
+    "button": "",
+    "buttonCount_one": "",
+    "buttonCount_many": "",
+    "buttonCount_other": "",
+    "columns": {
+      "elevation": "",
+      "habitat": "",
+      "latitude": "",
+      "longitude": "",
+      "name": "",
+      "tags": ""
+    },
+    "description": "",
+    "imported_one": "",
+    "imported_many": "",
+    "imported_other": "",
+    "preview_one": "",
+    "preview_many": "",
+    "preview_other": "",
+    "title": ""
+  }
+}

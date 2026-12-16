@@ -104,7 +104,20 @@ A download icon at the right of the page header saves what the view shows. It al
 - **File names** come from `downloadFileName`, with the dates when the view has them. What the filter bar cannot say goes in the name through `fileSlug`.
 - **Not raw data.** That is the Export page.
 
+## Text
+
+Every text a person reads goes through `t()`, with the key and the English together: `t("sites.empty.noMatch", "No sites match your search.")`. The full rules are in "Translations" in DEVELOPERS.md. In short:
+
+- Keys are `page.area.text`, fixed names, never built from a variable.
+- One sentence is one text. Values go in with `{{name}}`, never by gluing pieces together.
+- A plural uses `count` with `defaultValue_one` and `defaultValue_other`.
+- A sentence with a link or a bold part is a `<Trans>` with `defaults`.
+- Never edit a file in `src/locales/`.
+
+A text is longer in the next language, a short one up to twice as long. So a box that holds text has a minimum and a maximum, never a fixed size: no fixed height or `whitespace-nowrap` on a button, and a row of buttons wraps.
+
 ## Data and types
 
+- Dates and numbers for people go through `lib/datetime.ts` and `lib/numbers.ts`. Anything else that needs `Intl` or `toLocaleString` passes `formatLocale()`, never a locale of its own and never nothing.
 - Server state goes through TanStack Query. After a change, invalidate the query keys it touches.
 - API calls live in `src/api/`, one file per resource. The types are in `src/api/types.ts` and match the backend schemas.
