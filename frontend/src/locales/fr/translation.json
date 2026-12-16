@@ -3365,7 +3365,7 @@
     },
     "filter": {
       "allHabitats": "Tous les habitats",
-      "allTagKeys": "Tous les noms de tag",
+      "allTagKeys": "Tous",
       "habitat": "Habitat",
       "habitatCount_one": "{{count}} habitat",
       "habitatCount_many": "{{count}} habitats",
@@ -3708,7 +3708,7 @@
       "subtitle": "Effort d’échantillonnage au fil du temps, groupé par site"
     },
     "sort": {
-      "alpha": "Nom du site (alphabétique)",
+      "alpha": "Nom du site (A-Z)",
       "chrono": "Premier déploiement (plus ancien)",
       "deployments": "Déploiements (plus au moins)",
       "recent": "Activité la plus récente",

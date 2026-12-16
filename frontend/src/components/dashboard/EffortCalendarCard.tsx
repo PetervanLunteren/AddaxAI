@@ -103,7 +103,11 @@ export function EffortCalendarCard({ projectId, className }: EffortCalendarCardP
               <span className="w-8 shrink-0" />
               <div className="grid flex-1 gap-[2px]" style={grid}>
                 {MONTHS.map((m, i) => (
-                  <span key={i} style={{ gridColumnStart: MONTH_WEEK[i] + 1 }}>
+                  <span
+                    key={i}
+                    className="whitespace-nowrap"
+                    style={{ gridColumnStart: MONTH_WEEK[i] + 1 }}
+                  >
                     {m}
                   </span>
                 ))}

@@ -115,7 +115,7 @@ export function PerClassPerformanceTable({
                   }}
                 >
                   <td className="py-1.5 pl-4 pr-6 truncate max-w-[280px]">
-                    {performanceClassName(m.class_name, resolveSpeciesName(m), data.detector_classes)}
+                    {performanceClassName(m.class_name, resolveSpeciesName(m))}
                   </td>
                   <td className="py-1.5 px-6 text-right tabular-nums">
                     {formatNumber(m.support)}

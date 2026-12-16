@@ -2155,9 +2155,9 @@
     "show": {
       "all": "totes",
       "allTitle": "Totes les classes",
-      "top10": "10 primeres",
+      "top10": "top 10",
       "top10Title": "Les 10 classes més grans",
-      "top20": "20 primeres",
+      "top20": "top 20",
       "top20Title": "Les 20 classes més grans"
     },
     "table": {
@@ -3356,7 +3356,7 @@
       "title": "Encara no hi ha cap punt de mostreig"
     },
     "field": {
-      "all": "Tots els punts de mostreig",
+      "all": "Tots",
       "count_one": "{{count}} punt de mostreig",
       "count_many": "{{count}} de punts de mostreig",
       "count_other": "{{count}} punts de mostreig",
@@ -3365,7 +3365,7 @@
     },
     "filter": {
       "allHabitats": "Tots els hàbitats",
-      "allTagKeys": "Tots els noms de tag",
+      "allTagKeys": "Tots",
       "habitat": "Hàbitat",
       "habitatCount_one": "{{count}} hàbitat",
       "habitatCount_many": "{{count}} de hàbitats",
@@ -3708,7 +3708,7 @@
       "subtitle": "Esforç de mostreig al llarg del temps, per punt de mostreig"
     },
     "sort": {
-      "alpha": "Nom del punt de mostreig (alfabèticament)",
+      "alpha": "Punt de mostreig (A-Z)",
       "chrono": "Primer desplegament (més antics primer)",
       "deployments": "Desplegaments (més primer)",
       "recent": "Activitat més recent",

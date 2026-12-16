@@ -3208,7 +3208,7 @@
     },
     "filter": {
       "allHabitats": "Alle Habitate",
-      "allTagKeys": "Alle Schlagwortnamen",
+      "allTagKeys": "Alle",
       "habitat": "Habitat",
       "habitatCount_one": "{{count}} Habitat",
       "habitatCount_other": "{{count}} Habitate",
@@ -3530,7 +3530,7 @@
       "subtitle": "Erfassungsaufwand im Zeitverlauf, nach Standort"
     },
     "sort": {
-      "alpha": "Standortname (alphabetisch)",
+      "alpha": "Standort (A-Z)",
       "chrono": "Erster Einsatz (ältester zuerst)",
       "deployments": "Einsätze (meiste zuerst)",
       "recent": "Letzte Aktivität",

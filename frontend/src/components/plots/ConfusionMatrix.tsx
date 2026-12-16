@@ -101,7 +101,7 @@ export function ConfusionMatrix({
       ? data.class_scientific_names
       : data.class_common_names;
   const displays = classes.map((id, i) =>
-    performanceClassName(id, names[i], data.detector_classes),
+    performanceClassName(id, names[i]),
   );
 
   return (

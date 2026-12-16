@@ -3365,7 +3365,7 @@
     },
     "filter": {
       "allHabitats": "Todos los hábitats",
-      "allTagKeys": "Todas las claves de tag",
+      "allTagKeys": "Todas",
       "habitat": "Hábitat",
       "habitatCount_one": "{{count}} hábitat",
       "habitatCount_many": "{{count}} hábitats",
@@ -3708,7 +3708,7 @@
       "subtitle": "Esfuerzo de muestreo a lo largo del tiempo, agrupado por sitio"
     },
     "sort": {
-      "alpha": "Nombre del sitio (alfabético)",
+      "alpha": "Sitio (A-Z)",
       "chrono": "Primer despliegue (más antiguo)",
       "deployments": "Despliegues (de más a menos)",
       "recent": "Actividad más reciente",

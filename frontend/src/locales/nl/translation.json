@@ -3530,7 +3530,7 @@
       "subtitle": "Onderzoeksinspanning in de tijd, per locatie"
     },
     "sort": {
-      "alpha": "Naam van de locatie (alfabetisch)",
+      "alpha": "Locatie (A-Z)",
       "chrono": "Eerste plaatsing (oudste eerst)",
       "deployments": "Plaatsingen (meeste eerst)",
       "recent": "Laatste activiteit",

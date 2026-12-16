@@ -2155,9 +2155,9 @@
     "show": {
       "all": "todas",
       "allTitle": "Todas as classes",
-      "top10": "10 maiores",
+      "top10": "top 10",
       "top10Title": "10 maiores classes",
-      "top20": "20 maiores",
+      "top20": "top 20",
       "top20Title": "20 maiores classes"
     },
     "table": {
@@ -3356,7 +3356,7 @@
       "title": "Ainda não há pontos amostrais"
     },
     "field": {
-      "all": "Todos os pontos amostrais",
+      "all": "Todos",
       "count_one": "{{count}} ponto amostral",
       "count_many": "{{count}} pontos amostrais",
       "count_other": "{{count}} pontos amostrais",
@@ -3365,7 +3365,7 @@
     },
     "filter": {
       "allHabitats": "Todos os habitats",
-      "allTagKeys": "Todos os nomes de etiqueta",
+      "allTagKeys": "Todos",
       "habitat": "Habitat",
       "habitatCount_one": "{{count}} habitat",
       "habitatCount_many": "{{count}} habitats",
@@ -3708,7 +3708,7 @@
       "subtitle": "Esforço amostral ao longo do tempo, por ponto amostral"
     },
     "sort": {
-      "alpha": "Nome do ponto amostral (ordem alfabética)",
+      "alpha": "Ponto amostral (A-Z)",
       "chrono": "Primeira implantação (mais antiga)",
       "deployments": "Implantações (mais primeiro)",
       "recent": "Atividade mais recente",
