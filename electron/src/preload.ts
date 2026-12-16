@@ -163,6 +163,15 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
 
   /**
+   * Tell the main process which language the page is shown in, so the
+   * menu and the native dialogs use it too. Sent on mount, before the other
+   * menu states: a new language rebuilds the menu and resets them.
+   */
+  setMenuLanguage: (language: string): void => {
+    ipcRenderer.send('menu:language', language);
+  },
+
+  /**
    * Tell the main process which species-name mode is active so the
    * View → Species names radio shows the right checkmark. Sent on mount
    * and after each change. One-way; the renderer's localStorage stays the

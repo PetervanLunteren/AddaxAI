@@ -26,6 +26,8 @@ import { backupApi } from "../../api/backup";
 import { useLatestRelease } from "../../hooks/useLatestRelease";
 import { formatVersion, parseVersion } from "../../lib/version";
 import { exportDiagnosticReport } from "../../lib/diagnostic-export";
+import { currentLanguage, switchLanguage } from "../../lib/i18n";
+import { LANGUAGES } from "../../lib/languages";
 import { getSpeciesNameMode, setSpeciesNameMode } from "../../lib/species-name-mode";
 import { getRateUnit, isRateUnit, setRateUnit } from "../../lib/trap-night-rate";
 import { useTheme } from "../../lib/theme";
@@ -178,9 +180,11 @@ export function MenuCommands() {
     });
   }, [updateAvailable, latest, version]);
 
-  // Reflect the stored species-name mode in the menu radio. Sent on mount;
+  // The language goes first: a new one rebuilds the menu, which resets the
+  // states below. Then the stored species-name mode for its radio. Sent on mount;
   // a change reloads the page, so the next mount re-syncs the checkmark.
   useEffect(() => {
+    window.electronAPI?.setMenuLanguage?.(currentLanguage());
     window.electronAPI?.setSpeciesNameMenuMode?.(getSpeciesNameMode());
     window.electronAPI?.setRateUnitMenuMode?.(getRateUnit());
   }, []);
@@ -226,6 +230,12 @@ export function MenuCommands() {
     };
 
     return api.onMenuCommand((id) => {
+      // View -> Language: one id per language, "language-<code>". Reloads.
+      const language = id.replace(/^language-/, "");
+      if (id !== language && language in LANGUAGES) {
+        switchLanguage(language);
+        return;
+      }
       // View -> Rate unit: one id per unit, "rate-unit-<unit>". Reloads,
       // like species names.
       const unit = id.replace(/^rate-unit-/, "");

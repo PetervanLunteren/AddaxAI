@@ -19,7 +19,8 @@
     "postinstall": "node scripts/patch-electron-builder.cjs"
   },
   "dependencies": {
-    "electron-store": "^8.1.0"
+    "electron-store": "^8.1.0",
+    "i18next": "27.2.12"
   },
   "devDependencies": {
     "@electron/notarize": "^2.2.1",
@@ -46,6 +47,11 @@
       {
         "from": "../backend/dist/backend",
         "to": "backend"
+      },
+      {
+        "from": "../frontend/src/locales",
+        "to": "locales",
+        "filter": ["**/*.json"]
       }
     ],
     "mac": {

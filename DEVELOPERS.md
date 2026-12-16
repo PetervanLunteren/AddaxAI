@@ -978,7 +978,7 @@ t("sites.field.count", {
 - **Keys** are fixed names, `page.area.text`, at most three parts. Words many pages use in the same role are under `common.`. Never build a key from a variable, the tool cannot find it then.
 - **One sentence, one text.** Never glue a sentence from pieces, the word order differs per language. A shared component gets whole texts, never a word such as `noun="site"` (see `CsvImportTexts` for the pattern).
 - **A plural** has `count` and one default per form. `{{count}}` prints the bare number. For "1,234" pass the written number as a second value.
-- **A sentence with a link or bold part** is a `<Trans>` with `defaults`. Never put the text between the tags: a changed English text is then not found. A name from a user goes in as an element in `components`, so it is never read as markup.
+- **A sentence with a link or bold part** is a `<Trans>` with `defaults`. Never put the text between the tags: a changed English text is then not found. A name from a user goes in as an element in `components`, so it is never read as markup. Do not name a tag `link`, `source`, `img` or another tag that HTML closes by itself: the words fall out of it. A plural in a `<Trans>` takes `count`, `defaults` (the other form) and `tOptions={{ defaultValue_one, defaultValue_other }}`.
 - **Never compare on a shown text** or store it. Give it an id, the text changes with the language.
 - **Detector classes** ("animal", "fish") are stored in English and shown through `className` (`lib/class-name.ts`).
 - **Dates and numbers** go through `lib/datetime.ts`, `lib/auditTime.ts` and `lib/numbers.ts`. They take their locale from `formatLocale()` (`lib/locale.ts`): the language of the user, the region of the computer.
@@ -987,7 +987,15 @@ t("sites.field.count", {
 
 **Where it lives.** `frontend/src/locales/languages.json` is the list of languages, also for Electron and the docs site. `frontend/src/locales/<code>/translation.json` holds the texts. `en` is generated for translators and never loaded by the app. `lib/i18n.ts` loads the chosen language, one file.
 
+**Electron** reads the same files for the menu, the native dialogs, the splash and the startup error page (`electron/src/language.ts`, same `t()` with the same rules). The page picks the language and reports it over `menu:language`; the main process keeps a copy for the moments without a page and rebuilds the menu. Electron's built-in items (Copy, Reload) are English only, so each has a label of ours beside its `role`. There is no lint for this side: check the menu and the dialogs when you add a text. Pinned by `electron/tests/language-menu.spec.ts`.
+
+**Progress lines of the backend** are written with `progress_text("code", "Text {value}", value=...)` (`app/core/progress_text.py`). It is the English string, for the log and `--setup`, with a code on it. `frontend/src/lib/progress-text.ts` holds the text per code. `tests/test_progress_text.py` fails when the two differ. A plain string, such as a raw line of pip, is shown as it is.
+
+**Downloads and exports are the same in every language.** A shown text never goes into a CSV, so the label and site names for a file come from `csvLabelNames` and `namesOrAll`, not from what is on screen.
+
 **Adding a language.** First the words, then the texts. Add a column to `glossary.csv` and a line in `languages.json` (a BCP 47 tag), and run the `translation-partner` skill. It fills the glossary, stops so a speaker can look at the words, and makes the texts in a second run.
+
+**Checks.** `npm test` in `frontend/` reads every translation file: it must parse and keep the placeholders and tags of the English. An empty text is fine.
 
 The files are standard i18next JSON, which Weblate reads, so moving to a translation website later needs no change in the app.
 

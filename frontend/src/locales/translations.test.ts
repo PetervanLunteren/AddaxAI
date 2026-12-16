@@ -30,6 +30,13 @@ const PLURAL = /_(zero|one|two|few|many|other)$/;
 
 const english = new Map(flatten(files[`./${ENGLISH}/translation.json`]));
 
+it("uses no tag that HTML closes by itself", () => {
+  // <Trans> reads its text as HTML, so the words in "<link>this</link>" would
+  // end up outside the link and nothing else would notice.
+  const voidTag = /<(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\b/;
+  expect([...english].filter(([, text]) => voidTag.test(text))).toEqual([]);
+});
+
 describe.each(Object.keys(LANGUAGES).filter((code) => code !== ENGLISH))("%s", (code) => {
   const texts = flatten(files[`./${code}/translation.json`]).filter(([, text]) => text);
 

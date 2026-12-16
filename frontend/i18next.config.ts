@@ -7,7 +7,7 @@ import languages from './src/locales/languages.json'
 export default defineConfig({
   locales: Object.keys(languages),
   extract: {
-    input: ['src/**/*.{ts,tsx}'],
+    input: ['src/**/*.{ts,tsx}', '../electron/src/**/*.ts'],
     ignore: ['src/**/*.test.ts'],
     output: 'src/locales/{{language}}/{{namespace}}.json',
   },

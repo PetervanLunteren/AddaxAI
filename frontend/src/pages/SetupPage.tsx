@@ -30,6 +30,7 @@
  * shadow is deepened, because `shadow-sm` disappears over a photo.
  */
 
+import { t } from "i18next";
 import { useEffect, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -40,6 +41,8 @@ import {
   setDataType,
   useDataType,
 } from "../lib/data-type";
+import { formatPercent } from "../lib/numbers";
+import { progressText } from "../lib/progress-text";
 import { Button } from "../components/ui/button";
 import { Progress } from "../components/ui/progress";
 import { SegmentedControl } from "../components/ui/segmented-control";
@@ -47,6 +50,7 @@ import { Callout } from "../components/ui/callout";
 import { LogoPlate } from "../components/layout/LogoPlate";
 import { PhotoBackdrop } from "../components/layout/PhotoBackdrop";
 import { ContinueWithoutRevocationChecks } from "../components/setup/ContinueWithoutRevocationChecks";
+import { LanguageSelect } from "../components/setup/LanguageSelect";
 import { LockedDownHelp } from "../components/setup/LockedDownHelp";
 
 const POLL_INTERVAL_MS = 1500;
@@ -105,7 +109,7 @@ export default function SetupPage() {
   if (!status) {
     return (
       <SetupFrame>
-        <p className="text-sm text-white/85 drop-shadow">Checking setup state...</p>
+        <p className="text-sm text-white/85 drop-shadow">{t("setup.page.checking", "Checking setup state...")}</p>
       </SetupFrame>
     );
   }
@@ -134,9 +138,14 @@ export default function SetupPage() {
   // bundled models missing, common in dev mode) leaves the user with no
   // affordance and the page looks frozen.
   const showStartButton = !inProgress && !status.ready && !hasError;
+  const installLine =
+    progressText(status.message, status.step) || t("setup.page.installing", "Installing...");
 
   return (
     <SetupFrame>
+      <div className="absolute right-4 top-4">
+        <LanguageSelect disabled={inProgress || install.isPending} />
+      </div>
       <LogoPlate className="mb-6" logoClassName="h-28" />
       <div
         className="w-full max-w-xl rounded-lg border bg-card p-8
@@ -149,12 +158,9 @@ export default function SetupPage() {
             and an update read as a failed earlier attempt. Rows below
             show what is missing; a branch per case would only repeat
             them. */}
-        <h1 className="text-2xl font-bold tracking-tight">Setup</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{t("setup.page.title", "Setup")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          AddaxAI needs its AI models and their environment to analyse your
-          photos and videos. What is missing is downloaded now; anything
-          already installed is kept. This can take 10 to 30 minutes
-          depending on your internet connection.
+          {t("setup.page.help", "AddaxAI needs its AI models and their environment to analyse your photos and videos. What is missing is downloaded now; anything already installed is kept. This can take 10 to 30 minutes depending on your internet connection.")}
         </p>
 
         {/* The one question, and only while there is a button to press:
@@ -162,7 +168,7 @@ export default function SetupPage() {
             would contradict what is already on disk. */}
         {showStartButton && (
           <div className="mt-6 space-y-2">
-            <h2 className="text-sm font-medium">What will you be working on?</h2>
+            <h2 className="text-sm font-medium">{t("setup.page.question", "What will you be working on?")}</h2>
             <SegmentedControl
               options={DATA_TYPE_OPTIONS.map((o) => ({
                 value: o.value,
@@ -173,15 +179,14 @@ export default function SetupPage() {
               onChange={(v) => setDataType(v as DataType)}
             />
             <p className="text-xs text-muted-foreground">
-              This decides which AI models are installed and offered. You
-              can change it later.
+              {t("setup.page.questionHelp", "This decides which AI models are installed and offered. You can change it later.")}
             </p>
           </div>
         )}
 
         <div className="mt-6 space-y-2 text-sm">
-          <Row label="Analysis environment" ok={status.env_installed} />
-          <Row label="Default models" ok={status.models_installed} />
+          <Row label={t("setup.page.environment", "Analysis environment")} ok={status.env_installed} />
+          <Row label={t("setup.page.models", "Default models")} ok={status.models_installed} />
         </div>
 
         {showStartButton && (
@@ -191,10 +196,10 @@ export default function SetupPage() {
               disabled={install.isPending}
               className="w-full"
             >
-              {install.isPending ? "Starting..." : "Start setup"}
+              {install.isPending ? t("setup.page.starting", "Starting...") : t("setup.page.start", "Start setup")}
             </Button>
             <p className="mt-2 text-xs text-muted-foreground">
-              An internet connection is required.
+              {t("setup.page.internet", "An internet connection is required.")}
             </p>
           </div>
         )}
@@ -204,26 +209,27 @@ export default function SetupPage() {
             <Progress value={status.progress_pct} />
             <p
               className="truncate text-sm text-muted-foreground"
-              title={status.message || "Installing..."}
+              title={installLine}
             >
-              {status.message || "Installing..."}
+              {installLine}
             </p>
             <p className="text-xs text-muted-foreground">
-              {Math.round(status.progress_pct)}% complete. You can close the
-              app and resume later; finished downloads are kept.
+              {t("setup.page.progress", "{{percent}} complete. You can close the app and resume later; finished downloads are kept.", {
+                percent: formatPercent(status.progress_pct / 100),
+              })}
             </p>
           </div>
         )}
 
         {hasError && (
           <div className="mt-6 space-y-3">
-            <Callout variant="error" title="Setup failed">
+            <Callout variant="error" title={t("setup.page.failed", "Setup failed")}>
               <span className="text-xs break-words whitespace-pre-line">
                 {errorText}
               </span>
             </Callout>
             <Button onClick={() => install.mutate()} className="w-full">
-              Try again
+              {t("common.tryAgain", "Try again")}
             </Button>
             {/* The revocation opt-out is the one failure with a button of
                 its own, and it links its help section itself. The backend
@@ -246,7 +252,7 @@ export default function SetupPage() {
 
         {status.ready && (
           <div className="mt-6 text-sm text-primary-ink">
-            Setup complete. Opening AddaxAI...
+            {t("setup.page.complete", "Setup complete. Opening AddaxAI...")}
           </div>
         )}
       </div>
@@ -264,7 +270,7 @@ function Row({ label, ok }: RowProps) {
     <div className="flex items-center justify-between">
       <span>{label}</span>
       <span className={ok ? "text-primary-ink" : "text-muted-foreground"}>
-        {ok ? "Ready" : "Not ready"}
+        {ok ? t("setup.page.ready", "Ready") : t("setup.page.notReady", "Not ready")}
       </span>
     </div>
   );

@@ -1,48 +1,493 @@
 {
+  "about": {
+    "citation": {
+      "help": "",
+      "models": "",
+      "title": "",
+      "version": ""
+    },
+    "created": {
+      "commits_one": "",
+      "commits_other": "",
+      "contributors": "",
+      "order": "",
+      "text": "",
+      "title": ""
+    },
+    "license": {
+      "license": "",
+      "models": "",
+      "source": "",
+      "title": ""
+    },
+    "page": {
+      "title": ""
+    },
+    "what": {
+      "text": "",
+      "title": ""
+    }
+  },
+  "addDeployment": {
+    "button": {
+      "add": "",
+      "adding": "",
+      "reprocess": ""
+    },
+    "card": {
+      "description": "",
+      "title": ""
+    },
+    "error": "",
+    "exists": "",
+    "missingDates": "",
+    "options": {
+      "notesExample": "",
+      "notesHelp": "",
+      "tagKey": "",
+      "tagsHelp": "",
+      "tagValue": "",
+      "title": ""
+    },
+    "queued": {
+      "pending": "",
+      "processing": ""
+    },
+    "reprocess": {
+      "confirm": "",
+      "pending": "",
+      "title": "",
+      "warning": ""
+    },
+    "why": {
+      "noImages": "",
+      "pending": "",
+      "processing": "",
+      "scanning": "",
+      "selectFolder": ""
+    }
+  },
+  "addSite": {
+    "button": {
+      "create": "",
+      "creating": "",
+      "save": "",
+      "saving": ""
+    },
+    "description": {
+      "add": "",
+      "edit": ""
+    },
+    "example": {
+      "elevation": "",
+      "habitatType": "",
+      "latitude": "",
+      "longitude": "",
+      "name": "",
+      "notes": "",
+      "tagKey": "",
+      "tagValue": ""
+    },
+    "failed": {
+      "create": "",
+      "update": ""
+    },
+    "field": {
+      "elevation": "",
+      "habitatType": "",
+      "latitude": "",
+      "location": "",
+      "longitude": "",
+      "name": ""
+    },
+    "invalid": {
+      "latitude": "",
+      "latitudeRange": "",
+      "longitude": "",
+      "longitudeRange": "",
+      "name": "",
+      "zero": ""
+    },
+    "map": {
+      "help": "",
+      "offline": "",
+      "retry": "",
+      "streets": ""
+    },
+    "title": {
+      "add": "",
+      "edit": ""
+    }
+  },
+  "age": {
+    "adult": "",
+    "juvenile": "",
+    "subadult": ""
+  },
+  "analyses": {
+    "folder": {
+      "change": "",
+      "choose": "",
+      "dateRange": "",
+      "drop": "",
+      "dropOrBrowse": "",
+      "fileDateRange": "",
+      "imageCount_one": "",
+      "imageCount_other": "",
+      "label": "",
+      "noCaptureDates": "",
+      "noDates": "",
+      "noImages": "",
+      "offset": "",
+      "technical": "",
+      "unreadable": "",
+      "useFileDate": "",
+      "useFileDates": "",
+      "videoCount_one": "",
+      "videoCount_other": ""
+    },
+    "interval": {
+      "disabled": "",
+      "minutes_one": "",
+      "minutes_other": "",
+      "unit": ""
+    },
+    "page": {
+      "subtitle": "",
+      "title": ""
+    },
+    "paired": {
+      "caption": "",
+      "label": "",
+      "readMore": ""
+    },
+    "phase": {
+      "embedding": "",
+      "imageClassification": "",
+      "imageDetection": "",
+      "refining": "",
+      "saving": "",
+      "videoClassification": "",
+      "videoDetection": "",
+      "videoFrames": ""
+    },
+    "progress": {
+      "amount": "",
+      "deployment": "",
+      "device": "",
+      "elapsed": "",
+      "finalizing": "",
+      "left": "",
+      "remaining": "",
+      "starting": ""
+    },
+    "run": {
+      "connecting": "",
+      "initializing": "",
+      "pausedAnalysis": "",
+      "pausedDistance": ""
+    },
+    "setting": {
+      "batchDefault": "",
+      "custom": "",
+      "modelDefault": ""
+    },
+    "site": {
+      "caption": "",
+      "kilometers": "",
+      "label": "",
+      "meters": "",
+      "none": "",
+      "select": ""
+    }
+  },
+  "backendDown": {
+    "help": "",
+    "retry": "",
+    "title": ""
+  },
+  "backup": {
+    "folder": {
+      "desktopOnly": "",
+      "help": "",
+      "title": ""
+    },
+    "kind": {
+      "automatic": "",
+      "daily": "",
+      "manual": "",
+      "manualHelp": "",
+      "preRestore": "",
+      "preUpgrade": ""
+    },
+    "restore": {
+      "busy": "",
+      "choose": "",
+      "desktopOnly": "",
+      "empty": "",
+      "failed": "",
+      "fileType": "",
+      "fromFile": "",
+      "help": "",
+      "list": "",
+      "loading": "",
+      "select": "",
+      "submit": "",
+      "title": "",
+      "untouched": ""
+    },
+    "ring": {
+      "help": "",
+      "title": ""
+    },
+    "save": {
+      "failed": "",
+      "help": "",
+      "note": "",
+      "noteHelp": "",
+      "notePlaceholder": "",
+      "reveal": "",
+      "saved": "",
+      "title": "",
+      "working": ""
+    }
+  },
+  "behaviour": {
+    "aggression": "",
+    "courtship": "",
+    "drinking": "",
+    "foraging": "",
+    "grooming": "",
+    "marking": "",
+    "nursing": "",
+    "resting": "",
+    "travelling": "",
+    "vigilance": ""
+  },
+  "bundle": {
+    "done": {
+      "added_one": "",
+      "added_other": "",
+      "created_one": "",
+      "created_other": ""
+    },
+    "import": {
+      "choose": "",
+      "failed": "",
+      "help": "",
+      "importing": "",
+      "mediaInside": "",
+      "nothing": "",
+      "readFailed": "",
+      "reading": "",
+      "starting": "",
+      "submit": "",
+      "title": ""
+    },
+    "preview": {
+      "add_one": "",
+      "add_other": "",
+      "addSome_one": "",
+      "addSome_other": "",
+      "create_one": "",
+      "create_other": "",
+      "dataOnly_one": "",
+      "dataOnly_other": "",
+      "madeWith": "",
+      "withMedia_one": "",
+      "withMedia_other": ""
+    },
+    "replace": {
+      "help": "",
+      "label": "",
+      "submit": "",
+      "title": "",
+      "warning_one": "",
+      "warning_other": ""
+    },
+    "skip": {
+      "help": "",
+      "label": ""
+    }
+  },
+  "calendar": {
+    "next": "",
+    "previous": "",
+    "selected": "",
+    "today": ""
+  },
+  "calibration": {
+    "about": {
+      "how": "",
+      "howScope": "",
+      "what": "",
+      "whatCurve": ""
+    },
+    "answer": {
+      "no": "",
+      "right": "",
+      "unsure": "",
+      "wrong": "",
+      "yes": ""
+    },
+    "curve": {
+      "right": "",
+      "score": "",
+      "xAxis": "",
+      "yAxis": ""
+    },
+    "dialog": {
+      "aiLabel": "",
+      "allAnswered": "",
+      "back": "",
+      "batchDone": "",
+      "description": "",
+      "enough": "",
+      "moreAnswers": "",
+      "nextBatch": "",
+      "photo": "",
+      "showResult": "",
+      "tally": "",
+      "title": ""
+    },
+    "needed": {
+      "both": "",
+      "right": "",
+      "wrong": ""
+    },
+    "page": {
+      "allLeftOut_one": "",
+      "allLeftOut_other": "",
+      "leftOut_one": "",
+      "leftOut_other": "",
+      "noLabels": "",
+      "subtitle": ""
+    },
+    "status": {
+      "share": "",
+      "shareBound": ""
+    },
+    "summary": {
+      "basedOn_one": "",
+      "basedOn_other": "",
+      "noneReached": "",
+      "passes": "",
+      "passesSome": "",
+      "rises": "",
+      "slider": "",
+      "targetAt": ""
+    },
+    "table": {
+      "answers": "",
+      "calibrate": "",
+      "continue": "",
+      "detections": "",
+      "done": "",
+      "notReached": "",
+      "share90": "",
+      "share95": "",
+      "share99": "",
+      "trust": ""
+    }
+  },
   "class": {
     "animal": "",
+    "blank": "",
     "elasmobranch": "",
+    "falseDetection": "",
     "fish": "",
     "person": "",
+    "unclassified": "",
     "vehicle": ""
   },
   "common": {
+    "age": "",
     "any": "",
+    "behaviour": "",
     "cancel": "",
     "chooseFile": "",
+    "clear": "",
+    "clearAll": "",
+    "close": "",
     "coordinates": "",
+    "copy": "",
     "count": "",
+    "counts": "",
+    "dateRange": "",
     "delete": "",
     "deleteWarning": "",
     "deleting": "",
+    "deploymentCount_one": "",
+    "deploymentCount_other": "",
     "deployments": "",
+    "details": "",
+    "dismiss": "",
     "edit": "",
     "empty": "",
     "fileCounts": "",
     "files": "",
     "firstLastFile": "",
     "fromTo": "",
+    "home": "",
+    "imageCount_one": "",
+    "imageCount_other": "",
     "importCsv": "",
     "info": "",
+    "labelCount_one": "",
+    "labelCount_other": "",
+    "labels": "",
+    "listAnd": "",
     "loading": "",
     "metadata": "",
+    "more": "",
     "name": "",
     "noClassifiedObservations": "",
+    "noSite": "",
     "notAvailable": "",
     "notes": "",
     "observations": "",
+    "openFolderFailed": "",
     "originalsKept": "",
+    "other": "",
+    "plusMore": "",
     "projectIdMissing": "",
     "rate": "",
     "reference": "",
+    "resetDefault": "",
+    "retry": "",
     "search": "",
+    "selectAll": "",
     "sequences": "",
+    "sex": "",
+    "siteCount_one": "",
+    "siteCount_other": "",
     "sites": "",
     "sizeOnDisk": "",
     "tags": "",
     "topSpecies": "",
     "trapNights": "",
-    "verified": ""
+    "tryAgain": "",
+    "unknown": "",
+    "update": "",
+    "verified": "",
+    "videoCount_one": "",
+    "videoCount_other": "",
+    "view": ""
+  },
+  "confidence": {
+    "lowAdvice": ""
+  },
+  "controlBar": {
+    "removeFilter": ""
+  },
+  "counts": {
+    "page": {
+      "check": "",
+      "empty": ""
+    }
+  },
+  "crash": {
+    "export": ""
   },
   "csvImport": {
     "button": {
@@ -76,14 +521,868 @@
       "more": ""
     }
   },
+  "dashboard": {
+    "activity": {
+      "caption": "",
+      "clock": "",
+      "compare": "",
+      "day": "",
+      "info": "",
+      "infoBands": "",
+      "infoCompare": "",
+      "night": "",
+      "none": "",
+      "observationCount_one": "",
+      "observationCount_other": "",
+      "title": "",
+      "twilight": ""
+    },
+    "demographics": {
+      "caption": "",
+      "captionCount_one": "",
+      "captionCount_other": "",
+      "info": "",
+      "infoModels": "",
+      "title": ""
+    },
+    "effort": {
+      "cameraCount_one": "",
+      "cameraCount_other": "",
+      "caption": "",
+      "empty": "",
+      "none": "",
+      "open": "",
+      "title": "",
+      "week_one": "",
+      "week_other": ""
+    },
+    "empty": {
+      "observations": ""
+    },
+    "filter": {
+      "anyTags": "",
+      "noSiteMatch": "",
+      "noTags": "",
+      "searchTags": "",
+      "siteTags": "",
+      "tagChip": ""
+    },
+    "map": {
+      "caption": "",
+      "empty": "",
+      "open": "",
+      "title": "",
+      "withoutSite_one": "",
+      "withoutSite_other": ""
+    },
+    "missingDates": {
+      "excluded_one": "",
+      "excluded_other": "",
+      "files_one": "",
+      "files_other": "",
+      "metrics_one": "",
+      "metrics_other": ""
+    },
+    "page": {
+      "explore": "",
+      "exploreCaption": "",
+      "overview": "",
+      "overviewCaption": "",
+      "views": ""
+    },
+    "photos": {
+      "heroCaption": "",
+      "heroTitle": "",
+      "none": "",
+      "open": "",
+      "refresh": "",
+      "refreshLabel": "",
+      "wallCaption": "",
+      "wallTitle": ""
+    },
+    "tile": {
+      "deploymentCount_one": "",
+      "deploymentCount_other": "",
+      "detectedAt_one": "",
+      "detectedAt_other": "",
+      "events": "",
+      "siteCount_one": "",
+      "siteCount_other": ""
+    },
+    "trend": {
+      "average12": "",
+      "average4": "",
+      "average7": "",
+      "caption": "",
+      "info": "",
+      "infoRate": "",
+      "none": "",
+      "open": "",
+      "title": ""
+    },
+    "verification": {
+      "caption": "",
+      "counts": "",
+      "info": "",
+      "labels": "",
+      "loadingTaxa": "",
+      "none": "",
+      "perTaxon": "",
+      "progress": "",
+      "progressEmpty": "",
+      "title": ""
+    },
+    "wideSpan": {
+      "text": ""
+    },
+    "wildlife": {
+      "abundance": "",
+      "byEvents": "",
+      "byObservations": "",
+      "countBy": "",
+      "frequency": "",
+      "info": "",
+      "infoCount": "",
+      "none": "",
+      "rank": "",
+      "title": ""
+    }
+  },
+  "dataType": {
+    "cameraTrap": "",
+    "underwater": ""
+  },
+  "dateRange": {
+    "all": ""
+  },
+  "deploymentEdit": {
+    "dialog": {
+      "description": "",
+      "title": ""
+    },
+    "notes": {
+      "example": "",
+      "help": ""
+    },
+    "offset": {
+      "label": "",
+      "relinkFirst": ""
+    },
+    "paired": {
+      "regroup": "",
+      "removesPoints": ""
+    },
+    "save": {
+      "busy": "",
+      "button": "",
+      "failed": "",
+      "regrouping": ""
+    },
+    "site": {
+      "splitHelp": ""
+    },
+    "tags": {
+      "help": "",
+      "keyExample": "",
+      "valueExample": ""
+    }
+  },
+  "deploymentInfo": {
+    "dateless": {
+      "count_one": "",
+      "count_other": "",
+      "help": "",
+      "title": ""
+    },
+    "folder": {
+      "desktopOnly": "",
+      "explorer": "",
+      "open": "",
+      "path": ""
+    },
+    "paired": {
+      "no": "",
+      "yes": ""
+    },
+    "section": {
+      "dates": "",
+      "location": "",
+      "notRun": ""
+    },
+    "sheet": {
+      "description": "",
+      "failed": "",
+      "id": "",
+      "title": ""
+    },
+    "skipped": {
+      "count_one": "",
+      "count_other": "",
+      "help": "",
+      "title": ""
+    },
+    "warning": {
+      "frames": "",
+      "mediaFilter": "",
+      "unreadable": ""
+    }
+  },
+  "deployments": {
+    "action": {
+      "estimate": "",
+      "split": ""
+    },
+    "badge": {
+      "paired": ""
+    },
+    "column": {
+      "distance": "",
+      "folder": "",
+      "period": "",
+      "site": ""
+    },
+    "delete": {
+      "deployment": "",
+      "description": "",
+      "lossFiles": "",
+      "lossMetadata": "",
+      "lossVerifications": "",
+      "title": ""
+    },
+    "empty": {
+      "noMatch": "",
+      "none": ""
+    },
+    "estimate": {
+      "failed": "",
+      "nothing": "",
+      "selected": ""
+    },
+    "folder": {
+      "missing": "",
+      "notSet": ""
+    },
+    "noSite": {
+      "count_one": "",
+      "count_other": "",
+      "view": ""
+    },
+    "page": {
+      "loading": "",
+      "new": "",
+      "select": "",
+      "selectAll": "",
+      "subtitle": ""
+    },
+    "period": {
+      "days_one": "",
+      "days_other": "",
+      "sameDay": ""
+    },
+    "selected_one": "",
+    "selected_other": "",
+    "site": {
+      "unknown": ""
+    }
+  },
   "deploymentsImport": {
     "button": "",
     "buttonCount_one": "",
     "buttonCount_other": "",
+    "columns": {
+      "folder": "",
+      "paired": "",
+      "site": "",
+      "tags": ""
+    },
+    "description": "",
     "imported_one": "",
     "imported_other": "",
     "preview_one": "",
-    "preview_other": ""
+    "preview_other": "",
+    "row": {
+      "files": "",
+      "noSite": "",
+      "paired": ""
+    },
+    "title": ""
+  },
+  "diagnostics": {
+    "building": "",
+    "failed": "",
+    "reset": {
+      "busy": "",
+      "cache": "",
+      "database": "",
+      "databaseHelp": "",
+      "environments": "",
+      "help": "",
+      "logs": "",
+      "models": "",
+      "readOnly": "",
+      "submit": "",
+      "title": "",
+      "untouched": ""
+    }
+  },
+  "dialog": {
+    "file": "",
+    "folder": "",
+    "folderMissing": "",
+    "quit": {
+      "help": "",
+      "keep": "",
+      "quit": "",
+      "title": ""
+    },
+    "reset": {
+      "confirm": "",
+      "help": "",
+      "question": "",
+      "title": ""
+    },
+    "restore": {
+      "fileType": "",
+      "title": ""
+    }
+  },
+  "distance": {
+    "action": {
+      "back": "",
+      "checkPoints": "",
+      "oneCamera": "",
+      "save": "",
+      "usePicture": ""
+    },
+    "advice": {
+      "number": "",
+      "spread": "",
+      "where": ""
+    },
+    "camera": {
+      "noSubfolders": "",
+      "split": ""
+    },
+    "check": {
+      "drawing": "",
+      "help": "",
+      "loading": "",
+      "needsModel": "",
+      "picture": ""
+    },
+    "close": {
+      "confirm": "",
+      "help": "",
+      "keep": "",
+      "title": ""
+    },
+    "deployment": {
+      "days_one": "",
+      "days_other": "",
+      "first": "",
+      "last": "",
+      "noFiles": "",
+      "noFolder": "",
+      "pictures": "",
+      "title": ""
+    },
+    "depthMap": {
+      "show": "",
+      "title": ""
+    },
+    "depthModel": "",
+    "fit": {
+      "average": "",
+      "averageHelp": "",
+      "distance": "",
+      "error": "",
+      "errorHelp": "",
+      "notChecked": "",
+      "title": ""
+    },
+    "info": {
+      "distances": "",
+      "editPoints": "",
+      "noDistance": "",
+      "otherShape_one": "",
+      "otherShape_other": "",
+      "paired": "",
+      "points": "",
+      "pointsError": "",
+      "setPoints": "",
+      "title": ""
+    },
+    "picture": {
+      "empty": "",
+      "notEmpty": "",
+      "noTime": ""
+    },
+    "points": {
+      "addMore": "",
+      "giveDistance": "",
+      "goTo": "",
+      "none": "",
+      "outOfRange": "",
+      "remove": "",
+      "tips": ""
+    },
+    "reference": {
+      "browse": "",
+      "noneEmpty": "",
+      "notEmpty": "",
+      "onlyEmpty": ""
+    },
+    "remove": {
+      "busy": "",
+      "button": "",
+      "confirm": "",
+      "done": "",
+      "failed": "",
+      "help": "",
+      "title": ""
+    },
+    "run": {
+      "cancelled": "",
+      "cancelledHelp": "",
+      "cancelling": "",
+      "deployment": "",
+      "done": "",
+      "failed": "",
+      "failedFiles_one": "",
+      "failedFiles_other": "",
+      "fileCount_one": "",
+      "fileCount_other": "",
+      "help": "",
+      "measured": "",
+      "moreFiles": "",
+      "row": "",
+      "stopping": "",
+      "title": ""
+    },
+    "save": {
+      "andNext": "",
+      "busy": "",
+      "done": "",
+      "failed": "",
+      "last": "",
+      "next": "",
+      "removesOld": ""
+    },
+    "status": {
+      "estimated": "",
+      "none": "",
+      "ready": ""
+    },
+    "step": {
+      "camera": "",
+      "cameraHeading": "",
+      "cameraText": "",
+      "check": "",
+      "checkHeading": "",
+      "checkText": "",
+      "points": "",
+      "pointsHeading": "",
+      "pointsText": "",
+      "reference": "",
+      "referenceHeading": "",
+      "referenceText": ""
+    },
+    "viewer": {
+      "frameBack": "",
+      "frameBackKey": "",
+      "frameOn": "",
+      "frameOnKey": "",
+      "next": "",
+      "picture": "",
+      "position": "",
+      "positionFrame": "",
+      "previous": ""
+    }
+  },
+  "download": {
+    "failed": "",
+    "saved": "",
+    "show": ""
+  },
+  "duration": {
+    "about": "",
+    "each": "",
+    "hours": "",
+    "hoursMinutes": "",
+    "lessThanMinute": "",
+    "minutes": "",
+    "perSecond": "",
+    "seconds": ""
+  },
+  "envRebuild": {
+    "done": "",
+    "failed": "",
+    "help": "",
+    "later": "",
+    "startFailed": "",
+    "starting": "",
+    "title": "",
+    "updateNow": ""
+  },
+  "export": {
+    "bundle": {
+      "data": "",
+      "dataHelp": "",
+      "deployments_one": "",
+      "deployments_other": "",
+      "files_one": "",
+      "files_other": "",
+      "folder": "",
+      "help": "",
+      "media": "",
+      "mediaHelp": "",
+      "next": "",
+      "size": "",
+      "title": "",
+      "written": "",
+      "wroteData": "",
+      "wroteMedia": ""
+    },
+    "camtrap": {
+      "help": "",
+      "metadata": "",
+      "metadataHelp": "",
+      "noDate": "",
+      "oneCamera": "",
+      "thumbnails": "",
+      "thumbnailsHelp": ""
+    },
+    "copies": {
+      "folder": "",
+      "help": "",
+      "nothing": "",
+      "pickDeployment": "",
+      "title": "",
+      "where": "",
+      "written_one": "",
+      "written_other": ""
+    },
+    "dialog": {
+      "cancelled": "",
+      "cancelling": "",
+      "contents": "",
+      "failed": "",
+      "format": "",
+      "openFolder": "",
+      "openFolderHelp": "",
+      "savedIn": "",
+      "saveIn": "",
+      "start": "",
+      "writing": ""
+    },
+    "files": {
+      "written_one": "",
+      "written_other": ""
+    },
+    "frames": {
+      "caption": "",
+      "label": ""
+    },
+    "noSite": {
+      "layers_one": "",
+      "layers_other": "",
+      "package_one": "",
+      "package_other": ""
+    },
+    "page": {
+      "copies": "",
+      "export": "",
+      "help": "",
+      "recognition": "",
+      "spatial": "",
+      "title": ""
+    },
+    "progress": {
+      "starting": ""
+    },
+    "recognition": {
+      "help": "",
+      "skipped_one": "",
+      "skipped_other": "",
+      "title": "",
+      "where": "",
+      "written_one": "",
+      "written_other": ""
+    },
+    "scope": {
+      "all": "",
+      "deployments_one": "",
+      "deployments_other": "",
+      "noFolder": "",
+      "none": "",
+      "noSite": "",
+      "nothing": "",
+      "selected": "",
+      "unknownSite": "",
+      "wholeProject": ""
+    },
+    "spatial": {
+      "geojsonHelp": "",
+      "gpkgHelp": "",
+      "help": "",
+      "shapefile": "",
+      "shapefileHelp": "",
+      "title": ""
+    },
+    "spreadsheet": {
+      "csvHelp": "",
+      "excel": "",
+      "excelHelp": "",
+      "help": "",
+      "title": "",
+      "tsvHelp": ""
+    }
+  },
+  "files": {
+    "empty": {
+      "finished_one": "",
+      "finished_other": "",
+      "goToDetections": "",
+      "none": "",
+      "otherTab_one": "",
+      "otherTab_other": "",
+      "outsideFilters_one": "",
+      "outsideFilters_other": ""
+    },
+    "grid": {
+      "moreSpecies_one": "",
+      "moreSpecies_other": "",
+      "sequence": ""
+    },
+    "page": {
+      "loading": "",
+      "next": "",
+      "previous": "",
+      "showing": "",
+      "showingDetections": "",
+      "showingEmpty": ""
+    },
+    "picture": {
+      "noCaptureTime": ""
+    },
+    "signOff": {
+      "confirm": "",
+      "description": "",
+      "manyClips_one": "",
+      "manyClips_other": "",
+      "oneClip_one": "",
+      "oneClip_other": "",
+      "title": ""
+    },
+    "threshold": {
+      "empty": "",
+      "minimum": ""
+    },
+    "toast": {
+      "noBoxes": ""
+    },
+    "type": {
+      "image": "",
+      "video": ""
+    }
+  },
+  "filterBar": {
+    "all": "",
+    "search": "",
+    "select": ""
+  },
+  "filterChip": {
+    "from": "",
+    "site": "",
+    "to": ""
+  },
+  "folderRun": {
+    "advanced": {
+      "augmentation": "",
+      "classificationBatch": "",
+      "custom_one": "",
+      "custom_other": "",
+      "detectionBatch": "",
+      "embeddingBatch": "",
+      "frameRate": "",
+      "gate": "",
+      "imageSize": "",
+      "media": "",
+      "restore": ""
+    },
+    "classifier": {
+      "label": "",
+      "none": "",
+      "noneHelp": "",
+      "select": ""
+    },
+    "counts": {
+      "help": "",
+      "title": ""
+    },
+    "delete": {
+      "button": "",
+      "deleting": "",
+      "failed": "",
+      "help": "",
+      "title": ""
+    },
+    "detector": {
+      "label": "",
+      "select": ""
+    },
+    "embedding": {
+      "label": "",
+      "none": "",
+      "noneHelp": "",
+      "select": ""
+    },
+    "finished": {
+      "review": "",
+      "reviewHelp": "",
+      "save": "",
+      "saveHelp": ""
+    },
+    "folder": {
+      "label": "",
+      "missingDates": "",
+      "required": ""
+    },
+    "gate": {
+      "loading": ""
+    },
+    "labels": {
+      "help": "",
+      "title": ""
+    },
+    "layout": {
+      "help": "",
+      "title": "",
+      "updatingCounts": ""
+    },
+    "notice": {
+      "done": "",
+      "failed": "",
+      "skip": ""
+    },
+    "progress": {
+      "cancelling": ""
+    },
+    "promote": {
+      "create": "",
+      "creating": "",
+      "description": "",
+      "failed": "",
+      "help": "",
+      "name": "",
+      "placeholder": "",
+      "title": ""
+    },
+    "recent": {
+      "delete": "",
+      "deleteFor": "",
+      "failed": "",
+      "files_one": "",
+      "files_other": "",
+      "folderGone": "",
+      "help": "",
+      "loading": "",
+      "none": "",
+      "notAnalysed": "",
+      "show": "",
+      "showAll": "",
+      "showing_one": "",
+      "showing_other": "",
+      "title": ""
+    },
+    "refine": {
+      "applied": "",
+      "apply": "",
+      "applying": "",
+      "failed": "",
+      "help": "",
+      "saving": "",
+      "title": ""
+    },
+    "rerun": {
+      "allCountsConfirmed_one": "",
+      "allCountsConfirmed_other": "",
+      "allLabelsVerified_one": "",
+      "allLabelsVerified_other": "",
+      "analysed": "",
+      "backup": "",
+      "button": "",
+      "clearing": "",
+      "continue": "",
+      "continueTitle": "",
+      "detectionDone_one": "",
+      "detectionDone_other": "",
+      "detectionPartial_one": "",
+      "detectionPartial_other": "",
+      "failedHelp": "",
+      "failedTitle": "",
+      "files_one": "",
+      "files_other": "",
+      "help": "",
+      "progressLost": "",
+      "run": "",
+      "someCountsConfirmed_one": "",
+      "someCountsConfirmed_other": "",
+      "someLabelsVerified_one": "",
+      "someLabelsVerified_other": "",
+      "species_one": "",
+      "species_other": "",
+      "startOver": "",
+      "title": ""
+    },
+    "setup": {
+      "advanced": "",
+      "help": "",
+      "title": "",
+      "unknownError": ""
+    },
+    "species": {
+      "label": ""
+    },
+    "start": {
+      "button": "",
+      "failed": "",
+      "modelsNotReady": "",
+      "nothingToDo": "",
+      "pickFolder": "",
+      "prepareModels": "",
+      "scanning": "",
+      "starting": "",
+      "unknownReason": "",
+      "viewResults": "",
+      "waitForScan": ""
+    },
+    "step": {
+      "back": "",
+      "continue": "",
+      "counts": "",
+      "labels": "",
+      "save": "",
+      "setup": ""
+    }
+  },
+  "home": {
+    "folder": {
+      "help": "",
+      "start": "",
+      "title": ""
+    },
+    "page": {
+      "help": "",
+      "newHere": "",
+      "title": "",
+      "tutorials": ""
+    },
+    "project": {
+      "help": "",
+      "start": "",
+      "title": ""
+    }
   },
   "infoSheet": {
     "categories": {
@@ -92,6 +1391,1788 @@
     "id": {
       "copy": ""
     }
+  },
+  "labelPicker": {
+    "add": {
+      "applied": "",
+      "named": "",
+      "new": ""
+    },
+    "delete": {
+      "checking": "",
+      "confirm": "",
+      "consequence": "",
+      "failed": "",
+      "help": "",
+      "title": "",
+      "unused": "",
+      "usedManyProjects_one": "",
+      "usedManyProjects_other": "",
+      "usedOneProject_one": "",
+      "usedOneProject_other": ""
+    },
+    "edit": {
+      "title": ""
+    },
+    "group": {
+      "custom": "",
+      "general": "",
+      "model": "",
+      "quick": "",
+      "recent": ""
+    },
+    "list": {
+      "capped": "",
+      "empty": "",
+      "noTaxonomy": "",
+      "search": "",
+      "title": ""
+    },
+    "trigger": {
+      "placeholder": ""
+    }
+  },
+  "labels": {
+    "badge": {
+      "confirmed": "",
+      "flagged": "",
+      "liked": ""
+    },
+    "bulk": {
+      "deselect": "",
+      "deselectHelp": "",
+      "markFalse": "",
+      "relabel": "",
+      "selected_one": "",
+      "selected_other": "",
+      "setTo": "",
+      "setToHelp_one": "",
+      "setToHelp_other": "",
+      "undo": "",
+      "undoHelp": "",
+      "unknown": "",
+      "unknownHelp": "",
+      "unverify": "",
+      "unverifyHelp": "",
+      "verify": ""
+    },
+    "cap": {
+      "allVerified_one": "",
+      "allVerified_other": "",
+      "notLoaded_one": "",
+      "notLoaded_other": "",
+      "reload": "",
+      "sequences": "",
+      "similar": "",
+      "similarity": "",
+      "suggestions": ""
+    },
+    "cohort": {
+      "accept": "",
+      "acceptHelp_one": "",
+      "acceptHelp_other": "",
+      "dismiss": "",
+      "dismissHelp_one": "",
+      "dismissHelp_other": "",
+      "title_one": "",
+      "title_other": ""
+    },
+    "crop": {
+      "frameCount_one": "",
+      "frameCount_other": "",
+      "noLabel": "",
+      "openTrack": ""
+    },
+    "embed": {
+      "missing_one": "",
+      "missing_other": "",
+      "missingHelp": "",
+      "needed": "",
+      "neededEmbed": "",
+      "neededModel": "",
+      "neededRun": "",
+      "now": ""
+    },
+    "empty": {
+      "allDone": "",
+      "clearFilters": "",
+      "finished_one": "",
+      "finished_other": "",
+      "goToFiles": "",
+      "none": "",
+      "nothingLeft": "",
+      "otherTab_one": "",
+      "otherTab_other": "",
+      "outsideFilters_one": "",
+      "outsideFilters_other": ""
+    },
+    "error": {
+      "title": ""
+    },
+    "focused": {
+      "backDetections": "",
+      "backSuggestions": "",
+      "frames": "",
+      "framesOf": "",
+      "similar": "",
+      "suggestions": "",
+      "suggestionsLeft": ""
+    },
+    "loading": {
+      "detections": "",
+      "embeddings": "",
+      "narrowTip": "",
+      "neighbors": "",
+      "sort": ""
+    },
+    "page": {
+      "subtitle": ""
+    },
+    "process": {
+      "help": "",
+      "now": "",
+      "title_one": "",
+      "title_other": ""
+    },
+    "quick": {
+      "add": "",
+      "choose": "",
+      "remove": "",
+      "save": "",
+      "setTo": ""
+    },
+    "sequence": {
+      "none": "",
+      "select": ""
+    },
+    "settings": {
+      "tileSize": "",
+      "title": ""
+    },
+    "similar": {
+      "empty": "",
+      "emptyTitle": "",
+      "failed": "",
+      "fewer": "",
+      "find": "",
+      "howMany": "",
+      "loading": "",
+      "more": "",
+      "showing_one": "",
+      "showing_other": ""
+    },
+    "sort": {
+      "newest": "",
+      "oldest": "",
+      "path": "",
+      "random": "",
+      "sequences": "",
+      "shuffle": "",
+      "similarity": ""
+    },
+    "suggestions": {
+      "count_one": "",
+      "count_other": "",
+      "empty": "",
+      "emptyTitle": "",
+      "review": ""
+    },
+    "tab": {
+      "boxesLeft_one": "",
+      "boxesLeft_other": "",
+      "detections": "",
+      "files": "",
+      "filesLeft_one": "",
+      "filesLeft_other": ""
+    },
+    "toast": {
+      "allVerified": "",
+      "dismissed_one": "",
+      "dismissed_other": "",
+      "dismissFailed": "",
+      "embedFailed": "",
+      "noLabels": "",
+      "processFailed": "",
+      "relabelFailed": "",
+      "relabelled_one": "",
+      "relabelled_other": ""
+    },
+    "toolbar": {
+      "exitFullWidth": "",
+      "fullWidth": ""
+    },
+    "track": {
+      "failed": "",
+      "loading": ""
+    },
+    "undo": {
+      "failed": "",
+      "partly": ""
+    },
+    "wait": {
+      "frame": "",
+      "slowDrive": ""
+    },
+    "welcome": {
+      "gotIt": "",
+      "guide": "",
+      "intro": "",
+      "tiles": "",
+      "title": "",
+      "video": ""
+    }
+  },
+  "labelsProgress": {
+    "counting": "",
+    "title": ""
+  },
+  "legacy": {
+    "action": {
+      "dontAsk": "",
+      "remove": "",
+      "removing": "",
+      "skip": ""
+    },
+    "status": {
+      "clean": "",
+      "found": "",
+      "gone": "",
+      "macPermission": "",
+      "manual": "",
+      "reinstall": "",
+      "untouched": ""
+    },
+    "title": {
+      "ask": "",
+      "removed": ""
+    }
+  },
+  "map": {
+    "about": {
+      "how": "",
+      "what": "",
+      "whatCounts": ""
+    },
+    "background": {
+      "satellite": "",
+      "street": "",
+      "topographic": ""
+    },
+    "empty": {
+      "help": "",
+      "title": ""
+    },
+    "failed": "",
+    "filter": {
+      "clusters": "",
+      "colours": "",
+      "hexbins": "",
+      "points": "",
+      "viewMode": ""
+    },
+    "fullscreen": "",
+    "loading": "",
+    "page": {
+      "noSite": "",
+      "subtitle": ""
+    },
+    "popup": {
+      "aggregated": "",
+      "empty": "",
+      "nights": "",
+      "observations": "",
+      "rate": "",
+      "siteList_one": "",
+      "siteList_other": "",
+      "totalNights": "",
+      "totalObservations": ""
+    }
+  },
+  "matrix": {
+    "about": {
+      "how": "",
+      "what": ""
+    },
+    "axis": {
+      "predicted": "",
+      "true": ""
+    },
+    "cell": {
+      "ofColumn": "",
+      "ofRow": ""
+    },
+    "empty": {
+      "loading": "",
+      "predictions": "",
+      "predictionsHelp": "",
+      "unverified": "",
+      "unverifiedHelp": ""
+    },
+    "page": {
+      "subtitle": ""
+    }
+  },
+  "menu": {
+    "app": {
+      "about": "",
+      "exit": "",
+      "hide": "",
+      "hideOthers": "",
+      "quit": "",
+      "quitMac": "",
+      "services": "",
+      "showAll": "",
+      "updates": ""
+    },
+    "backupsFailed": "",
+    "edit": {
+      "copy": "",
+      "cut": "",
+      "delete": "",
+      "paste": "",
+      "redo": "",
+      "selectAll": "",
+      "title": "",
+      "undo": ""
+    },
+    "file": {
+      "analyse": "",
+      "backup": "",
+      "backups": "",
+      "home": "",
+      "importBundle": "",
+      "newProject": "",
+      "restore": "",
+      "title": "",
+      "userData": ""
+    },
+    "help": {
+      "diagnostics": "",
+      "documentation": "",
+      "removeOld": "",
+      "reset": "",
+      "title": "",
+      "troubleshooting": "",
+      "videos": ""
+    },
+    "rateUnit": {
+      "hundred": "",
+      "month": "",
+      "night": "",
+      "week": ""
+    },
+    "userDataUnknown": "",
+    "versionUnknown": "",
+    "view": {
+      "cameraTrap": "",
+      "common": "",
+      "dark": "",
+      "dataType": "",
+      "devTools": "",
+      "forceReload": "",
+      "fullScreen": "",
+      "helpTranslate": "",
+      "language": "",
+      "light": "",
+      "rateUnit": "",
+      "reload": "",
+      "resetZoom": "",
+      "scientific": "",
+      "speciesNames": "",
+      "system": "",
+      "theme": "",
+      "title": "",
+      "underwater": "",
+      "zoomIn": "",
+      "zoomOut": ""
+    },
+    "window": {
+      "front": "",
+      "minimize": "",
+      "title": "",
+      "zoom": ""
+    }
+  },
+  "missingFolders": {
+    "help": "",
+    "title_one": "",
+    "title_other": ""
+  },
+  "models": {
+    "info": {
+      "cameraTrap": "",
+      "citation": "",
+      "classes": "",
+      "classification": "",
+      "description": "",
+      "detection": "",
+      "developer": "",
+      "dimensions": "",
+      "embedding": "",
+      "license": "",
+      "madeFor": "",
+      "moreClasses": "",
+      "moreInformation": "",
+      "owner": "",
+      "pleaseUpdate": "",
+      "released": "",
+      "runsOnUltralytics": "",
+      "specifications": "",
+      "trainingImage": "",
+      "trainingImages": "",
+      "underwater": "",
+      "versionOk": "",
+      "versions": "",
+      "versionTitle": ""
+    },
+    "licence": {
+      "accept": "",
+      "allowed": "",
+      "notAllowed": "",
+      "once": "",
+      "others": "",
+      "read": "",
+      "saveFailed": "",
+      "saving": "",
+      "title": ""
+    },
+    "noClassifier": {
+      "chosen": "",
+      "forDataType": ""
+    },
+    "noDetector": "",
+    "select": {
+      "details": "",
+      "needsVersion": ""
+    },
+    "setup": {
+      "helpOne": "",
+      "helpSome": "",
+      "needsBoth": "",
+      "needsEnvironment": "",
+      "needsSetup": "",
+      "needsWeights": "",
+      "position": "",
+      "start": "",
+      "titleOne": "",
+      "titleSome": ""
+    }
+  },
+  "multiSelect": {
+    "none": ""
+  },
+  "nav": {
+    "activityOverlap": "",
+    "calibration": "",
+    "classPerformance": "",
+    "confusionMatrix": "",
+    "counts": "",
+    "dashboard": "",
+    "export": "",
+    "insights": "",
+    "labels": "",
+    "map": "",
+    "process": "",
+    "settings": "",
+    "speciesRates": "",
+    "timeline": "",
+    "trend": ""
+  },
+  "offset": {
+    "camera": {
+      "all": "",
+      "label": "",
+      "only": ""
+    },
+    "date": {
+      "extracted": "",
+      "notAvailable": "",
+      "question": "",
+      "set": "",
+      "unknown": "",
+      "unreadable": ""
+    },
+    "day_one": "",
+    "day_other": "",
+    "fix": {
+      "minus12Hours": "",
+      "minus1Hour": "",
+      "minus1Second": "",
+      "plus12Hours": "",
+      "plus1Hour": "",
+      "plus1Second": "",
+      "title": ""
+    },
+    "hour_one": "",
+    "hour_other": "",
+    "minute_one": "",
+    "minute_other": "",
+    "modal": {
+      "allFiles": "",
+      "apply": "",
+      "description": "",
+      "noDates": "",
+      "oneCamera": "",
+      "pairedHint": "",
+      "position": "",
+      "title": ""
+    },
+    "none": "",
+    "noneApplied": "",
+    "second_one": "",
+    "second_other": "",
+    "shift": {
+      "all": "",
+      "camera": "",
+      "clear": "",
+      "noChange": ""
+    }
+  },
+  "overlap": {
+    "about": {
+      "how": "",
+      "what": ""
+    },
+    "chart": {
+      "density": "",
+      "hour": "",
+      "overlap": ""
+    },
+    "diel": {
+      "cathemeral": "",
+      "crepuscular": "",
+      "diurnal": "",
+      "nocturnal": "",
+      "rule": ""
+    },
+    "filter": {
+      "clockTime": "",
+      "labelA": "",
+      "labelB": "",
+      "pick": "",
+      "pickSecond": "",
+      "sunTime": "",
+      "timeAxis": ""
+    },
+    "footer": {
+      "independence": "",
+      "sunBands": "",
+      "timezone": ""
+    },
+    "page": {
+      "empty": "",
+      "emptyHelp": "",
+      "loading": "",
+      "noCoordinates": "",
+      "subtitle": ""
+    },
+    "phase": {
+      "all": "",
+      "day": "",
+      "mixed": "",
+      "night": "",
+      "twilight": ""
+    },
+    "picker": {
+      "clear": "",
+      "loading": "",
+      "none": "",
+      "search": ""
+    },
+    "readout": {
+      "bootstrap_one": "",
+      "bootstrap_other": "",
+      "interval": ""
+    },
+    "sample": {
+      "count": "",
+      "droppedPolar_one": "",
+      "droppedPolar_other": "",
+      "low30": "",
+      "low50": "",
+      "low75": ""
+    },
+    "sun": {
+      "dawn": "",
+      "day": "",
+      "dusk": "",
+      "midnight": "",
+      "night": "",
+      "noon": "",
+      "sunrise": "",
+      "sunset": ""
+    }
+  },
+  "pageError": {
+    "help": "",
+    "home": "",
+    "title": ""
+  },
+  "performance": {
+    "about": {
+      "how": "",
+      "what": ""
+    },
+    "class": {
+      "higherLevel": "",
+      "noTaxonomy": ""
+    },
+    "filter": {
+      "display": "",
+      "rank": "",
+      "show": ""
+    },
+    "footer": {
+      "basedOn_one": "",
+      "basedOn_other": "",
+      "excluded_one": "",
+      "excluded_other": "",
+      "unverified_one": "",
+      "unverified_other": ""
+    },
+    "mode": {
+      "counts": "",
+      "countsTitle": "",
+      "precision": "",
+      "precisionTitle": "",
+      "recall": "",
+      "recallTitle": ""
+    },
+    "page": {
+      "subtitle": ""
+    },
+    "show": {
+      "all": "",
+      "allTitle": "",
+      "top10": "",
+      "top10Title": "",
+      "top20": "",
+      "top20Title": ""
+    },
+    "table": {
+      "class": "",
+      "empty": "",
+      "emptyHelp": "",
+      "f1": "",
+      "loading": "",
+      "macro": "",
+      "notAveraged": "",
+      "precision": "",
+      "recall": "",
+      "support": "",
+      "weighted": ""
+    }
+  },
+  "plots": {
+    "download": {
+      "button": "",
+      "csv": "",
+      "png": ""
+    },
+    "explainer": {
+      "how": "",
+      "references": "",
+      "title": "",
+      "what": ""
+    },
+    "ratePage": {
+      "failed": "",
+      "noSite": ""
+    }
+  },
+  "progress": {
+    "bundle": {
+      "cancelled": "",
+      "check": "",
+      "connect": "",
+      "create": "",
+      "folders": "",
+      "imported": "",
+      "media": "",
+      "prepare": "",
+      "replace": "",
+      "table": "",
+      "written": ""
+    },
+    "camtrap": {
+      "done": "",
+      "tables": "",
+      "thumbnails": "",
+      "zip": ""
+    },
+    "classify": {
+      "load": "",
+      "run": ""
+    },
+    "detect": {
+      "done": "",
+      "load": "",
+      "prepare": "",
+      "resume": "",
+      "run": ""
+    },
+    "distance": {
+      "cancelled": "",
+      "done": "",
+      "estimate": "",
+      "load": ""
+    },
+    "download": {
+      "cached": "",
+      "done": "",
+      "failed": "",
+      "files": "",
+      "info": "",
+      "model": "",
+      "relay": "",
+      "speed": "",
+      "start": ""
+    },
+    "embedding": {
+      "collect": "",
+      "compute": "",
+      "done": "",
+      "doneWithErrors": "",
+      "load": "",
+      "nothing": "",
+      "start": ""
+    },
+    "environment": {
+      "compile": "",
+      "condaDone": "",
+      "downloadPackages": "",
+      "downloadPython": "",
+      "finalize": "",
+      "index": "",
+      "installed": "",
+      "installPackages": "",
+      "installPython": "",
+      "pythonDone": "",
+      "ready": "",
+      "resolve": "",
+      "start": "",
+      "wait": ""
+    },
+    "prepare": {
+      "already": "",
+      "cancelled": "",
+      "done": "",
+      "environment": "",
+      "installing": "",
+      "start": "",
+      "weights": "",
+      "weightsDone": ""
+    },
+    "recognition": {
+      "done": "",
+      "written": ""
+    },
+    "reprocess": {
+      "deployment": "",
+      "done": "",
+      "doneWithSkipped": "",
+      "none": "",
+      "nothing": "",
+      "start": ""
+    },
+    "run": {
+      "complete": "",
+      "deployment": "",
+      "frames": "",
+      "images": "",
+      "load": "",
+      "merge": "",
+      "models": "",
+      "processed": "",
+      "refine": "",
+      "refineCount": "",
+      "reuse": "",
+      "save": "",
+      "start": "",
+      "videos": ""
+    },
+    "save": {
+      "annotated": "",
+      "cancelled": "",
+      "complete": "",
+      "count": "",
+      "csv": "",
+      "done": "",
+      "readme": "",
+      "recognition": "",
+      "separate": "",
+      "start": "",
+      "tsv": "",
+      "xlsx": ""
+    },
+    "setup": {
+      "done": "",
+      "start": ""
+    },
+    "step": {
+      "prefix": ""
+    },
+    "video": {
+      "done": "",
+      "start": "",
+      "track": ""
+    }
+  },
+  "progressUnit": {
+    "animal": {
+      "perSecond": "",
+      "processing": "",
+      "timePer": ""
+    },
+    "crop": {
+      "perSecond": "",
+      "processing": "",
+      "timePer": ""
+    },
+    "deployment": {
+      "perSecond": "",
+      "processing": "",
+      "timePer": ""
+    },
+    "file": {
+      "perSecond": "",
+      "processing": "",
+      "timePer": ""
+    },
+    "frame": {
+      "perSecond": "",
+      "processing": "",
+      "timePer": ""
+    },
+    "image": {
+      "perSecond": "",
+      "processing": "",
+      "timePer": ""
+    },
+    "item": {
+      "perSecond": "",
+      "processing": "",
+      "timePer": ""
+    },
+    "picture": {
+      "perSecond": "",
+      "processing": "",
+      "timePer": ""
+    },
+    "video": {
+      "perSecond": "",
+      "processing": "",
+      "timePer": ""
+    }
+  },
+  "projectForm": {
+    "classifier": {
+      "label": "",
+      "none": "",
+      "noneHelp": "",
+      "select": ""
+    },
+    "description": {
+      "label": "",
+      "placeholder": "",
+      "tooLong": ""
+    },
+    "detector": {
+      "label": "",
+      "required": "",
+      "select": ""
+    },
+    "image": {
+      "drop": "",
+      "help": "",
+      "label": "",
+      "limits": "",
+      "preview": "",
+      "tooLarge": "",
+      "wrongType": ""
+    },
+    "labels": {
+      "label": ""
+    },
+    "name": {
+      "label": "",
+      "required": "",
+      "tooLong": ""
+    },
+    "prepare": {
+      "back": "",
+      "busy": "",
+      "cancel": "",
+      "cancelHelp": "",
+      "cancelling": "",
+      "cancelTitle": "",
+      "causeDisk": "",
+      "causeNetwork": "",
+      "causes": "",
+      "causeServer": "",
+      "continue": "",
+      "downloading": "",
+      "duration": "",
+      "failed": "",
+      "failedHelp": "",
+      "help": "",
+      "needed": "",
+      "oneTime": "",
+      "required": "",
+      "retry": "",
+      "start": "",
+      "startFailed": "",
+      "steps": "",
+      "title": "",
+      "unknownError": ""
+    },
+    "save": {
+      "busy": "",
+      "submit": ""
+    }
+  },
+  "projects": {
+    "card": {
+      "deployments_one": "",
+      "deployments_other": "",
+      "files_one": "",
+      "files_other": "",
+      "observations_one": "",
+      "observations_other": "",
+      "trapNights_one": "",
+      "trapNights_other": ""
+    },
+    "create": {
+      "creating": "",
+      "failed": "",
+      "help": "",
+      "namePlaceholder": "",
+      "submit": "",
+      "title": ""
+    },
+    "delete": {
+      "deploymentCount_one": "",
+      "deploymentCount_other": "",
+      "description": "",
+      "files_one": "",
+      "files_other": "",
+      "metadata": "",
+      "results": "",
+      "siteCount_one": "",
+      "siteCount_other": "",
+      "slow": "",
+      "title": ""
+    },
+    "duplicate": {
+      "baseline": "",
+      "busy": "",
+      "carryOver": "",
+      "created": "",
+      "deploymentsHelp": "",
+      "failed": "",
+      "help": "",
+      "namePlaceholder": "",
+      "notesPlaceholder": "",
+      "settings": "",
+      "settingsHelp": "",
+      "sitesHelp": "",
+      "title": ""
+    },
+    "edit": {
+      "failed": "",
+      "help": "",
+      "namePlaceholder": "",
+      "note": "",
+      "title": ""
+    },
+    "page": {
+      "duplicate": "",
+      "empty": "",
+      "loading": "",
+      "new": "",
+      "subtitle": "",
+      "title": ""
+    }
+  },
+  "queue": {
+    "about": {
+      "cancelled": "",
+      "cancelledFolder": "",
+      "complete": "",
+      "completeFolder": "",
+      "failed": "",
+      "preparing": "",
+      "preparingFolder": "",
+      "running": "",
+      "stopping": "",
+      "stoppingFolder": ""
+    },
+    "button": {
+      "closing": "",
+      "more": ""
+    },
+    "cancelled": {
+      "before": "",
+      "completed_one": "",
+      "completed_other": "",
+      "failed_one": "",
+      "failed_other": "",
+      "partly": "",
+      "returned_one": "",
+      "returned_other": ""
+    },
+    "card": {
+      "empty": "",
+      "hide": "",
+      "pending_one": "",
+      "pending_other": "",
+      "showMore": "",
+      "title": ""
+    },
+    "dateless_one": "",
+    "dateless_other": "",
+    "done": {
+      "deploymentsFailed_one": "",
+      "deploymentsFailed_other": "",
+      "images_one": "",
+      "images_other": "",
+      "issues": "",
+      "processed": "",
+      "processedFolder": "",
+      "processedMedia": "",
+      "skipped_one": "",
+      "skipped_other": "",
+      "someDeployments_one": "",
+      "someDeployments_other": "",
+      "success": "",
+      "successFolder": "",
+      "successMedia": "",
+      "videos_one": "",
+      "videos_other": ""
+    },
+    "exportReport": "",
+    "failed": {
+      "help": "",
+      "title": ""
+    },
+    "issue": {
+      "framesFailed": "",
+      "jobFailed": "",
+      "mediaFilter": "",
+      "noTimestamp": "",
+      "smoothingFailed": "",
+      "unreadable": ""
+    },
+    "item": {
+      "created": "",
+      "dateRange": "",
+      "error": "",
+      "fileCounts": "",
+      "files": "",
+      "gps": "",
+      "gpsFound": "",
+      "gpsNotFound": "",
+      "hideDetails": "",
+      "noFiles": "",
+      "notes": "",
+      "pairedCameras": "",
+      "pairedHelp": "",
+      "roughDates": "",
+      "roughFileDates": "",
+      "scanning": "",
+      "site": "",
+      "tags": "",
+      "timeOffset": "",
+      "viewDetails": ""
+    },
+    "list": {
+      "empty": "",
+      "emptyHelp": ""
+    },
+    "log": {
+      "deployment": "",
+      "detail": "",
+      "download": "",
+      "errorBadge": "",
+      "errors_one": "",
+      "errors_other": "",
+      "issues_one": "",
+      "issues_other": "",
+      "severity": "",
+      "type": "",
+      "unknownError": "",
+      "warningBadge": "",
+      "warnings_one": "",
+      "warnings_other": ""
+    },
+    "next": {
+      "counts": "",
+      "countsHelp": "",
+      "dashboard": "",
+      "dashboardHelp": "",
+      "labels": "",
+      "labelsHelp": "",
+      "title": ""
+    },
+    "run": {
+      "button": "",
+      "failed": "",
+      "needSetup": ""
+    },
+    "status": {
+      "completed": "",
+      "failed": "",
+      "pending": "",
+      "processing": ""
+    },
+    "title": {
+      "cancelled": "",
+      "cancelling": "",
+      "complete": "",
+      "failed": "",
+      "running": ""
+    }
+  },
+  "ramp": {
+    "heat": "",
+    "rainbow": "",
+    "teal": "",
+    "thermal": ""
+  },
+  "rank": {
+    "all": "",
+    "class": "",
+    "family": "",
+    "genus": "",
+    "order": "",
+    "species": ""
+  },
+  "rate": {
+    "hundred": "",
+    "hundredShort": "",
+    "month": "",
+    "monthShort": "",
+    "night": "",
+    "nightShort": "",
+    "week": "",
+    "weekShort": ""
+  },
+  "reembed": {
+    "progress": {
+      "count": "",
+      "detecting": "",
+      "device": "",
+      "elapsed": "",
+      "heading": "",
+      "remaining": ""
+    },
+    "result": {
+      "complete": "",
+      "failed": ""
+    },
+    "status": {
+      "complete": "",
+      "initializing": "",
+      "starting": "",
+      "waiting": ""
+    },
+    "title": {
+      "complete": "",
+      "running": ""
+    }
+  },
+  "region": {
+    "africa": "",
+    "americas": "",
+    "asia": "",
+    "europe": "",
+    "global": "",
+    "oceania": "",
+    "other": ""
+  },
+  "relink": {
+    "banner": {
+      "choose": "",
+      "confirm": "",
+      "nowAt": "",
+      "reject": "",
+      "title_one": "",
+      "title_other": "",
+      "titleIn_one": "",
+      "titleIn_other": "",
+      "wasAt": ""
+    },
+    "dialog": {
+      "checking": "",
+      "description": "",
+      "failed": "",
+      "find_one": "",
+      "find_other": "",
+      "isNow": "",
+      "title": "",
+      "titleFor": "",
+      "was": "",
+      "willUpdate_one": "",
+      "willUpdate_other": ""
+    },
+    "missing": {
+      "button": "",
+      "help_one": "",
+      "help_other": "",
+      "title": ""
+    },
+    "result": {
+      "chooseOther": "",
+      "done": "",
+      "failed_one": "",
+      "failed_other": "",
+      "help": "",
+      "notThere": "",
+      "sampleFiles_one": "",
+      "sampleFiles_other": ""
+    },
+    "site": {
+      "unknown": ""
+    },
+    "toast": {
+      "done_one": "",
+      "done_other": "",
+      "partly": "",
+      "seeWhy": "",
+      "tryOther": ""
+    }
+  },
+  "reprocess": {
+    "failed": {
+      "help": "",
+      "title": ""
+    },
+    "skipped": {
+      "folderMissing_one": "",
+      "folderMissing_other": "",
+      "noFolder_one": "",
+      "noFolder_other": "",
+      "noResults_one": "",
+      "noResults_other": "",
+      "title_one": "",
+      "title_other": "",
+      "unreadable_one": "",
+      "unreadable_other": ""
+    }
+  },
+  "saveResults": {
+    "countsHelp": "",
+    "countsKept": "",
+    "labelsHelp": "",
+    "labelsKept": "",
+    "noChange": "",
+    "saved": "",
+    "seeBoth": "",
+    "seeCounts": "",
+    "seeLabels": "",
+    "title": "",
+    "unchanged_one": "",
+    "unchanged_other": ""
+  },
+  "saveStep": {
+    "bar": {
+      "failed": "",
+      "save": "",
+      "starting": "",
+      "unknownReason": "",
+      "updatingCounts": ""
+    },
+    "done": {
+      "another": "",
+      "delete": "",
+      "deleteHelp": "",
+      "next": "",
+      "open": "",
+      "openHelp": "",
+      "processed_one": "",
+      "processed_other": "",
+      "promote": "",
+      "promoteHelp": "",
+      "savedTo": "",
+      "title": "",
+      "written": ""
+    },
+    "files": {
+      "allLabels": "",
+      "confidence": "",
+      "confidenceHelp": "",
+      "dates": "",
+      "datesHelp": "",
+      "deployments": "",
+      "empty": "",
+      "emptyHelp": "",
+      "labels": "",
+      "liked": "",
+      "likedHelp": "",
+      "someLabels_one": "",
+      "someLabels_other": "",
+      "title": "",
+      "verified": "",
+      "verifiedHelp": ""
+    },
+    "folder": {
+      "help": "",
+      "label": ""
+    },
+    "folders": {
+      "flat": "",
+      "none": "",
+      "order": "",
+      "orderHelp": "",
+      "sequences": "",
+      "sequencesHelp": "",
+      "speciesFirst": "",
+      "speciesLast": "",
+      "structure": "",
+      "structureHelp": "",
+      "taxonomic": "",
+      "title": ""
+    },
+    "issues": {
+      "more_one": "",
+      "more_other": "",
+      "title_one": "",
+      "title_other": ""
+    },
+    "look": {
+      "blur": "",
+      "blurHelp": "",
+      "boxes": "",
+      "boxesAndBlur": "",
+      "draw": "",
+      "drawHelp": ""
+    },
+    "media": {
+      "help": "",
+      "title": ""
+    },
+    "page": {
+      "help": "",
+      "title": ""
+    },
+    "preview": {
+      "empty_one": "",
+      "empty_other": "",
+      "failed": "",
+      "filtered_one": "",
+      "filtered_other": "",
+      "help": "",
+      "loading": "",
+      "more_one": "",
+      "more_other": "",
+      "moreFolders": "",
+      "partial": "",
+      "pickOutput": "",
+      "title": "",
+      "videos_one": "",
+      "videos_other": "",
+      "videosAsStills_one": "",
+      "videosAsStills_other": "",
+      "written_one": "",
+      "written_other": ""
+    },
+    "progress": {
+      "annotated": "",
+      "csv": "",
+      "details": "",
+      "media": "",
+      "recognition": "",
+      "title": "",
+      "tsv": "",
+      "xlsx": ""
+    },
+    "results": {
+      "csv": "",
+      "details": "",
+      "detailsHelp": "",
+      "format": "",
+      "formatHelp": "",
+      "help": "",
+      "jsonHelp": "",
+      "spreadsheet": "",
+      "spreadsheetHelp": "",
+      "threshold": "",
+      "thresholdHelp": "",
+      "title": "",
+      "tsv": "",
+      "xlsx": ""
+    }
+  },
+  "scope": {
+    "allDates": "",
+    "allSites": "",
+    "from": "",
+    "sitesAndDates": "",
+    "until": ""
+  },
+  "sequence": {
+    "add": {
+      "button": "",
+      "title": ""
+    },
+    "card": {
+      "imageCount_one": "",
+      "imageCount_other": "",
+      "mixedCount": "",
+      "videoCount_one": "",
+      "videoCount_other": ""
+    },
+    "confirm": {
+      "button": "",
+      "done": "",
+      "reset": ""
+    },
+    "empty": {
+      "clear": "",
+      "noMatch": "",
+      "noMatchHelp": "",
+      "none": "",
+      "noneHelp": ""
+    },
+    "failed": {
+      "addSpecies": "",
+      "changeSpecies": "",
+      "copyLast": "",
+      "details": "",
+      "note": "",
+      "removeSpecies": "",
+      "reset": "",
+      "setCount": "",
+      "split": ""
+    },
+    "filmstrip": {
+      "resize": "",
+      "start": "",
+      "title": ""
+    },
+    "key": {
+      "click": "",
+      "enter": "",
+      "escape": "",
+      "holdI": "",
+      "scroll": "",
+      "shiftArrows": "",
+      "shiftScroll": "",
+      "space": ""
+    },
+    "list": {
+      "exitWide": "",
+      "loading": "",
+      "next": "",
+      "previous": "",
+      "showing_one": "",
+      "showing_other": "",
+      "wide": ""
+    },
+    "loop": {
+      "start": "",
+      "stop": ""
+    },
+    "maxN": {
+      "at": "",
+      "atFirst": "",
+      "first": "",
+      "number": "",
+      "show": "",
+      "showTitle": ""
+    },
+    "modal": {
+      "title": "",
+      "viewing": ""
+    },
+    "nav": {
+      "next": "",
+      "nextUnconfirmed": "",
+      "previous": ""
+    },
+    "notes": {
+      "add": "",
+      "done": "",
+      "label": "",
+      "placeholder": ""
+    },
+    "row": {
+      "changeSpecies": "",
+      "decrease": "",
+      "increase": "",
+      "none": "",
+      "remove": "",
+      "split": ""
+    },
+    "sameAsLast": {
+      "button": "",
+      "none": "",
+      "title": ""
+    },
+    "shortcuts": {
+      "addSpecies": "",
+      "adjustCount": "",
+      "boxes": "",
+      "changeSpecies": "",
+      "close": "",
+      "confirm": "",
+      "flag": "",
+      "focus": "",
+      "hide": "",
+      "lifeStage": "",
+      "loop": "",
+      "sameAsLast": "",
+      "selectRow": "",
+      "setCount": "",
+      "sex": "",
+      "show": "",
+      "stepFrame": "",
+      "stepSequence": "",
+      "storedBoxes": "",
+      "title": "",
+      "watch": "",
+      "zoom": ""
+    },
+    "welcome": {
+      "card": "",
+      "dismiss": "",
+      "intro": "",
+      "keys": "",
+      "title": "",
+      "video": ""
+    }
+  },
+  "settings": {
+    "analysis": {
+      "augmentation": "",
+      "frameRate": "",
+      "gate": "",
+      "help": "",
+      "imageSize": "",
+      "media": "",
+      "newOnly": "",
+      "retroactive": "",
+      "threshold": "",
+      "title": ""
+    },
+    "apply": {
+      "help": "",
+      "saving": "",
+      "starting": "",
+      "title": ""
+    },
+    "caption": {
+      "augmentation": "",
+      "classificationBatch": "",
+      "classifier": "",
+      "detectionBatch": "",
+      "detector": "",
+      "embedding": "",
+      "embeddingBatch": "",
+      "folder": "",
+      "frameRate": "",
+      "fullImage": "",
+      "gate": "",
+      "imageSize": "",
+      "independence": "",
+      "mediaFilter": "",
+      "rollup": "",
+      "selfDetecting": "",
+      "smoothing": "",
+      "threshold": ""
+    },
+    "embedding": {
+      "label": "",
+      "none": "",
+      "noneHelp": "",
+      "select": ""
+    },
+    "fps": {
+      "every10": "",
+      "every2": "",
+      "every4": "",
+      "four": "",
+      "one": "",
+      "ten": "",
+      "three": "",
+      "two": ""
+    },
+    "interval": {
+      "label": "",
+      "retroactive": ""
+    },
+    "media": {
+      "all": "",
+      "images": "",
+      "videos": ""
+    },
+    "models": {
+      "help": "",
+      "title": ""
+    },
+    "page": {
+      "loading": "",
+      "notFound": "",
+      "oneLabel": "",
+      "saveFailed": "",
+      "subtitle": "",
+      "title": "",
+      "updateFailed": ""
+    },
+    "performance": {
+      "classification": "",
+      "detection": "",
+      "embedding": "",
+      "help": "",
+      "title": ""
+    },
+    "prepare": {
+      "help": "",
+      "title": ""
+    },
+    "reembed": {
+      "confirm": "",
+      "failed": "",
+      "help_one": "",
+      "help_other": "",
+      "keep": "",
+      "none": "",
+      "title": ""
+    },
+    "removeModel": {
+      "confirm": "",
+      "help": "",
+      "title": ""
+    },
+    "rollup": {
+      "label": ""
+    },
+    "save": {
+      "defaults": "",
+      "reset": "",
+      "unsaved": ""
+    },
+    "smoothing": {
+      "label": ""
+    },
+    "species": {
+      "label": ""
+    },
+    "timezone": {
+      "auto": "",
+      "help": "",
+      "label": ""
+    }
+  },
+  "setup": {
+    "help": {
+      "blocked": "",
+      "blockedLink": "",
+      "managed": "",
+      "managedLink": "",
+      "smartApp": "",
+      "smartAppLink": "",
+      "variable": "",
+      "variableLink": ""
+    },
+    "page": {
+      "checking": "",
+      "complete": "",
+      "environment": "",
+      "failed": "",
+      "help": "",
+      "installing": "",
+      "internet": "",
+      "language": "",
+      "models": "",
+      "notReady": "",
+      "progress": "",
+      "question": "",
+      "questionHelp": "",
+      "ready": "",
+      "start": "",
+      "starting": "",
+      "title": ""
+    },
+    "revocation": {
+      "continue": "",
+      "failed": "",
+      "help": "",
+      "more": "",
+      "starting": ""
+    }
+  },
+  "sex": {
+    "female": "",
+    "male": ""
+  },
+  "shortcuts": {
+    "action": {
+      "browseDetections": "",
+      "browseFiles": "",
+      "browseFrames": "",
+      "deselectAll": "",
+      "drawBox": "",
+      "escCrops": "",
+      "escFiles": "",
+      "extendRange": "",
+      "flag": "",
+      "flagFile": "",
+      "hideBoxes": "",
+      "markCorrect": "",
+      "markFalse": "",
+      "markUnknown": "",
+      "matchMajority": "",
+      "matchSelection": "",
+      "nextBox": "",
+      "nextSequence": "",
+      "openDetail": "",
+      "openFile": "",
+      "openFrames": "",
+      "play": "",
+      "relabel": "",
+      "relabelSelected": "",
+      "savedLabel": "",
+      "select": "",
+      "selectAll": "",
+      "selectPage": "",
+      "showStored": "",
+      "takeSuggestion": "",
+      "toggleSelect": "",
+      "undo": "",
+      "undoLabel": "",
+      "verify": "",
+      "verifySelected": "",
+      "zoom": ""
+    },
+    "keys": {
+      "backspace": "",
+      "click": "",
+      "clickOutside": "",
+      "cmd": "",
+      "ctrl": "",
+      "doubleClick": "",
+      "enter": "",
+      "esc": "",
+      "holdI": "",
+      "modClick": "",
+      "scroll": "",
+      "shiftArrows": "",
+      "shiftClick": "",
+      "shiftScroll": "",
+      "tab": ""
+    },
+    "list": {
+      "changeTo": "",
+      "title": ""
+    }
+  },
+  "sidebar": {
+    "attention": "",
+    "back": "",
+    "collapse": "",
+    "collapseShort": "",
+    "expand": ""
   },
   "sites": {
     "column": {
@@ -166,5 +3247,632 @@
     "preview_one": "",
     "preview_other": "",
     "title": ""
+  },
+  "smoothing": {
+    "aggressive": "",
+    "aggressiveHelp": "",
+    "mild": "",
+    "mildHelp": "",
+    "normal": "",
+    "normalHelp": "",
+    "off": "",
+    "offHelp": ""
+  },
+  "speciesRates": {
+    "about": {
+      "how": "",
+      "what": ""
+    },
+    "page": {
+      "subtitle": ""
+    },
+    "table": {
+      "caption_one": "",
+      "caption_other": "",
+      "ci": "",
+      "interval": "",
+      "mean": "",
+      "sd": ""
+    }
+  },
+  "speciesSelection": {
+    "required": ""
+  },
+  "split": {
+    "button": {
+      "busy": "",
+      "ok": ""
+    },
+    "depth": {
+      "decrease": "",
+      "increase": "",
+      "label": ""
+    },
+    "dialog": {
+      "description": "",
+      "original": "",
+      "title": ""
+    },
+    "done_one": "",
+    "done_other": "",
+    "preview": {
+      "loading": "",
+      "none": "",
+      "onlyOne": "",
+      "willCreate_one": "",
+      "willCreate_other": ""
+    },
+    "target": {
+      "counts": ""
+    },
+    "toast": {
+      "failed": ""
+    }
+  },
+  "startup": {
+    "button": {
+      "logs": "",
+      "quit": "",
+      "reset": "",
+      "restore": ""
+    },
+    "error": {
+      "dataFolder": "",
+      "otherBackend": "",
+      "port": "",
+      "stopped": "",
+      "title": ""
+    },
+    "slow": {
+      "help": "",
+      "leave": "",
+      "title": ""
+    },
+    "splash": {
+      "first": "",
+      "later": "",
+      "title": ""
+    }
+  },
+  "tableSelection": {
+    "clear": ""
+  },
+  "tags": {
+    "add": "",
+    "duplicate": "",
+    "keyExample": "",
+    "remove": "",
+    "valueExample": ""
+  },
+  "taxonomy": {
+    "count": {
+      "detections_one": "",
+      "detections_other": "",
+      "files_one": "",
+      "files_other": "",
+      "sequences_one": "",
+      "sequences_other": ""
+    },
+    "countOf": {
+      "detections_one": "",
+      "detections_other": "",
+      "files_one": "",
+      "files_other": "",
+      "sequences_one": "",
+      "sequences_other": ""
+    },
+    "field": {
+      "allIncluded": "",
+      "allLabels": "",
+      "captionCountry": "",
+      "captionSpecies": "",
+      "change": "",
+      "chooseFile": "",
+      "countryFailed": "",
+      "download": "",
+      "editSpecies": "",
+      "howTo": "",
+      "included": "",
+      "namedTaxaList": "",
+      "noLocation": "",
+      "refused": "",
+      "remove": "",
+      "searchAllLabels": "",
+      "searchPlaceholder": "",
+      "searchTaxaList": "",
+      "selectCountry": "",
+      "selectSpecies": "",
+      "taxaList": "",
+      "taxaListOption": "",
+      "unreadable": ""
+    },
+    "modal": {
+      "apply": "",
+      "description": "",
+      "invalidFile": "",
+      "kept_one": "",
+      "kept_other": "",
+      "load": "",
+      "loaded_one": "",
+      "loaded_other": "",
+      "noMatch": "",
+      "otherModel": "",
+      "save": "",
+      "savedFor": "",
+      "title": "",
+      "unreadable": ""
+    },
+    "tree": {
+      "collapseAll": "",
+      "counting": "",
+      "empty": "",
+      "excludeAll": "",
+      "expandAll": "",
+      "includeAll": "",
+      "included": "",
+      "includedExcluded": "",
+      "loading": "",
+      "noMatch": "",
+      "noTaxonomy": "",
+      "search": "",
+      "selected_one": "",
+      "selected_other": ""
+    }
+  },
+  "taxonomySheet": {
+    "description": {
+      "create": "",
+      "edit": ""
+    },
+    "gbif": {
+      "caption": "",
+      "label": "",
+      "noResults": "",
+      "search": "",
+      "unreachable": ""
+    },
+    "name": {
+      "caption": "",
+      "example": ""
+    },
+    "rank": {
+      "class": "",
+      "example": "",
+      "family": "",
+      "genus": "",
+      "order": "",
+      "species": ""
+    },
+    "status": {
+      "none": "",
+      "set": ""
+    },
+    "submit": {
+      "createWith": "",
+      "createWithout": "",
+      "saveWith": "",
+      "saveWithout": ""
+    },
+    "title": {
+      "add": "",
+      "addCustom": "",
+      "edit": ""
+    },
+    "toast": {
+      "created": "",
+      "createFailed": "",
+      "nameRequired": "",
+      "saved": "",
+      "saveFailed": ""
+    }
+  },
+  "time": {
+    "daysAgo_one": "",
+    "daysAgo_other": "",
+    "today": "",
+    "yesterday": ""
+  },
+  "timeline": {
+    "about": {
+      "how": "",
+      "howHeatmap": "",
+      "howStacked": "",
+      "what": "",
+      "whatBars": "",
+      "whatHeatmap": ""
+    },
+    "bar": {
+      "camera": "",
+      "files": "",
+      "period": "",
+      "trapNights": ""
+    },
+    "chart": {
+      "camerasOn_one": "",
+      "camerasOn_other": "",
+      "concurrent": "",
+      "empty": "",
+      "emptyHelp": "",
+      "fileCount_one": "",
+      "fileCount_other": "",
+      "loading": "",
+      "noDates": "",
+      "openSite": ""
+    },
+    "filter": {
+      "bars": "",
+      "compact": "",
+      "density": "",
+      "heatmap": "",
+      "normal": "",
+      "sort": "",
+      "view": ""
+    },
+    "legend": {
+      "perDay": "",
+      "perDays_one": "",
+      "perDays_other": "",
+      "perWeek": ""
+    },
+    "metrics": {
+      "days": "",
+      "max": "",
+      "maxFull": "",
+      "median": "",
+      "medianFull": ""
+    },
+    "page": {
+      "noSite": "",
+      "subtitle": ""
+    },
+    "sort": {
+      "alpha": "",
+      "chrono": "",
+      "deployments": "",
+      "recent": "",
+      "trapNights": ""
+    }
+  },
+  "timezone": {
+    "fixed": "",
+    "fixedGroup": "",
+    "locations": "",
+    "none": "",
+    "search": "",
+    "select": ""
+  },
+  "trend": {
+    "about": {
+      "how": "",
+      "what": ""
+    },
+    "chart": {
+      "axis": "",
+      "interval": "",
+      "meanRate": ""
+    },
+    "empty": {
+      "noEffort": "",
+      "partMonth": "",
+      "partWeek": "",
+      "pickSpecies": "",
+      "singleMonth": "",
+      "singleWeek": ""
+    },
+    "filter": {
+      "lines": "",
+      "period": ""
+    },
+    "lines": {
+      "charts": "",
+      "species": "",
+      "summed": ""
+    },
+    "page": {
+      "subtitle": ""
+    },
+    "period": {
+      "daily": "",
+      "monthly": "",
+      "weekly": ""
+    },
+    "tooltip": {
+      "interval": "",
+      "mean": "",
+      "rate": ""
+    }
+  },
+  "typeToConfirm": {
+    "copy": "",
+    "prompt": "",
+    "working": ""
+  },
+  "updates": {
+    "app": {
+      "available": "",
+      "running": ""
+    },
+    "check": {
+      "ahead": "",
+      "allNotes": "",
+      "checking": "",
+      "download": "",
+      "failed": "",
+      "help": "",
+      "installed": "",
+      "latest": "",
+      "newer": "",
+      "title": "",
+      "upToDate": ""
+    },
+    "environmentHelp": "",
+    "environments_one": "",
+    "environments_other": "",
+    "models_one": "",
+    "models_other": "",
+    "newModels_one": "",
+    "newModels_other": "",
+    "state": {
+      "updated": "",
+      "updating": ""
+    }
+  },
+  "verifyFilter": {
+    "chip": {
+      "classificationFrom": "",
+      "classificationRange": "",
+      "classificationTo": "",
+      "detectionFrom": "",
+      "detectionRange": "",
+      "detectionTo": "",
+      "emptyOnly": "",
+      "withEmpty": "",
+      "withoutEmpty": ""
+    },
+    "confidence": {
+      "classification": "",
+      "classificationFloor": "",
+      "countingFloor": "",
+      "detection": ""
+    },
+    "labelModal": {
+      "apply": "",
+      "empty": "",
+      "help": "",
+      "title": ""
+    },
+    "labels": {
+      "all": "",
+      "none": "",
+      "search": ""
+    },
+    "option": {
+      "all": "",
+      "confirmed": "",
+      "flagged": "",
+      "hideEmpty": "",
+      "liked": "",
+      "notFlagged": "",
+      "notLiked": "",
+      "showEmpty": "",
+      "unconfirmed": "",
+      "unverified": ""
+    }
+  },
+  "viewer": {
+    "action": {
+      "accept": "",
+      "markCorrect": "",
+      "markFalse": "",
+      "markUnknown": "",
+      "relabel": "",
+      "setAllMajority": "",
+      "setAllTo": "",
+      "title": ""
+    },
+    "box": {
+      "saveFailed": ""
+    },
+    "boxes": {
+      "hide": "",
+      "noneStored": "",
+      "show": "",
+      "storedHold": "",
+      "storedPaused": ""
+    },
+    "context": {
+      "agreement_one": "",
+      "agreement_other": "",
+      "current": "",
+      "sequence": "",
+      "sequenceCaption": "",
+      "similarity": "",
+      "similarityCaption": "",
+      "suggestion": ""
+    },
+    "defaultLabel": {
+      "ask": "",
+      "help": "",
+      "reset": "",
+      "title": ""
+    },
+    "detection": {
+      "centroid": "",
+      "openFile": "",
+      "scope": "",
+      "similarity": "",
+      "title": "",
+      "unknown": "",
+      "unknownTitle": "",
+      "unverify": "",
+      "verify": ""
+    },
+    "download": {
+      "crop": "",
+      "cropFailed": "",
+      "image": "",
+      "video": ""
+    },
+    "draw": {
+      "start": "",
+      "startTitle": "",
+      "stop": "",
+      "stopTitle": "",
+      "titleMissed": ""
+    },
+    "file": {
+      "flag": "",
+      "like": "",
+      "loadingNext": "",
+      "openExplorer": "",
+      "showInFolder": "",
+      "unflag": "",
+      "unlike": ""
+    },
+    "image": {
+      "alt": "",
+      "brightness": "",
+      "contrast": "",
+      "frameUnreadable": "",
+      "missing": "",
+      "reset": "",
+      "title": ""
+    },
+    "markFalse": {
+      "all_one": "",
+      "all_other": "",
+      "box": "",
+      "frame_one": "",
+      "frame_other": "",
+      "none": ""
+    },
+    "markUnknown": {
+      "all_one": "",
+      "all_other": "",
+      "box": "",
+      "frame_one": "",
+      "frame_other": "",
+      "none": ""
+    },
+    "nav": {
+      "next": "",
+      "nextUnverified": "",
+      "position": "",
+      "previous": ""
+    },
+    "progress": {
+      "confirmed": "",
+      "counting": "",
+      "verified": ""
+    },
+    "relabel": {
+      "all_one": "",
+      "all_other": "",
+      "box": "",
+      "frame_one": "",
+      "frame_other": "",
+      "none": ""
+    },
+    "relabelTo": {
+      "all_one": "",
+      "all_other": "",
+      "box": "",
+      "detection": "",
+      "frame_one": "",
+      "frame_other": "",
+      "none": ""
+    },
+    "scope": {
+      "all_one": "",
+      "all_other": "",
+      "empty": "",
+      "emptyFrame": "",
+      "emptyFrameBars": "",
+      "frame_one": "",
+      "frame_other": "",
+      "pickedVideo": "",
+      "pickVideo": "",
+      "selected": ""
+    },
+    "similar": {
+      "button": "",
+      "title": ""
+    },
+    "timeline": {
+      "allSpecies": "",
+      "bar": "",
+      "barUnverified": "",
+      "barVerified": "",
+      "maxN": "",
+      "maxNFrame": "",
+      "momentFrame": "",
+      "momentTime": "",
+      "mostCountFrame": "",
+      "mostCountTime": "",
+      "mostFrame": "",
+      "mostTime": "",
+      "resize": "",
+      "showingFrames_one": "",
+      "showingFrames_other": "",
+      "showingTime": "",
+      "wholeClip": "",
+      "zoom": "",
+      "zoomIn": "",
+      "zoomOut": ""
+    },
+    "toolbar": {
+      "guide": ""
+    },
+    "track": {
+      "frameCount_one": "",
+      "frameCount_other": "",
+      "frames": "",
+      "seconds": "",
+      "times": ""
+    },
+    "undo": {
+      "button": "",
+      "title": ""
+    },
+    "verify": {
+      "all_one": "",
+      "all_other": "",
+      "clip": "",
+      "clipTitle": "",
+      "emptyClip": "",
+      "emptyPhoto": "",
+      "frame_one": "",
+      "frame_other": "",
+      "frameTitle": "",
+      "photoTitle": "",
+      "thisFrame": "",
+      "unverify": "",
+      "unverifyTitle": ""
+    },
+    "verifyAs": {
+      "all_one": "",
+      "all_other": "",
+      "box": "",
+      "frame_one": "",
+      "frame_other": "",
+      "none": "",
+      "selected": ""
+    },
+    "video": {
+      "recording": "",
+      "recordingLeft": "",
+      "seeking": "",
+      "unsupported": "",
+      "watch": ""
+    }
+  },
+  "wildlife": {
+    "eventCount_one": "",
+    "eventCount_other": "",
+    "events": "",
+    "individualCount_one": "",
+    "individualCount_other": "",
+    "rateTooltip_one": "",
+    "rateTooltip_other": ""
   }
 }
