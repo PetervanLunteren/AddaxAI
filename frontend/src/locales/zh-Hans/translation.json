@@ -1100,9 +1100,9 @@
       "loading": "",
       "next": "",
       "previous": "",
-      "showing": "",
-      "showingDetections": "",
-      "showingEmpty": ""
+      "showing_other": "",
+      "showingDetections_other": "",
+      "showingEmpty_other": ""
     },
     "picture": {
       "noCaptureTime": ""

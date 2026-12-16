@@ -440,7 +440,7 @@ export const CropGrid = forwardRef<CropGridHandle, CropGridProps>(
               }}
             >
               <div className="flex items-center gap-2 px-1 pt-1 pb-4">
-                <span className="text-xs text-muted-foreground font-medium capitalize whitespace-nowrap">
+                <span className="text-xs text-muted-foreground font-medium whitespace-nowrap">
                   {row.label} ({row.count})
                 </span>
                 <div className="h-px flex-1 bg-border" />

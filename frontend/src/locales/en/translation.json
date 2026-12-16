@@ -1159,9 +1159,12 @@
       "loading": "(loading...)",
       "next": "Next",
       "previous": "Previous",
-      "showing": "files.page.showing",
-      "showingDetections": "files.page.showingDetections",
-      "showingEmpty": "files.page.showingEmpty"
+      "showing_one": "Showing {{from}}-{{to}} of {{total}} file",
+      "showing_other": "Showing {{from}}-{{to}} of {{total}} files",
+      "showingDetections_one": "Showing {{from}}-{{to}} of {{total}} file with detections",
+      "showingDetections_other": "Showing {{from}}-{{to}} of {{total}} files with detections",
+      "showingEmpty_one": "Showing {{from}}-{{to}} of {{total}} file with nothing found",
+      "showingEmpty_other": "Showing {{from}}-{{to}} of {{total}} files with nothing found"
     },
     "picture": {
       "noCaptureTime": "No capture time"

@@ -544,8 +544,9 @@ export function SequenceCountPanel({
             )}
             {/* Line 2: what the individuals on this row are. Empty means
                 unknown and is sent as null. Native selects: three per row,
-                no portal, and their own arrow keys stay their own. */}
-            <div className="flex items-center gap-1">
+                no portal, and their own arrow keys stay their own. They
+                wrap when the panel is too narrow for three. */}
+            <div className="flex flex-wrap items-center gap-1">
               {OBSERVATION_ATTRIBUTES.map(({ field, label, options }) => (
                 <select
                   key={field}
@@ -553,8 +554,8 @@ export function SequenceCountPanel({
                   title={label}
                   aria-label={label}
                   className={cn(
-                    "h-6 min-w-0 rounded border bg-background px-1 text-xs focus:outline-none focus:ring-1 focus:ring-primary",
-                    field === "behavior" ? "flex-[1.5]" : "flex-1",
+                    "h-6 rounded border bg-background px-1 text-xs focus:outline-none focus:ring-1 focus:ring-primary",
+                    field === "behavior" ? "min-w-20 flex-[1.5]" : "min-w-[4.85rem] flex-1",
                     obs[field] === null && "text-muted-foreground",
                   )}
                   onChange={(e) =>

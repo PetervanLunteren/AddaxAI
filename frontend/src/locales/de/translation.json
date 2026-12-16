@@ -1159,9 +1159,12 @@
       "loading": "",
       "next": "",
       "previous": "",
-      "showing": "",
-      "showingDetections": "",
-      "showingEmpty": ""
+      "showing_one": "",
+      "showing_other": "",
+      "showingDetections_one": "",
+      "showingDetections_other": "",
+      "showingEmpty_one": "",
+      "showingEmpty_other": ""
     },
     "picture": {
       "noCaptureTime": ""

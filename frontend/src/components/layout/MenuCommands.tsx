@@ -86,7 +86,8 @@ export function MenuCommands() {
   // menu, which doesn't exist in the browser dev server. Open one straight
   // from the URL hash so it can be previewed on localhost, e.g.
   // http://localhost:5173/#restore (also #backup, #reset, #updates,
-  // #legacy, and #theme-system / #theme-light / #theme-dark).
+  // #legacy, #theme-system / #theme-light / #theme-dark, and #language-nl
+  // for any language).
   // Tree-shaken out of production builds (import.meta.env.DEV is false).
   useEffect(() => {
     if (!import.meta.env.DEV) return;
@@ -103,6 +104,11 @@ export function MenuCommands() {
       }
       if (h === "theme-system" || h === "theme-light" || h === "theme-dark") {
         setTheme(h.replace("theme-", "") as "system" | "light" | "dark");
+      }
+      const language = h.replace("language-", "");
+      // Not the current one: a switch reloads, and the hash is still there.
+      if (h !== language && language in LANGUAGES && language !== currentLanguage()) {
+        switchLanguage(language);
       }
     };
     openFromHash();

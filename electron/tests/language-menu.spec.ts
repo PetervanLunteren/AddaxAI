@@ -72,11 +72,15 @@ test('the menu, the page and the startup error page follow the language', async 
   // Start from English, whatever this computer's language is.
   await chooseLanguage(app, win, 'en');
   await expect.poll(() => tickedLanguage(app), { timeout: 30_000 }).toBe('en');
-  expect(await menuLabel(app, 'theme')).toBe('Theme');
+  await expect.poll(() => menuLabel(app, 'theme'), { timeout: 30_000 }).toBe('Theme');
 
   await chooseLanguage(app, win, 'nl');
-  await expect.poll(() => tickedLanguage(app), { timeout: 30_000 }).toBe('nl');
-  expect(await menuLabel(app, 'theme')).toBe(dutch.menu.view.theme);
+  // Wait for the label and not the tick: a radio item ticks itself on a
+  // click, before the page has reloaded and the menu is rebuilt.
+  await expect
+    .poll(() => menuLabel(app, 'theme'), { timeout: 30_000 })
+    .toBe(dutch.menu.view.theme);
+  expect(await tickedLanguage(app)).toBe('nl');
   expect(await win.evaluate(() => localStorage.getItem('addaxai:language'))).toBe('nl');
   expect(await win.evaluate(() => document.documentElement.lang)).toBe('nl');
 

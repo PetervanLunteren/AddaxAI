@@ -878,7 +878,6 @@ export function FilesTab({
 
   // Which files the page shows, with what the Empty filter narrows to.
   const showing = {
-    count: total,
     from: formatNumber(page * PAGE_SIZE + 1),
     to: formatNumber(page * PAGE_SIZE + items.length),
     total: formatNumber(total),
@@ -886,17 +885,20 @@ export function FilesTab({
   const showingText =
     empty === "show_only"
       ? t("files.page.showingEmpty", {
+          count: total,
           ...showing,
           defaultValue_one: "Showing {{from}}-{{to}} of {{total}} file with nothing found",
           defaultValue_other: "Showing {{from}}-{{to}} of {{total}} files with nothing found",
         })
       : empty === "hide"
         ? t("files.page.showingDetections", {
+            count: total,
             ...showing,
             defaultValue_one: "Showing {{from}}-{{to}} of {{total}} file with detections",
             defaultValue_other: "Showing {{from}}-{{to}} of {{total}} files with detections",
           })
         : t("files.page.showing", {
+            count: total,
             ...showing,
             defaultValue_one: "Showing {{from}}-{{to}} of {{total}} file",
             defaultValue_other: "Showing {{from}}-{{to}} of {{total}} files",

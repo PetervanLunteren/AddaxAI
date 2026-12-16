@@ -30,6 +30,12 @@ const PLURAL = /_(zero|one|two|few|many|other)$/;
 
 const english = new Map(flatten(files[`./${ENGLISH}/translation.json`]));
 
+it("has the English of every text", () => {
+  // The collect tool writes the key itself when it cannot read the call, for
+  // example a plural whose `count` is hidden in a spread.
+  expect([...english].filter(([key, text]) => !text || text === key)).toEqual([]);
+});
+
 it("uses no tag that HTML closes by itself", () => {
   // <Trans> reads its text as HTML, so the words in "<link>this</link>" would
   // end up outside the link and nothing else would notice.
