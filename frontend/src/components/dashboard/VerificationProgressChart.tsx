@@ -40,7 +40,7 @@ function SlimProgressRow({ label, counts }: BarRow) {
   return (
     <div className="space-y-1.5">
       <div className="flex justify-between items-baseline text-sm">
-        <span className="truncate pr-2">{label}</span>
+        <span className="pr-2">{label}</span>
         <span className="text-muted-foreground tabular-nums shrink-0">
           {counts ? (
             total > 0 ? (

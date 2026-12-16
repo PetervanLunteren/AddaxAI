@@ -269,7 +269,7 @@ export function Sidebar({ collapsed, onToggleCollapsed }: SidebarProps) {
             shows a shadow where more is hidden. The rows sit in a column
             inside it: as a direct flex column with a fixed height, the
             box squeezed its h-9 rows instead of scrolling. */}
-        <nav className="scroll-shade flex-1 overflow-y-auto">
+        <nav className="scroll-shade flex-1 overflow-y-auto [&_svg]:shrink-0">
           <div className="flex flex-col gap-1 p-4">
             {workItems.map(renderNavLink)}
             <div className="my-2 border-t" />
@@ -302,7 +302,7 @@ export function Sidebar({ collapsed, onToggleCollapsed }: SidebarProps) {
 // the same 40px pitch (36px row + `gap-1`).
 const parentLinkClass = (isActive: boolean, collapsed = false) =>
   cn(
-    "flex h-9 w-full items-center gap-3 rounded-lg text-sm font-medium transition-colors",
+    "flex min-h-9 w-full items-center gap-3 rounded-lg text-sm font-medium transition-colors",
     collapsed ? "justify-center px-0" : "px-3",
     isActive
       ? "bg-primary/10 text-primary"

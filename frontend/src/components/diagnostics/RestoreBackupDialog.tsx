@@ -221,7 +221,7 @@ export function RestoreBackupDialog({
                     <span className="block text-sm font-semibold">
                       {when.rel}
                     </span>
-                    <span className="block truncate text-xs text-muted-foreground tabular-nums">
+                    <span className="block text-xs text-muted-foreground tabular-nums">
                       {when.abs} · {sub}
                     </span>
                   </span>

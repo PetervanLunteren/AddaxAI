@@ -25,7 +25,7 @@
  */
 
 import { t } from "i18next";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { formatNumber } from "../../lib/numbers";
 import { formatLocale } from "../../lib/locale";
 import { useNavigate } from "react-router-dom";
@@ -439,7 +439,6 @@ export function DeploymentTimelineChart({
 }: DeploymentTimelineChartProps) {
   const densityConfig = DENSITY[density];
   const navigate = useNavigate();
-  const containerRef = useRef<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(960);
   const [hover, setHover] = useState<{
     x: number;
@@ -457,16 +456,14 @@ export function DeploymentTimelineChart({
     text: string;
   } | null>(null);
 
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const w = Math.max(320, Math.floor(entry.contentRect.width));
-        setWidth(w);
-      }
-    });
-    observer.observe(el);
+  // The chart is as wide as its box. A ref callback and not an effect: the
+  // box is not there while the data loads, so an effect on mount found
+  // nothing to measure and the chart kept its starting width.
+  const measureBox = useCallback((box: HTMLDivElement) => {
+    const observer = new ResizeObserver(([entry]) =>
+      setWidth(Math.max(320, Math.floor(entry.contentRect.width))),
+    );
+    observer.observe(box);
     return () => observer.disconnect();
   }, []);
 
@@ -640,7 +637,7 @@ export function DeploymentTimelineChart({
   };
 
   return (
-    <div ref={containerRef} className="w-full">
+    <div ref={measureBox} className="w-full">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pb-3 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <span

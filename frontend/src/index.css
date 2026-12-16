@@ -192,6 +192,14 @@ html, body {
   body {
     @apply bg-background text-foreground;
   }
+  /* Japanese and Chinese have no spaces, so a browser may start a new line
+     after any character, and a narrow column becomes one character wide.
+     This breaks them only at spaces and punctuation, as other languages. A
+     text wider than its whole box still breaks. */
+  th, td, button {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
 }
 
 /* Toasts must take clicks while a modal is open. A Radix modal sets
