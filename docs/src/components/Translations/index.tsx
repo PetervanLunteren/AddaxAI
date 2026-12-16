@@ -1,4 +1,6 @@
 import useBaseUrl from "@docusaurus/useBaseUrl";
+import IconCopy from "@theme/Icon/Copy";
+import IconSuccess from "@theme/Icon/Success";
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import styles from "./styles.module.css";
 
@@ -41,6 +43,25 @@ function Text({ children }: { children: string }): ReactElement {
         ),
       )}
     </>
+  );
+}
+
+/** Puts a small form on the clipboard, to fill in and paste in an email. The
+ *  {{ }} stay in, so the place where the app fills in a value is not lost. */
+function CopyButton({ language, row }: { language: string; row: Row }): ReactElement {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    const form = [`Language: ${language}`, `English: ${row.english}`, `Now: ${row.translation}`, "Suggested: "];
+    await navigator.clipboard.writeText(form.join("\n"));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+  const label = copied ? "Copied" : "Copy to suggest a better one";
+  const Icon = copied ? IconSuccess : IconCopy;
+  return (
+    <button type="button" className={styles.copy} title={label} aria-label={label} onClick={copy}>
+      <Icon width={18} height={18} />
+    </button>
   );
 }
 
@@ -163,6 +184,7 @@ export default function Translations(): ReactElement {
             <tr>
               <th>English</th>
               <th>{name}</th>
+              <th />
             </tr>
           </thead>
           <tbody>
@@ -174,6 +196,9 @@ export default function Translations(): ReactElement {
                 </td>
                 <td lang={code}>
                   <Text>{row.translation}</Text>
+                </td>
+                <td>
+                  <CopyButton language={name} row={row} />
                 </td>
               </tr>
             ))}
