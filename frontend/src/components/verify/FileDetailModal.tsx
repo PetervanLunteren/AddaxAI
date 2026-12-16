@@ -92,6 +92,7 @@
  * pass rather than ten passes of 48 with a reopen between each.
  */
 
+import { t } from "i18next";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -174,6 +175,104 @@ interface FileDetailModalProps {
    *  grid are one sequence. The tab refetches the tiles on undo; the
    *  viewer adds what only it knows (`handleUndo`). */
   undo: UndoStack;
+}
+
+/** What the box actions act on: one box, no box, the boxes on the clip's
+ *  frame, or every box of the photo. */
+type ActionScope = "box" | "none" | "frame" | "all";
+
+/** The tooltips of the box actions, each a full sentence that names the
+ *  scope. `count` is the number of boxes in it. */
+function actionTitles(
+  scope: ActionScope,
+  count: number,
+): {
+  markCorrect: string;
+  markFalse: string;
+  markUnknown: string;
+  relabel: string;
+  relabelTo: (label: string) => string;
+} {
+  switch (scope) {
+    case "box":
+      return {
+        markCorrect: t("viewer.verifyAs.box", "Verify the box as labelled"),
+        markFalse: t("viewer.markFalse.box", "Mark the box as false and verify"),
+        markUnknown: t("viewer.markUnknown.box", "Mark the box as unidentifiable animals and verify"),
+        relabel: t("viewer.relabel.box", "Relabel the box and verify"),
+        relabelTo: (label) =>
+          t("viewer.relabelTo.box", "Relabel the box to {{label}} and verify", { label }),
+      };
+    case "none":
+      return {
+        markCorrect: t("viewer.verifyAs.none", "Verify the boxes as labelled"),
+        markFalse: t("viewer.markFalse.none", "Mark the boxes as false and verify"),
+        markUnknown: t("viewer.markUnknown.none", "Mark the boxes as unidentifiable animals and verify"),
+        relabel: t("viewer.relabel.none", "Relabel the boxes and verify"),
+        relabelTo: (label) =>
+          t("viewer.relabelTo.none", "Relabel the boxes to {{label}} and verify", { label }),
+      };
+    case "frame":
+      return {
+        markCorrect: t("viewer.verifyAs.frame", {
+          count,
+          defaultValue_one: "Verify the {{count}} box on this frame as labelled",
+          defaultValue_other: "Verify the {{count}} boxes on this frame as labelled",
+        }),
+        markFalse: t("viewer.markFalse.frame", {
+          count,
+          defaultValue_one: "Mark the {{count}} box on this frame as false and verify",
+          defaultValue_other: "Mark the {{count}} boxes on this frame as false and verify",
+        }),
+        markUnknown: t("viewer.markUnknown.frame", {
+          count,
+          defaultValue_one: "Mark the {{count}} box on this frame as unidentifiable animals and verify",
+          defaultValue_other: "Mark the {{count}} boxes on this frame as unidentifiable animals and verify",
+        }),
+        relabel: t("viewer.relabel.frame", {
+          count,
+          defaultValue_one: "Relabel the {{count}} box on this frame and verify",
+          defaultValue_other: "Relabel the {{count}} boxes on this frame and verify",
+        }),
+        relabelTo: (label) =>
+          t("viewer.relabelTo.frame", {
+            count,
+            label,
+            defaultValue_one: "Relabel the {{count}} box on this frame to {{label}} and verify",
+            defaultValue_other: "Relabel the {{count}} boxes on this frame to {{label}} and verify",
+          }),
+      };
+    case "all":
+      return {
+        markCorrect: t("viewer.verifyAs.all", {
+          count,
+          defaultValue_one: "Verify the {{count}} box as labelled",
+          defaultValue_other: "Verify all {{count}} boxes as labelled",
+        }),
+        markFalse: t("viewer.markFalse.all", {
+          count,
+          defaultValue_one: "Mark the {{count}} box as false and verify",
+          defaultValue_other: "Mark all {{count}} boxes as false and verify",
+        }),
+        markUnknown: t("viewer.markUnknown.all", {
+          count,
+          defaultValue_one: "Mark the {{count}} box as unidentifiable animals and verify",
+          defaultValue_other: "Mark all {{count}} boxes as unidentifiable animals and verify",
+        }),
+        relabel: t("viewer.relabel.all", {
+          count,
+          defaultValue_one: "Relabel the {{count}} box and verify",
+          defaultValue_other: "Relabel all {{count}} boxes and verify",
+        }),
+        relabelTo: (label) =>
+          t("viewer.relabelTo.all", {
+            count,
+            label,
+            defaultValue_one: "Relabel the {{count}} box to {{label}} and verify",
+            defaultValue_other: "Relabel all {{count}} boxes to {{label}} and verify",
+          }),
+      };
+  }
 }
 
 export function FileDetailModal({
@@ -314,7 +413,7 @@ export function FileDetailModal({
   );
   const selectTrack = useCallback(
     (trackId: string) => {
-      const track = file?.tracks.find((t) => t.id === trackId);
+      const track = file?.tracks.find((candidate) => candidate.id === trackId);
       const box = track && file ? representativeBox(file.detections, track) : undefined;
       setSelectedDetectionId(box?.id ?? null);
       if (track) setShownFrame(track.representative_frame_number);
@@ -340,7 +439,7 @@ export function FileDetailModal({
     const key = `${file.id}:${openTrackId}`;
     if (openedFor.current === key) return;
     openedFor.current = key;
-    if (file.tracks.some((t) => t.id === openTrackId)) selectTrack(openTrackId);
+    if (file.tracks.some((candidate) => candidate.id === openTrackId)) selectTrack(openTrackId);
   }, [file, openTrackId, selectTrack]);
 
   const playable = !!file && isPlayableVideo(file);
@@ -456,20 +555,9 @@ export function FileDetailModal({
   // photo and clip alike, the box: a clip's frame is a picture with
   // boxes, one per animal on it (until 2026-11-05 a clip said
   // "detection", and the two viewers read like two tools).
-  const unit = "box";
-  const units = "boxes";
   // The wording reads the grid's item, not the loaded file: the item
   // already knows it is a clip, so nothing says "photo" while it loads.
-  const noun = item?.file_type === "video" ? "clip" : "photo";
-  // What you see, in words: "all 12 boxes", "the 17 boxes on this frame".
   const isClip = item?.file_type === "video";
-  const seen = isClip
-    ? onScreen.length === 1
-      ? `the 1 ${unit} on this frame`
-      : `the ${onScreen.length} ${units} on this frame`
-    : onScreen.length === 1
-      ? `the 1 ${unit}`
-      : `all ${onScreen.length} ${units}`;
   // What the action buttons will hit right now, and how to change it,
   // in one live line above them. The primary button cannot say it: it
   // counts what Enter verifies and ignores the selection, so with one
@@ -482,23 +570,38 @@ export function FileDetailModal({
   // for a picked bar, drawing for a still.
   const scopeLine = viewMode === "video"
     ? selectedDetectionId
-      ? "Acting on the box you picked. Pause (P) to draw."
-      : "Pick a bar to act on its box. Pause (P) to draw."
+      ? t("viewer.scope.pickedVideo", "Acting on the box you picked. Pause (P) to draw.")
+      : t("viewer.scope.pickVideo", "Pick a bar to act on its box. Pause (P) to draw.")
     : selectedDetectionId
-      ? "Acting on the selected box. Click the picture outside the boxes to go back to all."
+      ? t("viewer.scope.selected", "Acting on the selected box. Click the picture outside the boxes to go back to all.")
       : onScreen.length === 0
         ? isClip && cards.length > 0
-          ? "No boxes on this frame. Click a bar to pick one."
+          ? t("viewer.scope.emptyFrameBars", "No boxes on this frame. Click a bar to pick one.")
           : isClip
-            ? "No boxes on this frame."
-            : "No boxes to act on."
-        : `Acting on ${seen}. Click a box${isClip ? " or a bar" : ""} to pick one.`;
-  const scope =
+            ? t("viewer.scope.emptyFrame", "No boxes on this frame.")
+            : t("viewer.scope.empty", "No boxes to act on.")
+        : isClip
+          ? t("viewer.scope.frame", {
+              count: onScreen.length,
+              defaultValue_one: "Acting on the {{count}} box on this frame. Click a box or a bar to pick one.",
+              defaultValue_other: "Acting on the {{count}} boxes on this frame. Click a box or a bar to pick one.",
+            })
+          : t("viewer.scope.all", {
+              count: onScreen.length,
+              defaultValue_one: "Acting on the {{count}} box. Click a box to pick one.",
+              defaultValue_other: "Acting on all {{count}} boxes. Click a box to pick one.",
+            });
+  // What you see, "all 12 boxes" or "the 17 boxes on this frame", as
+  // against what the buttons act on, which a selection narrows to one.
+  const seen: ActionScope = isClip ? "frame" : "all";
+  const titles = actionTitles(
     selectedDetectionId || onScreen.length === 1
-      ? `the ${unit}`
+      ? "box"
       : onScreen.length === 0
-        ? `the ${units}`
-        : seen;
+        ? "none"
+        : seen,
+    onScreen.length,
+  );
   // The primary button names what one press commits to, because it
   // sits under a column of actions that read "Verify" too. A photo's is
   // its boxes, the whole picture; a clip's is the frame shown, the one
@@ -506,16 +609,22 @@ export function FileDetailModal({
   // under it, behind the confirm.
   const verifyLabel =
     cards.length === 0
-      ? `Verify empty ${noun}`
-      : item?.file_type !== "video"
-        ? cards.length === 1
-          ? `Verify 1 ${unit}`
-          : `Verify all ${cards.length} ${units}`
+      ? isClip
+        ? t("viewer.verify.emptyClip", "Verify empty clip")
+        : t("viewer.verify.emptyPhoto", "Verify empty photo")
+      : !isClip
+        ? t("viewer.verify.all", {
+            count: cards.length,
+            defaultValue_one: "Verify {{count}} box",
+            defaultValue_other: "Verify all {{count}} boxes",
+          })
         : onScreen.length === 0
-          ? "Verify this frame"
-          : onScreen.length === 1
-            ? `Verify 1 ${unit} on this frame`
-            : `Verify the ${onScreen.length} ${units} on this frame`;
+          ? t("viewer.verify.thisFrame", "Verify this frame")
+          : t("viewer.verify.frame", {
+              count: onScreen.length,
+              defaultValue_one: "Verify {{count}} box on this frame",
+              defaultValue_other: "Verify the {{count}} boxes on this frame",
+            });
   const majority = useMemo(() => labelMajority(onScreen), [onScreen]);
   // A majority is a statement about a set: two boxes or more, with labels.
   const canMatchMajority = majority != null && onScreen.length >= 2;
@@ -672,7 +781,7 @@ export function FileDetailModal({
     (ids: string[]) => {
       const pending = waitingAfter(ids);
       if (!file || file.file_type !== "video" || pending.length === 0) return undefined;
-      const frameOf = new Map(file.tracks.map((t) => [t.id, t.representative_frame_number]));
+      const frameOf = new Map(file.tracks.map((track) => [track.id, track.representative_frame_number]));
       const shownOn = (d: { track_id: string | null }) =>
         d.track_id ? (frameOf.get(d.track_id) ?? 0) : 0;
       const anchor = shownFrame ?? file.best_frame_number ?? 0;
@@ -696,7 +805,7 @@ export function FileDetailModal({
   const warmNextFrames = useCallback(() => {
     if (!file || file.file_type !== "video") return;
     const next = nextWaitingAfter(targetIds);
-    const track = next?.track_id ? file.tracks.find((t) => t.id === next.track_id) : undefined;
+    const track = next?.track_id ? file.tracks.find((candidate) => candidate.id === next.track_id) : undefined;
     const here = shownFrame ?? file.best_frame_number ?? 0;
     warmClipFrames(file, [
       track?.representative_frame_number,
@@ -793,7 +902,7 @@ export function FileDetailModal({
         undo.push(before);
         if (fromSelection) selectCard(next);
         else if (next?.track_id) {
-          const track = file?.tracks.find((t) => t.id === next.track_id);
+          const track = file?.tracks.find((candidate) => candidate.id === next.track_id);
           if (track) showFrame(track.representative_frame_number);
         }
         handleCanvasChange("verify");
@@ -870,7 +979,7 @@ export function FileDetailModal({
       if (file?.file_type === "video") {
         for (const d of file.detections) {
           if (!targets.has(d.id) || !d.track_id) continue;
-          const track = file.tracks.find((t) => t.id === d.track_id);
+          const track = file.tracks.find((candidate) => candidate.id === d.track_id);
           const card = track && representativeBox(file.detections, track);
           if (card) targets.add(card.id);
         }
@@ -886,6 +995,7 @@ export function FileDetailModal({
   );
 
   const markTargetsFalse = useCallback(
+    // eslint-disable-next-line i18next/no-literal-string -- a stored label
     () => applyLabel(targetIds, "false detection", undefined),
     [applyLabel, targetIds],
   );
@@ -1077,13 +1187,13 @@ export function FileDetailModal({
         onOpenChange={(open) => {
           if (!open) onClose();
         }}
-        title="Loading the next files"
+        title={t("viewer.file.loadingNext", "Loading the next files")}
         width="95vw"
         height="92vh"
         image={
           <div className="flex items-center gap-2 text-white/60">
             <Loader2 className="h-4 w-4 animate-spin" />
-            <span className="text-sm">Loading the next files</span>
+            <span className="text-sm">{t("viewer.file.loadingNext", "Loading the next files")}</span>
           </div>
         }
         details={null}
@@ -1114,7 +1224,10 @@ export function FileDetailModal({
       title={basename(item.file_path)}
       width="95vw"
       height="92vh"
-      position={`${index! + 1} of ${items.length}`}
+      position={t("viewer.nav.position", "{{number}} of {{total}}", {
+        number: index! + 1,
+        total: items.length,
+      })}
       onNavigate={(direction) => {
         if (direction === "prev") go(-1);
         else if (direction === "nextUnverified") advance();
@@ -1129,7 +1242,7 @@ export function FileDetailModal({
           onToggleBoxes={() => setBoxesHidden((v) => !v)}
           file={file}
           triage={triage}
-          downloadLabel={playable ? "Download video" : "Download image"}
+          downloadLabel={playable ? t("viewer.download.video", "Download video") : t("viewer.download.image", "Download image")}
           onDownload={handleDownload}
           peek={{ ...peek, disabled: playing }}
         />
@@ -1203,7 +1316,7 @@ export function FileDetailModal({
                   <button
                     type="button"
                     onClick={watch}
-                    title="Watch this video (P)"
+                    title={t("viewer.video.watch", "Watch this video (P)")}
                     className="pointer-events-auto flex h-16 w-16 items-center justify-center rounded-full bg-black/55 ring-1 ring-white/40 transition hover:scale-105 hover:bg-black/75"
                   >
                     <Play className="h-7 w-7 translate-x-0.5 fill-white text-white" />
@@ -1212,7 +1325,7 @@ export function FileDetailModal({
               ) : (
                 <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center">
                   <span className="rounded-md bg-black/60 px-2.5 py-1 text-xs text-white/80">
-                    Video format not supported for playback
+                    {t("viewer.video.unsupported", "Video format not supported for playback")}
                   </span>
                 </div>
               ))}
@@ -1236,7 +1349,7 @@ export function FileDetailModal({
           )}
           </div>
         ) : (
-          <div className="text-white/50">Loading...</div>
+          <div className="text-white/50">{t("common.loading", "Loading...")}</div>
         )
       }
       details={
@@ -1250,7 +1363,7 @@ export function FileDetailModal({
               through them to narrow it. Verify and Undo deliberately
               stay out: the primary action and its escape hatch live at
               the bottom, in a fixed spot. */}
-          <DetailCard title="Actions">
+          <DetailCard title={t("viewer.action.title", "Actions")}>
             {/* Carries the scope so the buttons do not have to: what
                 they act on, and how to narrow it. */}
             <p className="mb-2 text-xs text-muted-foreground" data-testid="action-scope">
@@ -1272,12 +1385,12 @@ export function FileDetailModal({
                 onClick={markTargetsCorrect}
                 title={
                   selectedDetectionId
-                    ? `Verify ${scope} with the label it already has and go to the next one`
-                    : `Verify ${scope} as labelled`
+                    ? t("viewer.verifyAs.selected", "Verify the box with the label it already has and go to the next one")
+                    : titles.markCorrect
                 }
               >
                 <Check className="h-4 w-4 mr-1" />
-                Mark correct
+                {t("viewer.action.markCorrect", "Mark correct")}
                 <Kbd>V</Kbd>
               </Button>
 
@@ -1291,10 +1404,10 @@ export function FileDetailModal({
                 onClick={() => setDrawMode(!drawMode)}
                 // The mode's one hint, here rather than over the picture,
                 // where a banner covered a corner someone may draw in.
-                title={drawMode ? "Stop drawing (D or Esc)" : "Drag over the picture to draw a box. Esc stops drawing."}
+                title={drawMode ? t("viewer.draw.stopTitle", "Stop drawing (D or Esc)") : t("viewer.draw.startTitle", "Drag over the picture to draw a box. Esc stops drawing.")}
               >
                 <SquareDashed className="h-4 w-4 mr-1" />
-                {drawMode ? "Stop drawing" : "Draw a box"}
+                {drawMode ? t("viewer.draw.stop", "Stop drawing") : t("viewer.draw.start", "Draw a box")}
                 <Kbd>D</Kbd>
               </Button>
 
@@ -1304,10 +1417,10 @@ export function FileDetailModal({
                 className="w-full justify-center"
                 disabled={noTargets}
                 onClick={markTargetsFalse}
-                title={`Mark ${scope} as false and verify`}
+                title={titles.markFalse}
               >
                 <Ban className="h-4 w-4 mr-1" />
-                Mark false
+                {t("viewer.action.markFalse", "Mark false")}
                 <Kbd>X</Kbd>
               </Button>
 
@@ -1317,10 +1430,10 @@ export function FileDetailModal({
                 className="w-full justify-center"
                 disabled={noTargets}
                 onClick={markTargetsUnknown}
-                title={`Mark ${scope} as unidentifiable animals and verify`}
+                title={titles.markUnknown}
               >
                 <CircleHelp className="h-4 w-4 mr-1" />
-                Mark unknown
+                {t("viewer.action.markUnknown", "Mark unknown")}
                 <Kbd>U</Kbd>
               </Button>
 
@@ -1336,15 +1449,17 @@ export function FileDetailModal({
                 onClick={matchMajority}
                 title={
                   majority
-                    ? `Relabel ${seen} to ${majority.common_name ?? majority.label} and verify`
+                    ? actionTitles(seen, onScreen.length).relabelTo(majority.common_name ?? majority.label)
                     : undefined
                 }
               >
                 <CheckCheck className="h-4 w-4 mr-1 shrink-0" />
                 <span className="truncate">
-                  Set all to {canMatchMajority
-                    ? (majority.common_name ?? majority.label)
-                    : "the majority"}
+                  {canMatchMajority
+                    ? t("viewer.action.setAllTo", "Set all to {{label}}", {
+                        label: majority.common_name ?? majority.label,
+                      })
+                    : t("viewer.action.setAllMajority", "Set all to the majority")}
                 </span>
                 <Kbd>M</Kbd>
               </Button>
@@ -1355,10 +1470,10 @@ export function FileDetailModal({
                 className="w-full justify-center"
                 disabled={noTargets}
                 onClick={relabelTargetsNow}
-                title={`Relabel ${scope} and verify`}
+                title={titles.relabel}
               >
                 <Tag className="h-4 w-4 mr-1" />
-                Relabel
+                {t("viewer.action.relabel", "Relabel")}
                 <Kbd>R</Kbd>
               </Button>
 
@@ -1368,7 +1483,7 @@ export function FileDetailModal({
                 projectId={projectId}
                 labelOptions={labelOptions}
                 labelOptionsLoading={labelOptionsLoading}
-                scope={scope}
+                applyTitle={titles.relabelTo}
                 disabled={noTargets}
                 onApply={(option) => applyLabel(targetIds, option.label, option.category)}
               />
@@ -1381,10 +1496,9 @@ export function FileDetailModal({
               honest one. Stays through playback, unlike the Draw
               button: it is a setting, not an action. */}
           {file != null && (
-          <DetailCard title="Default label">
+          <DetailCard title={t("viewer.defaultLabel.title", "Default label")}>
             <p className="mb-2 text-xs text-muted-foreground">
-              Pick a species and every box you draw takes it. Saves
-              answering the label search each time.
+              {t("viewer.defaultLabel.help", "Pick a species and every box you draw takes it. Saves answering the label search each time.")}
             </p>
             <div className="flex h-9 w-full items-center rounded-md border border-input bg-background">
               <button
@@ -1396,7 +1510,7 @@ export function FileDetailModal({
                 <span
                   className={`truncate ${activeLabel ? "" : "text-muted-foreground"}`}
                 >
-                  {activeLabel ? activeLabel.displayName : "Ask me each time"}
+                  {activeLabel ? activeLabel.displayName : t("viewer.defaultLabel.ask", "Ask me each time")}
                 </span>
               </button>
               {activeLabel ? (
@@ -1404,7 +1518,7 @@ export function FileDetailModal({
                   type="button"
                   className="flex h-full items-center px-3 text-muted-foreground hover:text-foreground"
                   onClick={() => setActiveLabel(null)}
-                  title="Go back to being asked each time"
+                  title={t("viewer.defaultLabel.reset", "Go back to being asked each time")}
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -1424,10 +1538,10 @@ export function FileDetailModal({
             className="w-full justify-center"
             disabled={!undo.canUndo}
             onClick={handleUndo}
-            title="Undo the last action"
+            title={t("viewer.undo.title", "Undo the last action")}
           >
             <Undo2 className="h-4 w-4 mr-1" />
-            Undo
+            {t("viewer.undo.button", "Undo")}
             <Kbd>{UNDO_KBD}</Kbd>
           </Button>
 
@@ -1443,10 +1557,10 @@ export function FileDetailModal({
             disabled={verifying || !canJudge || (!isVerified && nothingOnScreen)}
             title={
               isVerified
-                ? "Unverify: hand every detection in this file back to the AI"
+                ? t("viewer.verify.unverifyTitle", "Unverify: hand every detection in this file back to the AI")
                 : item?.file_type === "video"
-                  ? "Verify the boxes on this frame and go to the next animal still unchecked"
-                  : `Verify every ${unit} in this ${noun} as it is and go to the next file`
+                  ? t("viewer.verify.frameTitle", "Verify the boxes on this frame and go to the next animal still unchecked")
+                  : t("viewer.verify.photoTitle", "Verify every box in this photo as it is and go to the next file")
             }
           >
             {isVerified ? (
@@ -1454,7 +1568,7 @@ export function FileDetailModal({
             ) : (
               <Check className="h-4 w-4 mr-1" />
             )}
-            {isVerified ? "Unverify" : verifyLabel}
+            {isVerified ? t("viewer.verify.unverify", "Unverify") : verifyLabel}
             {!isVerified && !nothingOnScreen && canJudge && <Kbd onPrimary>⏎</Kbd>}
           </Button>
 
@@ -1469,10 +1583,10 @@ export function FileDetailModal({
               className="w-full justify-center"
               disabled={verifying}
               onClick={() => setSignOffOpen(true)}
-              title="Verify every detection in this clip, the ones you have not looked at too, and go to the next file. Asks first."
+              title={t("viewer.verify.clipTitle", "Verify every detection in this clip, the ones you have not looked at too, and go to the next file. Asks first.")}
             >
               <CheckCheck className="h-4 w-4 mr-1" />
-              Verify the whole clip
+              {t("viewer.verify.clip", "Verify the whole clip")}
             </Button>
           )}
           <SignOffDialog

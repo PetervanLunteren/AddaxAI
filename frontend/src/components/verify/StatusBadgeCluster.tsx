@@ -14,6 +14,7 @@
  * overflow-hidden so detection overlays still clip correctly.
  */
 
+import { t } from "i18next";
 import { Check, Flag, Heart } from "lucide-react";
 
 interface StatusBadgeClusterProps {
@@ -35,7 +36,7 @@ export function StatusBadgeCluster({
         <div
           className="relative z-30 w-6 h-6 rounded-full flex items-center justify-center ring-2 ring-background"
           style={{ backgroundColor: "hsl(var(--primary))" }}
-          title="Confirmed"
+          title={t("labels.badge.confirmed", "Confirmed")}
         >
           <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />
         </div>
@@ -44,7 +45,7 @@ export function StatusBadgeCluster({
         <div
           className="relative z-20 w-6 h-6 rounded-full flex items-center justify-center ring-2 ring-background"
           style={{ backgroundColor: "#882000" }}
-          title="Liked"
+          title={t("labels.badge.liked", "Liked")}
         >
           <Heart
             className="h-3.5 w-3.5 text-white fill-current"
@@ -56,7 +57,7 @@ export function StatusBadgeCluster({
         <div
           className="relative z-10 w-6 h-6 rounded-full flex items-center justify-center ring-2 ring-background"
           style={{ backgroundColor: "#71b7ba" }}
-          title="Flagged"
+          title={t("labels.badge.flagged", "Flagged")}
         >
           <Flag
             className="h-3.5 w-3.5 text-white fill-current"

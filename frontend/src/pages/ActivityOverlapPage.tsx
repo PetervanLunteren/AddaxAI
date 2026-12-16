@@ -11,7 +11,10 @@
  * presentational.
  */
 
+import { t } from "i18next";
 import { useEffect, useMemo } from "react";
+import { Trans } from "react-i18next";
+import { formatDecimals, formatPercent } from "../lib/numbers";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Info, Loader2 } from "lucide-react";
@@ -70,19 +73,19 @@ const FILTER_SCHEMA: FilterSchema = {
 };
 
 const DIEL_LABEL: Record<DielClass, string> = {
-  diurnal: "Diurnal",
-  nocturnal: "Nocturnal",
-  crepuscular: "Crepuscular",
-  cathemeral: "Cathemeral",
+  diurnal: t("overlap.diel.diurnal", "Diurnal"),
+  nocturnal: t("overlap.diel.nocturnal", "Nocturnal"),
+  crepuscular: t("overlap.diel.crepuscular", "Crepuscular"),
+  cathemeral: t("overlap.diel.cathemeral", "Cathemeral"),
 };
 
 const DIEL_TOOLTIP_RULE =
-  "≥ 70% of activity density falls in this phase. Threshold per Bennie et al. 2014.";
+  t("overlap.diel.rule", "≥ 70% of activity density falls in this phase. Threshold per Bennie et al. 2014.");
 
 const SAMPLE_WARNING_LABEL: Record<SampleSizeWarning, string> = {
-  low_n_30: "too few detections, interpret with caution",
-  low_n_50: "small sample, using Δ₁",
-  low_n_75: "Δ₄ may be unreliable below n=75",
+  low_n_30: t("overlap.sample.low30", "too few detections, interpret with caution"),
+  low_n_50: t("overlap.sample.low50", "small sample, using Δ₁"),
+  low_n_75: t("overlap.sample.low75", "Δ₄ may be unreliable below n=75"),
 };
 
 const SAMPLE_WARNING_CRITICAL: Record<SampleSizeWarning, boolean> = {
@@ -93,6 +96,7 @@ const SAMPLE_WARNING_CRITICAL: Record<SampleSizeWarning, boolean> = {
 
 // -- Scientific explainer content for the "About this view" section --
 
+/* eslint-disable no-restricted-syntax -- citations, the same in every language */
 const EXPLAINER_REFERENCES: PlotReference[] = [
   {
     citation:
@@ -117,23 +121,32 @@ const EXPLAINER_REFERENCES: PlotReference[] = [
     url: "https://www.pnas.org/doi/10.1073/pnas.1216063110",
   },
 ];
+/* eslint-enable no-restricted-syntax */
 
 function parseTimeAxis(raw: string | undefined): TimeAxis {
   return raw === "sun" ? "sun" : "clock";
-}
-
-function formatPhase(phase: string, value: number): string {
-  return `${phase} ${(value * 100).toFixed(0)}%`;
 }
 
 function dominantPhase(
   diel: DielClass,
   byPhase: Record<string, number>,
 ): string {
-  if (diel === "diurnal") return formatPhase("day", byPhase.day ?? 0);
-  if (diel === "nocturnal") return formatPhase("night", byPhase.night ?? 0);
-  if (diel === "crepuscular") return formatPhase("twilight", byPhase.twilight ?? 0);
-  return "mixed";
+  if (diel === "diurnal") {
+    return t("overlap.phase.day", "day {{percent}}", {
+      percent: formatPercent(byPhase.day ?? 0),
+    });
+  }
+  if (diel === "nocturnal") {
+    return t("overlap.phase.night", "night {{percent}}", {
+      percent: formatPercent(byPhase.night ?? 0),
+    });
+  }
+  if (diel === "crepuscular") {
+    return t("overlap.phase.twilight", "twilight {{percent}}", {
+      percent: formatPercent(byPhase.twilight ?? 0),
+    });
+  }
+  return t("overlap.phase.mixed", "mixed");
 }
 
 interface SpeciesLegendProps {
@@ -160,7 +173,7 @@ function SpeciesLegend({ species, swatchColor, commonName }: SpeciesLegendProps)
         })}
       </span>
       <span className="tabular-nums text-muted-foreground">
-        n = {species.n}
+        {t("overlap.sample.count", "n = {{number}}", { number: species.n })}
       </span>
       <TooltipProvider delayDuration={200}>
         <UITooltip>
@@ -173,10 +186,11 @@ function SpeciesLegend({ species, swatchColor, commonName }: SpeciesLegendProps)
           <TooltipContent side="top" className="max-w-xs">
             <p>{DIEL_TOOLTIP_RULE}</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              day {((species.diel_density_by_phase.day ?? 0) * 100).toFixed(1)} %
-              · twilight{" "}
-              {((species.diel_density_by_phase.twilight ?? 0) * 100).toFixed(1)} %
-              · night {((species.diel_density_by_phase.night ?? 0) * 100).toFixed(1)} %
+              {t("overlap.phase.all", "day {{day}} % · twilight {{twilight}} % · night {{night}} %", {
+                day: formatDecimals((species.diel_density_by_phase.day ?? 0) * 100, 1),
+                twilight: formatDecimals((species.diel_density_by_phase.twilight ?? 0) * 100, 1),
+                night: formatDecimals((species.diel_density_by_phase.night ?? 0) * 100, 1),
+              })}
             </p>
           </TooltipContent>
         </UITooltip>
@@ -200,7 +214,11 @@ function SpeciesLegend({ species, swatchColor, commonName }: SpeciesLegendProps)
           className="border-transparent text-white"
           style={{ backgroundColor: "#71b7ba" }}
         >
-          {species.dropped_polar} dropped (polar date)
+          {t("overlap.sample.droppedPolar", {
+            count: species.dropped_polar,
+            defaultValue_one: "{{count}} dropped (polar date)",
+            defaultValue_other: "{{count}} dropped (polar date)",
+          })}
         </Badge>
       )}
     </div>
@@ -219,13 +237,21 @@ function OverlapReadout({ data }: OverlapReadoutProps) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-md border bg-muted/30 px-4 py-3 text-sm">
       <span className="text-base font-semibold tabular-nums">
-        {symbol} = {delta.toFixed(3)}
+        {symbol} = {formatDecimals(delta, 3)}
       </span>
       <span className="text-muted-foreground tabular-nums">
-        95% CI: {ci_low.toFixed(3)} – {ci_high.toFixed(3)}
+        {t("overlap.readout.interval", "95% CI: {{low}} – {{high}}", {
+          low: formatDecimals(ci_low, 3),
+          high: formatDecimals(ci_high, 3),
+        })}
       </span>
       <span className="text-xs text-muted-foreground">
-        bootstrap {bootstrap_reps} reps · n_min = {min_n}
+        {t("overlap.readout.bootstrap", {
+          count: bootstrap_reps,
+          min: min_n,
+          defaultValue_one: "bootstrap {{count}} reps · n_min = {{min}}",
+          defaultValue_other: "bootstrap {{count}} reps · n_min = {{min}}",
+        })}
       </span>
     </div>
   );
@@ -479,14 +505,14 @@ export function ActivityOverlapPage() {
   });
 
   if (!projectId) {
-    return <div>Project ID missing</div>;
+    return <div>{t("common.projectIdMissing", "Project ID missing")}</div>;
   }
 
   return (
     <div className="min-h-screen">
       <PageHeader
-        title="Activity overlap"
-        subtitle="Compare daily activity patterns between two labels"
+        title={t("nav.activityOverlap", "Activity overlap")}
+        subtitle={t("overlap.page.subtitle", "Compare daily activity patterns between two labels")}
         actions={
           // A picture only: the curves are smoothed estimates, and the
           // sequence times behind them are on the Export page.
@@ -495,7 +521,7 @@ export function ActivityOverlapPage() {
               chart
                 ? [
                     {
-                      label: IMAGE_PNG,
+                      ...IMAGE_PNG,
                       onSelect: () =>
                         saveChartPng(
                           chart,
@@ -519,7 +545,7 @@ export function ActivityOverlapPage() {
         {filters.timeAxis === "sun" && data && data.anchor_sun_bands === null && (
           <NoSiteBanner
             projectId={projectId}
-            message="Sun-time mode needs at least one camera site with GPS coordinates. Assign a location to a site or switch the time axis to clock-time."
+            message={t("overlap.page.noCoordinates", "Sun-time mode needs at least one camera site with GPS coordinates. Assign a location to a site or switch the time axis to clock-time.")}
           />
         )}
         <MissingDatesBanner projectId={projectId} />
@@ -541,10 +567,10 @@ export function ActivityOverlapPage() {
         {!enabled && (
           <div className="rounded-lg border bg-card p-8 text-center space-y-2">
             <div className="text-sm font-medium text-foreground">
-              No activity to show
+              {t("overlap.page.empty", "No activity to show")}
             </div>
             <div className="text-sm text-muted-foreground max-w-xl mx-auto">
-              Pick a label in the dropdowns above to start.
+              {t("overlap.page.emptyHelp", "Pick a label in the dropdowns above to start.")}
             </div>
           </div>
         )}
@@ -552,7 +578,7 @@ export function ActivityOverlapPage() {
         {enabled && (isLoading || isFetching) && !data && (
           <div className="flex items-center justify-center gap-2 rounded-lg border bg-card p-12 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />
-            Computing activity densities...
+            {t("overlap.page.loading", "Computing activity densities...")}
           </div>
         )}
 
@@ -596,18 +622,20 @@ export function ActivityOverlapPage() {
 
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t pt-3 text-xs text-muted-foreground">
               <Info className="h-3.5 w-3.5" />
-              <span>Timezone: {data.project_timezone}</span>
+              <span>{t("overlap.footer.timezone", "Timezone: {{timezone}}", { timezone: data.project_timezone })}</span>
               <span aria-hidden="true">·</span>
               <span>
-                Independence interval:{" "}
-                {Math.round(data.independence_interval_seconds / 60)} min
+                {t("overlap.footer.independence", "Independence interval: {{minutes}} min", {
+                  minutes: Math.round(data.independence_interval_seconds / 60),
+                })}
               </span>
               {data.time_axis === "clock" && data.sun_bands_reference_date && (
                 <>
                   <span aria-hidden="true">·</span>
                   <span>
-                    Sun bands drawn for midpoint (
-                    {formatCameraDate(data.sun_bands_reference_date)})
+                    {t("overlap.footer.sunBands", "Sun bands drawn for midpoint ({{date}})", {
+                      date: formatCameraDate(data.sun_bands_reference_date),
+                    })}
                   </span>
                 </>
               )}
@@ -619,41 +647,16 @@ export function ActivityOverlapPage() {
           plotKey="activity-overlap"
           what={
             <p>
-              Two smooth curves, one per species, showing how often
-              each species was detected at each hour of the day. Each
-              curve is normalised so the area under it sums to 1. The
-              peaks show when the species is active, not how many
-              detections there were. When two species are picked, the
-              shaded region between the curves is the overlap
-              coefficient Δ. Rug ticks at the bottom show the raw
-              detection times behind each curve.
+              {t("overlap.about.what", "Two smooth curves, one per species, showing how often each species was detected at each hour of the day. Each curve is normalised so the area under it sums to 1. The peaks show when the species is active, not how many detections there were. When two species are picked, the shaded region between the curves is the overlap coefficient Δ. Rug ticks at the bottom show the raw detection times behind each curve.")}
             </p>
           }
           how={
             <p>
-              Detections are grouped into events using the project's
-              independence interval, and the MaxN per species in each
-              event becomes the sample count at that event's time of
-              day. Samples are fit with a von Mises circular kernel
-              density on a 240-point grid over [0, 24) hours (κ = 5).
-              The overlap coefficient Δ (Ridout &amp; Linkie 2009) =
-              ∫ min(f<sub>a</sub>, f<sub>b</sub>) dt over the full day, with the label
-              flipping between Δ<sub>1</sub> and Δ<sub>4</sub> based on
-              the smaller sample size (Δ<sub>4</sub> for min-N ≥ 50,
-              Δ<sub>1</sub> below) following the `overlap` R package
-              convention. A 95% percentile bootstrap CI comes from
-              1000 resamples with a fixed seed. Diel classification
-              follows Bennie et al. 2014: when ≥ 70% of activity
-              density falls in one phase (day, twilight, or night, as
-              defined by the project's sun bands), the species gets
-              that label, otherwise it is labelled cathemeral. When
-              sun time is selected, each detection's clock hour is
-              transformed via the Vazquez et al. 2019 double-anchored
-              mapping: that day's sunrise and sunset (from astral, in
-              the project's timezone) are stretched or compressed to
-              match the dataset's mean sunrise and sunset. Observations
-              on dates without a defined sunrise (polar night or day)
-              are dropped and counted in the legend.
+              <Trans
+                i18nKey="overlap.about.how"
+                defaults="Detections are grouped into events using the project's independence interval, and the MaxN per species in each event becomes the sample count at that event's time of day. Samples are fit with a von Mises circular kernel density on a 240-point grid over [0, 24) hours (κ = 5). The overlap coefficient Δ (Ridout & Linkie 2009) = ∫ min(f<sub>a</sub>, f<sub>b</sub>) dt over the full day, with the label flipping between Δ<sub>1</sub> and Δ<sub>4</sub> based on the smaller sample size (Δ<sub>4</sub> for min-N ≥ 50, Δ<sub>1</sub> below) following the `overlap` R package convention. A 95% percentile bootstrap CI comes from 1000 resamples with a fixed seed. Diel classification follows Bennie et al. 2014: when ≥ 70% of activity density falls in one phase (day, twilight, or night, as defined by the project's sun bands), the species gets that label, otherwise it is labelled cathemeral. When sun time is selected, each detection's clock hour is transformed via the Vazquez et al. 2019 double-anchored mapping: that day's sunrise and sunset (from astral, in the project's timezone) are stretched or compressed to match the dataset's mean sunrise and sunset. Observations on dates without a defined sunrise (polar night or day) are dropped and counted in the legend."
+                components={{ sub: <sub /> }}
+              />
             </p>
           }
           references={EXPLAINER_REFERENCES}

@@ -6,6 +6,7 @@
  * confirm shows that blast radius by fetching the usage count first.
  */
 
+import { t } from "i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { projectsApi } from "../../api/projects";
@@ -50,7 +51,7 @@ export function DeleteCustomLabelDialog({
       onOpenChange(false);
     },
     onError: (e: Error) =>
-      toast.error("Could not delete the label", { description: e.message }),
+      toast.error(t("labelPicker.delete.failed", "Could not delete the label"), { description: e.message }),
   });
 
   if (!label) return null;
@@ -62,17 +63,35 @@ export function DeleteCustomLabelDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete "{label.name}"?</AlertDialogTitle>
+          <AlertDialogTitle>{t("labelPicker.delete.title", 'Delete "{{name}}"?', { name: label.name })}</AlertDialogTitle>
           <AlertDialogDescription>
             {usage === undefined
-              ? "Checking where this label is used..."
+              ? t("labelPicker.delete.checking", "Checking where this label is used...")
               : n === 0
-                ? "This label is not used on any detection yet. It is shared across all of AddaxAI and will be removed everywhere."
-                : `This label is used on ${n} detection${n === 1 ? "" : "s"} across ${m} project${m === 1 ? "" : "s"}. Those boxes go back to unverified and lose the label, ready to re-label. Custom labels are shared across all of AddaxAI, so this removes it everywhere.`}
+                ? t("labelPicker.delete.unused", "This label is not used on any detection yet. It is shared across all of AddaxAI and will be removed everywhere.")
+                : `${
+                    m === 1
+                      ? t("labelPicker.delete.usedOneProject", {
+                          count: n,
+                          defaultValue_one: "This label is used on {{count}} detection across 1 project.",
+                          defaultValue_other: "This label is used on {{count}} detections across 1 project.",
+                        })
+                      : t("labelPicker.delete.usedManyProjects", {
+                          count: n,
+                          projects: m,
+                          defaultValue_one:
+                            "This label is used on {{count}} detection across {{projects}} projects.",
+                          defaultValue_other:
+                            "This label is used on {{count}} detections across {{projects}} projects.",
+                        })
+                  } ${t(
+                    "labelPicker.delete.consequence",
+                    "Those boxes go back to unverified and lose the label, ready to re-label. Custom labels are shared across all of AddaxAI, so this removes it everywhere.",
+                  )}`}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t("common.cancel", "Cancel")}</AlertDialogCancel>
           <AlertDialogAction
             onClick={(e) => {
               e.preventDefault();
@@ -81,7 +100,7 @@ export function DeleteCustomLabelDialog({
             disabled={deleteMutation.isPending}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
-            {deleteMutation.isPending ? "Deleting..." : "Delete label"}
+            {deleteMutation.isPending ? t("common.deleting", "Deleting...") : t("labelPicker.delete.confirm", "Delete label")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

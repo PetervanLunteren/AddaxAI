@@ -12,6 +12,7 @@
  * species that actually have observations under the active filter set.
  */
 
+import { t } from "i18next";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Check, ChevronsUpDown, X } from "lucide-react";
@@ -60,7 +61,7 @@ export function SpeciesPicker({
   projectId,
   value,
   onChange,
-  placeholder = "Pick a label",
+  placeholder = t("overlap.filter.pick", "Pick a label"),
   hint,
   disabled,
   siteIds,
@@ -158,13 +159,13 @@ export function SpeciesPicker({
         <PopoverContent className="w-[320px] p-0" align="start">
           <Command shouldFilter={false}>
             <CommandInput
-              placeholder="Search labels..."
+              placeholder={t("overlap.picker.search", "Search labels...")}
               value={search}
               onValueChange={setSearch}
             />
             <CommandList>
               <CommandEmpty>
-                {isLoading ? "Loading labels..." : "No labels found."}
+                {isLoading ? t("overlap.picker.loading", "Loading labels...") : t("overlap.picker.none", "No labels found.")}
               </CommandEmpty>
               <CommandGroup>
                 {filtered.map((opt) => {
@@ -201,7 +202,7 @@ export function SpeciesPicker({
           type="button"
           variant="outline"
           size="icon"
-          aria-label="Clear selection"
+          aria-label={t("overlap.picker.clear", "Clear selection")}
           className="h-9 w-9 shrink-0"
           onClick={() => onChange(null)}
         >

@@ -41,6 +41,7 @@
  * reach the worker.
  */
 
+import { t } from "i18next";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -167,7 +168,7 @@ const NO_EMBEDDING = "none";
 const DEFAULT_EMBEDDING = "DINOV2-VITS14";
 
 const settingsSchema = z.object({
-  folder_path: z.string().min(1, "Pick a folder"),
+  folder_path: z.string().min(1, t("folderRun.folder.required", "Pick a folder")),
   detection_model_id: z.string().min(1),
   classification_model_id: z.string().nullable(),
   embedding_model_id: z.string().nullable(),
@@ -270,6 +271,7 @@ export function FolderRunModelStep() {
     reValidateMode: "onSubmit",
     defaultValues: {
       folder_path: "",
+      // eslint-disable-next-line i18next/no-literal-string -- a model id
       detection_model_id: "MD5A-0-0",
       classification_model_id: NO_CLASSIFIER,
       embedding_model_id: DEFAULT_EMBEDDING,
@@ -842,7 +844,7 @@ export function FolderRunModelStep() {
     return (
       <Card>
         <CardContent className="py-12 text-center text-sm text-muted-foreground">
-          Loading...
+          {t("common.loading", "Loading...")}
         </CardContent>
       </Card>
     );
@@ -909,8 +911,8 @@ export function FolderRunModelStep() {
   return (
     <>
       <StepHeader
-        title="Set up the analysis"
-        caption="Pick the folder and AI models. Adjust settings if needed."
+        title={t("folderRun.setup.title", "Set up the analysis")}
+        caption={t("folderRun.setup.help", "Pick the folder and AI models. Adjust settings if needed.")}
       />
       <Card>
         <CardContent className="space-y-6 p-6">
@@ -928,7 +930,7 @@ export function FolderRunModelStep() {
                     render={({ field }) => (
                       <div className="grid grid-cols-2 items-center gap-8 pb-6 border-b">
                         <div className="space-y-1">
-                          <FormLabel>Folder</FormLabel>
+                          <FormLabel>{t("folderRun.folder.label", "Folder")}</FormLabel>
                           <FormDescription className="text-sm">
                             {SETTING_CAPTIONS.folder}
                           </FormDescription>
@@ -950,7 +952,7 @@ export function FolderRunModelStep() {
                                 }}
                                 hideLabel
                                 compactScanResult
-                                missingDateNote="AddaxAI will still detect and classify these files, but the date column in your results will be empty."
+                                missingDateNote={t("folderRun.folder.missingDates", "AddaxAI will still detect and classify these files, but the date column in your results will be empty.")}
                                 useFileMtimeFallback={useFileMtimeFallback}
                                 onUseFileMtimeFallbackChange={setFileMtimeChecked}
                                 datetimeOffsetSeconds={datetimeOffsetSeconds}
@@ -970,7 +972,7 @@ export function FolderRunModelStep() {
                                   onClick={() => setRecentRunsOpen(true)}
                                   className="font-medium text-primary hover:underline"
                                 >
-                                  Show recent runs
+                                  {t("folderRun.recent.show", "Show recent runs")}
                                 </button>
                               </p>
                             )}
@@ -992,7 +994,7 @@ export function FolderRunModelStep() {
                     name="detection_model_id"
                     render={({ field }) => (
                       <SettingRow
-                        label="Detection model"
+                        label={t("folderRun.detector.label", "Detection model")}
                         description={SETTING_CAPTIONS.detectionModel}
                       >
                         {noDetectorModel ? (
@@ -1003,7 +1005,7 @@ export function FolderRunModelStep() {
                               value={field.value}
                               onValueChange={field.onChange}
                               models={detectionModels}
-                              placeholder="Select detection model"
+                              placeholder={t("folderRun.detector.select", "Select detection model")}
                               onShowInfo={() => setShowDetInfo(true)}
                             >
                               {detectorsForType.map((m) => (
@@ -1031,7 +1033,7 @@ export function FolderRunModelStep() {
                     render={({ field }) => (
                       <div className="grid grid-cols-2 items-center gap-8 py-6">
                         <div className="space-y-1">
-                          <FormLabel>Classification model</FormLabel>
+                          <FormLabel>{t("folderRun.classifier.label", "Classification model")}</FormLabel>
                           <FormDescription className="text-sm">
                             {SETTING_CAPTIONS.classificationModel}
                           </FormDescription>
@@ -1053,17 +1055,16 @@ export function FolderRunModelStep() {
                                   field.onChange(val);
                                 }}
                                 models={classificationModels}
-                                placeholder="Select classification model"
+                                placeholder={t("folderRun.classifier.select", "Select classification model")}
                                 noneValue={NO_CLASSIFIER}
-                                noneLabel="No classification model"
+                                noneLabel={t("folderRun.classifier.none", "No classification model")}
                                 onShowInfo={() => setShowClsInfo(true)}
                               >
                                 <SelectItem value={NO_CLASSIFIER}>
-                                  ∅ No classification model
+                                  ∅ {t("folderRun.classifier.none", "No classification model")}
                                   <br />
                                   <span className="text-xs text-muted-foreground">
-                                    Run animal detector only, identify species
-                                    manually
+                                    {t("folderRun.classifier.noneHelp", "Run animal detector only, identify species manually")}
                                   </span>
                                 </SelectItem>
                                 <ClassificationModelGroupedItems
@@ -1093,7 +1094,7 @@ export function FolderRunModelStep() {
                   {hasClassifier && taxonomy && (
                     <div className="grid grid-cols-2 items-center gap-8 py-6">
                       <div className="space-y-1">
-                        <FormLabel>Species selection</FormLabel>
+                        <FormLabel>{t("folderRun.species.label", "Species selection")}</FormLabel>
                         <FormDescription className="text-sm">
                           {labelCaption}
                         </FormDescription>
@@ -1142,7 +1143,7 @@ export function FolderRunModelStep() {
                       type="button"
                       className="flex items-center gap-2 py-4 text-left text-sm font-semibold leading-none transition-colors hover:text-primary"
                     >
-                      <span>Advanced settings</span>
+                      <span>{t("folderRun.setup.advanced", "Advanced settings")}</span>
                       <ChevronDown
                         className={`h-4 w-4 transition-transform ${
                           advancedOpen ? "rotate-180" : ""
@@ -1156,9 +1157,11 @@ export function FolderRunModelStep() {
                           it doesn't imply the user did it just now. */}
                       {advancedNonDefault && (
                         <Badge variant="secondary" className="font-normal">
-                          {changedAdvanced.length === 1
-                            ? "1 custom setting"
-                            : `${changedAdvanced.length} custom settings`}
+                          {t("folderRun.advanced.custom", {
+                            count: changedAdvanced.length,
+                            defaultValue_one: "{{count}} custom setting",
+                            defaultValue_other: "{{count}} custom settings",
+                          })}
                         </Badge>
                       )}
                     </button>
@@ -1176,7 +1179,7 @@ export function FolderRunModelStep() {
                         // selection, not a tuning default (see
                         // ADVANCED_SETTINGS_DEFAULTS, which excludes it).
                         <SettingRow
-                          label="Embedding model"
+                          label={t("folderRun.embedding.label", "Embedding model")}
                           description={SETTING_CAPTIONS.embeddingModel}
                         >
                             <ModelSelect
@@ -1187,17 +1190,16 @@ export function FolderRunModelStep() {
                                 )
                               }
                               models={embeddingModels}
-                              placeholder="Select embedding model"
+                              placeholder={t("folderRun.embedding.select", "Select embedding model")}
                               noneValue={NO_EMBEDDING}
-                              noneLabel="No embedding model"
+                              noneLabel={t("folderRun.embedding.none", "No embedding model")}
                               onShowInfo={() => setShowEmbInfo(true)}
                             >
                               <SelectItem value={NO_EMBEDDING}>
-                                ∅ No embedding model
+                                ∅ {t("folderRun.embedding.none", "No embedding model")}
                                 <br />
                                 <span className="text-xs text-muted-foreground">
-                                  Skip if you don't need similarity sort or
-                                  clustering
+                                  {t("folderRun.embedding.noneHelp", "Skip if you don't need similarity sort or clustering")}
                                 </span>
                               </SelectItem>
                               {embeddingModels
@@ -1230,7 +1232,7 @@ export function FolderRunModelStep() {
                       name="media_filter"
                       render={({ field }) => (
                         <SettingRow
-                          label="Media to analyse"
+                          label={t("folderRun.advanced.media", "Media to analyse")}
                           isCustom={changedAdvanced.includes("media_filter")}
                           description={SETTING_CAPTIONS.mediaFilter}
                         >
@@ -1261,7 +1263,7 @@ export function FolderRunModelStep() {
                       name="video_fps"
                       render={({ field }) => (
                         <SettingRow
-                          label="Video frame rate"
+                          label={t("folderRun.advanced.frameRate", "Video frame rate")}
                           isCustom={changedAdvanced.includes("video_fps")}
                           description={SETTING_CAPTIONS.videoFrameRate}
                         >
@@ -1296,7 +1298,7 @@ export function FolderRunModelStep() {
                     <ImageSizeRow
                       control={form.control}
                       name="detection_image_size"
-                      label="Detection image size"
+                      label={t("folderRun.advanced.imageSize", "Detection image size")}
                       disabled={fullImageCls}
                       description={
                         fullImageCls
@@ -1310,7 +1312,7 @@ export function FolderRunModelStep() {
                       name="detection_augment"
                       render={({ field }) => (
                         <SettingRow
-                          label="Image augmentation"
+                          label={t("folderRun.advanced.augmentation", "Image augmentation")}
                           isCustom={changedAdvanced.includes("detection_augment")}
                           disabled={fullImageCls}
                           description={
@@ -1337,7 +1339,7 @@ export function FolderRunModelStep() {
                       name="classification_gate"
                       render={({ field }) => (
                         <SettingRow
-                          label="Classify detections above"
+                          label={t("folderRun.advanced.gate", "Classify detections above")}
                           isCustom={changedAdvanced.includes("classification_gate")}
                           disabled={fullImageCls}
                           description={
@@ -1367,7 +1369,7 @@ export function FolderRunModelStep() {
                       <BatchSizeRow
                         control={form.control}
                         name="detection_batch_size"
-                        label="Detection batch size"
+                        label={t("folderRun.advanced.detectionBatch", "Detection batch size")}
                         disabled={fullImageCls}
                         description={
                           fullImageCls
@@ -1383,7 +1385,7 @@ export function FolderRunModelStep() {
                       <BatchSizeRow
                         control={form.control}
                         name="classification_batch_size"
-                        label="Classification batch size"
+                        label={t("folderRun.advanced.classificationBatch", "Classification batch size")}
                         disabled={boxSource === "self"}
                         description={
                           boxSource === "self"
@@ -1403,7 +1405,7 @@ export function FolderRunModelStep() {
                       <BatchSizeRow
                         control={form.control}
                         name="embedding_batch_size"
-                        label="Embedding batch size"
+                        label={t("folderRun.advanced.embeddingBatch", "Embedding batch size")}
                         description={SETTING_CAPTIONS.embeddingBatchSize}
                         defaultGpu={embeddingModel.default_batch_size_gpu}
                         defaultCpu={embeddingModel.default_batch_size_cpu}
@@ -1427,7 +1429,7 @@ export function FolderRunModelStep() {
                           onClick={() => restoreAdvancedDefaults(form.setValue)}
                         >
                           <RotateCcw className="mr-2 h-4 w-4" />
-                          Restore defaults
+                          {t("folderRun.advanced.restore", "Restore defaults")}
                         </Button>
                       </div>
                     )}
@@ -1444,8 +1446,7 @@ export function FolderRunModelStep() {
                 <div className="space-y-3 pt-2">
                   {folderReady && !modelsReady && !statusLoading && (
                     <Callout variant="warning" size="compact">
-                      One or more selected models need to be set up before
-                      you can run. Check the model rows above.
+                      {t("folderRun.start.modelsNotReady", "One or more selected models need to be set up before you can run. Check the model rows above.")}
                     </Callout>
                   )}
 
@@ -1462,12 +1463,11 @@ export function FolderRunModelStep() {
                             navigate(`/folder-runs/${runId}/labels`)
                           }
                         >
-                          View results
+                          {t("folderRun.start.viewResults", "View results")}
                         </Button>
                       }
                     >
-                      Nothing to analyse — this folder looks already
-                      processed.
+                      {t("folderRun.start.nothingToDo", "Nothing to analyse — this folder looks already processed.")}
                     </Callout>
                   )}
 
@@ -1475,15 +1475,17 @@ export function FolderRunModelStep() {
                     createRun.isError ||
                     rerunAnalysis.isError) && (
                     <p className="text-sm text-destructive">
-                      Could not start analysis:{" "}
                       {(() => {
                         const err =
                           startAnalysis.error ??
                           createRun.error ??
                           rerunAnalysis.error;
-                        return err instanceof Error
-                          ? err.message
-                          : "unknown error";
+                        return t("folderRun.start.failed", "Could not start analysis: {{reason}}", {
+                          reason:
+                            err instanceof Error
+                              ? err.message
+                              : t("folderRun.start.unknownReason", "unknown error"),
+                        });
                       })()}
                     </p>
                   )}
@@ -1513,10 +1515,10 @@ export function FolderRunModelStep() {
                                 <Sparkles className="h-4 w-4" />
                               )}
                               {isMutating
-                                ? "Starting..."
+                                ? t("folderRun.start.starting", "Starting...")
                                 : isScanning
-                                  ? "Scanning folder..."
-                                  : "Start analysis"}
+                                  ? t("folderRun.start.scanning", "Scanning folder...")
+                                  : t("folderRun.start.button", "Start analysis")}
                             </Button>
                           </span>
                         </TooltipTrigger>
@@ -1583,7 +1585,7 @@ export function FolderRunModelStep() {
           )}
           {prepStage === "error" && (
             <ModelPreparationErrorView
-              errorMessage={preparationError ?? "Unknown error"}
+              errorMessage={preparationError ?? t("folderRun.setup.unknownError", "Unknown error")}
               errorKind={preparationErrorKind}
               onRetry={retryPrepare}
               onCancel={() => {
@@ -1656,15 +1658,15 @@ export function FolderRunModelStep() {
               <>
                 <NextStepRow
                   icon={Tag}
-                  title="Review and edit labels"
-                  description="The human-in-the-loop step: check and edit the label on each detection."
+                  title={t("folderRun.finished.review", "Review and edit labels")}
+                  description={t("folderRun.finished.reviewHelp", "The human-in-the-loop step: check and edit the label on each detection.")}
                   disabled={isClosing}
                   onClick={goTo("labels")}
                 />
                 <NextStepRow
                   icon={ArrowRight}
-                  title="Go straight to saving"
-                  description="Keep the AI's labels and counts as they are and save the results or media copies for further analysis."
+                  title={t("folderRun.finished.save", "Go straight to saving")}
+                  description={t("folderRun.finished.saveHelp", "Keep the AI's labels and counts as they are and save the results or media copies for further analysis.")}
                   disabled={isClosing}
                   onClick={goTo("save")}
                 />
@@ -1673,7 +1675,7 @@ export function FolderRunModelStep() {
           }}
           renderTerminalFooter={({ close, isClosing }) => (
             <Button variant="outline" disabled={isClosing} onClick={close}>
-              Close
+              {t("common.close", "Close")}
             </Button>
           )}
         />
@@ -1686,7 +1688,7 @@ function actionTooltip(
   folderReady: boolean,
   hasFolderPath: boolean,
 ): string {
-  if (!hasFolderPath) return "Pick a folder first";
-  if (!folderReady) return "Waiting for folder scan";
-  return "Models need preparing first";
+  if (!hasFolderPath) return t("folderRun.start.pickFolder", "Pick a folder first");
+  if (!folderReady) return t("folderRun.start.waitForScan", "Waiting for folder scan");
+  return t("folderRun.start.prepareModels", "Models need preparing first");
 }

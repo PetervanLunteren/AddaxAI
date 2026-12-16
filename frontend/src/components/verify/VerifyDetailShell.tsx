@@ -14,6 +14,7 @@
  * are still written once.
  */
 
+import { t } from "i18next";
 import type { ReactNode } from "react";
 import type { HTMLAttributes } from "react";
 import { ChevronLeft, ChevronRight, ChevronsRight, X } from "lucide-react";
@@ -136,7 +137,7 @@ export function VerifyDetailShell({
                       size="icon"
                       className="h-7 w-7"
                       onClick={() => onNavigate("prev")}
-                      title="Previous (←)"
+                      title={t("viewer.nav.previous", "Previous (←)")}
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </Button>
@@ -145,7 +146,7 @@ export function VerifyDetailShell({
                       size="icon"
                       className="h-7 w-7"
                       onClick={() => onNavigate("next")}
-                      title="Next (→)"
+                      title={t("viewer.nav.next", "Next (→)")}
                     >
                       <ChevronRight className="h-4 w-4" />
                     </Button>
@@ -154,7 +155,7 @@ export function VerifyDetailShell({
                       size="icon"
                       className="h-7 w-7"
                       onClick={() => onNavigate("nextUnverified")}
-                      title="Next unverified"
+                      title={t("viewer.nav.nextUnverified", "Next unverified")}
                     >
                       <ChevronsRight className="h-4 w-4" />
                     </Button>
@@ -166,7 +167,7 @@ export function VerifyDetailShell({
                 size="icon"
                 className="h-7 w-7"
                 onClick={() => onOpenChange(false)}
-                title="Close"
+                title={t("common.close", "Close")}
               >
                 <X className="h-4 w-4" />
               </Button>

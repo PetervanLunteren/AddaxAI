@@ -8,6 +8,7 @@
  * - Displays lat/lon coordinates
  */
 
+import { t } from "i18next";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Map, Marker, NavigationControl } from "react-map-gl/maplibre";
@@ -30,13 +31,13 @@ import "maplibre-gl/dist/maplibre-gl.css";
 // Map style options
 const MAP_STYLES = {
   streets: {
-    name: "Streets",
+    name: t("addSite.map.streets", "Streets"),
     icon: MapIcon,
     // Resolved per theme in streetsStyleUrl below.
     url: "https://tiles.openfreemap.org/styles/positron",
   },
   satellite: {
-    name: "Satellite",
+    name: t("map.background.satellite", "Satellite"),
     icon: Satellite,
     url: {
       version: 8,
@@ -272,7 +273,7 @@ export function SiteMap({ projectId, selectedLocation, onLocationSelect, onMapEr
 
       {/* Help text */}
       <div className="absolute bottom-2 left-2 bg-card px-3 py-1.5 rounded shadow-md text-xs text-muted-foreground max-w-[200px]">
-        Click anywhere on the map to place your site marker
+        {t("addSite.map.help", "Click anywhere on the map to place your site marker")}
       </div>
 
       {/* Coordinates display */}

@@ -6,7 +6,9 @@
  * different counts here was misleading.
  */
 
+import { t } from "i18next";
 import { useQuery } from "@tanstack/react-query";
+import { formatNumber, formatPercent } from "../../lib/numbers";
 import { Card, CardContent } from "../ui/card";
 import { DashboardCardHeader } from "./DashboardCardHeader";
 import { Separator } from "../ui/separator";
@@ -41,12 +43,20 @@ function SlimProgressRow({ label, counts }: BarRow) {
         <span className="truncate pr-2">{label}</span>
         <span className="text-muted-foreground tabular-nums shrink-0">
           {counts ? (
-            <>
-              {verified.toLocaleString()} of {total.toLocaleString()}
-              {total > 0 && ` (${Math.round(pct)}%)`}
-            </>
+            total > 0 ? (
+              t("dashboard.verification.progress", "{{verified}} of {{total}} ({{percent}})", {
+                verified: formatNumber(verified),
+                total: formatNumber(total),
+                percent: formatPercent(verified / total),
+              })
+            ) : (
+              t("dashboard.verification.progressEmpty", "{{verified}} of {{total}}", {
+                verified: formatNumber(verified),
+                total: formatNumber(total),
+              })
+            )
           ) : (
-            "Loading..."
+            t("common.loading", "Loading...")
           )}
         </span>
       </div>
@@ -110,14 +120,14 @@ export const VerificationProgressChart: React.FC<VerificationProgressChartProps>
   // is per-detection only, because one file can hold two species, so it
   // is headed separately rather than as this bar's breakdown.
   const labelsRow: BarRow = {
-    label: "Labels verified",
+    label: t("dashboard.verification.labels", "Labels verified"),
     counts: labelsProgress && {
       verified: labelsProgress.verified_labels,
       total: labelsProgress.total_labels,
     },
   };
   const countsRow: BarRow = {
-    label: "Counts confirmed",
+    label: t("dashboard.verification.counts", "Counts confirmed"),
     counts: sequenceCounts && {
       verified: sequenceCounts.confirmed,
       total: sequenceCounts.count,
@@ -131,18 +141,12 @@ export const VerificationProgressChart: React.FC<VerificationProgressChartProps>
   return (
     <Card className={cn("flex flex-col", className)}>
       <DashboardCardHeader
-        title="Verification"
-        caption="Progress overall and per label"
+        title={t("dashboard.verification.title", "Verification")}
+        caption={t("dashboard.verification.caption", "Progress overall and per label")}
         info={
           <>
             <p>
-              Two jobs. "Labels verified" is the percent of labels you
-              have checked on the Labels page: every box above your
-              detection threshold, plus one for each file the AI found
-              nothing in. "Counts confirmed" is the percent of sequences
-              signed off on the Counts page. The list below covers the
-              boxes only, because a file the AI found nothing in has no
-              species to break down.
+              {t("dashboard.verification.info", "Two jobs. \"Labels verified\" is the percent of labels you have checked on the Labels page: every box above your detection threshold, plus one for each file the AI found nothing in. \"Counts confirmed\" is the percent of sequences signed off on the Counts page. The list below covers the boxes only, because a file the AI found nothing in has no species to break down.")}
             </p>
           </>
         }
@@ -160,7 +164,7 @@ export const VerificationProgressChart: React.FC<VerificationProgressChartProps>
               <SlimProgressRow {...countsRow} />
               {perLabelLoading && (
                 <p className="text-xs text-muted-foreground">
-                  Loading the list per taxon...
+                  {t("dashboard.verification.loadingTaxa", "Loading the list per taxon...")}
                 </p>
               )}
               {labelStats && labelStats.rows.length > 0 && (
@@ -170,7 +174,7 @@ export const VerificationProgressChart: React.FC<VerificationProgressChartProps>
                       the heading names its unit rather than reading as
                       that bar's breakdown. */}
                   <div className="text-xs font-medium text-muted-foreground">
-                    Verified detections per taxon
+                    {t("dashboard.verification.perTaxon", "Verified detections per taxon")}
                   </div>
                   {labelStats.rows.map((row) => (
                     <SlimProgressRow
@@ -186,7 +190,7 @@ export const VerificationProgressChart: React.FC<VerificationProgressChartProps>
           </div>
         ) : (
           <div className="flex items-center justify-center h-40">
-            <p className="text-muted-foreground">No data to verify</p>
+            <p className="text-muted-foreground">{t("dashboard.verification.none", "No data to verify")}</p>
           </div>
         )}
       </CardContent>

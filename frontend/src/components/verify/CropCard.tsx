@@ -10,6 +10,7 @@
  * right-click menu belongs to the grid cell (`CropGrid`), not the card.
  */
 
+import { t } from "i18next";
 import { memo, useState } from "react";
 import { ChevronRight, Film, ImageOff } from "lucide-react";
 import { API_BASE_URL } from "../../lib/api-client";
@@ -60,9 +61,9 @@ export const CropCard = memo(function CropCard({ detection, selected, onSelect, 
   // and the label pill keep their exact colours.
   const imageFilter = useImageFilter();
   const isSmall = tileSize === "S";
-  const pillSize = isSmall
-    ? "text-[7px] px-0.5 py-0 rounded-sm"
-    : "text-[10px] px-1.5 py-0.5 rounded-sm";
+  const pillSize = cn(
+    isSmall ? "text-[7px] px-0.5 py-0 rounded-sm" : "text-[10px] px-1.5 py-0.5 rounded-sm",
+  );
 
   return (
     <div
@@ -154,7 +155,7 @@ export const CropCard = memo(function CropCard({ detection, selected, onSelect, 
           <button
             type="button"
             data-testid="open-track"
-            title="Open the frames the AI followed (T)."
+            title={t("labels.crop.openTrack", "Open the frames the AI followed (T).")}
             onClick={(e) => {
               e.stopPropagation();
               onOpenTrack(detection);
@@ -171,7 +172,13 @@ export const CropCard = memo(function CropCard({ detection, selected, onSelect, 
             <Film className={isSmall ? "h-2 w-2" : "h-2.5 w-2.5"} />
             {/* The word makes it read as a control. The smallest tiles
                 keep the number only: no room for the word. */}
-            {isSmall ? detection.track_frames : `${detection.track_frames} frames`}
+            {isSmall
+              ? detection.track_frames
+              : t("labels.crop.frameCount", {
+                  count: detection.track_frames ?? 0,
+                  defaultValue_one: "{{count}} frame",
+                  defaultValue_other: "{{count}} frames",
+                })}
             <ChevronRight className={isSmall ? "h-2 w-2" : "h-2.5 w-2.5"} />
           </button>
         )}

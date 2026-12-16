@@ -15,6 +15,7 @@
  * <AnalysisProgress /> and inherit fixes for free.
  */
 
+import { t } from "i18next";
 import { useState } from "react";
 import { ChevronRight, Loader2 } from "lucide-react";
 import { Progress } from "../ui/progress";
@@ -29,7 +30,9 @@ import {
   formatRate,
   formatRateShort,
   humanizeTqdmTime,
+  unitTexts,
 } from "../../lib/duration";
+import { formatNumber, formatPercent } from "../../lib/numbers";
 import type {
   DeploymentContext,
   TqdmMetrics,
@@ -159,17 +162,23 @@ function PhaseRow({
   const unit = metrics?.unit || "items";
   const rateDisplay = metrics?.rate ? formatRate(metrics.rate, unit) : null;
 
+  const amount =
+    metrics?.current !== undefined && metrics?.total !== undefined
+      ? t("analyses.progress.amount", "{{current}} of {{total}}", {
+          current: formatNumber(metrics.current),
+          total: formatNumber(metrics.total),
+        })
+      : null;
+
   // What the collapsed toggle shows beside it, so closing the details
   // never costs you the answer to "how long is this going to take".
   // Every part is optional: the first update of a phase has a count but
   // no rate or estimate yet.
   const summary = [
-    metrics?.current !== undefined && metrics?.total !== undefined
-      ? `${metrics.current.toLocaleString()} of ${metrics.total.toLocaleString()}`
-      : null,
+    amount,
     metrics?.rate ? formatRateShort(metrics.rate, unit) : null,
     metrics?.remaining
-      ? `${humanizeTqdmTime(metrics.remaining, true)} left`
+      ? t("analyses.progress.left", "{{time}} left", { time: humanizeTqdmTime(metrics.remaining, true) })
       : null,
   ]
     .filter(Boolean)
@@ -190,7 +199,7 @@ function PhaseRow({
         </p>
         <Progress value={progress} className="h-1.5 flex-1" />
         <span className="w-9 shrink-0 text-right text-xs text-muted-foreground font-mono">
-          {progress.toFixed(0)}%
+          {formatPercent(progress / 100)}
         </span>
       </div>
 
@@ -212,7 +221,7 @@ function PhaseRow({
                   detailsOpen && "rotate-90",
                 )}
               />
-              Details
+              {t("common.details", "Details")}
             </CollapsibleTrigger>
             {!detailsOpen && summary && (
               <span className="truncate text-[11px] font-mono text-muted-foreground">
@@ -223,21 +232,18 @@ function PhaseRow({
           <CollapsibleContent>
             <div className="mb-1 text-[11px] space-y-0.5 rounded-md bg-muted p-2.5 font-mono text-muted-foreground">
           <div className="flex justify-between">
-            <span>Processing {unit}:</span>
-            <span>
-              {metrics.current?.toLocaleString()} of{" "}
-              {metrics.total?.toLocaleString()}
-            </span>
+            <span>{unitTexts(unit).processing}</span>
+            <span>{amount}</span>
           </div>
           {metrics.elapsed && (
             <div className="flex justify-between">
-              <span>Elapsed time:</span>
+              <span>{t("analyses.progress.elapsed", "Elapsed time:")}</span>
               <span>{humanizeTqdmTime(metrics.elapsed)}</span>
             </div>
           )}
           {metrics.remaining && (
             <div className="flex justify-between">
-              <span>Remaining time:</span>
+              <span>{t("analyses.progress.remaining", "Remaining time:")}</span>
               <span>{humanizeTqdmTime(metrics.remaining, true)}</span>
             </div>
           )}
@@ -254,7 +260,7 @@ function PhaseRow({
               video is not GPU work. */}
           {computeDevice && (
             <div className="flex justify-between">
-              <span>Running on:</span>
+              <span>{t("analyses.progress.device", "Running on:")}</span>
               <span>{computeDevice}</span>
             </div>
           )}
@@ -268,7 +274,7 @@ function PhaseRow({
           <Loader2 className="h-3 w-3 animate-spin" style={{ color: "var(--primary-ink)" }} />
           <span className="truncate">
             {_cleanStatusMessage(message) ??
-              (isFinalizing ? "Finalizing..." : "Starting up...")}
+              (isFinalizing ? t("analyses.progress.finalizing", "Finalizing...") : t("analyses.progress.starting", "Starting up..."))}
           </span>
         </div>
       )}
@@ -346,7 +352,7 @@ export function AnalysisProgress({
     // row would only ever jump to 100%.
     deploymentContext.videoCount > 0 &&
       deploymentContext.hasDetection && {
-      label: "Video detection",
+      label: t("analyses.phase.videoDetection", "Video detection"),
       phase: "video_detection",
     },
     // Only without a classifier. With one, the classification worker
@@ -354,22 +360,22 @@ export function AnalysisProgress({
     // already inside the row below and a second row would be a lie.
     deploymentContext.videoCount > 0 &&
       !deploymentContext.hasClassifier && {
-        label: "Video frame selection",
+        label: t("analyses.phase.videoFrames", "Video frame selection"),
         phase: "video_frame_selection",
       },
     deploymentContext.videoCount > 0 &&
       deploymentContext.hasClassifier && {
-        label: "Video classification",
+        label: t("analyses.phase.videoClassification", "Video classification"),
         phase: "video_classification",
       },
     deploymentContext.imageCount > 0 &&
       deploymentContext.hasDetection && {
-      label: "Image detection",
+      label: t("analyses.phase.imageDetection", "Image detection"),
       phase: "image_detection",
     },
     deploymentContext.imageCount > 0 &&
       deploymentContext.hasClassifier && {
-        label: "Image classification",
+        label: t("analyses.phase.imageClassification", "Image classification"),
         phase: "image_classification",
       },
     // The worker emits phase="saving" between classification and
@@ -377,7 +383,7 @@ export function AnalysisProgress({
     // row, the user sees a long silent gap with image classification
     // stuck on Finalizing... and embedding still at 0%.
     {
-      label: "Saving",
+      label: t("analyses.phase.saving", "Saving"),
       phase: "saving",
     },
     // Its own row rather than the tail of "Saving". This is label
@@ -387,11 +393,11 @@ export function AnalysisProgress({
     // the lie these rows exist to avoid. Named for the "Refine results"
     // settings that drive it.
     {
-      label: "Refining results",
+      label: t("analyses.phase.refining", "Refining results"),
       phase: "postprocessing",
     },
     deploymentContext.hasEmbedding && {
-      label: "Embedding",
+      label: t("analyses.phase.embedding", "Embedding"),
       phase: "embedding",
     },
   ].filter(Boolean) as PhaseRowSpec[]);
@@ -401,10 +407,12 @@ export function AnalysisProgress({
       {showDeploymentHeader && (
         <>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-muted-foreground">Deployment</span>
+            <span className="text-xs font-medium text-muted-foreground">{t("analyses.progress.deployment", "Deployment")}</span>
             <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-foreground">
-              {deploymentContext.deploymentIndex} of{" "}
-              {deploymentContext.totalDeployments}
+              {t("analyses.progress.amount", "{{current}} of {{total}}", {
+                current: deploymentContext.deploymentIndex,
+                total: deploymentContext.totalDeployments,
+              })}
             </span>
           </div>
           <Separator className="my-3" />

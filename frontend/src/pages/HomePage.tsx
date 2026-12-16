@@ -37,6 +37,7 @@
  * addaxai-recognitions.json is what Timelapse imports.
  */
 
+import { t } from "i18next";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, ExternalLink, LayoutDashboard, FolderOpen } from "lucide-react";
 import { buttonVariants } from "../components/ui/button";
@@ -72,39 +73,39 @@ export function HomePage() {
           <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 text-center">
             <LogoPlate className="mx-auto mb-7" logoClassName="h-14" />
             <h1 className="text-4xl font-extrabold tracking-tight drop-shadow-md sm:text-5xl">
-              What do you want to do?
+              {t("home.page.title", "What do you want to do?")}
             </h1>
             <p className="mt-3 text-lg text-white/80">
-              Both run the same AI and the same checks. The difference is what you get at the end.
+              {t("home.page.help", "Both run the same AI and the same checks. The difference is what you get at the end.")}
             </p>
           </div>
 
           <div className="mt-8 grid w-full max-w-4xl gap-6 lg:grid-cols-2">
             <ChoiceCard
               icon={<FolderOpen className="h-6 w-6" />}
-              title="Analyse a folder"
-              body="A one-off run. Point at a folder and get the results as files for your own analysis. Nothing to set up first."
-              cta="Start folder analysis"
+              title={t("home.folder.title", "Analyse a folder")}
+              body={t("home.folder.help", "A one-off run. Point at a folder and get the results as files for your own analysis. Nothing to set up first.")}
+              cta={t("home.folder.start", "Start folder analysis")}
               onClick={() => navigate("/folder-runs/new")}
             />
             <ChoiceCard
               icon={<LayoutDashboard className="h-6 w-6" />}
-              title="Build a project"
-              body="A workspace you come back to and keep adding to. Add where the footage came from, and it builds dashboards, maps and trends that grow with every folder."
-              cta="Open projects"
+              title={t("home.project.title", "Build a project")}
+              body={t("home.project.help", "A workspace you come back to and keep adding to. Add where the footage came from, and it builds dashboards, maps and trends that grow with every folder.")}
+              cta={t("home.project.start", "Open projects")}
               onClick={() => navigate("/projects")}
             />
           </div>
 
           <p className="mt-6 text-sm text-white/70">
-            New here?{" "}
+            {t("home.page.newHere", "New here?")}{" "}
             <a
               href={TUTORIALS_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-white underline underline-offset-2 hover:text-white/85"
             >
-              Watch the video tutorials
+              {t("home.page.tutorials", "Watch the video tutorials")}
               <ExternalLink className="h-3 w-3" />
             </a>
           </p>

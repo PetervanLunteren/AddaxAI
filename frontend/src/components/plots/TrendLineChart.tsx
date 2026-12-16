@@ -12,7 +12,9 @@
  * site ran long enough to count in. It is never drawn as zero.
  */
 
+import { t } from "i18next";
 import { useCallback, useMemo } from "react";
+import { formatNumber } from "../../lib/numbers";
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -58,7 +60,9 @@ export interface PeriodSpan {
 
 function spanTitle({ start, end }: PeriodSpan): string {
   const first = formatCameraDate(start);
-  return start === end ? first : `${first} to ${formatCameraDate(end)}`;
+  return start === end
+    ? first
+    : t("common.fromTo", "{{from}} to {{to}}", { from: first, to: formatCameraDate(end) });
 }
 
 interface TrendLineChartProps {
@@ -226,7 +230,7 @@ export function TrendLineChart({
         beginAtZero: true,
         title: { display: true, text: yTitle, color: colors.axis },
         ticks: {
-          callback: (value) => Number(value).toLocaleString(),
+          callback: (value) => formatNumber(Number(value)),
           color: colors.axis,
         },
         grid: { color: colors.grid },

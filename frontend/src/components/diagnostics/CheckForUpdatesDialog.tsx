@@ -12,6 +12,7 @@
  * GitHub's unauthenticated rate limit (60 req/hour/IP).
  */
 
+import { t } from "i18next";
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "../ui/button";
 import { Callout } from "../ui/callout";
@@ -70,43 +71,42 @@ export function CheckForUpdatesDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Check for updates</DialogTitle>
+          <DialogTitle>{t("updates.check.title", "Check for updates")}</DialogTitle>
           <DialogDescription>
-            Compares your installed version to the latest available
-            release.
+            {t("updates.check.help", "Compares your installed version to the latest available release.")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-3 text-sm">
-          <Row label="Installed" value={formatVersion(current)} />
+          <Row label={t("updates.check.installed", "Installed")} value={formatVersion(current)} />
 
           {isLoading && (
-            <Row label="Latest" value="checking..." muted />
+            <Row label={t("updates.check.latest", "Latest")} value={t("updates.check.checking", "checking...")} muted />
           )}
 
           {error && (
             <Callout variant="error" size="compact">
-              Could not check for updates: {error.message}. Check your
-              internet connection.
+              {t("updates.check.failed", "Could not check for updates: {{reason}}. Check your internet connection.", {
+                reason: error.message,
+              })}
             </Callout>
           )}
 
           {latest && (
             <>
-              <Row label="Latest" value={formatVersion(latest)} />
+              <Row label={t("updates.check.latest", "Latest")} value={formatVersion(latest)} />
               {upToDate ? (
                 <Callout variant="success" size="compact">
-                  You're on the latest version.
+                  {t("updates.check.upToDate", "You're on the latest version.")}
                 </Callout>
               ) : ahead ? (
                 <Callout variant="info" size="compact">
-                  You're running a build that is newer than the latest
-                  release.
+                  {t("updates.check.ahead", "You're running a build that is newer than the latest release.")}
                 </Callout>
               ) : (
                 <Callout variant="info">
                   <div className="space-y-2">
-                    <div>A newer version is available.</div>
+                    <div>{t("updates.check.newer", "A newer version is available.")}</div>
                     {notes.length > 0 && (
                       <ul className="scroll-shade max-h-72 list-disc space-y-1 overflow-y-auto pl-4">
                         {notes.map((line, i) => (
@@ -121,7 +121,7 @@ export function CheckForUpdatesDialog({
                         rel="noreferrer"
                         className="inline-flex items-center gap-1 text-blue-900 dark:text-info-ink underline hover:no-underline"
                       >
-                        Download the latest version
+                        {t("updates.check.download", "Download the latest version")}
                         <ArrowUpRight className="h-3.5 w-3.5" />
                       </a>
                       <a
@@ -130,7 +130,7 @@ export function CheckForUpdatesDialog({
                         rel="noreferrer"
                         className="inline-flex items-center gap-1 text-blue-900 dark:text-info-ink underline hover:no-underline"
                       >
-                        All release notes
+                        {t("updates.check.allNotes", "All release notes")}
                         <ArrowUpRight className="h-3.5 w-3.5" />
                       </a>
                     </div>
@@ -142,7 +142,7 @@ export function CheckForUpdatesDialog({
         </div>
 
         <DialogFooter>
-          <Button onClick={() => onOpenChange(false)}>Close</Button>
+          <Button onClick={() => onOpenChange(false)}>{t("common.close", "Close")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

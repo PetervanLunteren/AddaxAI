@@ -1,3 +1,4 @@
+import { t } from "i18next"
 import { Toaster as Sonner } from "sonner"
 
 import { useTheme } from "../../lib/theme"
@@ -13,6 +14,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme={theme}
       className="toaster group"
       closeButton
+      containerAriaLabel={t("common.notifications", "Notifications")}
       toastOptions={{
         /* eslint-disable i18next/no-literal-string -- class names */
         classNames: {

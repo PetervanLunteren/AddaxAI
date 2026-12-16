@@ -8,6 +8,7 @@
  * hands `projectId` to `LabelsView`.
  */
 
+import { t } from "i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { BrokenFolderBanner } from "../components/deployments/BrokenFolderBanner";
 import { LabelsView } from "../components/verify/LabelsView";
@@ -34,9 +35,9 @@ export default function LabelsPage() {
       <header className="border-b bg-card/80 backdrop-blur-sm">
         <div className={shell("py-4")}>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Labels</h1>
+            <h1 className="text-2xl font-bold tracking-tight">{t("common.labels", "Labels")}</h1>
             <p className="text-sm text-muted-foreground">
-              Check the AI's labels, fix any that are wrong (optional)
+              {t("labels.page.subtitle", "Check the AI's labels, fix any that are wrong (optional)")}
             </p>
           </div>
         </div>

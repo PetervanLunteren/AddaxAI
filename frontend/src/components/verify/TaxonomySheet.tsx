@@ -10,6 +10,7 @@
  * - Create: customLabel is null — creates a new custom label on save
  */
 
+import { t } from "i18next";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, Loader2, Pencil, Search } from "lucide-react";
@@ -125,7 +126,7 @@ export function TaxonomySheet({
       setSuggestions(results);
       setHasSearched(true);
     } catch {
-      toast.error("Could not reach GBIF");
+      toast.error(t("taxonomySheet.gbif.unreachable", "Could not reach GBIF"));
     } finally {
       setFetching(false);
     }
@@ -156,12 +157,12 @@ export function TaxonomySheet({
     mutationFn: (data: CustomLabelUpdate) =>
       projectsApi.updateCustomLabel(projectId, customLabel!.id, data),
     onSuccess: () => {
-      toast.success("Taxonomy saved");
+      toast.success(t("taxonomySheet.toast.saved", "Taxonomy saved"));
       invalidateAfterLabelEdit(queryClient, projectId);
       onOpenChange(false);
     },
     onError: () => {
-      toast.error("Failed to save taxonomy");
+      toast.error(t("taxonomySheet.toast.saveFailed", "Failed to save taxonomy"));
     },
   });
 
@@ -183,21 +184,21 @@ export function TaxonomySheet({
     },
     onSuccess: (created) => {
       if (!onCreated) {
-        toast.success(`Label "${created.name}" created`);
+        toast.success(t("taxonomySheet.toast.created", 'Label "{{name}}" created', { name: created.name }));
       }
       invalidateAfterLabelEdit(queryClient, projectId);
       onCreated?.(created);
       onOpenChange(false);
     },
     onError: () => {
-      toast.error("Failed to create label");
+      toast.error(t("taxonomySheet.toast.createFailed", "Failed to create label"));
     },
   });
 
   const handleSave = () => {
     const trimmedName = labelName.trim();
     if (!trimmedName) {
-      toast.error("Name is required");
+      toast.error(t("taxonomySheet.toast.nameRequired", "Name is required"));
       return;
     }
 
@@ -233,12 +234,12 @@ export function TaxonomySheet({
       >
         <SheetHeader>
           <SheetTitle>
-            {isCreateMode ? "Add new label" : isEditing ? "Edit custom label" : "Add custom label"}
+            {isCreateMode ? t("taxonomySheet.title.add", "Add new label") : isEditing ? t("taxonomySheet.title.edit", "Edit custom label") : t("taxonomySheet.title.addCustom", "Add custom label")}
           </SheetTitle>
           <SheetDescription>
             {isCreateMode
-              ? "Create a custom label. Taxonomy is optional. Custom labels are shared across all of AddaxAI."
-              : "Edit this custom label. Taxonomy is optional. Changes apply everywhere it is used."}
+              ? t("taxonomySheet.description.create", "Create a custom label. Taxonomy is optional. Custom labels are shared across all of AddaxAI.")
+              : t("taxonomySheet.description.edit", "Edit this custom label. Taxonomy is optional. Changes apply everywhere it is used.")}
           </SheetDescription>
         </SheetHeader>
 
@@ -246,14 +247,14 @@ export function TaxonomySheet({
           {/* Name */}
           <div className="space-y-2">
             <FieldHeader
-              label={<Label htmlFor="label-name">Name</Label>}
-              caption="Shown on detections and in the label filters."
+              label={<Label htmlFor="label-name">{t("common.name", "Name")}</Label>}
+              caption={t("taxonomySheet.name.caption", "Shown on detections and in the label filters.")}
             />
             <Input
               id="label-name"
               value={labelName}
               onChange={(e) => setLabelName(e.target.value)}
-              placeholder="e.g. spotted hyena"
+              placeholder={t("taxonomySheet.name.example", "e.g. spotted hyena")}
               autoFocus={isCreateMode}
             />
           </div>
@@ -261,8 +262,11 @@ export function TaxonomySheet({
           {/* GBIF search */}
           <div className="space-y-2">
             <FieldHeader
-              label={<Label htmlFor="gbif-search">GBIF lookup</Label>}
-              caption='Optional. Look up the taxonomy so the label slots into the tree. Scientific names work best, e.g. "Panthera leo" not "lion". Labels like "bait" do not need it.'
+              label={<Label htmlFor="gbif-search">{t("taxonomySheet.gbif.label", "GBIF lookup")}</Label>}
+              caption={t(
+                "taxonomySheet.gbif.caption",
+                'Optional. Look up the taxonomy so the label slots into the tree. Scientific names work best, e.g. "Panthera leo" not "lion". Labels like "bait" do not need it.',
+              )}
             />
             <div className="flex gap-2">
               <Input
@@ -273,7 +277,7 @@ export function TaxonomySheet({
                 onKeyDown={(e) => {
                   if (e.key === "Enter") handleGbifSearch();
                 }}
-                placeholder="Search taxonomy..."
+                placeholder={t("taxonomySheet.gbif.search", "Search taxonomy...")}
               />
               <Button
                 variant="outline"
@@ -331,7 +335,7 @@ export function TaxonomySheet({
 
             {hasSearched && !fetching && suggestions.length === 0 && (
               <p className="text-sm text-muted-foreground text-center py-2">
-                No results found
+                {t("taxonomySheet.gbif.noResults", "No results found")}
               </p>
             )}
           </div>
@@ -352,7 +356,7 @@ export function TaxonomySheet({
                     >
                       <Check className="h-4 w-4 mt-0.5 shrink-0" style={{ color: "var(--primary-ink)" }} />
                       <div className="min-w-0">
-                        <p className="text-sm font-medium" style={{ color: "var(--primary-ink)" }}>Taxonomy set</p>
+                        <p className="text-sm font-medium" style={{ color: "var(--primary-ink)" }}>{t("taxonomySheet.status.set", "Taxonomy set")}</p>
                         <p className="text-xs truncate" style={{ color: "rgba(15, 96, 100, 0.75)" }}>
                           {parts.join(" › ")}
                         </p>
@@ -369,7 +373,7 @@ export function TaxonomySheet({
                   ) : (
                     <div className="flex items-center gap-2 rounded-md bg-muted border border-border px-3 py-2">
                       <span className="text-sm text-muted-foreground">
-                        No taxonomy (optional)
+                        {t("taxonomySheet.status.none", "No taxonomy (optional)")}
                       </span>
                       <button
                         type="button"
@@ -384,43 +388,43 @@ export function TaxonomySheet({
                   {taxonomyExpanded && (
                     <div className="space-y-3">
                       <div>
-                        <label className="text-sm font-medium">Class</label>
+                        <label className="text-sm font-medium">{t("taxonomySheet.rank.class", "Class")}</label>
                         <Input
                           value={taxonClass}
                           onChange={(e) => setTaxonClass(e.target.value)}
-                          placeholder="e.g. Mammalia"
+                          placeholder={t("taxonomySheet.rank.example", "e.g. {{example}}", { example: "Mammalia" })}
                         />
                       </div>
                       <div>
-                        <label className="text-sm font-medium">Order</label>
+                        <label className="text-sm font-medium">{t("taxonomySheet.rank.order", "Order")}</label>
                         <Input
                           value={taxonOrder}
                           onChange={(e) => setTaxonOrder(e.target.value)}
-                          placeholder="e.g. Carnivora"
+                          placeholder={t("taxonomySheet.rank.example", "e.g. {{example}}", { example: "Carnivora" })}
                         />
                       </div>
                       <div>
-                        <label className="text-sm font-medium">Family</label>
+                        <label className="text-sm font-medium">{t("taxonomySheet.rank.family", "Family")}</label>
                         <Input
                           value={taxonFamily}
                           onChange={(e) => setTaxonFamily(e.target.value)}
-                          placeholder="e.g. Hyaenidae"
+                          placeholder={t("taxonomySheet.rank.example", "e.g. {{example}}", { example: "Hyaenidae" })}
                         />
                       </div>
                       <div>
-                        <label className="text-sm font-medium">Genus</label>
+                        <label className="text-sm font-medium">{t("taxonomySheet.rank.genus", "Genus")}</label>
                         <Input
                           value={taxonGenus}
                           onChange={(e) => setTaxonGenus(e.target.value)}
-                          placeholder="e.g. Crocuta"
+                          placeholder={t("taxonomySheet.rank.example", "e.g. {{example}}", { example: "Crocuta" })}
                         />
                       </div>
                       <div>
-                        <label className="text-sm font-medium">Species</label>
+                        <label className="text-sm font-medium">{t("taxonomySheet.rank.species", "Species")}</label>
                         <Input
                           value={taxonSpecies}
                           onChange={(e) => setTaxonSpecies(e.target.value)}
-                          placeholder="e.g. Crocuta crocuta"
+                          placeholder={t("taxonomySheet.rank.example", "e.g. {{example}}", { example: "Crocuta crocuta" })}
                         />
                       </div>
                     </div>
@@ -441,8 +445,8 @@ export function TaxonomySheet({
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
             )}
             {isCreateMode
-              ? (hasTaxonomyFields ? "Create with taxonomy" : "Create without taxonomy")
-              : (hasTaxonomyFields ? "Save with taxonomy" : "Save without taxonomy")}
+              ? (hasTaxonomyFields ? t("taxonomySheet.submit.createWith", "Create with taxonomy") : t("taxonomySheet.submit.createWithout", "Create without taxonomy"))
+              : (hasTaxonomyFields ? t("taxonomySheet.submit.saveWith", "Save with taxonomy") : t("taxonomySheet.submit.saveWithout", "Save without taxonomy"))}
           </Button>
         </SheetFooter>
       </SheetContent>

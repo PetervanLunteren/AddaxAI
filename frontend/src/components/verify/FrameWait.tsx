@@ -9,12 +9,13 @@
  * seconds of looking broken before a sentence appeared.
  */
 
+import { t } from "i18next";
 import { Loader2 } from "lucide-react";
 
 import { SlowHint } from "./SlowHint";
 
 export function FrameWait({
-  label = "Loading frame…",
+  label = t("labels.wait.frame", "Loading frame…"),
   testId,
 }: {
   label?: string;

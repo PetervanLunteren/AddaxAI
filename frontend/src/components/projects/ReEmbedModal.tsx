@@ -5,6 +5,7 @@
  * Simplified version of RunQueueModal for single-phase (embedding) jobs.
  */
 
+import { t } from "i18next";
 import { useState, useEffect } from "react";
 import { Loader2, CheckCircle2, XCircle, Clock } from "lucide-react";
 import {
@@ -17,7 +18,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useTaskProgress } from "@/hooks/useTaskProgress";
-import { formatRate, humanizeTqdmTime } from "@/lib/duration";
+import { formatRate, humanizeTqdmTime, unitTexts } from "@/lib/duration";
+import { formatNumber, formatPercent } from "@/lib/numbers";
+
+type EmbeddingStatus = "waiting" | "starting" | "complete";
 
 interface ReEmbedModalProps {
   open: boolean;
@@ -87,41 +91,39 @@ export function ReEmbedModal({ open, onOpenChange, jobId, onComplete, onError }:
 
   const embeddingProgress = getEmbeddingProgress();
 
-  const getEmbeddingStatus = (): string => {
-    if (isComplete) return "Complete";
-    if (phase !== "embedding") return "Waiting...";
+  const getEmbeddingStatus = (): EmbeddingStatus => {
+    if (isComplete) return "complete";
+    if (phase !== "embedding") return "waiting";
     if (metrics?.current !== undefined && metrics?.total !== undefined && metrics.current >= metrics.total) {
-      return "Complete";
+      return "complete";
     }
-    return "Starting up...";
+    return "starting";
   };
 
   const embeddingStatus = getEmbeddingStatus();
 
-  const renderStatusWithIcon = (status: string) => {
-    if (status === "Waiting...") {
+  const renderStatusWithIcon = (status: EmbeddingStatus) => {
+    if (status === "waiting") {
       return (
         <div className="flex items-center gap-2">
           <Clock className="h-3.5 w-3.5" style={{ color: 'var(--primary-ink)' }} />
-          <span>{status}</span>
+          <span>{t("reembed.status.waiting", "Waiting...")}</span>
         </div>
       );
-    } else if (status === "Starting up...") {
+    } else if (status === "starting") {
       return (
         <div className="flex items-center gap-2">
           <Loader2 className="h-3.5 w-3.5 animate-spin" style={{ color: 'var(--primary-ink)' }} />
-          <span>{status}</span>
-        </div>
-      );
-    } else if (status === "Complete") {
-      return (
-        <div className="flex items-center gap-2">
-          <CheckCircle2 className="h-3.5 w-3.5" style={{ color: 'var(--primary-ink)' }} />
-          <span>{status}</span>
+          <span>{t("reembed.status.starting", "Starting up...")}</span>
         </div>
       );
     }
-    return <span>{status}</span>;
+    return (
+      <div className="flex items-center gap-2">
+        <CheckCircle2 className="h-3.5 w-3.5" style={{ color: 'var(--primary-ink)' }} />
+        <span>{t("reembed.status.complete", "Complete")}</span>
+      </div>
+    );
   };
 
   const showInfoCard = phase === "embedding" &&
@@ -133,7 +135,7 @@ export function ReEmbedModal({ open, onOpenChange, jobId, onComplete, onError }:
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {isComplete ? "Re-embedding complete" : "Re-embedding observations"}
+            {isComplete ? t("reembed.title.complete", "Re-embedding complete") : t("reembed.title.running", "Re-embedding observations")}
           </DialogTitle>
         </DialogHeader>
 
@@ -142,7 +144,7 @@ export function ReEmbedModal({ open, onOpenChange, jobId, onComplete, onError }:
           {hasError && (
             <div className="flex items-center gap-3">
               <XCircle className="h-5 w-5 text-destructive-ink" />
-              <span className="text-sm font-medium text-destructive-ink">{errorMessage || "Re-embedding failed"}</span>
+              <span className="text-sm font-medium text-destructive-ink">{errorMessage || t("reembed.result.failed", "Re-embedding failed")}</span>
             </div>
           )}
 
@@ -151,7 +153,7 @@ export function ReEmbedModal({ open, onOpenChange, jobId, onComplete, onError }:
             <div className="flex items-center gap-3">
               <CheckCircle2 className="h-5 w-5" style={{ color: 'var(--primary-ink)' }} />
               <span className="text-sm font-medium" style={{ color: 'var(--primary-ink)' }}>
-                {message || "Re-embedding complete!"}
+                {message || t("reembed.result.complete", "Re-embedding complete!")}
               </span>
             </div>
           )}
@@ -163,7 +165,7 @@ export function ReEmbedModal({ open, onOpenChange, jobId, onComplete, onError }:
               {isWaitingForJob && (
                 <div className="flex items-center gap-3">
                   <Loader2 className="h-5 w-5 animate-spin" style={{ color: 'var(--primary-ink)' }} />
-                  <span className="text-sm font-medium">{message || "Initializing..."}</span>
+                  <span className="text-sm font-medium">{message || t("reembed.status.initializing", "Initializing...")}</span>
                 </div>
               )}
 
@@ -174,26 +176,31 @@ export function ReEmbedModal({ open, onOpenChange, jobId, onComplete, onError }:
               {isProcessing && (
                 <div className="border rounded-lg p-4 space-y-2">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-medium text-muted-foreground">Embedding</p>
-                    <span className="text-xs text-muted-foreground font-mono">{embeddingProgress.toFixed(0)}%</span>
+                    <p className="text-xs font-medium text-muted-foreground">{t("reembed.progress.heading", "Embedding")}</p>
+                    <span className="text-xs text-muted-foreground font-mono">{formatPercent(embeddingProgress / 100)}</span>
                   </div>
                   <Progress value={embeddingProgress} className="h-2" />
 
                   {showInfoCard ? (
                     <div className="text-[11px] space-y-0.5 rounded-md bg-muted p-3 font-mono text-muted-foreground">
                       <div className="flex justify-between">
-                        <span>Processing {metrics.unit || 'crops'}:</span>
-                        <span>{metrics.current?.toLocaleString()} of {metrics.total?.toLocaleString()}</span>
+                        <span>{unitTexts(metrics.unit || "crops").processing}</span>
+                        <span>
+                          {t("reembed.progress.count", "{{current}} of {{total}}", {
+                            current: formatNumber(metrics.current ?? 0),
+                            total: formatNumber(metrics.total ?? 0),
+                          })}
+                        </span>
                       </div>
                       {metrics.elapsed && (
                         <div className="flex justify-between">
-                          <span>Elapsed time:</span>
+                          <span>{t("reembed.progress.elapsed", "Elapsed time:")}</span>
                           <span>{humanizeTqdmTime(metrics.elapsed)}</span>
                         </div>
                       )}
                       {metrics.remaining && (
                         <div className="flex justify-between">
-                          <span>Remaining time:</span>
+                          <span>{t("reembed.progress.remaining", "Remaining time:")}</span>
                           <span>{humanizeTqdmTime(metrics.remaining, true)}</span>
                         </div>
                       )}
@@ -204,9 +211,9 @@ export function ReEmbedModal({ open, onOpenChange, jobId, onComplete, onError }:
                         </div>
                       )}
                       <div className="flex justify-between">
-                        <span>Running on:</span>
+                        <span>{t("reembed.progress.device", "Running on:")}</span>
                         <span className={computeDevice ? "" : "text-muted-foreground"}>
-                          {computeDevice ?? "detecting..."}
+                          {computeDevice ?? t("reembed.progress.detecting", "detecting...")}
                         </span>
                       </div>
                     </div>
@@ -223,7 +230,7 @@ export function ReEmbedModal({ open, onOpenChange, jobId, onComplete, onError }:
 
         <DialogFooter>
           {isComplete || hasError ? (
-            <Button onClick={() => onOpenChange(false)}>Close</Button>
+            <Button onClick={() => onOpenChange(false)}>{t("common.close", "Close")}</Button>
           ) : null}
         </DialogFooter>
       </DialogContent>

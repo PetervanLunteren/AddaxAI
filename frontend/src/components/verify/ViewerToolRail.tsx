@@ -16,6 +16,7 @@
  * drifting.
  */
 
+import { t } from "i18next";
 import type { ReactNode } from "react";
 import {
   Download,
@@ -78,7 +79,7 @@ export function ViewerToolRail({
         size="icon"
         className="h-8 w-8"
         onClick={onToggleBoxes}
-        title={boxesHidden ? "Show AI boxes (B)" : "Hide AI boxes (B)"}
+        title={boxesHidden ? t("viewer.boxes.show", "Show AI boxes (B)") : t("viewer.boxes.hide", "Hide AI boxes (B)")}
       >
         {boxesHidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
       </Button>
@@ -92,8 +93,8 @@ export function ViewerToolRail({
           disabled={peek.disabled}
           title={
             peek.disabled
-              ? "Pause the video to show all stored boxes"
-              : "Hold to show all stored boxes (I)"
+              ? t("viewer.boxes.storedPaused", "Pause the video to show all stored boxes")
+              : t("viewer.boxes.storedHold", "Hold to show all stored boxes (I)")
           }
           {...peek.holdProps}
         >
@@ -108,7 +109,7 @@ export function ViewerToolRail({
         className="h-8 w-8"
         onClick={() => file && triage.toggleFlag(file)}
         disabled={!file || triage.pending}
-        title={file?.flagged ? "Remove flag" : `Flag for review (${flagKey})`}
+        title={file?.flagged ? t("viewer.file.unflag", "Remove flag") : t("viewer.file.flag", "Flag for review ({{key}})", { key: flagKey })}
       >
         <Flag
           className={cn("h-4 w-4", file?.flagged && "fill-[#71b7ba] text-[#71b7ba]")}
@@ -125,7 +126,7 @@ export function ViewerToolRail({
         className="h-8 w-8"
         onClick={() => file && triage.toggleLike(file)}
         disabled={!file || triage.pending}
-        title={file?.favorited ? "Unlike" : "Like"}
+        title={file?.favorited ? t("viewer.file.unlike", "Unlike") : t("viewer.file.like", "Like")}
       >
         <Heart
           className={cn(
@@ -150,7 +151,7 @@ export function ViewerToolRail({
           className="h-8 w-8"
           onClick={() => file && void revealInFolder({ file_path: file.file_path })}
           disabled={!file}
-          title="Open in file explorer"
+          title={t("viewer.file.openExplorer", "Open in file explorer")}
         >
           <FolderOpen className="h-4 w-4" />
         </Button>

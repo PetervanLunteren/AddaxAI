@@ -5,7 +5,9 @@
  * Shows progress bar and real-time updates via WebSocket.
  */
 
+import { t } from "i18next";
 import { useState } from "react";
+import { formatPercent } from "../../lib/numbers";
 import { Button } from "../ui/button";
 import { Progress } from "../ui/progress";
 import {
@@ -59,10 +61,9 @@ export function ModelPreparationView({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Preparing model...</DialogTitle>
+        <DialogTitle>{t("projectForm.prepare.title", "Preparing model...")}</DialogTitle>
         <DialogDescription>
-          This may take several minutes. You can cancel below and prepare
-          again later.
+          {t("projectForm.prepare.help", "This may take several minutes. You can cancel below and prepare again later.")}
         </DialogDescription>
       </DialogHeader>
 
@@ -73,7 +74,7 @@ export function ModelPreparationView({
           <div>
             <h3 className="font-semibold text-lg">{modelName}</h3>
             <p className="text-sm text-muted-foreground">
-              {cancelling ? "Cancelling..." : "Downloading and installing..."}
+              {cancelling ? t("projectForm.prepare.cancelling", "Cancelling...") : t("projectForm.prepare.downloading", "Downloading and installing...")}
             </p>
           </div>
         </div>
@@ -82,13 +83,13 @@ export function ModelPreparationView({
         <div className="space-y-2 min-w-0">
           <Progress value={progressPercent} className="h-2" />
           <div className="flex justify-end items-center text-sm">
-            <span className="text-muted-foreground">{progressPercent}%</span>
+            <span className="text-muted-foreground">{formatPercent(progressPercent / 100)}</span>
           </div>
         </div>
 
         {/* Current Message */}
         <div className="bg-muted/50 rounded-md px-3 py-2 min-w-0">
-          <p className="text-[11px] leading-none text-muted-foreground font-mono truncate">{message || "Preparing..."}</p>
+          <p className="text-[11px] leading-none text-muted-foreground font-mono truncate">{message || t("projectForm.prepare.busy", "Preparing...")}</p>
         </div>
       </div>
 
@@ -100,7 +101,7 @@ export function ModelPreparationView({
           onClick={handleCancelClick}
           disabled={cancelling}
         >
-          {cancelling ? "Cancelling..." : "Cancel"}
+          {cancelling ? t("projectForm.prepare.cancelling", "Cancelling...") : t("common.cancel", "Cancel")}
         </Button>
       </div>
 
@@ -108,16 +109,18 @@ export function ModelPreparationView({
       <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Cancel preparation?</AlertDialogTitle>
+            <AlertDialogTitle>{t("projectForm.prepare.cancelTitle", "Cancel preparation?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Model preparation is {progressPercent}% complete. Cancelling
-              stops it and discards the work in progress. You can prepare
-              again later.
+              {t(
+                "projectForm.prepare.cancelHelp",
+                "Model preparation is {{percent}} complete. Cancelling stops it and discards the work in progress. You can prepare again later.",
+                { percent: formatPercent(progressPercent / 100) },
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Continue preparing</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmCancel}>Cancel preparation</AlertDialogAction>
+            <AlertDialogCancel>{t("projectForm.prepare.continue", "Continue preparing")}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmCancel}>{t("projectForm.prepare.cancel", "Cancel preparation")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

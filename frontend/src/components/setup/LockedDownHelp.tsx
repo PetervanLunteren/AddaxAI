@@ -9,6 +9,7 @@
  * `error_kind`, which is tagged server-side and never inferred here.
  */
 
+import { t } from "i18next";
 import { ExternalLink } from "lucide-react";
 
 export const LOCKED_DOWN_HELP_URL =
@@ -25,30 +26,30 @@ interface HelpLine {
 }
 
 const DEFAULT_HELP: HelpLine = {
-  lead: "On a work or university computer?",
-  label: "Read how to set up on a locked-down machine or network",
+  lead: t("setup.help.managed", "On a work or university computer?"),
+  label: t("setup.help.managedLink", "Read how to set up on a locked-down machine or network"),
   href: LOCKED_DOWN_HELP_URL,
 };
 
 const HELP_BY_KIND: { [kind: string]: HelpLine | undefined } = {
   network_blocked: {
-    lead: "Your IT team can allow the download servers, or you can bring the models over from another computer.",
-    label: "Read how",
+    lead: t("setup.help.blocked", "Your IT team can allow the download servers, or you can bring the models over from another computer."),
+    label: t("setup.help.blockedLink", "Read how"),
     href: `${LOCKED_DOWN_HELP_URL}#only-the-models-are-blocked`,
   },
   // The message itself names the variable and a value. What a
   // non-technical user is missing is how to set one at all.
   non_ascii_path: {
-    lead: "The message above names the variable to set.",
-    label: "Read how to set it",
+    lead: t("setup.help.variable", "The message above names the variable to set."),
+    label: t("setup.help.variableLink", "Read how to set it"),
     href: SET_VARIABLE_HELP_URL,
   },
   // Tagged only when Windows reports Smart App Control as on, for a
   // failure with no known cause. "Can" because it is the likely cause,
   // not a confirmed one.
   smart_app_control: {
-    lead: "Windows Smart App Control is on and can block parts of the analysis software.",
-    label: "Read how to check and fix it",
+    lead: t("setup.help.smartApp", "Windows Smart App Control is on and can block parts of the analysis software."),
+    label: t("setup.help.smartAppLink", "Read how to check and fix it"),
     href: `${LOCKED_DOWN_HELP_URL}#windows-smart-app-control-blocks-the-analysis`,
   },
 };

@@ -5,7 +5,9 @@
  * about deployments that have no site.
  */
 
+import { t } from "i18next";
 import { useState } from "react";
+import { Trans } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
@@ -37,7 +39,11 @@ export interface ExportDialogComponentProps {
 function describeWritten(data: unknown): ExportResultView {
   const { output_dir, files } = data as WrittenFiles;
   return {
-    title: files.length === 1 ? "File written" : `${files.length} files written`,
+    title: t("export.files.written", {
+      count: files.length,
+      defaultValue_one: "File written",
+      defaultValue_other: "{{count}} files written",
+    }),
     folder: output_dir,
     details: (
       <ul className="space-y-1 px-3 font-mono text-xs text-muted-foreground">
@@ -69,25 +75,47 @@ function useWithoutSite(projectId: string, scope: ExportScope | undefined): numb
 function WithoutSiteWarning({
   projectId,
   count,
-  format,
+  output,
 }: {
   projectId: string;
   count: number;
-  format: string;
+  /** What the deployments are left out of. Each has its own sentence. */
+  output: "layers" | "package";
 }) {
   if (count === 0) return null;
+  // Not `<link>` in the text: that is an HTML tag without content, so the
+  // words would end up outside the link.
+  const link = (
+    <Link
+      to={`/projects/${projectId}/deployments?site_ids=${NO_SITE_SENTINEL}`}
+      className="underline"
+    />
+  );
   return (
     <Callout variant="warning" size="compact">
-      {count === 1 ? "1 selected deployment has" : `${count} selected deployments have`} no
-      camera site, so no coordinates, and {count === 1 ? "is" : "are"} left out of the{" "}
-      {format}. Add sites on the{" "}
-      <Link
-        to={`/projects/${projectId}/deployments?site_ids=${NO_SITE_SENTINEL}`}
-        className="underline"
-      >
-        Deployments page
-      </Link>
-      .
+      {output === "layers" ? (
+        <Trans
+          i18nKey="export.noSite.layers"
+          defaults="{{count}} selected deployments have no camera site, so no coordinates, and are left out of the spatial layers. Add sites on the <page>Deployments page</page>."
+          count={count}
+          tOptions={{
+            defaultValue_one: "{{count}} selected deployment has no camera site, so no coordinates, and is left out of the spatial layers. Add sites on the <page>Deployments page</page>.",
+            defaultValue_other: "{{count}} selected deployments have no camera site, so no coordinates, and are left out of the spatial layers. Add sites on the <page>Deployments page</page>.",
+          }}
+          components={{ page: link }}
+        />
+      ) : (
+        <Trans
+          i18nKey="export.noSite.package"
+          defaults="{{count}} selected deployments have no camera site, so no coordinates, and are left out of the package. Add sites on the <page>Deployments page</page>."
+          count={count}
+          tOptions={{
+            defaultValue_one: "{{count}} selected deployment has no camera site, so no coordinates, and is left out of the package. Add sites on the <page>Deployments page</page>.",
+            defaultValue_other: "{{count}} selected deployments have no camera site, so no coordinates, and are left out of the package. Add sites on the <page>Deployments page</page>.",
+          }}
+          components={{ page: link }}
+        />
+      )}
     </Callout>
   );
 }
@@ -95,18 +123,18 @@ function WithoutSiteWarning({
 const TABLE_FORMATS = [
   {
     value: "xlsx" as const,
-    label: "Excel workbook (XLSX)",
-    caption: "One file with a sheet per table: Summary, Counts, Detections, Files and Deployments.",
+    label: t("export.spreadsheet.excel", "Excel workbook (XLSX)"),
+    caption: t("export.spreadsheet.excelHelp", "One file with a sheet per table: Summary, Counts, Detections, Files and Deployments."),
   },
   {
     value: "csv" as const,
     label: "CSV",
-    caption: "The same five tables as five files, for R, Python or any spreadsheet.",
+    caption: t("export.spreadsheet.csvHelp", "The same five tables as five files, for R, Python or any spreadsheet."),
   },
   {
     value: "tsv" as const,
     label: "TSV",
-    caption: "As CSV, separated by tabs.",
+    caption: t("export.spreadsheet.tsvHelp", "As CSV, separated by tabs."),
   },
 ];
 
@@ -117,8 +145,8 @@ export function SpreadsheetExportDialog({ projectId, onClose }: ExportDialogComp
   return (
     <ExportDialog
       projectId={projectId}
-      title="Spreadsheet"
-      description="Summary, counts, detections, files and deployments, including species labels and your corrections."
+      title={t("export.spreadsheet.title", "Spreadsheet")}
+      description={t("export.spreadsheet.help", "Summary, counts, detections, files and deployments, including species labels and your corrections.")}
       onClose={onClose}
       scope={scope}
       onScopeChange={setScope}
@@ -134,7 +162,7 @@ export function SpreadsheetExportDialog({ projectId, onClose }: ExportDialogComp
       }}
       describeResult={describeWritten}
     >
-      <ExportSection title="Format">
+      <ExportSection title={t("export.dialog.format", "Format")}>
         <CaptionedRadioGroup
           name="tables-format"
           value={format}
@@ -144,7 +172,7 @@ export function SpreadsheetExportDialog({ projectId, onClose }: ExportDialogComp
       </ExportSection>
       {/* What goes in, not which file type, so not under Format. "Contents"
           is the title the Camtrap DP and bundle dialogs use for this. */}
-      <ExportSection title="Contents">
+      <ExportSection title={t("export.dialog.contents", "Contents")}>
         <label className="flex cursor-pointer items-start gap-3 rounded-md border px-3 py-3 text-sm">
           <input
             type="checkbox"
@@ -168,17 +196,17 @@ const SPATIAL_FORMATS = [
   {
     value: "gpkg" as const,
     label: "GeoPackage",
-    caption: "One file with both layers. Opens directly in QGIS and ArcGIS.",
+    caption: t("export.spatial.gpkgHelp", "One file with both layers. Opens directly in QGIS and ArcGIS."),
   },
   {
     value: "geojson" as const,
     label: "GeoJSON",
-    caption: "Plain text, for web maps and scripts.",
+    caption: t("export.spatial.geojsonHelp", "Plain text, for web maps and scripts."),
   },
   {
     value: "shapefile" as const,
-    label: "Shapefile",
-    caption: "A ZIP with one shapefile per layer, for older GIS tools.",
+    label: t("export.spatial.shapefile", "Shapefile"),
+    caption: t("export.spatial.shapefileHelp", "A ZIP with one shapefile per layer, for older GIS tools."),
   },
 ];
 
@@ -189,8 +217,8 @@ export function SpatialExportDialog({ projectId, onClose }: ExportDialogComponen
   return (
     <ExportDialog
       projectId={projectId}
-      title="Spatial"
-      description="Two point layers for GIS tools: one point per camera, and one per camera per species."
+      title={t("export.spatial.title", "Spatial")}
+      description={t("export.spatial.help", "Two point layers for GIS tools: one point per camera, and one per camera per species.")}
       onClose={onClose}
       scope={scope}
       onScopeChange={setScope}
@@ -199,7 +227,7 @@ export function SpatialExportDialog({ projectId, onClose }: ExportDialogComponen
       })}
       describeResult={describeWritten}
     >
-      <ExportSection title="Format">
+      <ExportSection title={t("export.dialog.format", "Format")}>
         <CaptionedRadioGroup
           name="spatial-format"
           value={format}
@@ -207,7 +235,7 @@ export function SpatialExportDialog({ projectId, onClose }: ExportDialogComponen
           options={SPATIAL_FORMATS}
         />
       </ExportSection>
-      <WithoutSiteWarning projectId={projectId} count={withoutSite} format="spatial layers" />
+      <WithoutSiteWarning projectId={projectId} count={withoutSite} output="layers" />
     </ExportDialog>
   );
 }
@@ -215,13 +243,13 @@ export function SpatialExportDialog({ projectId, onClose }: ExportDialogComponen
 const CAMTRAP_CONTENTS = [
   {
     value: "metadata" as const,
-    label: "Metadata only",
-    caption: "Deployments, media and observations as the standard's three tables. Small.",
+    label: t("export.camtrap.metadata", "Metadata only"),
+    caption: t("export.camtrap.metadataHelp", "Deployments, media and observations as the standard's three tables. Small."),
   },
   {
     value: "thumbnails" as const,
-    label: "With thumbnails",
-    caption: "Adds a small image of every file, so the package stands on its own. Larger and slower.",
+    label: t("export.camtrap.thumbnails", "With thumbnails"),
+    caption: t("export.camtrap.thumbnailsHelp", "Adds a small image of every file, so the package stands on its own. Larger and slower."),
   },
 ];
 
@@ -237,7 +265,7 @@ export function CamtrapDPExportDialog({ projectId, onClose }: ExportDialogCompon
     <ExportDialog
       projectId={projectId}
       title="Camtrap DP"
-      description="A standardised, community-developed exchange format for sharing and archiving camera trap data."
+      description={t("export.camtrap.help", "A standardised, community-developed exchange format for sharing and archiving camera trap data.")}
       onClose={onClose}
       scope={scope}
       onScopeChange={setScope}
@@ -250,7 +278,7 @@ export function CamtrapDPExportDialog({ projectId, onClose }: ExportDialogCompon
       }}
       describeResult={describeWritten}
     >
-      <ExportSection title="Contents">
+      <ExportSection title={t("export.dialog.contents", "Contents")}>
         <CaptionedRadioGroup
           name="camtrap-contents"
           value={contents}
@@ -259,17 +287,18 @@ export function CamtrapDPExportDialog({ projectId, onClose }: ExportDialogCompon
         />
       </ExportSection>
       <Callout variant="info" size="compact">
-        Camtrap DP expects every deployment to be one camera at one place for one period,
-        the photos of a single SD card. Check your{" "}
-        <Link to={`/projects/${projectId}/deployments`} className="underline">
-          deployments
-        </Link>{" "}
-        before you share the package.
+        <Trans
+          i18nKey="export.camtrap.oneCamera"
+          defaults="Camtrap DP expects every deployment to be one camera at one place for one period, the photos of a single SD card. Check your <page>deployments</page> before you share the package."
+          components={{
+            page: <Link to={`/projects/${projectId}/deployments`} className="underline" />,
+          }}
+        />
       </Callout>
-      <WithoutSiteWarning projectId={projectId} count={withoutSite} format="package" />
+      <WithoutSiteWarning projectId={projectId} count={withoutSite} output="package" />
       {(noDate?.count ?? 0) > 0 && (
         <Callout variant="warning" size="compact">
-          Files without a capture date are left out of the package.
+          {t("export.camtrap.noDate", "Files without a capture date are left out of the package.")}
         </Callout>
       )}
     </ExportDialog>

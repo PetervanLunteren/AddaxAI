@@ -51,6 +51,8 @@ import {
 import { WhyOff } from "../components/ui/why-off";
 import { filtersFromSearchParams, filtersToSearchParams, NO_SITE_SENTINEL, type FilterSchema } from "../lib/filter-url";
 import { formatShortDate } from "../lib/datetime";
+import { formatLocale } from "../lib/locale";
+import { cn } from "../lib/utils";
 import { DeploymentInfoSheet } from "../components/deployments/DeploymentInfoSheet";
 import { DistanceReferenceDialog } from "../components/deployments/DistanceReferenceDialog";
 import { EditDeploymentDialog } from "../components/deployments/EditDeploymentDialog";
@@ -100,12 +102,18 @@ function folderBasename(path: string | null): string {
 function formatPeriod(start: string, end: string | null): string {
   const s = formatShortDate(start);
   if (!end) return s;
-  if (start === end) return `${s} (1 day)`;
+  if (start === end) return t("deployments.period.sameDay", "{{date}} (1 day)", { date: s });
   const days =
     Math.round(
       (new Date(end).getTime() - new Date(start).getTime()) / 86_400_000,
     ) + 1;
-  return `${s} - ${formatShortDate(end)} (${days} days)`;
+  return t("deployments.period.days", {
+    count: days,
+    from: s,
+    to: formatShortDate(end),
+    defaultValue_one: "{{from}} - {{to}} ({{count}} day)",
+    defaultValue_other: "{{from}} - {{to}} ({{count}} days)",
+  });
 }
 
 const FILTER_SCHEMA: FilterSchema = {
@@ -181,7 +189,7 @@ export function DeploymentsPage() {
     } catch (err) {
       const model = modelSetupRequired(err);
       if (model) setSetupModel({ model, deploymentIds });
-      else toast.error("Could not start the distance estimation", {
+      else toast.error(t("deployments.estimate.failed", "Could not start the distance estimation"), {
         description: err instanceof Error ? err.message : String(err),
       });
       return false;
@@ -259,7 +267,7 @@ export function DeploymentsPage() {
         detection_count: 0,
         distance: { status: "none", missing_files: 0, other_shape_files: 0 },
       };
-      const siteName = d.site_id ? (siteMap.get(d.site_id) ?? "Unknown") : "(no site)";
+      const siteName = d.site_id ? (siteMap.get(d.site_id) ?? t("deployments.site.unknown", "Unknown")) : t("common.noSite", "(no site)");
       return {
         ...d,
         site_name: siteName,
@@ -425,11 +433,11 @@ export function DeploymentsPage() {
   // adding an `if (isLoading) return <Skeleton />` here would, and that
   // is an ordinary-looking line to add.
   if (!projectId) {
-    return <div>Project ID missing</div>;
+    return <div>{t("common.projectIdMissing", "Project ID missing")}</div>;
   }
 
   const isLoading = deploymentsLoading;
-  const headClass = "cursor-pointer select-none hover:text-foreground";
+  const headClass = cn("cursor-pointer select-none hover:text-foreground");
 
   // Distinct tag keys across all loaded deployments, sorted alphabetically.
   const tagKeyOptions = (() => {
@@ -440,36 +448,44 @@ export function DeploymentsPage() {
       }
     }
     return Array.from(set)
-      .sort((a, b) => a.localeCompare(b))
+      .sort((a, b) => a.localeCompare(b, formatLocale()))
       .map((k) => ({ value: k, label: k }));
   })();
 
   const filterFields: FilterFieldDef[] = [
-    { kind: "search", key: "search", label: "Search", placeholder: "Search names, IDs, etc..." },
+    { kind: "search", key: "search", label: t("common.search", "Search"), placeholder: t("sites.filter.searchPlaceholder", "Search names, IDs, etc...") },
     {
       kind: "multi-select",
       key: "site_ids",
-      label: "Sites",
+      label: t("common.sites", "Sites"),
       options: [
-        { value: NO_SITE_SENTINEL, label: "(no site)" },
+        { value: NO_SITE_SENTINEL, label: t("common.noSite", "(no site)") },
         ...(sites ?? []).map((s) => ({ value: s.id, label: s.name })),
       ],
-      placeholder: "All sites",
-      summary: (n) => `${n} site${n > 1 ? "s" : ""}`,
+      placeholder: t("sites.field.all", "All sites"),
+      summary: (n) => t("common.siteCount", {
+        count: n,
+        defaultValue_one: "{{count}} site",
+        defaultValue_other: "{{count}} sites",
+      }),
     },
     {
       kind: "date_range",
       key: "date_from",
       toKey: "date_to",
-      label: "Date range",
+      label: t("common.dateRange", "Date range"),
     },
     {
       kind: "multi-select",
       key: "tag_keys",
-      label: "Tag keys",
+      label: t("sites.filter.tagKeys", "Tag keys"),
       options: tagKeyOptions,
-      placeholder: "All tag keys",
-      summary: (n) => `${n} tag${n > 1 ? "s" : ""}`,
+      placeholder: t("sites.filter.allTagKeys", "All tag keys"),
+      summary: (n) => t("sites.filter.tagCount", {
+        count: n,
+        defaultValue_one: "{{count}} tag",
+        defaultValue_other: "{{count}} tags",
+      }),
     },
   ];
 
@@ -480,15 +496,15 @@ export function DeploymentsPage() {
         <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight">Deployments</h1>
+              <h1 className="text-2xl font-bold tracking-tight">{t("common.deployments", "Deployments")}</h1>
               <p className="text-sm text-muted-foreground">
-                Camera deployment periods across all sites
+                {t("deployments.page.subtitle", "Camera deployment periods across all sites")}
               </p>
             </div>
             <div className="flex items-center gap-2">
               <Button onClick={() => navigate(`/projects/${projectId}/process`)}>
                 <Plus className="mr-2 h-4 w-4" />
-                New deployment
+                {t("deployments.page.new", "New deployment")}
               </Button>
             </div>
           </div>
@@ -538,7 +554,7 @@ export function DeploymentsPage() {
                 reason={
                   toEstimate.length > 0
                     ? null
-                    : "None of the selected deployments has distances to estimate"
+                    : t("deployments.estimate.nothing", "None of the selected deployments has distances to estimate")
                 }
               >
                 <Button
@@ -550,7 +566,9 @@ export function DeploymentsPage() {
                   }}
                 >
                   <Ruler className="mr-2 h-4 w-4" />
-                  Estimate distances ({toEstimate.length})
+                  {t("deployments.estimate.selected", "Estimate distances ({{number}})", {
+                    number: toEstimate.length,
+                  })}
                 </Button>
               </WhyOff>
             </TooltipProvider>
@@ -558,7 +576,7 @@ export function DeploymentsPage() {
         )}
 
         {isLoading ? (
-          <div className="text-center py-12 text-muted-foreground">Loading deployments...</div>
+          <div className="text-center py-12 text-muted-foreground">{t("deployments.page.loading", "Loading deployments...")}</div>
         ) : filtered.length > 0 ? (
           <div className="rounded-lg border bg-card">
             <Table>
@@ -570,28 +588,28 @@ export function DeploymentsPage() {
                         visibleIds={filtered.map((d) => d.id)}
                         selected={selection.selected}
                         onToggle={selection.setMany}
-                        ariaLabel="Select all deployments"
+                        ariaLabel={t("deployments.page.selectAll", "Select all deployments")}
                       />
                     </div>
                   </TableHead>
                   <TableHead className={headClass} onClick={() => toggleSort("folder")}>
-                    Folder<SortIcon field="folder" sortField={sortField} sortDir={sortDir} />
+                    {t("deployments.column.folder", "Folder")}<SortIcon field="folder" sortField={sortField} sortDir={sortDir} />
                   </TableHead>
                   <TableHead className={headClass} onClick={() => toggleSort("site_name")}>
-                    Site<SortIcon field="site_name" sortField={sortField} sortDir={sortDir} />
+                    {t("deployments.column.site", "Site")}<SortIcon field="site_name" sortField={sortField} sortDir={sortDir} />
                   </TableHead>
                   <TableHead className={headClass} onClick={() => toggleSort("period")}>
-                    Period<SortIcon field="period" sortField={sortField} sortDir={sortDir} />
+                    {t("deployments.column.period", "Period")}<SortIcon field="period" sortField={sortField} sortDir={sortDir} />
                   </TableHead>
                   <TableHead className={headClass} onClick={() => toggleSort("file_count")}>
-                    Files<SortIcon field="file_count" sortField={sortField} sortDir={sortDir} />
+                    {t("common.files", "Files")}<SortIcon field="file_count" sortField={sortField} sortDir={sortDir} />
                   </TableHead>
-                  <TableHead>Distance</TableHead>
+                  <TableHead>{t("deployments.column.distance", "Distance")}</TableHead>
                   <TableHead className={headClass} onClick={() => toggleSort("notes")}>
-                    Notes<SortIcon field="notes" sortField={sortField} sortDir={sortDir} />
+                    {t("common.notes", "Notes")}<SortIcon field="notes" sortField={sortField} sortDir={sortDir} />
                   </TableHead>
                   <TableHead className={headClass} onClick={() => toggleSort("tag_count")}>
-                    Tags<SortIcon field="tag_count" sortField={sortField} sortDir={sortDir} />
+                    {t("common.tags", "Tags")}<SortIcon field="tag_count" sortField={sortField} sortDir={sortDir} />
                   </TableHead>
                   <TableHead className="w-10" />
                 </TableRow>
@@ -607,7 +625,7 @@ export function DeploymentsPage() {
                     <TableCell className="w-10" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center justify-center">
                         <Checkbox
-                          aria-label={`Select ${dep.folder_basename}`}
+                          aria-label={t("deployments.page.select", "Select {{folder}}", { folder: dep.folder_basename })}
                           checked={selection.selected.has(dep.id)}
                           onCheckedChange={() => selection.toggle(dep.id)}
                         />
@@ -622,10 +640,7 @@ export function DeploymentsPage() {
                                 <AlertTriangle className="h-4 w-4 text-destructive shrink-0" />
                               </TooltipTrigger>
                               <TooltipContent className="max-w-xs">
-                                AddaxAI can't find this folder on disk. It may
-                                have been renamed, moved, or is on a
-                                disconnected drive. Use the banner at the top
-                                of the page to reconnect it.
+                                {t("deployments.folder.missing", "AddaxAI can't find this folder on disk. It may have been renamed, moved, or is on a disconnected drive. Use the banner at the top of the page to reconnect it.")}
                               </TooltipContent>
                             </Tooltip>
                           </TooltipProvider>
@@ -633,7 +648,7 @@ export function DeploymentsPage() {
                         <span>{dep.folder_basename}</span>
                         {dep.paired_cameras && (
                           <Badge variant="outline" className="shrink-0 font-normal">
-                            Paired cameras
+                            {t("deployments.badge.paired", "Paired cameras")}
                           </Badge>
                         )}
                       </div>
@@ -652,7 +667,7 @@ export function DeploymentsPage() {
                       {dep.paired_cameras ? "-" : distanceStatusLabel(dep.distance)}
                     </TableCell>
                     <TableCell className="text-muted-foreground max-w-[300px] truncate">
-                      {dep.notes ? (dep.notes.length > 50 ? `${dep.notes.slice(0, 50)}\u2026` : dep.notes) : "\u2014"}
+                      {dep.notes ? (dep.notes.length > 50 ? `${dep.notes.slice(0, 50)}…` : dep.notes) : "\u2014"}
                     </TableCell>
                     <TableCell className="max-w-[320px]">
                       <TagPills tags={dep.tags} />
@@ -667,11 +682,11 @@ export function DeploymentsPage() {
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => setInfoDeploymentId(dep.id)}>
                             <Info className="mr-2 h-4 w-4" />
-                            Info
+                            {t("common.info", "Info")}
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => setEditingDeployment(dep)}>
                             <Pencil className="mr-2 h-4 w-4" />
-                            Edit
+                            {t("common.edit", "Edit")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => setSplittingDeployment({
@@ -681,21 +696,21 @@ export function DeploymentsPage() {
                             disabled={!dep.folder_path}
                           >
                             <Scissors className="mr-2 h-4 w-4" />
-                            Split
+                            {t("deployments.action.split", "Split")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => setDistanceDialogId(dep.id)}
                             disabled={dep.paired_cameras}
                           >
                             <Crosshair className="mr-2 h-4 w-4" />
-                            Reference points
+                            {t("distance.info.points", "Reference points")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => void startEstimate([dep.id])}
                             disabled={!needsDistanceRun(dep.distance)}
                           >
                             <Ruler className="mr-2 h-4 w-4" />
-                            Estimate distances
+                            {t("deployments.action.estimate", "Estimate distances")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="text-destructive"
@@ -706,7 +721,7 @@ export function DeploymentsPage() {
                             })}
                           >
                             <Trash2 className="mr-2 h-4 w-4" />
-                            Delete
+                            {t("common.delete", "Delete")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -721,7 +736,7 @@ export function DeploymentsPage() {
             <CardContent className="flex flex-col items-center justify-center py-12">
               <Tent className="h-12 w-12 mb-3 text-muted-foreground/30" />
               <p className="text-muted-foreground">
-                No deployments yet. Add deployments from the Analyses page.
+                {t("deployments.empty.none", "No deployments yet. Add deployments from the Analyses page.")}
               </p>
             </CardContent>
           </Card>
@@ -729,7 +744,7 @@ export function DeploymentsPage() {
           <Card>
             <CardContent className="flex flex-col items-center justify-center py-12">
               <Search className="h-12 w-12 mb-3 text-muted-foreground/30" />
-              <p className="text-muted-foreground">No deployments match your filters.</p>
+              <p className="text-muted-foreground">{t("deployments.empty.noMatch", "No deployments match your filters.")}</p>
             </CardContent>
           </Card>
         )}

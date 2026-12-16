@@ -7,18 +7,22 @@
  * metric columns stay plain.
  */
 
+import { t } from "i18next";
 import { Info, Loader2 } from "lucide-react";
+import { formatNumber, formatPercent } from "../../lib/numbers";
+import { formatLocale } from "../../lib/locale";
 
 import { f1DivergingColor } from "../../lib/metric-colors";
 import { resolveSpeciesName } from "../../lib/species-name-mode";
 import type { PerformanceResponse } from "../../api/performance";
+import { performanceClassName } from "./performance-class-name";
 
 interface PerClassPerformanceTableProps {
   data: PerformanceResponse | undefined;
   loading: boolean;
 }
 
-const PCT = new Intl.NumberFormat("en", {
+const PCT = new Intl.NumberFormat(formatLocale(), {
   style: "percent",
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
@@ -28,7 +32,7 @@ function fmt(value: number | null): string {
   if (value === null) return "–";
   const s = PCT.format(value);
   // 100% always renders without trailing ".0" for visual cleanliness.
-  return s === "100.0%" ? "100%" : s;
+  return s === PCT.format(1) ? formatPercent(1) : s;
 }
 
 // Rows that are not classifier predictions in the normal sense.
@@ -36,6 +40,7 @@ function fmt(value: number | null): string {
 // and flagged so their tooltips can explain the distinction.
 // Which classes are the detector's comes with the response: it depends on
 // the detector ("fish" for one, "animal" for another).
+// eslint-disable-next-line no-restricted-syntax -- the backend's ids of these classes
 const SEMANTIC_BUCKETS = new Set(["Higher-level taxa", "No taxonomy"]);
 
 function nonClassifierRow(className: string, detectorClasses: string[]): boolean {
@@ -55,7 +60,7 @@ export function PerClassPerformanceTable({
       <div className="flex items-center justify-center rounded-lg border bg-card p-16">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         <span className="ml-2 text-sm text-muted-foreground">
-          Computing metrics...
+          {t("performance.table.loading", "Computing metrics...")}
         </span>
       </div>
     );
@@ -67,11 +72,10 @@ export function PerClassPerformanceTable({
     return (
       <div className="rounded-lg border bg-card p-8 text-center space-y-2">
         <div className="text-sm font-medium text-foreground">
-          Nothing to score yet
+          {t("performance.table.empty", "Nothing to score yet")}
         </div>
         <div className="text-sm text-muted-foreground max-w-xl mx-auto">
-          Precision, recall, and F1 require verified detections. Verify some
-          detections on the Verify page to populate this table.
+          {t("performance.table.emptyHelp", "Precision, recall, and F1 require verified detections. Verify some detections on the Verify page to populate this table.")}
         </div>
       </div>
     );
@@ -84,11 +88,11 @@ export function PerClassPerformanceTable({
           <table className="text-sm">
           <thead className="border-b">
             <tr className="text-xs text-muted-foreground">
-              <th className="text-left py-2 pl-4 pr-6 font-medium">Class</th>
-              <th className="text-right py-2 px-6 font-medium">Support</th>
-              <th className="text-right py-2 px-6 font-medium">Precision</th>
-              <th className="text-right py-2 px-6 font-medium">Recall</th>
-              <th className="text-right py-2 pl-6 pr-4 font-medium">F1</th>
+              <th className="text-left py-2 pl-4 pr-6 font-medium">{t("performance.table.class", "Class")}</th>
+              <th className="text-right py-2 px-6 font-medium">{t("performance.table.support", "Support")}</th>
+              <th className="text-right py-2 px-6 font-medium">{t("performance.table.precision", "Precision")}</th>
+              <th className="text-right py-2 px-6 font-medium">{t("performance.table.recall", "Recall")}</th>
+              <th className="text-right py-2 pl-6 pr-4 font-medium">{t("performance.table.f1", "F1")}</th>
             </tr>
           </thead>
           <tbody>
@@ -97,7 +101,7 @@ export function PerClassPerformanceTable({
               const isOther = m.class_name === "other";
               const isNonAI = nonClassifierRow(m.class_name, data.detector_classes);
               const rowTitle = isNonAI
-                ? "Not averaged into the macro / weighted rows below"
+                ? t("performance.table.notAveraged", "Not averaged into the macro / weighted rows below")
                 : undefined;
               return (
                 <tr
@@ -111,10 +115,10 @@ export function PerClassPerformanceTable({
                   }}
                 >
                   <td className="py-1.5 pl-4 pr-6 truncate max-w-[280px]">
-                    {resolveSpeciesName(m)}
+                    {performanceClassName(m.class_name, resolveSpeciesName(m), data.detector_classes)}
                   </td>
                   <td className="py-1.5 px-6 text-right tabular-nums">
-                    {m.support.toLocaleString()}
+                    {formatNumber(m.support)}
                   </td>
                   <td className="py-1.5 px-6 text-right tabular-nums">
                     {fmt(m.precision)}
@@ -137,13 +141,13 @@ export function PerClassPerformanceTable({
           </tbody>
           <tfoot className="border-t-2">
             <SummaryRow
-              label="Macro avg"
+              label={t("performance.table.macro", "Macro avg")}
               precision={data.macro_precision}
               recall={data.macro_recall}
               f1={data.macro_f1}
             />
             <SummaryRow
-              label="Weighted avg"
+              label={t("performance.table.weighted", "Weighted avg")}
               precision={data.weighted_precision}
               recall={data.weighted_recall}
               f1={data.weighted_f1}
@@ -166,15 +170,26 @@ function ReportFooter({ data }: { data: PerformanceResponse }) {
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t px-4 py-3 text-xs text-muted-foreground">
       <Info className="h-3.5 w-3.5" />
       <span>
-        Based on {data.grand_total.toLocaleString()} verified detection
-        {data.grand_total === 1 ? "" : "s"} of {totalInScope.toLocaleString()}{" "}
-        in the filtered range
+        {t("performance.footer.basedOn", {
+          count: data.grand_total,
+          number: formatNumber(data.grand_total),
+          total: formatNumber(totalInScope),
+          defaultValue_one:
+            "Based on {{number}} verified detection of {{total}} in the filtered range",
+          defaultValue_other:
+            "Based on {{number}} verified detections of {{total}} in the filtered range",
+        })}
       </span>
       {data.skipped_unverified > 0 && (
         <>
           <span aria-hidden="true">·</span>
           <span>
-            {data.skipped_unverified.toLocaleString()} not yet verified
+            {t("performance.footer.unverified", {
+              count: data.skipped_unverified,
+              number: formatNumber(data.skipped_unverified),
+              defaultValue_one: "{{number}} not yet verified",
+              defaultValue_other: "{{number}} not yet verified",
+            })}
           </span>
         </>
       )}
@@ -182,8 +197,14 @@ function ReportFooter({ data }: { data: PerformanceResponse }) {
         <>
           <span aria-hidden="true">·</span>
           <span>
-            {data.skipped_no_prediction.toLocaleString()} excluded (no stored
-            prediction; re-run analysis to include them)
+            {t("performance.footer.excluded", {
+              count: data.skipped_no_prediction,
+              number: formatNumber(data.skipped_no_prediction),
+              defaultValue_one:
+                "{{number}} excluded (no stored prediction; re-run analysis to include them)",
+              defaultValue_other:
+                "{{number}} excluded (no stored prediction; re-run analysis to include them)",
+            })}
           </span>
         </>
       )}

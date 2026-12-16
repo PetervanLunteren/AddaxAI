@@ -13,6 +13,7 @@
  * the refresh button picks again on demand.
  */
 
+import { t } from "i18next";
 import { useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 
@@ -64,19 +65,19 @@ export function AnimalPhotosCard({
   return (
     <Card className={cn("flex flex-col", className)}>
       <DashboardCardHeader
-        title={hero ? "Gracious random animal" : "Random selection"}
+        title={hero ? t("dashboard.photos.heroTitle", "Gracious random animal") : t("dashboard.photos.wallTitle", "Random selection")}
         caption={
           hero
-            ? "A new one every visit. Click to check its label."
-            : "Picked at random from confident detections"
+            ? t("dashboard.photos.heroCaption", "A new one every visit. Click to check its label.")
+            : t("dashboard.photos.wallCaption", "Picked at random from confident detections")
         }
         actions={
           <Button
             variant="ghost"
             size="icon"
             className="h-8 w-8"
-            aria-label="Show other photos"
-            title="Show others"
+            aria-label={t("dashboard.photos.refreshLabel", "Show other photos")}
+            title={t("dashboard.photos.refresh", "Show others")}
             disabled={isFetching}
             onClick={() => void refetch()}
           >
@@ -111,7 +112,7 @@ export function AnimalPhotosCard({
           </div>
         ) : (
           <p className="py-8 text-center text-sm text-muted-foreground">
-            No confident animal photos in this selection
+            {t("dashboard.photos.none", "No confident animal photos in this selection")}
           </p>
         )}
       </CardContent>

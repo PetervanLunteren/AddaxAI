@@ -11,8 +11,10 @@
  * have a popover of their own.
  */
 
+import { t } from "i18next";
 import { SlidersHorizontal, RotateCcw } from "lucide-react";
 
+import { formatPercent } from "../../lib/numbers";
 import { Button } from "../ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Slider } from "../ui/slider";
@@ -34,13 +36,13 @@ function AdjustRow({
         <span className="text-xs font-medium">{label}</span>
         <div className="flex items-center gap-1">
           <span className="text-xs text-muted-foreground tabular-nums">
-            {value}%
+            {formatPercent(value / 100)}
           </span>
           {value !== 50 && (
             <button
               onClick={() => onChange(50)}
               className="text-muted-foreground hover:text-foreground"
-              title="Reset to 50%"
+              title={t("viewer.image.reset", "Reset to {{percent}}", { percent: formatPercent(0.5) })}
             >
               <RotateCcw className="h-3 w-3" />
             </button>
@@ -65,11 +67,11 @@ export function ImageAdjustRows() {
   return (
     <>
       <AdjustRow
-        label="Brightness"
+        label={t("viewer.image.brightness", "Brightness")}
         value={brightness}
         onChange={setBrightness}
       />
-      <AdjustRow label="Contrast" value={contrast} onChange={setContrast} />
+      <AdjustRow label={t("viewer.image.contrast", "Contrast")} value={contrast} onChange={setContrast} />
     </>
   );
 }
@@ -82,7 +84,7 @@ export function ViewControls() {
           variant="ghost"
           size="icon"
           className="h-8 w-8"
-          title="Image (brightness, contrast)"
+          title={t("viewer.image.title", "Image (brightness, contrast)")}
         >
           <SlidersHorizontal className="h-4 w-4" />
         </Button>

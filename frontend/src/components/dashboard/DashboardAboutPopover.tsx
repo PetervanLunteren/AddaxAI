@@ -4,6 +4,7 @@
  * card itself, no headers or sections.
  */
 
+import { t } from "i18next";
 import { Info } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 
@@ -17,7 +18,7 @@ export function DashboardAboutPopover({ children }: DashboardAboutPopoverProps) 
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label="About this view"
+          aria-label={t("plots.explainer.title", "About this view")}
           className="text-muted-foreground hover:text-foreground transition-colors"
         >
           <Info className="h-4 w-4" />

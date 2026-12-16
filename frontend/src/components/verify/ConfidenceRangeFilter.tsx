@@ -23,6 +23,7 @@
  * which the API client skips).
  */
 
+import { t } from "i18next";
 import type { ReactNode } from "react";
 import { ControlField } from "../ui/control-bar";
 import {
@@ -94,7 +95,7 @@ export function ConfidenceRangeFilter({
 
   return (
     <>
-      <ControlField label="Detection confidence">
+      <ControlField label={t("verifyFilter.confidence.detection", "Detection confidence")}>
         <ConfidenceSlider
           className="h-9 px-2 flex-1"
           value={[detMin, detMax]}
@@ -130,14 +131,15 @@ export function ConfidenceRangeFilter({
       </ControlField>
 
       {showClassification && (
-        <ControlField label="Classification confidence">
+        <ControlField label={t("verifyFilter.confidence.classification", "Classification confidence")}>
           <ConfidenceSlider
             className="h-9 px-2 flex-1"
             value={[clsMin, clsMax]}
             effectiveMin={clsEffectiveMin}
             clampReason={
-              `No classifications below ` +
-              `${Math.round(clsEffectiveMin * 100)}% in this run.`
+              t("verifyFilter.confidence.classificationFloor", "No classifications below {{percent}} in this run.", {
+                percent: pct(clsEffectiveMin),
+              })
             }
             valueLabel={
               <span className="shrink-0 text-xs tabular-nums text-muted-foreground">

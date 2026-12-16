@@ -8,6 +8,7 @@
  * `runId` on without re-checking either.
  */
 
+import { t } from "i18next";
 import type { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import { Card, CardContent } from "../ui/card";
@@ -29,7 +30,7 @@ export function RunGate({
     return (
       <Card>
         <CardContent className="py-12 text-center text-sm text-muted-foreground">
-          Loading run...
+          {t("folderRun.gate.loading", "Loading run...")}
         </CardContent>
       </Card>
     );

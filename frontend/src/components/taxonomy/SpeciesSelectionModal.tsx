@@ -15,6 +15,7 @@
  * ignored. No preset store, no database — the files are the user's to own.
  */
 
+import { t } from "i18next";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { SpeciesSelector } from "./SpeciesSelector";
@@ -100,7 +101,7 @@ export function SpeciesSelectionModal({
       try {
         parsed = JSON.parse(text);
       } catch {
-        toast.error("That file is not a valid species selection");
+        toast.error(t("taxonomy.modal.invalidFile", "That file is not a valid species selection"));
         return;
       }
       const included =
@@ -110,16 +111,16 @@ export function SpeciesSelectionModal({
           ? (parsed as SpeciesSelectionFile).included
           : null;
       if (!included) {
-        toast.error("That file is not a valid species selection");
+        toast.error(t("taxonomy.modal.invalidFile", "That file is not a valid species selection"));
         return;
       }
       const includedSet = new Set(included);
       const overlap = allClasses.filter((c) => includedSet.has(c));
       if (overlap.length === 0) {
         const savedFor = (parsed as SpeciesSelectionFile).model_id;
-        toast.error("No matching species for this model", {
+        toast.error(t("taxonomy.modal.noMatch", "No matching species for this model"), {
           description: savedFor
-            ? `The file was saved for ${savedFor}.`
+            ? t("taxonomy.modal.savedFor", "The file was saved for {{model}}.", { model: savedFor })
             : undefined,
         });
         return;
@@ -129,11 +130,19 @@ export function SpeciesSelectionModal({
 
       const savedFor = (parsed as SpeciesSelectionFile).model_id;
       if (savedFor && savedFor !== modelId) {
-        toast.warning("Selection was saved for a different model", {
-          description: `Kept the ${overlap.length} species this model has; the rest are excluded.`,
+        toast.warning(t("taxonomy.modal.otherModel", "Selection was saved for a different model"), {
+          description: t("taxonomy.modal.kept", {
+            count: overlap.length,
+            defaultValue_one: "Kept the {{count}} species this model has; the rest are excluded.",
+            defaultValue_other: "Kept the {{count}} species this model has; the rest are excluded.",
+          }),
         });
       } else {
-        toast.success(`Loaded ${overlap.length} species`);
+        toast.success(t("taxonomy.modal.loaded", {
+          count: overlap.length,
+          defaultValue_one: "Loaded {{count}} species",
+          defaultValue_other: "Loaded {{count}} species",
+        }));
       }
     },
     [allClasses, modelId],
@@ -148,7 +157,7 @@ export function SpeciesSelectionModal({
       file
         .text()
         .then(applyLoadedFile)
-        .catch(() => toast.error("Could not read that file"));
+        .catch(() => toast.error(t("taxonomy.modal.unreadable", "Could not read that file")));
     },
     [applyLoadedFile],
   );
@@ -157,7 +166,7 @@ export function SpeciesSelectionModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl h-[85vh] overflow-hidden flex flex-col">
         <DialogHeader>
-          <DialogTitle>Species at your site</DialogTitle>
+          <DialogTitle>{t("taxonomy.modal.title", "Species at your site")}</DialogTitle>
           {/* True whichever way taxonomic rollup is set, because this dialog
               does not know that setting and one sentence beats plumbing the
               flag through four callers. Saying only the rollup half promised
@@ -167,10 +176,7 @@ export function SpeciesSelectionModal({
               hid, and read the app as broken (measured on his photos,
               2026-09-08). */}
           <DialogDescription>
-            This sets which species the AI can identify. If it finds one you
-            didn't select, taxonomic rollup reports the nearest broader group
-            you kept instead, for example its family. With rollup off it falls
-            back to your next best species, usually with a very low score.
+            {t("taxonomy.modal.description", "This sets which species the AI can identify. If it finds one you didn't select, taxonomic rollup reports the nearest broader group you kept instead, for example its family. With rollup off it falls back to your next best species, usually with a very low score.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -196,18 +202,18 @@ export function SpeciesSelectionModal({
             className="mr-auto"
             onClick={handleSave}
           >
-            Save selection
+            {t("taxonomy.modal.save", "Save selection")}
           </Button>
           <Button
             variant="outline"
             onClick={() => fileInputRef.current?.click()}
           >
-            Load selection
+            {t("taxonomy.modal.load", "Load selection")}
           </Button>
           <Button variant="outline" onClick={handleCancel}>
-            Cancel
+            {t("common.cancel", "Cancel")}
           </Button>
-          <Button onClick={handleApply}>Apply</Button>
+          <Button onClick={handleApply}>{t("taxonomy.modal.apply", "Apply")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

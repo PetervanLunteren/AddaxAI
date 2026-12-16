@@ -55,7 +55,8 @@ const useImageAdjustStore = create<ImageAdjustState>((set) => ({
 
 function toFilter(brightness: number, contrast: number): string | undefined {
   return brightness !== 50 || contrast !== 50
-    ? `brightness(${brightness / 50}) contrast(${contrast / 50})`
+    ? // eslint-disable-next-line i18next/no-literal-string -- a CSS filter
+      `brightness(${brightness / 50}) contrast(${contrast / 50})`
     : undefined;
 }
 

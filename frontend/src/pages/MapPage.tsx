@@ -10,6 +10,7 @@
  * ObservationRateMap (the renderer) so the two stay in sync.
  */
 
+import { t } from "i18next";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -31,6 +32,7 @@ import { ObservationRateMap } from "../components/map/ObservationRateMap";
 import { NoSiteBanner } from "../components/deployments/NoSiteBanner";
 import { MissingDatesBanner } from "../components/dashboard/MissingDatesWarning";
 import { PlotExplainer } from "../components/plots/PlotExplainer";
+import { csvLabelNames } from "../components/plots/RatePageLayout";
 import { buildSiteNameMap, dateChips, labelChips, siteChips } from "../lib/filter-chips";
 import { useNoSiteDeployments } from "../hooks/useNoSiteDeployments";
 import {
@@ -131,7 +133,7 @@ export function MapPage() {
       siteIds: filters.site_ids,
       siteNames: buildSiteNameMap(sites),
       labelIds: filters.labels,
-      labelNames: filterOptions ? speciesLabelMap(filterOptions) : {},
+      labelNames: csvLabelNames(filterOptions),
     });
     saveCsv("map-sites", mapSitesCsv(features, scope), {
       from: scope.dateFrom,
@@ -185,19 +187,19 @@ export function MapPage() {
   };
 
   if (!projectId) {
-    return <div>Project ID missing</div>;
+    return <div>{t("common.projectIdMissing", "Project ID missing")}</div>;
   }
 
   return (
     <div className="min-h-screen">
       <PageHeader
-        title="Map"
-        subtitle="Compare observation rates across your sites"
+        title={t("nav.map", "Map")}
+        subtitle={t("map.page.subtitle", "Compare observation rates across your sites")}
         actions={
           <DownloadMenu
             items={
               data?.features.length
-                ? [{ label: DATA_CSV, onSelect: () => saveSitesCsv(data.features) }]
+                ? [{ ...DATA_CSV, onSelect: () => saveSitesCsv(data.features) }]
                 : []
             }
           />
@@ -208,7 +210,7 @@ export function MapPage() {
         <NoSiteBanner
           projectId={projectId}
           count={noSite?.count ?? 0}
-          reason="They are not shown on the map."
+          reason={t("map.page.noSite", "They are not shown on the map.")}
         />
         <MissingDatesBanner projectId={projectId} />
         <MapFilterBar
@@ -235,35 +237,16 @@ export function MapPage() {
           what={
             <>
               <p>
-                A marker per site, coloured by its observation rate.
-                A site can have multiple deployments
-                over time; each marker aggregates across them. Three
-                layer modes: hexbins aggregate nearby sites onto a hex
-                grid, points show each site individually, and clusters
-                group nearby points into a single circle with their
-                combined rate inside. The labels filter restricts the observation
-                count to the selected taxa.
+                {t("map.about.what", "A marker per site, coloured by its observation rate. A site can have multiple deployments over time; each marker aggregates across them. Three layer modes: hexbins aggregate nearby sites onto a hex grid, points show each site individually, and clusters group nearby points into a single circle with their combined rate inside. The labels filter restricts the observation count to the selected taxa.")}
               </p>
               <p>
-                An observation counts individuals: each event's confirmed
-                count, or the AI's count where not yet confirmed, which is
-                the most individuals visible in a single frame, so the same
-                animals aren't counted twice. A trap night is one day a
-                camera was active.
+                {t("map.about.whatCounts", "An observation counts individuals: each event's confirmed count, or the AI's count where not yet confirmed, which is the most individuals visible in a single frame, so the same animals aren't counted twice. A trap night is one day a camera was active.")}
               </p>
             </>
           }
           how={
             <p>
-              rate = observations / trap_nights, shown in the unit
-              chosen under View &gt; Rate unit, summed per site
-              across its deployments and restricted to the active date
-              and label filters. Events respect the project's detection
-              threshold with the verified override applied, so verified
-              detections count even when they fall below threshold.
-              Hexbin colour scaling is per-render, so a hex's shade
-              reflects its rank within the current view rather than an
-              absolute comparison across projects.
+              {t("map.about.how", "rate = observations / trap_nights, shown in the unit chosen under View > Rate unit, summed per site across its deployments and restricted to the active date and label filters. Events respect the project's detection threshold with the verified override applied, so verified detections count even when they fall below threshold. Hexbin colour scaling is per-render, so a hex's shade reflects its rank within the current view rather than an absolute comparison across projects.")}
             </p>
           }
         />

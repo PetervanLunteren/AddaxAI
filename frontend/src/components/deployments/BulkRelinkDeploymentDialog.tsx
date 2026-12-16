@@ -8,6 +8,7 @@
  * to exclude individual deployments, then runs bulk-relink on save.
  */
 
+import { t } from "i18next";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, XCircle } from "lucide-react";
@@ -110,15 +111,22 @@ export function BulkRelinkDeploymentDialog({
       const failures = response.results.length - successes;
       if (failures === 0) {
         toast.success(
-          `Reconnected ${successes} deployment${successes === 1 ? "" : "s"}`
+          t("relink.toast.done", {
+            count: successes,
+            defaultValue_one: "Reconnected {{count}} deployment",
+            defaultValue_other: "Reconnected {{count}} deployments",
+          })
         );
       } else if (successes === 0) {
         toast.error(
-          "Those files don't match. Try a different folder."
+          t("relink.toast.tryOther", "Those files don't match. Try a different folder.")
         );
       } else {
         toast.warning(
-          `Reconnected ${successes} of ${response.results.length}. Some didn't match.`
+          t("relink.toast.partly", "Reconnected {{successes}} of {{total}}. Some didn't match.", {
+            successes,
+            total: response.results.length,
+          })
         );
       }
     },
@@ -146,12 +154,12 @@ export function BulkRelinkDeploymentDialog({
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {missingLeaf ? `Find folder for ${missingLeaf}` : "Find folder"}
+            {missingLeaf
+              ? t("relink.dialog.titleFor", "Find folder for {{folder}}", { folder: missingLeaf })
+              : t("relink.dialog.title", "Find folder")}
           </DialogTitle>
           <DialogDescription>
-            Tell us where these files are now. AddaxAI will check a few
-            sample files to make sure it's the right folder before updating
-            anything.
+            {t("relink.dialog.description", "Tell us where these files are now. AddaxAI will check a few sample files to make sure it's the right folder before updating anything.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -165,14 +173,14 @@ export function BulkRelinkDeploymentDialog({
           <div className="space-y-4">
             {/* Was / Is-now path stack */}
             <div className="space-y-2">
-              <Label>Was</Label>
+              <Label>{t("relink.dialog.was", "Was")}</Label>
               <div className="rounded-md border bg-muted/40 px-3 py-2 text-sm text-muted-foreground font-mono break-words">
                 {group.prefix}
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label>Is now</Label>
+              <Label>{t("relink.dialog.isNow", "Is now")}</Label>
               <FolderSelector
                 variant="source"
                 value={newParentPath}
@@ -186,8 +194,12 @@ export function BulkRelinkDeploymentDialog({
             {newParentPath && (
               <div className="space-y-2">
                 <Label>
-                  {replacements.length} of {group.items.length} deployment
-                  {group.items.length === 1 ? "" : "s"} will be updated
+                  {t("relink.dialog.willUpdate", {
+                    selected: replacements.length,
+                    count: group.items.length,
+                    defaultValue_one: "{{selected}} of {{count}} deployment will be updated",
+                    defaultValue_other: "{{selected}} of {{count}} deployments will be updated",
+                  })}
                 </Label>
                 <ScrollArea className="h-60 rounded-md border">
                   <div className="divide-y">
@@ -195,8 +207,8 @@ export function BulkRelinkDeploymentDialog({
                       const dep = deploymentsById.get(item.id);
                       const isExcluded = excluded.has(item.id);
                       const siteName = dep?.site_id
-                        ? siteNames[dep.site_id] ?? "Unknown site"
-                        : "Unknown";
+                        ? siteNames[dep.site_id] ?? t("relink.site.unknown", "Unknown site")
+                        : t("deployments.site.unknown", "Unknown");
                       const relativeOld = item.folder_path.slice(
                         group.prefix.length
                       );
@@ -236,10 +248,12 @@ export function BulkRelinkDeploymentDialog({
 
             {bulkRelinkMutation.isError && (
               <p className="text-sm font-medium text-destructive">
-                Something went wrong:{" "}
-                {bulkRelinkMutation.error instanceof Error
-                  ? bulkRelinkMutation.error.message
-                  : String(bulkRelinkMutation.error)}
+                {t("relink.dialog.failed", "Something went wrong: {{reason}}", {
+                  reason:
+                    bulkRelinkMutation.error instanceof Error
+                      ? bulkRelinkMutation.error.message
+                      : String(bulkRelinkMutation.error),
+                })}
               </p>
             )}
           </div>
@@ -259,11 +273,11 @@ export function BulkRelinkDeploymentDialog({
                   variant="outline"
                   onClick={() => setResult(null)}
                 >
-                  Choose another folder
+                  {t("relink.result.chooseOther", "Choose another folder")}
                 </Button>
               )}
               <Button type="button" onClick={() => onOpenChange(false)}>
-                Done
+                {t("relink.result.done", "Done")}
               </Button>
             </>
           ) : (
@@ -273,7 +287,7 @@ export function BulkRelinkDeploymentDialog({
                 variant="outline"
                 onClick={() => onOpenChange(false)}
               >
-                Cancel
+                {t("common.cancel", "Cancel")}
               </Button>
               <Button
                 type="button"
@@ -281,8 +295,12 @@ export function BulkRelinkDeploymentDialog({
                 disabled={!canApply}
               >
                 {bulkRelinkMutation.isPending
-                  ? "Checking files..."
-                  : `Find ${replacements.length} folder${replacements.length === 1 ? "" : "s"}`}
+                  ? t("relink.dialog.checking", "Checking files...")
+                  : t("relink.dialog.find", {
+                      count: replacements.length,
+                      defaultValue_one: "Find {{count}} folder",
+                      defaultValue_other: "Find {{count}} folders",
+                    })}
               </Button>
             </>
           )}
@@ -315,8 +333,11 @@ function ResultPanel({ results, deploymentsById, siteNames }: ResultPanelProps) 
         >
           <div className="flex items-center gap-2 text-sm font-medium">
             <CheckCircle2 className="h-4 w-4" />
-            Reconnected {successes.length} deployment
-            {successes.length === 1 ? "" : "s"}
+            {t("relink.toast.done", {
+              count: successes.length,
+              defaultValue_one: "Reconnected {{count}} deployment",
+              defaultValue_other: "Reconnected {{count}} deployments",
+            })}
           </div>
         </div>
       )}
@@ -325,16 +346,19 @@ function ResultPanel({ results, deploymentsById, siteNames }: ResultPanelProps) 
         <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 space-y-2">
           <div className="flex items-center gap-2 text-sm font-medium text-destructive">
             <XCircle className="h-4 w-4" />
-            {failures.length} deployment
-            {failures.length === 1 ? "" : "s"} didn't match
+            {t("relink.result.failed", {
+              count: failures.length,
+              defaultValue_one: "{{count}} deployment didn't match",
+              defaultValue_other: "{{count}} deployments didn't match",
+            })}
           </div>
           <ScrollArea className="max-h-48">
             <div className="space-y-2 text-xs text-destructive/90">
               {failures.map((r) => {
                 const dep = deploymentsById.get(r.deployment_id);
                 const siteName = dep?.site_id
-                  ? siteNames[dep.site_id] ?? "Unknown site"
-                  : "Unknown";
+                  ? siteNames[dep.site_id] ?? t("relink.site.unknown", "Unknown site")
+                  : t("deployments.site.unknown", "Unknown");
                 return (
                   <div key={r.deployment_id} className="space-y-0.5">
                     <div className="font-medium">
@@ -349,11 +373,14 @@ function ResultPanel({ results, deploymentsById, siteNames }: ResultPanelProps) 
                             "1 of 0 sampled file(s)". Name what actually
                             happened instead of counting non-checks. */}
                         <div className="opacity-80">
+                          {/* eslint-disable-next-line i18next/no-literal-string -- an error of the backend, always English */}
                           {r.mismatches[0].startsWith("Folder not found")
-                            ? "That folder wasn't there"
-                            : `${r.mismatches.length} sample file${
-                                r.mismatches.length === 1 ? "" : "s"
-                              } didn't match`}
+                            ? t("relink.result.notThere", "That folder wasn't there")
+                            : t("relink.result.sampleFiles", {
+                                count: r.mismatches.length,
+                                defaultValue_one: "{{count}} sample file didn't match",
+                                defaultValue_other: "{{count}} sample files didn't match",
+                              })}
                         </div>
                         {/* The reasons, not just the count. Each one names
                             the file and says whether it was missing or a
@@ -382,9 +409,7 @@ function ResultPanel({ results, deploymentsById, siteNames }: ResultPanelProps) 
               the reasons above just read as "wrong folder" and the user
               keeps trying folders that cannot work. */}
           <p className="text-xs text-destructive/90">
-            Try choosing a different folder. If photos have been moved
-            around inside the folder, reconnecting cannot work, and it is
-            easier to add the folder again as a new deployment.
+            {t("relink.result.help", "Try choosing a different folder. If photos have been moved around inside the folder, reconnecting cannot work, and it is easier to add the folder again as a new deployment.")}
           </p>
         </div>
       )}

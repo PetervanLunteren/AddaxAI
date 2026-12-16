@@ -7,6 +7,7 @@
  * site that never saw the species counts as zero.
  */
 
+import { t } from "i18next";
 import type { RateSummary, SpeciesRate } from "../../api/statistics";
 import { resolveSpeciesName } from "../../lib/species-name-mode";
 import { formatRate, rateFromPer100, rateLabel } from "../../lib/trap-night-rate";
@@ -31,7 +32,12 @@ const rate = (value: number | null) =>
   value === null ? MISSING : formatRate(rateFromPer100(value));
 
 const interval = ({ ci_low, ci_high }: RateSummary) =>
-  ci_low === null || ci_high === null ? MISSING : `${rate(ci_low)} to ${rate(ci_high)}`;
+  ci_low === null || ci_high === null
+    ? MISSING
+    : t("speciesRates.table.interval", "{{low}} to {{high}}", {
+        low: rate(ci_low),
+        high: rate(ci_high),
+      });
 
 function Message({ children }: { children: React.ReactNode }) {
   return (
@@ -42,8 +48,8 @@ function Message({ children }: { children: React.ReactNode }) {
 }
 
 export function SpeciesRateTable({ species, isLoading }: SpeciesRateTableProps) {
-  if (isLoading) return <Message>Loading...</Message>;
-  if (species.length === 0) return <Message>No observations in this selection</Message>;
+  if (isLoading) return <Message>{t("common.loading", "Loading...")}</Message>;
+  if (species.length === 0) return <Message>{t("dashboard.empty.observations", "No observations in this selection")}</Message>;
 
   // Every site with effort counts for every species, so the number of
   // sites is the same on every row: said once, in the caption. Above
@@ -54,14 +60,19 @@ export function SpeciesRateTable({ species, isLoading }: SpeciesRateTableProps) 
     <div className="rounded-lg border bg-card">
       <Table className="caption-top">
         <TableCaption className="mt-0 px-4 py-3 text-left">
-          Observations {rateLabel()}: the mean of {sites} site rate{sites === 1 ? "" : "s"}
+          {t("speciesRates.table.caption", {
+            count: sites,
+            unit: rateLabel(),
+            defaultValue_one: "Observations {{unit}}: the mean of {{count}} site rate",
+            defaultValue_other: "Observations {{unit}}: the mean of {{count}} site rates",
+          })}
         </TableCaption>
         <TableHeader>
           <TableRow>
-            <TableHead>Species</TableHead>
-            <TableHead className="text-right">Mean</TableHead>
-            <TableHead className="text-right">SD</TableHead>
-            <TableHead className="text-right">95% CI</TableHead>
+            <TableHead>{t("rank.species", "Species")}</TableHead>
+            <TableHead className="text-right">{t("speciesRates.table.mean", "Mean")}</TableHead>
+            <TableHead className="text-right">{t("speciesRates.table.sd", "SD")}</TableHead>
+            <TableHead className="text-right">{t("speciesRates.table.ci", "95% CI")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

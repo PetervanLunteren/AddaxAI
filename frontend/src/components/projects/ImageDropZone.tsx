@@ -4,6 +4,7 @@
  * Accepts JPEG/PNG up to 5 MB. Shows preview of selected or existing image.
  */
 
+import { t } from "i18next";
 import { useCallback, useRef, useState } from "react";
 import { Upload, X } from "lucide-react";
 import { Button } from "../ui/button";
@@ -31,11 +32,11 @@ export function ImageDropZone({
 
   const validate = useCallback((file: File): boolean => {
     if (!ACCEPTED_TYPES.includes(file.type)) {
-      setError("Only JPEG and PNG images are accepted");
+      setError(t("projectForm.image.wrongType", "Only JPEG and PNG images are accepted"));
       return false;
     }
     if (file.size > MAX_SIZE) {
-      setError("Image must be smaller than 5 MB");
+      setError(t("projectForm.image.tooLarge", "Image must be smaller than 5 MB"));
       return false;
     }
     setError(null);
@@ -75,8 +76,8 @@ export function ImageDropZone({
   return (
     <div className="space-y-1.5">
       <FieldHeader
-        label={<label className="text-sm font-medium">Project image</label>}
-        caption="Shown on the project card. If left empty, one of the project's animal photos is used."
+        label={<label className="text-sm font-medium">{t("projectForm.image.label", "Project image")}</label>}
+        caption={t("projectForm.image.help", "Shown on the project card. If left empty, one of the project's animal photos is used.")}
       />
       <div
         className={`relative rounded-md border-2 border-dashed overflow-hidden cursor-pointer transition-colors ${!hasImage ? "h-32" : ""} ${
@@ -105,17 +106,17 @@ export function ImageDropZone({
         {hasImage ? (
           <img
             src={previewUrl!}
-            alt="Project image preview"
+            alt={t("projectForm.image.preview", "Project image preview")}
             className="w-full object-contain"
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
             <Upload className="h-6 w-6" />
             <span className="text-xs">
-              Drag and drop an image, or click to browse
+              {t("projectForm.image.drop", "Drag and drop an image, or click to browse")}
             </span>
             <span className="text-xs text-muted-foreground/60">
-              JPEG or PNG, max 5 MB
+              {t("projectForm.image.limits", "JPEG or PNG, max 5 MB")}
             </span>
           </div>
         )}

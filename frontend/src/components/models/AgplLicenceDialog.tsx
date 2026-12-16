@@ -9,6 +9,7 @@
  * here, so it stays true when the catalog changes.
  */
 
+import { t } from "i18next";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Loader2 } from "lucide-react";
 
@@ -27,7 +28,10 @@ import { AGPL_LICENCE_URL, runsOnUltralytics } from "../../lib/agpl";
 
 function listNames(names: string[]): string {
   if (names.length <= 1) return names.join("");
-  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  return t("common.listAnd", "{{items}} and {{last}}", {
+    items: names.slice(0, -1).join(", "),
+    last: names[names.length - 1],
+  });
 }
 
 export function AgplLicenceDialog({
@@ -63,39 +67,38 @@ export function AgplLicenceDialog({
     <AlertDialog open={modelId !== null} onOpenChange={(open) => !open && onCancel()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>This model uses software with its own licence</AlertDialogTitle>
+          <AlertDialogTitle>{t("models.licence.title", "This model uses software with its own licence")}</AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div className="space-y-2">
               <p>
-                You can use {name} to analyse your own images and videos and
-                use the results, for research, commercial or personal work.
+                {t("models.licence.allowed", "You can use {{model}} to analyse your own images and videos and use the results, for research, commercial or personal work.", { model: name })}
               </p>
               <p>
-                You cannot build it into an app, website or service that you
-                give or sell to others, unless you also share that software&apos;s source code
-                under the same licence (AGPL-3.0).
+                {t("models.licence.notAllowed", "You cannot build it into an app, website or service that you give or sell to others, unless you also share that software's source code under the same licence (AGPL-3.0).")}
               </p>
               <p>
-                {others.length > 0 && <>The same applies to {listNames(others)}. </>}
-                You only see this once.{" "}
+                {others.length > 0 && (
+                  <>{t("models.licence.others", "The same applies to {{models}}.", { models: listNames(others) })} </>
+                )}
+                {t("models.licence.once", "You only see this once.")}{" "}
                 <a
                   href={AGPL_LICENCE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-primary underline hover:opacity-80 inline-flex items-center gap-1"
                 >
-                  Read the licence
+                  {t("models.licence.read", "Read the licence")}
                   <ExternalLink className="h-3 w-3" />
                 </a>
               </p>
               {saveFailed && (
-                <p className="text-destructive-ink">Could not save that choice. Try again.</p>
+                <p className="text-destructive-ink">{t("models.licence.saveFailed", "Could not save that choice. Try again.")}</p>
               )}
             </div>
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={accepting}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={accepting}>{t("common.cancel", "Cancel")}</AlertDialogCancel>
           <AlertDialogAction
             disabled={accepting}
             onClick={(event) => {
@@ -107,10 +110,10 @@ export function AgplLicenceDialog({
             {accepting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Saving...
+                {t("models.licence.saving", "Saving...")}
               </>
             ) : (
-              "I understand"
+              t("models.licence.accept", "I understand")
             )}
           </AlertDialogAction>
         </AlertDialogFooter>

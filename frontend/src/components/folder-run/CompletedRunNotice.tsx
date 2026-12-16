@@ -22,6 +22,7 @@
  * own confirm with the full breakdown.
  */
 
+import { t } from "i18next";
 import {
   AlertCircle,
   ArrowRight,
@@ -56,16 +57,16 @@ export function CompletedRunNotice({
   // is no resume) and nothing else on the page says so; without it, users
   // go looking in backups for work that was never saved anywhere.
   const message = failed
-    ? "Previous run did not finish, run it again to get results"
-    : "This folder is already analysed";
+    ? t("folderRun.notice.failed", "Previous run did not finish, run it again to get results")
+    : t("folderRun.notice.done", "This folder is already analysed");
 
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-2 text-sm">
         <Icon className={`h-4 w-4 shrink-0 ${iconClass}`} />
         <span className="font-medium">{message}</span>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {/* type="button" is essential: this row lives inside the Setup
             <form>, so a default-type button would also submit the form
             (firing the create-or-resume Start path) on top of its own
@@ -79,7 +80,7 @@ export function CompletedRunNotice({
           className="gap-2"
         >
           <RotateCcw className="h-4 w-4" />
-          Re-run analysis
+          {t("folderRun.rerun.button", "Re-run analysis")}
         </Button>
         {/* Skip is only meaningful when there is a finished analysis to
             view. A failed / interrupted run has no complete results, so
@@ -93,7 +94,7 @@ export function CompletedRunNotice({
             size="lg"
             className="gap-2"
           >
-            Skip analysis
+            {t("folderRun.notice.skip", "Skip analysis")}
             <ArrowRight className="h-4 w-4" />
           </Button>
         )}

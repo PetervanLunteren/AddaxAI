@@ -12,7 +12,9 @@
  *
  * Both render nothing when every media file has a capture date.
  */
+import { t } from "i18next";
 import { useQuery } from "@tanstack/react-query";
+import { formatNumber } from "../../lib/numbers";
 import { AlertTriangle } from "lucide-react";
 
 import { statisticsApi } from "../../api/statistics";
@@ -43,9 +45,21 @@ export function MissingDatesBanner({
   const dated = data.total - data.without_date;
   return (
     <Callout variant="warning">
-      {data.without_date.toLocaleString()} of {data.total.toLocaleString()}{" "}
-      files have no capture date. Time-based metrics (activity, trends,
-      trap-night rates) cover only the {dated.toLocaleString()} dated ones.
+      {t("dashboard.missingDates.files", {
+        count: data.total,
+        missing: formatNumber(data.without_date),
+        total: formatNumber(data.total),
+        defaultValue_one: "{{missing}} of {{total}} files have no capture date.",
+        defaultValue_other: "{{missing}} of {{total}} files have no capture date.",
+      })}{" "}
+      {t("dashboard.missingDates.metrics", {
+        count: dated,
+        number: formatNumber(dated),
+        defaultValue_one:
+          "Time-based metrics (activity, trends, trap-night rates) cover only the {{number}} dated ones.",
+        defaultValue_other:
+          "Time-based metrics (activity, trends, trap-night rates) cover only the {{number}} dated ones.",
+      })}
     </Callout>
   );
 }
@@ -66,8 +80,12 @@ export function MissingDatesIcon({
           </span>
         </TooltipTrigger>
         <TooltipContent className="max-w-xs">
-          Excludes {data.without_date.toLocaleString()} file
-          {data.without_date === 1 ? "" : "s"} with no capture date.
+          {t("dashboard.missingDates.excluded", {
+            count: data.without_date,
+            number: formatNumber(data.without_date),
+            defaultValue_one: "Excludes {{number}} file with no capture date.",
+            defaultValue_other: "Excludes {{number}} files with no capture date.",
+          })}
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

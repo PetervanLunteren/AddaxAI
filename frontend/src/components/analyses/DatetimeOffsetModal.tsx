@@ -12,6 +12,7 @@
  *   buttons for common corrections (AM/PM flip, timezone shift).
  */
 
+import { t } from "i18next";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ import {
 } from "@/components/ui/dialog";
 import { API_BASE_URL } from "@/lib/api-client";
 import { msToNaiveString, naiveDateMs } from "@/lib/datetime";
+import { formatLocale } from "@/lib/locale";
 import { formatOffset } from "@/lib/utils";
 
 interface SampleFile {
@@ -68,9 +70,9 @@ interface DatetimeOffsetModalProps {
 
 /** Format a datetime string for display (shorter than ISO). */
 function fmtDate(iso: string | null): string {
-  if (!iso) return "unknown";
+  if (!iso) return t("offset.date.unknown", "unknown");
   const d = new Date(iso);
-  return d.toLocaleString([], {
+  return d.toLocaleString(formatLocale(), {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -315,14 +317,14 @@ export function DatetimeOffsetModal({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Adjust dates</DialogTitle>
+            <DialogTitle>{t("offset.modal.title", "Adjust dates")}</DialogTitle>
             <DialogDescription>
-              No files with datetime metadata found in this folder.
+              {t("offset.modal.noDates", "No files with datetime metadata found in this folder.")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Close
+              {t("common.close", "Close")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -334,38 +336,33 @@ export function DatetimeOffsetModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden flex flex-col">
         <DialogHeader>
-          <DialogTitle>Adjust dates</DialogTitle>
+          <DialogTitle>{t("offset.modal.title", "Adjust dates")}</DialogTitle>
           <DialogDescription>
-            A camera clock error affects all files equally. Scroll to zoom in
-            and read the burned-in date. If it doesn't match the extracted
-            date, set the correct date for one image, browse a few more to
-            verify the offset looks right, then click apply.
+            {t("offset.modal.description", "A camera clock error affects all files equally. Scroll to zoom in and read the burned-in date. If it doesn't match the extracted date, set the correct date for one image, browse a few more to verify the offset looks right, then click apply.")}{" "}
             {showCameras
-              ? " Paired cameras drift apart: pick one camera to correct that camera alone."
-              : " The same correction will be applied to all files in the deployment."}
+              ? t("offset.modal.oneCamera", "Paired cameras drift apart: pick one camera to correct that camera alone.")
+              : t("offset.modal.allFiles", "The same correction will be applied to all files in the deployment.")}
           </DialogDescription>
         </DialogHeader>
 
         {showPairedHint && (
           <p className="text-xs text-muted-foreground">
-            Does this deployment contain multiple dependent cameras? Tick
-            Paired cameras under Options first, then each camera can get its
-            own time shift.
+            {t("offset.modal.pairedHint", "Does this deployment contain multiple dependent cameras? Tick Paired cameras under Options first, then each camera can get its own time shift.")}
           </p>
         )}
 
         {showCameras && (
           <div className="flex items-center gap-3">
-            <Label className="text-xs shrink-0">Camera</Label>
+            <Label className="text-xs shrink-0">{t("offset.camera.label", "Camera")}</Label>
             <Select value={selectedCamera ?? "__all__"} onValueChange={handleCameraChange}>
-              <SelectTrigger className="h-8 w-64 text-sm">
+              <SelectTrigger className="min-h-8 w-auto min-w-64 py-1 text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="__all__">All cameras</SelectItem>
+                <SelectItem value="__all__">{t("offset.camera.all", "All cameras")}</SelectItem>
                 {cameraChoices.map((cam) => (
                   <SelectItem key={cam} value={cam}>
-                    Only {cam}
+                    {t("offset.camera.only", "Only {{camera}}", { camera: cam })}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -452,7 +449,10 @@ export function DatetimeOffsetModal({
                           <ChevronLeft className="h-4 w-4" />
                         </Button>
                         <span className="text-xs text-muted-foreground">
-                          {referenceIndex + 1} of {visibleFiles.length}
+                          {t("offset.modal.position", "{{number}} of {{total}}", {
+                            number: referenceIndex + 1,
+                            total: visibleFiles.length,
+                          })}
                         </span>
                         <Button
                           type="button"
@@ -481,16 +481,16 @@ export function DatetimeOffsetModal({
               <div className="space-y-5">
               {/* Extracted date */}
               <div className="space-y-1.5">
-                <Label className="text-xs">Date extracted from file</Label>
+                <Label className="text-xs">{t("offset.date.extracted", "Date extracted from file")}</Label>
                 <Input
                   type="text"
                   readOnly
                   value={
                     dateFetching
-                      ? "Loading..."
+                      ? t("common.loading", "Loading...")
                       : currentDatetime
                         ? fmtDate(currentDatetime)
-                        : "Date not available for this file"
+                        : t("offset.date.notAvailable", "Date not available for this file")
                   }
                   className="bg-muted text-sm"
                 />
@@ -498,27 +498,27 @@ export function DatetimeOffsetModal({
 
               {/* Common fixes */}
               <div className="space-y-1.5">
-                <Label className="text-xs">Common fixes</Label>
+                <Label className="text-xs">{t("offset.fix.title", "Common fixes")}</Label>
                 <div className="grid grid-cols-2 gap-1.5">
                   <Button type="button" variant="outline" size="sm" onClick={() => applyQuickOffset(-12 * 3600)}>
-                    -12 hours
+                    {t("offset.fix.minus12Hours", "-12 hours")}
                   </Button>
                   <Button type="button" variant="outline" size="sm" onClick={() => applyQuickOffset(12 * 3600)}>
-                    +12 hours
+                    {t("offset.fix.plus12Hours", "+12 hours")}
                   </Button>
                   <Button type="button" variant="outline" size="sm" onClick={() => applyQuickOffset(-3600)}>
-                    -1 hour
+                    {t("offset.fix.minus1Hour", "-1 hour")}
                   </Button>
                   <Button type="button" variant="outline" size="sm" onClick={() => applyQuickOffset(3600)}>
-                    +1 hour
+                    {t("offset.fix.plus1Hour", "+1 hour")}
                   </Button>
                   {/* Seconds matter for paired cameras, whose clocks drift
                       by seconds; offered everywhere so the modal is one. */}
                   <Button type="button" variant="outline" size="sm" onClick={() => applyQuickOffset(-1)}>
-                    -1 second
+                    {t("offset.fix.minus1Second", "-1 second")}
                   </Button>
                   <Button type="button" variant="outline" size="sm" onClick={() => applyQuickOffset(1)}>
-                    +1 second
+                    {t("offset.fix.plus1Second", "+1 second")}
                   </Button>
                 </div>
               </div>
@@ -527,7 +527,7 @@ export function DatetimeOffsetModal({
               <div className="space-y-3">
                 <div className="space-y-1.5">
                   <Label className="text-xs">
-                    What should the date actually be?
+                    {t("offset.date.question", "What should the date actually be?")}
                   </Label>
                   {/* Formatted display with a hidden datetime-local input.
                       Clicking the display opens the native browser picker
@@ -548,7 +548,7 @@ export function DatetimeOffsetModal({
                     <span>
                       {correctedDateStr
                         ? fmtDate(correctedDateStr)
-                        : "Click to set date"}
+                        : t("offset.date.set", "Click to set date")}
                     </span>
                     <CalendarDays className="h-4 w-4 text-muted-foreground shrink-0" />
                   </button>
@@ -563,8 +563,7 @@ export function DatetimeOffsetModal({
                   />
                   {!currentDatetime && !dateFetching && (
                     <p className="text-xs text-muted-foreground">
-                      No date could be read from this file. Browse to a file
-                      with a date, or use the buttons above.
+                      {t("offset.date.unreadable", "No date could be read from this file. Browse to a file with a date, or use the buttons above.")}
                     </p>
                   )}
                 </div>
@@ -578,12 +577,12 @@ export function DatetimeOffsetModal({
                   <div className="space-y-1">
                     <div className="text-xs text-muted-foreground">
                       {selectedCamera
-                        ? `Only ${selectedCamera} will be shifted by`
-                        : "All dates will be shifted by"}
+                        ? t("offset.shift.camera", "Only {{camera}} will be shifted by", { camera: selectedCamera })
+                        : t("offset.shift.all", "All dates will be shifted by")}
                     </div>
                     <div className="text-sm font-medium">
                       {offsetSeconds === 0
-                        ? "No change"
+                        ? t("offset.shift.noChange", "No change")
                         : formatOffset(offsetSeconds)}
                     </div>
                   </div>
@@ -592,7 +591,7 @@ export function DatetimeOffsetModal({
                       type="button"
                       onClick={handleReset}
                       className="text-muted-foreground hover:text-foreground p-1 rounded-md hover:bg-muted transition-colors shrink-0"
-                      title="Clear offset"
+                      title={t("offset.shift.clear", "Clear offset")}
                     >
                       <RotateCcw className="h-4 w-4" />
                     </button>
@@ -608,9 +607,9 @@ export function DatetimeOffsetModal({
               {/* Actions — stuck to bottom */}
               <div className="mt-5 grid grid-cols-2 gap-2">
                 <Button variant="outline" onClick={() => onOpenChange(false)}>
-                  Cancel
+                  {t("common.cancel", "Cancel")}
                 </Button>
-                <Button onClick={handleApply}>Apply offset</Button>
+                <Button onClick={handleApply}>{t("offset.modal.apply", "Apply offset")}</Button>
               </div>
             </div>
           </div>

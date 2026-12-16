@@ -6,6 +6,7 @@
  * always a ratio view); it's rendered only when `showModeToggle` is on.
  */
 
+import { t } from "i18next";
 import type { FilterChip } from "../../lib/filter-chips";
 
 import type { TaxonomicRank } from "../../lib/taxonomic-rank";
@@ -40,26 +41,26 @@ function textIcon(text: string) {
 }
 
 const TOP_N_OPTIONS = [
-  { value: "10", title: "Top 10 classes", icon: textIcon("top 10") },
-  { value: "20", title: "Top 20 classes", icon: textIcon("top 20") },
-  { value: "all", title: "All classes", icon: textIcon("all") },
+  { value: "10", title: t("performance.show.top10Title", "Top 10 classes"), icon: textIcon(t("performance.show.top10", "top 10")) },
+  { value: "20", title: t("performance.show.top20Title", "Top 20 classes"), icon: textIcon(t("performance.show.top20", "top 20")) },
+  { value: "all", title: t("performance.show.allTitle", "All classes"), icon: textIcon(t("performance.show.all", "all")) },
 ];
 
 const MODE_OPTIONS = [
   {
     value: "counts",
-    title: "Absolute counts",
-    icon: textIcon("counts"),
+    title: t("performance.mode.countsTitle", "Absolute counts"),
+    icon: textIcon(t("performance.mode.counts", "counts")),
   },
   {
     value: "recall",
-    title: "Recall: row-normalised (diagonal = per-class recall)",
-    icon: textIcon("recall"),
+    title: t("performance.mode.recallTitle", "Recall: row-normalised (diagonal = per-class recall)"),
+    icon: textIcon(t("performance.mode.recall", "recall")),
   },
   {
     value: "precision",
-    title: "Precision: column-normalised (diagonal = per-class precision)",
-    icon: textIcon("precision"),
+    title: t("performance.mode.precisionTitle", "Precision: column-normalised (diagonal = per-class precision)"),
+    icon: textIcon(t("performance.mode.precision", "precision")),
   },
 ];
 
@@ -77,7 +78,7 @@ export function PerformanceFilterBar({
 
   return (
     <ControlBar chips={chips} onClearAll={onClearAll}>
-      <ControlField label="Taxonomic rank">
+      <ControlField label={t("performance.filter.rank", "Taxonomic rank")}>
         <TaxonomicRankPicker
           value={filters.taxonomicRank}
           onChange={(v) => update({ taxonomicRank: v })}
@@ -85,7 +86,7 @@ export function PerformanceFilterBar({
       </ControlField>
 
       {showModeToggle && (
-        <ControlField label="Display">
+        <ControlField label={t("performance.filter.display", "Display")}>
           <SegmentedControl
             options={MODE_OPTIONS}
             value={filters.mode}
@@ -94,7 +95,7 @@ export function PerformanceFilterBar({
         </ControlField>
       )}
 
-      <ControlField label="Show">
+      <ControlField label={t("performance.filter.show", "Show")}>
         <SegmentedControl
           options={TOP_N_OPTIONS}
           value={filters.topN}

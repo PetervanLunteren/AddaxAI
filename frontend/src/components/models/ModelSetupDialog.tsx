@@ -14,6 +14,7 @@
  * step look and behave the same wherever a download starts.
  */
 
+import { t } from "i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -43,10 +44,10 @@ interface ModelSetupDialogProps {
 }
 
 function describeNeeds(model: SetupModel): string {
-  if (model.needs_weights && model.needs_env) return "Needs weights and environment";
-  if (model.needs_weights) return "Needs weights";
-  if (model.needs_env) return "Needs environment";
-  return "Needs setup";
+  if (model.needs_weights && model.needs_env) return t("models.setup.needsBoth", "Needs weights and environment");
+  if (model.needs_weights) return t("models.setup.needsWeights", "Needs weights");
+  if (model.needs_env) return t("models.setup.needsEnvironment", "Needs environment");
+  return t("models.setup.needsSetup", "Needs setup");
 }
 
 export function ModelSetupDialog({ models, onClose }: ModelSetupDialogProps) {
@@ -112,8 +113,14 @@ export function ModelSetupDialog({ models, onClose }: ModelSetupDialogProps) {
   };
 
   const several = (models?.length ?? 0) > 1;
-  const position =
-    run && run.total > 1 ? ` (${run.total - run.left.length + 1} of ${run.total})` : "";
+  const currentName =
+    run && current && run.total > 1
+      ? t("models.setup.position", "{{model}} ({{number}} of {{total}})", {
+          model: current.friendly_name,
+          number: run.total - run.left.length + 1,
+          total: run.total,
+        })
+      : (current?.friendly_name ?? "");
 
   return (
     <>
@@ -131,7 +138,7 @@ export function ModelSetupDialog({ models, onClose }: ModelSetupDialogProps) {
             />
           ) : current ? (
             <ModelPreparationView
-              modelName={current.friendly_name + position}
+              modelName={currentName}
               modelEmoji={current.emoji}
               progress={progress.progress}
               message={progress.message}
@@ -142,12 +149,12 @@ export function ModelSetupDialog({ models, onClose }: ModelSetupDialogProps) {
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
                   <AlertTriangle className="h-5 w-5 shrink-0 text-bad-ink" />
-                  {several ? "Some models need setup" : "This model needs setup"}
+                  {several ? t("models.setup.titleSome", "Some models need setup") : t("models.setup.titleOne", "This model needs setup")}
                 </DialogTitle>
                 <DialogDescription>
                   {several
-                    ? "Before you can go on, the following models need to be downloaded or rebuilt."
-                    : "Before you can go on, the following model needs to be downloaded or rebuilt."}
+                    ? t("models.setup.helpSome", "Before you can go on, the following models need to be downloaded or rebuilt.")
+                    : t("models.setup.helpOne", "Before you can go on, the following model needs to be downloaded or rebuilt.")}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-3 py-2">
@@ -162,9 +169,9 @@ export function ModelSetupDialog({ models, onClose }: ModelSetupDialogProps) {
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => onClose(false)}>
-                  Cancel
+                  {t("common.cancel", "Cancel")}
                 </Button>
-                <Button onClick={start}>Set up</Button>
+                <Button onClick={start}>{t("models.setup.start", "Set up")}</Button>
               </DialogFooter>
             </>
           )}

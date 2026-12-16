@@ -6,9 +6,11 @@
  * to six photos of people reads as none.
  */
 
+import { formatPercent } from "./numbers";
+
 export function formatShare(share: number): string {
-  if (share > 0 && share < 0.005) return "<1%";
-  return `${Math.round(share * 100)}%`;
+  if (share > 0 && share < 0.005) return `<${formatPercent(0.01)}`;
+  return formatPercent(share);
 }
 
 /**

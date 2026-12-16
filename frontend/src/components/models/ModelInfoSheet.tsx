@@ -5,11 +5,15 @@
  * model in a slide-out drawer from the right.
  */
 
+import { t } from "i18next";
 import { useState } from "react";
+import { Trans } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 import { modelsApi } from "@/api/models";
 import { formatVersion, satisfiesMinVersion } from "@/lib/version";
+import { className } from "@/lib/class-name";
+import { formatLocale } from "@/lib/locale";
 import { useAppVersion } from "@/hooks/useAppVersion";
 import {
   Sheet,
@@ -24,21 +28,21 @@ import { AGPL_LICENCE_URL, runsOnUltralytics } from "../../lib/agpl";
 // The catalog's `domain` values, in words. The same values key the
 // track post-filter (backend `app/ml/track_filter.py`).
 const DOMAIN_LABELS: Record<string, string> = {
-  camera_trap: "Camera trap footage",
-  underwater: "Underwater footage",
+  camera_trap: t("models.info.cameraTrap", "Camera trap footage"),
+  underwater: t("models.info.underwater", "Underwater footage"),
 };
-
-const MONTHS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
 
 /** "2026-03" as "March 2026". Anything else is shown as it is. */
 function formatReleaseMonth(value: string): string {
   const match = /^(\d{4})-(\d{2})$/.exec(value);
   if (!match) return value;
-  const month = MONTHS[Number(match[2]) - 1];
-  return month ? `${month} ${match[1]}` : value;
+  const month = Number(match[2]);
+  if (month < 1 || month > 12) return value;
+  return new Date(Date.UTC(Number(match[1]), month - 1, 1)).toLocaleDateString(formatLocale(), {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 interface ModelInfoSheetProps {
@@ -103,9 +107,10 @@ export function ModelInfoSheet({ modelId, open, onOpenChange }: ModelInfoSheetPr
     model.type === "detection" ? model.classes ?? [] : taxonomy?.all_classes ?? [];
 
   // Normalize class names: remove underscores, all lowercase
-  const formatClassName = (className: string) => {
+  const formatClassName = (name: string) => {
     // Replace underscores with spaces and make lowercase
-    return className.replace(/_/g, " ").toLowerCase();
+    const shown = model.type === "detection" ? className(name) : name;
+    return shown.replace(/_/g, " ").toLowerCase();
   };
 
   // Format the classes with sentence case (only the first letter capitalized).
@@ -119,7 +124,7 @@ export function ModelInfoSheet({ modelId, open, onOpenChange }: ModelInfoSheetPr
     : "";
   const remainingClasses = classNames.length - Math.min(classNames.length, MAX_CLASSES_SHOWN);
   const formattedClasses =
-    remainingClasses > 0 ? `${sentenceCased} … +${remainingClasses} more` : sentenceCased;
+    remainingClasses > 0 ? t("models.info.moreClasses", "{{classes}} … +{{number}} more", { classes: sentenceCased, number: remainingClasses }) : sentenceCased;
 
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
@@ -130,14 +135,14 @@ export function ModelInfoSheet({ modelId, open, onOpenChange }: ModelInfoSheetPr
             {model.friendly_name}
           </SheetTitle>
           <SheetDescription>
-            {model.type === "detection" ? "Detection model" : model.type === "embedding" ? "Embedding model" : "Classification model"}
+            {model.type === "detection" ? t("models.info.detection", "Detection model") : model.type === "embedding" ? t("models.info.embedding", "Embedding model") : t("models.info.classification", "Classification model")}
           </SheetDescription>
         </SheetHeader>
 
         <div className="mt-6 space-y-6">
           {/* Description */}
           <div>
-            <h3 className="text-sm font-semibold mb-2">Description</h3>
+            <h3 className="text-sm font-semibold mb-2">{t("models.info.description", "Description")}</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">{model.description}</p>
           </div>
 
@@ -146,13 +151,13 @@ export function ModelInfoSheet({ modelId, open, onOpenChange }: ModelInfoSheetPr
               dropped, and the block goes when none is left. */}
           {exampleImages.length > 0 && (
             <div>
-              <h3 className="text-sm font-semibold mb-2">Training images</h3>
+              <h3 className="text-sm font-semibold mb-2">{t("models.info.trainingImages", "Training images")}</h3>
               <div className="grid grid-cols-2 gap-2">
                 {exampleImages.map((image) => (
                   <figure key={image.url}>
                     <img
                       src={image.url}
-                      alt={`Training image for ${model.friendly_name}`}
+                      alt={t("models.info.trainingImage", "Training image for {{model}}", { model: model.friendly_name })}
                       className="w-full rounded-md border object-cover aspect-[4/3]"
                       onError={() =>
                         setFailedImages((prev) => new Set(prev).add(image.url))
@@ -173,9 +178,9 @@ export function ModelInfoSheet({ modelId, open, onOpenChange }: ModelInfoSheetPr
           {model.type === "embedding" && model.embedding_dim && (
             <>
               <div>
-                <h3 className="text-sm font-semibold mb-2">Specifications</h3>
+                <h3 className="text-sm font-semibold mb-2">{t("models.info.specifications", "Specifications")}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  {model.embedding_dim}-dimensional feature vectors
+                  {t("models.info.dimensions", "{{number}}-dimensional feature vectors", { number: model.embedding_dim })}
                 </p>
               </div>
               <Separator />
@@ -187,7 +192,7 @@ export function ModelInfoSheet({ modelId, open, onOpenChange }: ModelInfoSheetPr
             <>
               <div>
                 <h3 className="text-sm font-semibold mb-2">
-                  Classes ({classList.length})
+                  {t("models.info.classes", "Classes ({{number}})", { number: classList.length })}
                 </h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">{formattedClasses}</p>
               </div>
@@ -199,7 +204,7 @@ export function ModelInfoSheet({ modelId, open, onOpenChange }: ModelInfoSheetPr
           {model.domain && (
             <>
               <div>
-                <h3 className="text-sm font-semibold mb-2">Made for</h3>
+                <h3 className="text-sm font-semibold mb-2">{t("models.info.madeFor", "Made for")}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   {DOMAIN_LABELS[model.domain] ?? model.domain}
                 </p>
@@ -212,7 +217,7 @@ export function ModelInfoSheet({ modelId, open, onOpenChange }: ModelInfoSheetPr
           {model.release_date && (
             <>
               <div>
-                <h3 className="text-sm font-semibold mb-2">Released</h3>
+                <h3 className="text-sm font-semibold mb-2">{t("models.info.released", "Released")}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   {formatReleaseMonth(model.release_date)}
                 </p>
@@ -225,7 +230,7 @@ export function ModelInfoSheet({ modelId, open, onOpenChange }: ModelInfoSheetPr
           {model.developer && (
             <>
               <div>
-                <h3 className="text-sm font-semibold mb-2">Developer</h3>
+                <h3 className="text-sm font-semibold mb-2">{t("models.info.developer", "Developer")}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">{model.developer}</p>
               </div>
               <Separator />
@@ -236,7 +241,7 @@ export function ModelInfoSheet({ modelId, open, onOpenChange }: ModelInfoSheetPr
           {model.owner && (
             <>
               <div>
-                <h3 className="text-sm font-semibold mb-2">Owner</h3>
+                <h3 className="text-sm font-semibold mb-2">{t("models.info.owner", "Owner")}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">{model.owner}</p>
               </div>
               <Separator />
@@ -247,7 +252,7 @@ export function ModelInfoSheet({ modelId, open, onOpenChange }: ModelInfoSheetPr
           {model.info_url && (
             <>
               <div>
-                <h3 className="text-sm font-semibold mb-2">More information</h3>
+                <h3 className="text-sm font-semibold mb-2">{t("models.info.moreInformation", "More information")}</h3>
                 <a
                   href={model.info_url}
                   target="_blank"
@@ -266,7 +271,7 @@ export function ModelInfoSheet({ modelId, open, onOpenChange }: ModelInfoSheetPr
           {model.citation && (
             <>
               <div>
-                <h3 className="text-sm font-semibold mb-2">Citation</h3>
+                <h3 className="text-sm font-semibold mb-2">{t("models.info.citation", "Citation")}</h3>
                 <a
                   href={model.citation}
                   target="_blank"
@@ -285,7 +290,7 @@ export function ModelInfoSheet({ modelId, open, onOpenChange }: ModelInfoSheetPr
           {model.license && (
             <>
               <div>
-                <h3 className="text-sm font-semibold mb-2">License</h3>
+                <h3 className="text-sm font-semibold mb-2">{t("models.info.license", "License")}</h3>
                 <a
                   href={model.license}
                   target="_blank"
@@ -302,7 +307,7 @@ export function ModelInfoSheet({ modelId, open, onOpenChange }: ModelInfoSheetPr
                     rel="noopener noreferrer"
                     className="mt-1 text-xs text-muted-foreground hover:opacity-80 underline flex items-center gap-1"
                   >
-                    Runs on ultralytics (AGPL-3.0)
+                    {t("models.info.runsOnUltralytics", "Runs on ultralytics (AGPL-3.0)")}
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 )}
@@ -314,7 +319,7 @@ export function ModelInfoSheet({ modelId, open, onOpenChange }: ModelInfoSheetPr
           {/* Version Requirement */}
           {model.min_app_version && currentVersion && (
             <div>
-              <h3 className="text-sm font-semibold mb-2">Version requirement</h3>
+              <h3 className="text-sm font-semibold mb-2">{t("models.info.versionTitle", "Version requirement")}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {(() => {
                   // Numeric comparison, not string comparison: "7.0.10"
@@ -330,23 +335,28 @@ export function ModelInfoSheet({ modelId, open, onOpenChange }: ModelInfoSheetPr
                     ) === true;
                   return (
                     <>
-                      Minimum AddaxAI version required is {formatVersion(model.min_app_version)}, while your current version is {formatVersion(currentVersion)}.{" "}
+                      {t("models.info.versions", "Minimum AddaxAI version required is {{required}}, while your current version is {{current}}.", {
+                        required: formatVersion(model.min_app_version),
+                        current: formatVersion(currentVersion),
+                      })}{" "}
                       {meetsRequirement ? (
-                        <span>You're good to go.</span>
+                        <span>{t("models.info.versionOk", "You're good to go.")}</span>
                       ) : (
-                        <>
-                          Please{" "}
-                          <a
-                            href="https://addaxdatascience.com/addaxai/#install"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-primary hover:opacity-80 underline inline-flex items-center gap-1"
-                          >
-                            update AddaxAI
-                            <ExternalLink className="h-3 w-3" />
-                          </a>
-                          .
-                        </>
+                        <Trans
+                          i18nKey="models.info.pleaseUpdate"
+                          defaults="Please <update>update AddaxAI<icon/></update>."
+                          components={{
+                            update: (
+                              <a
+                                href="https://addaxdatascience.com/addaxai/#install"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-primary hover:opacity-80 underline inline-flex items-center gap-1"
+                              />
+                            ),
+                            icon: <ExternalLink className="h-3 w-3" />,
+                          }}
+                        />
                       )}
                     </>
                   );

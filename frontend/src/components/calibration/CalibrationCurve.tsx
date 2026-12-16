@@ -4,7 +4,10 @@
  * the backend never extrapolates and neither does this.
  */
 
+import { t } from "i18next";
 import { useMemo } from "react";
+import { formatLocale } from "../../lib/locale";
+import { formatDecimals, formatPercent } from "../../lib/numbers";
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -22,24 +25,23 @@ import { useChartColors } from "../../lib/theme";
 
 ChartJS.register(LinearScale, PointElement, LineElement, Tooltip, Filler);
 
-const PCT = (v: number) => `${Math.round(v * 100)}%`;
-
 export function CalibrationCurve({ row }: { row: CalibrationLabel }) {
   const colors = useChartColors();
   const curve = useMemo(() => row.curve ?? [], [row.curve]);
 
   const data: ChartData<"line"> = useMemo(
     () => ({
+      // Nothing shows these labels, they tell the datasets apart.
       datasets: [
         {
-          label: "Upper",
+          label: "upper",
           data: curve.map((pt) => ({ x: pt.score, y: pt.upper })),
           borderColor: "transparent",
           pointRadius: 0,
         },
         {
           // Filled down to the dataset above, so the band sits between them.
-          label: "Lower",
+          label: "lower",
           data: curve.map((pt) => ({ x: pt.score, y: pt.lower })),
           borderColor: "transparent",
           backgroundColor: colors.withAlpha(colors.primaryInk, 0.15),
@@ -47,7 +49,7 @@ export function CalibrationCurve({ row }: { row: CalibrationLabel }) {
           pointRadius: 0,
         },
         {
-          label: "Right",
+          label: "curve",
           data: curve.map((pt) => ({ x: pt.score, y: pt.p })),
           borderColor: colors.primaryInk,
           borderWidth: 2,
@@ -60,6 +62,7 @@ export function CalibrationCurve({ row }: { row: CalibrationLabel }) {
 
   const options: ChartOptions<"line"> = useMemo(
     () => ({
+      locale: formatLocale(),
       responsive: true,
       maintainAspectRatio: false,
       animation: false,
@@ -68,12 +71,19 @@ export function CalibrationCurve({ row }: { row: CalibrationLabel }) {
         tooltip: {
           mode: "index",
           intersect: false,
-          filter: (item) => item.dataset.label === "Right",
+          filter: (item) => item.dataset.label === "curve",
           callbacks: {
-            title: (items) => `Score ${Number(items[0].parsed.x).toFixed(3)}`,
+            title: (items) =>
+              t("calibration.curve.score", "Score {{score}}", {
+                score: formatDecimals(Number(items[0].parsed.x), 3),
+              }),
             label: (item) => {
               const pt = curve[item.dataIndex];
-              return `${PCT(pt.p)} right (95% band ${PCT(pt.lower)} to ${PCT(pt.upper)})`;
+              return t("calibration.curve.right", "{{percent}} right (95% band {{low}} to {{high}})", {
+                percent: formatPercent(pt.p),
+                low: formatPercent(pt.lower),
+                high: formatPercent(pt.upper),
+              });
             },
           },
         },
@@ -85,15 +95,15 @@ export function CalibrationCurve({ row }: { row: CalibrationLabel }) {
           // auto-scaling padded it down to the next round tick.
           min: curve[0]?.score,
           max: curve[curve.length - 1]?.score,
-          title: { display: true, text: "AI score", color: colors.axis },
+          title: { display: true, text: t("calibration.curve.xAxis", "AI score"), color: colors.axis },
           ticks: { color: colors.axis },
           grid: { color: colors.grid },
         },
         y: {
           min: 0,
           max: 1,
-          title: { display: true, text: "Labels right", color: colors.axis },
-          ticks: { color: colors.axis, callback: (v) => PCT(Number(v)) },
+          title: { display: true, text: t("calibration.curve.yAxis", "Labels right"), color: colors.axis },
+          ticks: { color: colors.axis, callback: (v) => formatPercent(Number(v)) },
           grid: { color: colors.grid },
         },
       },

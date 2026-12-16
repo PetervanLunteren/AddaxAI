@@ -7,9 +7,11 @@
  * - Explicit error handling
  */
 
+import { t } from "i18next";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
+import { Trans } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as z from "zod";
@@ -128,9 +130,10 @@ import {
 } from "../components/ui/form";
 import { TimezoneSelect } from "../components/ui/timezone-select";
 import { invalidateProjectData } from "../lib/invalidate-project";
+import { formatNumber } from "../lib/numbers";
 
 const settingsSchema = z.object({
-  detection_model_id: z.string().min(1, "Detection model is required"),
+  detection_model_id: z.string().min(1, t("projectForm.detector.required", "Detection model is required")),
   classification_model_id: z.string().nullable(),
   embedding_model_id: z.string().optional().nullable(),
   excluded_classes: z.array(z.string()),
@@ -227,8 +230,10 @@ export default function SettingsPage() {
   const form = useForm<SettingsFormData>({
     resolver: zodResolver(settingsSchema),
     defaultValues: {
+      // eslint-disable-next-line i18next/no-literal-string -- a model id
       detection_model_id: "MD5A-0-0",
       classification_model_id: null,
+      // eslint-disable-next-line i18next/no-literal-string -- a model id
       embedding_model_id: "DINOV2-VITS14",
       excluded_classes: [],
       taxa_mapping: null,
@@ -404,7 +409,7 @@ export default function SettingsPage() {
     },
     onError: (modelId, message) => {
       setPreparingModelType(modelTypeOf(modelId));
-      setPreparationError(message || "Failed to start model preparation");
+      setPreparationError(message || t("projectForm.prepare.startFailed", "Failed to start model preparation"));
       setPreparationErrorKind(undefined);
       setPreparationStage("error");
     },
@@ -472,7 +477,7 @@ export default function SettingsPage() {
       const pending = pendingBeforeStats.current;
       if (!pending || !projectId) {
         pendingBeforeStats.current = null;
-        toast.success("Settings saved!");
+        toast.success(t("saveResults.saved", "Settings saved!"));
         return;
       }
 
@@ -482,7 +487,7 @@ export default function SettingsPage() {
         showSummary(buildSaveResults(pending.before, afterStats));
       } catch {
         pendingBeforeStats.current = null;
-        toast.success("Settings saved!");
+        toast.success(t("saveResults.saved", "Settings saved!"));
       }
     },
     onError: (reason) => {
@@ -514,7 +519,7 @@ export default function SettingsPage() {
     },
     onError: (error: Error) => {
       form.setError("root", {
-        message: error.message || "Failed to update project settings",
+        message: error.message || t("settings.page.updateFailed", "Failed to update project settings"),
       });
     },
   });
@@ -527,7 +532,7 @@ export default function SettingsPage() {
       const allCount = taxonomy.all_classes?.length || 0;
       if (allCount > 0 && data.excluded_classes.length >= allCount) {
         form.setError("excluded_classes", {
-          message: "At least one label must remain included",
+          message: t("settings.page.oneLabel", "At least one label must remain included"),
         });
         return;
       }
@@ -600,7 +605,7 @@ export default function SettingsPage() {
       // Nothing to compare, and no reprocess either: every setting that
       // triggers one counts as a change above.
       if (!beforeStatsPromise) {
-        toast.success("Settings saved!");
+        toast.success(t("saveResults.saved", "Settings saved!"));
         return;
       }
 
@@ -629,7 +634,7 @@ export default function SettingsPage() {
       showSummary(buildSaveResults(beforeStats, afterStats));
     } catch (error) {
       setIsSaving(false);
-      toast.error((error instanceof Error && error.message) || "Failed to save settings");
+      toast.error((error instanceof Error && error.message) || t("settings.page.saveFailed", "Failed to save settings"));
     }
   };
 
@@ -652,7 +657,7 @@ export default function SettingsPage() {
         toast.success(reEmbedResult.message);
       }
     } catch (error) {
-      toast.error((error instanceof Error && error.message) || "Failed to start re-embedding");
+      toast.error((error instanceof Error && error.message) || t("settings.reembed.failed", "Failed to start re-embedding"));
     }
   };
 
@@ -701,7 +706,7 @@ export default function SettingsPage() {
   if (projectLoading) {
     return (
       <div className="p-8">
-        <div className="text-muted-foreground">Loading project settings...</div>
+        <div className="text-muted-foreground">{t("settings.page.loading", "Loading project settings...")}</div>
       </div>
     );
   }
@@ -709,7 +714,7 @@ export default function SettingsPage() {
   if (!project) {
     return (
       <div className="p-8">
-        <div className="text-destructive">Project not found</div>
+        <div className="text-destructive">{t("settings.page.notFound", "Project not found")}</div>
       </div>
     );
   }
@@ -723,9 +728,9 @@ export default function SettingsPage() {
         <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight">Project settings</h1>
+              <h1 className="text-2xl font-bold tracking-tight">{t("settings.page.title", "Project settings")}</h1>
               <p className="text-sm text-muted-foreground">
-                Configure AI models, labels, and analysis parameters
+                {t("settings.page.subtitle", "Configure AI models, labels, and analysis parameters")}
               </p>
             </div>
           </div>
@@ -740,9 +745,9 @@ export default function SettingsPage() {
             {/* Card: Models */}
             <Card>
               <CardHeader>
-                <CardTitle>Models</CardTitle>
+                <CardTitle>{t("settings.models.title", "Models")}</CardTitle>
                 <CardDescription>
-                  The models used to analyze your images. Changes apply to new analyses only.
+                  {t("settings.models.help", "The models used to analyze your images. Changes apply to new analyses only.")}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-0 divide-y border-t">
@@ -752,7 +757,7 @@ export default function SettingsPage() {
                   name="detection_model_id"
                   render={({ field }) => (
                     <SettingRow
-                      label="Detection model"
+                      label={t("projectForm.detector.label", "Detection model")}
                       description={SETTING_CAPTIONS.detectionModel}
                     >
                       {noDetectorModel ? (
@@ -763,7 +768,7 @@ export default function SettingsPage() {
                             value={field.value}
                             onValueChange={field.onChange}
                             models={detectionModels}
-                            placeholder="Select detection model"
+                            placeholder={t("projectForm.detector.select", "Select detection model")}
                             onShowInfo={() => {
                               setSelectedModelId(field.value ?? null);
                               setShowModelInfo(true);
@@ -796,7 +801,7 @@ export default function SettingsPage() {
                   render={({ field }) => (
                     <div className="grid grid-cols-2 items-center gap-8 py-6">
                       <div className="space-y-1">
-                        <FormLabel>Classification model</FormLabel>
+                        <FormLabel>{t("projectForm.classifier.label", "Classification model")}</FormLabel>
                         <FormDescription className="text-sm">
                           {SETTING_CAPTIONS.classificationModel}
                         </FormDescription>
@@ -818,18 +823,18 @@ export default function SettingsPage() {
                             }
                           }}
                           models={classificationModels}
-                          placeholder="Select classification model"
+                          placeholder={t("projectForm.classifier.select", "Select classification model")}
                           noneValue="none"
-                          noneLabel="No classification model"
+                          noneLabel={t("projectForm.classifier.none", "No classification model")}
                           onShowInfo={() => {
                             setSelectedModelId(field.value ?? null);
                             setShowModelInfo(true);
                           }}
                         >
                           <SelectItem value="none">
-                            ∅ No classification model
+                            ∅ {t("projectForm.classifier.none", "No classification model")}
                             <br />
-                            <span className="text-xs text-muted-foreground">Run animal detector only, identify species manually</span>
+                            <span className="text-xs text-muted-foreground">{t("projectForm.classifier.noneHelp", "Run animal detector only, identify species manually")}</span>
                           </SelectItem>
                           <ClassificationModelGroupedItems models={classifiersForType} />
                         </ModelSelect>
@@ -859,7 +864,7 @@ export default function SettingsPage() {
                   render={({ field }) => (
                     <div className="grid grid-cols-2 items-center gap-8 py-6">
                       <div className="space-y-1">
-                        <FormLabel>Embedding model</FormLabel>
+                        <FormLabel>{t("settings.embedding.label", "Embedding model")}</FormLabel>
                         <FormDescription className="text-sm">
                           {SETTING_CAPTIONS.embeddingModel}
                         </FormDescription>
@@ -869,19 +874,19 @@ export default function SettingsPage() {
                           value={field.value ?? "none"}
                           onValueChange={field.onChange}
                           models={embeddingModels}
-                          placeholder="Select embedding model"
+                          placeholder={t("settings.embedding.select", "Select embedding model")}
                           noneValue="none"
-                          noneLabel="No embedding model"
+                          noneLabel={t("settings.embedding.none", "No embedding model")}
                           onShowInfo={() => {
                             setSelectedModelId(field.value ?? null);
                             setShowModelInfo(true);
                           }}
                         >
                           <SelectItem value="none">
-                            ∅ No embedding model
+                            ∅ {t("settings.embedding.none", "No embedding model")}
                             <br />
                             <span className="text-xs text-muted-foreground">
-                              Skip if you do not need similarity sort or clustering
+                              {t("settings.embedding.noneHelp", "Skip if you do not need similarity sort or clustering")}
                             </span>
                           </SelectItem>
                           {embeddingModels
@@ -921,11 +926,9 @@ export default function SettingsPage() {
               return (
                 <Card>
                   <CardHeader>
-                    <CardTitle>Performance</CardTitle>
+                    <CardTitle>{t("settings.performance.title", "Performance")}</CardTitle>
                     <CardDescription>
-                      How many images each model processes at once. Higher is faster
-                      but uses more memory. Leave as is unless you hit out-of-memory
-                      errors.
+                      {t("settings.performance.help", "How many images each model processes at once. Higher is faster but uses more memory. Leave as is unless you hit out-of-memory errors.")}
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-0 divide-y border-t">
@@ -933,7 +936,7 @@ export default function SettingsPage() {
                       <BatchSizeRow
                         control={form.control}
                         name="detection_batch_size"
-                        label="Detection batch size"
+                        label={t("settings.performance.detection", "Detection batch size")}
                         disabled={fullImageCls}
                         description={
                           fullImageCls
@@ -948,7 +951,7 @@ export default function SettingsPage() {
                       <BatchSizeRow
                         control={form.control}
                         name="classification_batch_size"
-                        label="Classification batch size"
+                        label={t("settings.performance.classification", "Classification batch size")}
                         disabled={boxSource === "self"}
                         description={
                           boxSource === "self"
@@ -963,7 +966,7 @@ export default function SettingsPage() {
                       <BatchSizeRow
                         control={form.control}
                         name="embedding_batch_size"
-                        label="Embedding batch size"
+                        label={t("settings.performance.embedding", "Embedding batch size")}
                         description={SETTING_CAPTIONS.embeddingBatchSize}
                         defaultGpu={embeddingModel.default_batch_size_gpu}
                         defaultCpu={embeddingModel.default_batch_size_cpu}
@@ -980,12 +983,12 @@ export default function SettingsPage() {
             {hasClassificationModel && taxonomy && (
               <Card>
                 <CardHeader>
-                  <CardTitle>Species selection</CardTitle>
+                  <CardTitle>{t("settings.species.label", "Species selection")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-0 divide-y border-t">
                   <div className="grid grid-cols-2 items-center gap-8 py-6">
                     <div className="space-y-1">
-                      <FormLabel>Species selection</FormLabel>
+                      <FormLabel>{t("settings.species.label", "Species selection")}</FormLabel>
                       <FormDescription className="text-sm">
                         {labelCaption}
                       </FormDescription>
@@ -1018,9 +1021,9 @@ export default function SettingsPage() {
             {/* Card 4: Analysis and counting */}
             <Card>
               <CardHeader>
-                <CardTitle>Analysis and counting</CardTitle>
+                <CardTitle>{t("settings.analysis.title", "Analysis and counting")}</CardTitle>
                 <CardDescription>
-                  How detections are filtered, grouped into events, and counted.
+                  {t("settings.analysis.help", "How detections are filtered, grouped into events, and counted.")}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-0 divide-y border-t">
@@ -1031,12 +1034,12 @@ export default function SettingsPage() {
                   name="media_filter"
                   render={({ field }) => (
                     <SettingRow
-                      label="Media to analyse"
+                      label={t("settings.analysis.media", "Media to analyse")}
                       isCustom={changedAdvanced.includes("media_filter")}
                       description={
                         <>
-                          {SETTING_CAPTIONS.mediaFilter} Applies to new
-                          analyses only.
+                          {SETTING_CAPTIONS.mediaFilter}{" "}
+                          {t("settings.analysis.newOnly", "Applies to new analyses only.")}
                         </>
                       }
                     >
@@ -1068,12 +1071,12 @@ export default function SettingsPage() {
                   name="video_fps"
                   render={({ field }) => (
                     <SettingRow
-                      label="Video frame rate"
+                      label={t("settings.analysis.frameRate", "Video frame rate")}
                       isCustom={changedAdvanced.includes("video_fps")}
                       description={
                         <>
-                          {SETTING_CAPTIONS.videoFrameRate} Applies to new
-                          analyses only.
+                          {SETTING_CAPTIONS.videoFrameRate}{" "}
+                          {t("settings.analysis.newOnly", "Applies to new analyses only.")}
                         </>
                       }
                     >
@@ -1104,12 +1107,12 @@ export default function SettingsPage() {
                 <ImageSizeRow
                   control={form.control}
                   name="detection_image_size"
-                  label="Detection image size"
+                  label={t("settings.analysis.imageSize", "Detection image size")}
                   disabled={fullImageCls}
                   description={
                     fullImageCls
                       ? SETTING_CAPTIONS.fullImageClassifier
-                      : `${SETTING_CAPTIONS.detectionImageSize} Applies to new analyses only.`
+                      : `${SETTING_CAPTIONS.detectionImageSize} ${t("settings.analysis.newOnly", "Applies to new analyses only.")}`
                   }
                 />
 
@@ -1119,7 +1122,7 @@ export default function SettingsPage() {
                   name="detection_augment"
                   render={({ field }) => (
                     <SettingRow
-                      label="Image augmentation"
+                      label={t("settings.analysis.augmentation", "Image augmentation")}
                       isCustom={changedAdvanced.includes("detection_augment")}
                       disabled={fullImageCls}
                       description={
@@ -1127,8 +1130,8 @@ export default function SettingsPage() {
                           SETTING_CAPTIONS.fullImageClassifier
                         ) : (
                           <>
-                            {SETTING_CAPTIONS.imageAugmentation} Applies to new
-                            analyses only.
+                            {SETTING_CAPTIONS.imageAugmentation}{" "}
+                            {t("settings.analysis.newOnly", "Applies to new analyses only.")}
                           </>
                         )
                       }
@@ -1152,7 +1155,7 @@ export default function SettingsPage() {
                   name="classification_gate"
                   render={({ field }) => (
                     <SettingRow
-                      label="Classify detections above"
+                      label={t("settings.analysis.gate", "Classify detections above")}
                       isCustom={changedAdvanced.includes("classification_gate")}
                       disabled={fullImageCls}
                       description={
@@ -1160,8 +1163,8 @@ export default function SettingsPage() {
                           SETTING_CAPTIONS.fullImageClassifier
                         ) : (
                           <>
-                            {SETTING_CAPTIONS.classificationGate} Applies to new
-                            analyses only.
+                            {SETTING_CAPTIONS.classificationGate}{" "}
+                            {t("settings.analysis.newOnly", "Applies to new analyses only.")}
                           </>
                         )
                       }
@@ -1185,12 +1188,12 @@ export default function SettingsPage() {
                   name="counting_threshold"
                   render={({ field }) => (
                     <SettingRow
-                      label="Count detections above"
+                      label={t("settings.analysis.threshold", "Count detections above")}
                       isCustom={changedAdvanced.includes("counting_threshold")}
                       description={
                         <>
-                          {SETTING_CAPTIONS.detectionThreshold} Applies
-                          retroactively to all statistics and exports.
+                          {SETTING_CAPTIONS.detectionThreshold}{" "}
+                          {t("settings.analysis.retroactive", "Applies retroactively to all statistics and exports.")}
                         </>
                       }
                     >
@@ -1243,7 +1246,7 @@ export default function SettingsPage() {
                     })
                   }
                   showClassifierFields={hasClassificationModel}
-                  intervalNote="Affects all statistics retroactively."
+                  intervalNote={t("settings.interval.retroactive", "Affects all statistics retroactively.")}
                 />
 
                 {/* Camera timezone: affects how sequence/activity times and
@@ -1254,13 +1257,9 @@ export default function SettingsPage() {
                   render={({ field }) => (
                     <div className="grid grid-cols-2 items-center gap-8 py-6">
                       <div className="space-y-1">
-                        <FormLabel>Camera timezone</FormLabel>
+                        <FormLabel>{t("settings.timezone.label", "Camera timezone")}</FormLabel>
                         <FormDescription className="text-sm">
-                          Your cameras' timezone, used for exports and
-                          activity charts. It doesn't change the capture times
-                          on your files. Leave on "Auto" to use the first
-                          site's location. Pick a city for regional time with
-                          daylight saving, or a UTC±N for a fixed offset.
+                          {t("settings.timezone.help", "Your cameras' timezone, used for exports and activity charts. It doesn't change the capture times on your files. Leave on \"Auto\" to use the first site's location. Pick a city for regional time with daylight saving, or a UTC±N for a fixed offset.")}
                         </FormDescription>
                       </div>
                       <div className="space-y-2">
@@ -1268,7 +1267,7 @@ export default function SettingsPage() {
                           <TimezoneSelect
                             value={field.value}
                             onChange={field.onChange}
-                            autoLabel="Auto (from site location)"
+                            autoLabel={t("settings.timezone.auto", "Auto (from site location)")}
                           />
                         </FormControl>
                         <FormMessage />
@@ -1311,11 +1310,11 @@ export default function SettingsPage() {
                         className="inline-block h-2 w-2 rounded-full"
                         style={{ backgroundColor: "#71b7ba" }}
                       />
-                      You have unsaved changes
+                      {t("settings.save.unsaved", "You have unsaved changes")}
                     </>
                   )}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2">
                   <Button
                     type="button"
                     variant="outline"
@@ -1328,7 +1327,7 @@ export default function SettingsPage() {
                     disabled={updateMutation.isPending}
                   >
                     <RotateCcw className="h-4 w-4 mr-2" />
-                    Restore defaults
+                    {t("settings.save.defaults", "Restore defaults")}
                   </Button>
                   <Button
                     type="button"
@@ -1337,7 +1336,7 @@ export default function SettingsPage() {
                     disabled={!isDirty || updateMutation.isPending}
                   >
                     <Undo2 className="h-4 w-4 mr-2" />
-                    Reset changes
+                    {t("settings.save.reset", "Reset changes")}
                   </Button>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -1354,13 +1353,13 @@ export default function SettingsPage() {
                           }
                         >
                           <Save className="h-4 w-4 mr-2" />
-                          {updateMutation.isPending ? "Saving..." : "Save changes"}
+                          {updateMutation.isPending ? t("projectForm.save.busy", "Saving...") : t("projectForm.save.submit", "Save changes")}
                         </Button>
                       </span>
                     </TooltipTrigger>
                     {(detectorNotReady || (hasClassificationModel && classificationModelStatus?.status !== "ready") || (embeddingModelId && embeddingModelId !== "none" && embeddingModelStatus?.status !== "ready")) && (
                       <TooltipContent>
-                        <p>Model needs preparing first</p>
+                        <p>{t("projectForm.prepare.needed", "Model needs preparing first")}</p>
                       </TooltipContent>
                     )}
                   </Tooltip>
@@ -1382,9 +1381,9 @@ export default function SettingsPage() {
         {/* Model Preparation Dialog */}
         <Dialog open={preparationStage === "preparing"} onOpenChange={(open) => !open && handleCancelPreparation()}>
           <DialogContent className="max-w-xl">
-            <DialogTitle className="sr-only">Preparing model</DialogTitle>
+            <DialogTitle className="sr-only">{t("settings.prepare.title", "Preparing model")}</DialogTitle>
             <DialogDescription className="sr-only">
-              AddaxAI is downloading and preparing the selected model.
+              {t("settings.prepare.help", "AddaxAI is downloading and preparing the selected model.")}
             </DialogDescription>
             {preparingModelType === "detection" && detectionModels.find((m) => m.model_id === detectionModelId) && (
               <ModelPreparationView
@@ -1423,7 +1422,7 @@ export default function SettingsPage() {
           message={saveProgress.message}
           progress={saveProgress.progress}
           fallbackMessage={
-            isSaving && !saveJobId ? "Saving settings..." : "Starting..."
+            isSaving && !saveJobId ? t("settings.apply.saving", "Saving settings...") : t("settings.apply.starting", "Starting...")
           }
         />
 
@@ -1435,7 +1434,7 @@ export default function SettingsPage() {
         <Dialog open={preparationStage === "error"} onOpenChange={(open) => !open && setPreparationStage("form")}>
           <DialogContent className="max-w-xl">
             <ModelPreparationErrorView
-              errorMessage={preparationError || "Unknown error occurred"}
+              errorMessage={preparationError || t("projectForm.prepare.unknownError", "Unknown error occurred")}
               errorKind={preparationErrorKind}
               onRetry={handleRetryPreparation}
               onCancel={() => setPreparationStage("form")}
@@ -1447,27 +1446,38 @@ export default function SettingsPage() {
         <AlertDialog open={reEmbedConfirmOpen} onOpenChange={setReEmbedConfirmOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Re-embed observations?</AlertDialogTitle>
+              <AlertDialogTitle>{t("settings.reembed.title", "Re-embed observations?")}</AlertDialogTitle>
               <AlertDialogDescription>
-                Changing the embedding model from{" "}
-                <strong>
-                  {embeddingModels.find(m => m.model_id === (form.formState.defaultValues as SettingsFormData)?.embedding_model_id)?.friendly_name ?? "None"}
-                </strong>{" "}
-                to{" "}
-                <strong>
-                  {embeddingModels.find(m => m.model_id === pendingFormData.current?.embedding_model_id)?.friendly_name ?? "None"}
-                </strong>{" "}
-                requires re-embedding{" "}
-                <strong>{reEmbedDetectionCount.toLocaleString()}</strong> observations.
-                This may take a while.
+                <Trans
+                  i18nKey="settings.reembed.help"
+                  defaults="Changing the embedding model from <from/> to <to/> requires re-embedding <number/> observations. This may take a while."
+                  count={reEmbedDetectionCount}
+                  tOptions={{
+                    defaultValue_one:
+                      "Changing the embedding model from <from/> to <to/> requires re-embedding <number/> observation. This may take a while.",
+                  }}
+                  components={{
+                    from: (
+                      <strong>
+                        {embeddingModels.find(m => m.model_id === (form.formState.defaultValues as SettingsFormData)?.embedding_model_id)?.friendly_name ?? t("settings.reembed.none", "None")}
+                      </strong>
+                    ),
+                    to: (
+                      <strong>
+                        {embeddingModels.find(m => m.model_id === pendingFormData.current?.embedding_model_id)?.friendly_name ?? t("settings.reembed.none", "None")}
+                      </strong>
+                    ),
+                    number: <strong>{formatNumber(reEmbedDetectionCount)}</strong>,
+                  }}
+                />
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel onClick={handleRevertReEmbed}>
-                No, keep current model
+                {t("settings.reembed.keep", "No, keep current model")}
               </AlertDialogCancel>
               <AlertDialogAction onClick={handleConfirmReEmbed}>
-                Yes, re-embed
+                {t("settings.reembed.confirm", "Yes, re-embed")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -1480,19 +1490,19 @@ export default function SettingsPage() {
         >
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Remove classification model?</AlertDialogTitle>
+              <AlertDialogTitle>{t("settings.removeModel.title", "Remove classification model?")}</AlertDialogTitle>
               <AlertDialogDescription>
-                Existing classifications will remain, but no new ones will be generated for future deployments. You can re-enable classification at any time.
+                {t("settings.removeModel.help", "Existing classifications will remain, but no new ones will be generated for future deployments. You can re-enable classification at any time.")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{t("common.cancel", "Cancel")}</AlertDialogCancel>
               <AlertDialogAction onClick={() => {
                 clearSpeciesSelection(form.setValue);
                 form.setValue("classification_model_id", "none", { shouldDirty: true });
                 setRemoveClsConfirmOpen(false);
               }}>
-                Remove model
+                {t("settings.removeModel.confirm", "Remove model")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -1505,7 +1515,7 @@ export default function SettingsPage() {
           jobId={reEmbedJobId}
           onComplete={() => {
             queryClient.invalidateQueries({ queryKey: ["projects", projectId] });
-            toast.success("Re-embedding complete!");
+            toast.success(t("reembed.result.complete", "Re-embedding complete!"));
           }}
         />
       </main>

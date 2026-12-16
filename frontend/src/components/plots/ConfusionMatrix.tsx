@@ -6,7 +6,10 @@
  * row / column ratios depending on `mode`.
  */
 
+import { t } from "i18next";
 import { useMemo } from "react";
+import { formatNumber, formatPercent } from "../../lib/numbers";
+import { formatLocale } from "../../lib/locale";
 import { Info, Loader2 } from "lucide-react";
 
 import { matrixCellColor } from "../../lib/metric-colors";
@@ -14,6 +17,7 @@ import { useTheme } from "../../lib/theme";
 import { getSpeciesNameMode } from "../../lib/species-name-mode";
 import type { PerformanceResponse } from "../../api/performance";
 import type { MatrixMode } from "./PerformanceFilterBar";
+import { performanceClassName } from "./performance-class-name";
 
 /** Fixed side length of every data cell and column header, in px. */
 const CELL_SIZE = 44;
@@ -31,7 +35,7 @@ interface ConfusionMatrixProps {
   mode?: MatrixMode;
 }
 
-const PCT = new Intl.NumberFormat("en", {
+const PCT = new Intl.NumberFormat(formatLocale(), {
   style: "percent",
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
@@ -40,7 +44,7 @@ const PCT = new Intl.NumberFormat("en", {
 function formatPct(value: number): string {
   const s = PCT.format(value);
   // 100% always renders without trailing ".0" for visual cleanliness.
-  return s === "100.0%" ? "100%" : s;
+  return s === PCT.format(1) ? formatPercent(1) : s;
 }
 
 export function ConfusionMatrix({
@@ -58,7 +62,7 @@ export function ConfusionMatrix({
     return (
       <div className="flex items-center justify-center rounded-lg border bg-card p-16">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-        <span className="ml-2 text-sm text-muted-foreground">Computing matrix...</span>
+        <span className="ml-2 text-sm text-muted-foreground">{t("matrix.empty.loading", "Computing matrix...")}</span>
       </div>
     );
   }
@@ -68,12 +72,10 @@ export function ConfusionMatrix({
   if (data.classes.length === 0) {
     return (
       <EmptyState
-        title="No verified observations to compare"
+        title={t("matrix.empty.unverified", "No verified observations to compare")}
         body={
           <>
-            Verify some observations on the Edit page; once there are machine-
-            labelled observations that a user has confirmed or relabelled, they
-            will show up here.
+            {t("matrix.empty.unverifiedHelp", "Verify some observations on the Edit page; once there are machine- labelled observations that a user has confirmed or relabelled, they will show up here.")}
           </>
         }
       />
@@ -83,13 +85,10 @@ export function ConfusionMatrix({
   if (data.grand_total === 0 && data.skipped_no_prediction > 0) {
     return (
       <EmptyState
-        title="No stored predictions to compare"
+        title={t("matrix.empty.predictions", "No stored predictions to compare")}
         body={
           <>
-            This project was analysed before the prediction-history columns
-            existed, so the raw machine label is not preserved alongside the
-            current one. Re-run analysis on the deployments you want to see
-            here; new detections will populate this matrix automatically.
+            {t("matrix.empty.predictionsHelp", "This project was analysed before the prediction-history columns existed, so the raw machine label is not preserved alongside the current one. Re-run analysis on the deployments you want to see here; new detections will populate this matrix automatically.")}
           </>
         }
       />
@@ -97,10 +96,13 @@ export function ConfusionMatrix({
   }
 
   const classes = data.classes;
-  const displays =
+  const names =
     getSpeciesNameMode() === "scientific"
       ? data.class_scientific_names
       : data.class_common_names;
+  const displays = classes.map((id, i) =>
+    performanceClassName(id, names[i], data.detector_classes),
+  );
 
   return (
     <div className="rounded-lg border bg-card">
@@ -115,7 +117,7 @@ export function ConfusionMatrix({
                 colSpan={classes.length}
                 className="sticky top-0 z-10 bg-card pb-1 text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
               >
-                Predicted (AI)
+                {t("matrix.axis.predicted", "Predicted (AI)")}
               </th>
               <th className="bg-card" aria-hidden="true" />
               <th className="w-full bg-card" aria-hidden="true" />
@@ -175,7 +177,7 @@ export function ConfusionMatrix({
                           transform: "rotate(180deg)",
                         }}
                       >
-                        True (verified)
+                        {t("matrix.axis.true", "True (verified)")}
                       </div>
                     </th>
                   )}
@@ -226,9 +228,15 @@ export function ConfusionMatrix({
                     const tooltipValue =
                       mode === "counts"
                         ? count
-                        : `${count} (${formatPct(ratio)} ${
-                            mode === "recall" ? "of row" : "of column"
-                          })`;
+                        : mode === "recall"
+                          ? t("matrix.cell.ofRow", "{{number}} ({{percent}} of row)", {
+                              number: count,
+                              percent: formatPct(ratio),
+                            })
+                          : t("matrix.cell.ofColumn", "{{number}} ({{percent}} of column)", {
+                              number: count,
+                              percent: formatPct(ratio),
+                            });
                     return (
                       <td
                         key={col}
@@ -293,15 +301,26 @@ function MatrixFooter({ data }: { data: PerformanceResponse }) {
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t px-4 py-3 text-xs text-muted-foreground">
       <Info className="h-3.5 w-3.5" />
       <span>
-        Based on {data.grand_total.toLocaleString()} verified detection
-        {data.grand_total === 1 ? "" : "s"} of {totalInScope.toLocaleString()}{" "}
-        in the filtered range
+        {t("performance.footer.basedOn", {
+          count: data.grand_total,
+          number: formatNumber(data.grand_total),
+          total: formatNumber(totalInScope),
+          defaultValue_one:
+            "Based on {{number}} verified detection of {{total}} in the filtered range",
+          defaultValue_other:
+            "Based on {{number}} verified detections of {{total}} in the filtered range",
+        })}
       </span>
       {data.skipped_unverified > 0 && (
         <>
           <span aria-hidden="true">·</span>
           <span>
-            {data.skipped_unverified.toLocaleString()} not yet verified
+            {t("performance.footer.unverified", {
+              count: data.skipped_unverified,
+              number: formatNumber(data.skipped_unverified),
+              defaultValue_one: "{{number}} not yet verified",
+              defaultValue_other: "{{number}} not yet verified",
+            })}
           </span>
         </>
       )}
@@ -309,8 +328,14 @@ function MatrixFooter({ data }: { data: PerformanceResponse }) {
         <>
           <span aria-hidden="true">·</span>
           <span>
-            {data.skipped_no_prediction.toLocaleString()} excluded (no stored
-            prediction; re-run analysis to include them)
+            {t("performance.footer.excluded", {
+              count: data.skipped_no_prediction,
+              number: formatNumber(data.skipped_no_prediction),
+              defaultValue_one:
+                "{{number}} excluded (no stored prediction; re-run analysis to include them)",
+              defaultValue_other:
+                "{{number}} excluded (no stored prediction; re-run analysis to include them)",
+            })}
           </span>
         </>
       )}

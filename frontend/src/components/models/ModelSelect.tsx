@@ -12,6 +12,7 @@
  * det / emb list, and the optional none-item all stay at the call site.
  */
 
+import { t } from "i18next";
 import { type ReactNode } from "react";
 import {
   Select,
@@ -80,7 +81,7 @@ export function ModelSelect({
             onClick={onShowInfo}
             className="font-medium text-primary hover:underline"
           >
-            Model details
+            {t("models.select.details", "Model details")}
           </button>
         </p>
       )}

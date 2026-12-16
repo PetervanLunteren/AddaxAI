@@ -9,14 +9,15 @@
  * show.
  */
 
+import { t } from "i18next";
 import { NavLink, Outlet, useLocation, useParams } from "react-router-dom";
 
 import { cn } from "../../lib/utils";
 
 // One line per tab, because the two tabs answer different questions.
 const CAPTIONS = {
-  overview: "The whole project at a glance",
-  explore: "Any labels at the sites and dates you choose",
+  overview: t("dashboard.page.overviewCaption", "The whole project at a glance"),
+  explore: t("dashboard.page.exploreCaption", "Any labels at the sites and dates you choose"),
 } as const;
 
 const tabClass = ({ isActive }: { isActive: boolean }) =>
@@ -40,7 +41,7 @@ export default function DashboardLayout() {
         <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
+              <h1 className="text-2xl font-bold tracking-tight">{t("nav.dashboard", "Dashboard")}</h1>
               <p className="text-sm text-muted-foreground">
                 {onExplore ? CAPTIONS.explore : CAPTIONS.overview}
               </p>
@@ -50,13 +51,13 @@ export default function DashboardLayout() {
       </header>
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-        <nav className="flex border-b" aria-label="Dashboard views">
+        <nav className="flex border-b" aria-label={t("dashboard.page.views", "Dashboard views")}>
           {/* `end` keeps Overview from matching the Explore route too. */}
           <NavLink end to={{ pathname: base, search }} className={tabClass}>
-            Overview
+            {t("dashboard.page.overview", "Overview")}
           </NavLink>
           <NavLink to={{ pathname: `${base}/explore`, search }} className={tabClass}>
-            Explore
+            {t("dashboard.page.explore", "Explore")}
           </NavLink>
         </nav>
         <Outlet />

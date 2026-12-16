@@ -6,7 +6,9 @@
  * deployments page.
  */
 
+import { t } from "i18next";
 import { useEffect, useState } from "react";
+import { Trans } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Pencil } from "lucide-react";
 import { deploymentsApi } from "../../api/deployments";
@@ -196,9 +198,9 @@ export function EditDeploymentDialog({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Edit deployment</DialogTitle>
+            <DialogTitle>{t("deploymentEdit.dialog.title", "Edit deployment")}</DialogTitle>
             <DialogDescription>
-              Update this deployment's metadata
+              {t("deploymentEdit.dialog.description", "Update this deployment's metadata")}
             </DialogDescription>
           </DialogHeader>
 
@@ -216,22 +218,26 @@ export function EditDeploymentDialog({
               />
               {onSplit && (
                 <p className="mt-1 text-xs text-muted-foreground">
-                  If this deployment contains files from multiple sites,{" "}
-                  <button
-                    type="button"
-                    onClick={onSplit}
-                    className="text-primary underline underline-offset-2"
-                  >
-                    split
-                  </button>
-                  {" "}it first, then assign each part its site.
+                  <Trans
+                    i18nKey="deploymentEdit.site.splitHelp"
+                    defaults="If this deployment contains files from multiple sites, <split>split</split> it first, then assign each part its site."
+                    components={{
+                      split: (
+                        <button
+                          type="button"
+                          onClick={onSplit}
+                          className="text-primary underline underline-offset-2"
+                        />
+                      ),
+                    }}
+                  />
                 </p>
               )}
             </div>
 
             {/* Datetime offset (opens DatetimeOffsetModal on click) */}
             <div className="space-y-2">
-              <Label>Datetime offset</Label>
+              <Label>{t("deploymentEdit.offset.label", "Datetime offset")}</Label>
               <Button
                 type="button"
                 variant="outline"
@@ -240,7 +246,7 @@ export function EditDeploymentDialog({
                 onClick={() => setOffsetModalOpen(true)}
                 title={
                   deployment.folder_status !== "valid"
-                    ? "Relink the folder first to adjust dates"
+                    ? t("deploymentEdit.offset.relinkFirst", "Relink the folder first to adjust dates")
                     : undefined
                 }
               >
@@ -264,33 +270,30 @@ export function EditDeploymentDialog({
               />
               {needsReprocess && (
                 <Callout variant="warning" size="compact">
-                  Saving regroups this deployment's sequences. Confirmed
-                  counts stay only on sequences whose files stay together.
+                  {t("deploymentEdit.paired.regroup", "Saving regroups this deployment's sequences. Confirmed counts stay only on sequences whose files stay together.")}
                 </Callout>
               )}
               {/* Paired cameras never hold reference points or distances:
                   two views, and one reference image fits one. */}
               {hasReferencePoints && pairedCameras && !deployment.paired_cameras && (
                 <Callout variant="warning" size="compact">
-                  Saving also removes the reference points and the distances of
-                  this deployment. Paired cameras cannot have them.
+                  {t("deploymentEdit.paired.removesPoints", "Saving also removes the reference points and the distances of this deployment. Paired cameras cannot have them.")}
                 </Callout>
               )}
             </div>
 
             {/* Notes */}
             <div className="space-y-2">
-              <Label htmlFor="edit-deployment-notes">Notes</Label>
+              <Label htmlFor="edit-deployment-notes">{t("common.notes", "Notes")}</Label>
               <p className="text-xs text-muted-foreground">
-                Free-text for your own records. Shown on the deployment's info
-                panel.
+                {t("deploymentEdit.notes.help", "Free-text for your own records. Shown on the deployment's info panel.")}
               </p>
               <Textarea
                 id="edit-deployment-notes"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 maxLength={1000}
-                placeholder="e.g., Lens was covered in baboon fingerprints"
+                placeholder={t("deploymentEdit.notes.example", "e.g., Lens was covered in baboon fingerprints")}
               />
             </div>
 
@@ -298,17 +301,19 @@ export function EditDeploymentDialog({
             <TagsEditor
               value={tags}
               onChange={setTags}
-              keyPlaceholder="e.g., season"
-              valuePlaceholder="e.g., wet"
-              description="Labels to group and filter deployments later."
+              keyPlaceholder={t("deploymentEdit.tags.keyExample", "e.g., season")}
+              valuePlaceholder={t("deploymentEdit.tags.valueExample", "e.g., wet")}
+              description={t("deploymentEdit.tags.help", "Labels to group and filter deployments later.")}
             />
 
             {updateMutation.isError && (
               <p className="text-sm font-medium text-destructive">
-                Failed to save:{" "}
-                {updateMutation.error instanceof Error
-                  ? updateMutation.error.message
-                  : String(updateMutation.error)}
+                {t("deploymentEdit.save.failed", "Failed to save: {{reason}}", {
+                  reason:
+                    updateMutation.error instanceof Error
+                      ? updateMutation.error.message
+                      : String(updateMutation.error),
+                })}
               </p>
             )}
           </div>
@@ -319,7 +324,7 @@ export function EditDeploymentDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Cancel
+              {t("common.cancel", "Cancel")}
             </Button>
             <Button
               type="button"
@@ -327,8 +332,8 @@ export function EditDeploymentDialog({
               disabled={updateMutation.isPending || !!reprocessJobId}
             >
               {updateMutation.isPending || reprocessJobId
-                ? "Saving..."
-                : "Save changes"}
+                ? t("deploymentEdit.save.busy", "Saving...")
+                : t("deploymentEdit.save.button", "Save changes")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -340,7 +345,7 @@ export function EditDeploymentDialog({
         open={!!reprocessJobId}
         message={reprocessProgress.message}
         progress={reprocessProgress.progress}
-        fallbackMessage="Regrouping..."
+        fallbackMessage={t("deploymentEdit.save.regrouping", "Regrouping...")}
       />
 
       {/* Datetime offset modal: only render when folder is valid + scanned */}

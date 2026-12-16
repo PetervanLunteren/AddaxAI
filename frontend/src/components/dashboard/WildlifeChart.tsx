@@ -14,7 +14,9 @@
  * such as "shark") has no ids to filter by and is not clickable.
  */
 
+import { t } from "i18next";
 import { useState } from "react";
+import { formatLocale } from "../../lib/locale";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { Bar } from "react-chartjs-2";
@@ -88,6 +90,7 @@ export function WildlifeChart({ projectId, trapNights }: WildlifeChartProps) {
 
   const options: ChartOptions<"bar"> = {
     indexAxis: "y",
+    locale: formatLocale(),
     responsive: true,
     maintainAspectRatio: false,
     onClick: (_evt, elements) => {
@@ -146,35 +149,26 @@ export function WildlifeChart({ projectId, trapNights }: WildlifeChartProps) {
   return (
     <Card>
       <DashboardCardHeader
-        title="Wildlife detected"
+        title={t("dashboard.wildlife.title", "Wildlife detected")}
         caption={
           countMode === "events"
-            ? "Top 10 by number of independent events"
-            : "Top 10 by total observations"
+            ? t("dashboard.wildlife.byEvents", "Top 10 by number of independent events")
+            : t("dashboard.wildlife.byObservations", "Top 10 by total observations")
         }
         info={
           <>
             <p>
-              Top 10 wildlife taxa. People, vehicles, and labels like
-              blank or false detection are left out. Frequency counts
-              the independent events containing the taxon (the basis
-              for RAI). Abundance counts individuals, using each
-              event's confirmed count, or the AI's count where not yet
-              confirmed.
+              {t("dashboard.wildlife.info", "Top 10 wildlife taxa. People, vehicles, and labels like blank or false detection are left out. Frequency counts the independent events containing the taxon (the basis for RAI). Abundance counts individuals, using each event's confirmed count, or the AI's count where not yet confirmed.")}
             </p>
             <p>
-              The AI's count is the most individuals visible in a
-              single frame, so the same animals aren't counted twice
-              from frame to frame. Click a bar to explore that taxon.
-              Pick a higher rank to compare groups, such as mammals
-              against birds at class level.
+              {t("dashboard.wildlife.infoCount", "The AI's count is the most individuals visible in a single frame, so the same animals aren't counted twice from frame to frame. Click a bar to explore that taxon. Pick a higher rank to compare groups, such as mammals against birds at class level.")}
             </p>
           </>
         }
         actions={
           <>
             <Select value={rank} onValueChange={setRank}>
-              <SelectTrigger className="h-9 w-[140px] text-sm" aria-label="Taxonomic rank">
+              <SelectTrigger className="min-h-9 w-auto min-w-[140px] text-sm" aria-label={t("dashboard.wildlife.rank", "Taxonomic rank")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -189,12 +183,12 @@ export function WildlifeChart({ projectId, trapNights }: WildlifeChartProps) {
               value={countMode}
               onValueChange={(v) => setCountMode(v as WildlifeCountMode)}
             >
-              <SelectTrigger className="h-9 w-[120px] text-sm" aria-label="Count by">
+              <SelectTrigger className="min-h-9 w-auto min-w-[120px] text-sm" aria-label={t("dashboard.wildlife.countBy", "Count by")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="events">Frequency</SelectItem>
-                <SelectItem value="max_n">Abundance</SelectItem>
+                <SelectItem value="events">{t("dashboard.wildlife.frequency", "Frequency")}</SelectItem>
+                <SelectItem value="max_n">{t("dashboard.wildlife.abundance", "Abundance")}</SelectItem>
               </SelectContent>
             </Select>
           </>
@@ -204,13 +198,13 @@ export function WildlifeChart({ projectId, trapNights }: WildlifeChartProps) {
         <div className="h-72">
           {isLoading ? (
             <div className="flex h-full items-center justify-center">
-              <p className="text-muted-foreground">Loading...</p>
+              <p className="text-muted-foreground">{t("common.loading", "Loading...")}</p>
             </div>
           ) : top.length > 0 ? (
             <Bar data={data} options={options} />
           ) : (
             <div className="flex h-full items-center justify-center">
-              <p className="text-muted-foreground">No wildlife detected</p>
+              <p className="text-muted-foreground">{t("dashboard.wildlife.none", "No wildlife detected")}</p>
             </div>
           )}
         </div>

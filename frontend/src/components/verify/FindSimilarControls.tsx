@@ -6,11 +6,13 @@
  * it and nothing is asked of the backend.
  */
 
+import { t } from "i18next";
 import {
   SIMILAR_COUNT_MAX,
   SIMILAR_COUNT_MIN,
   SIMILAR_COUNT_STEP,
 } from "../../lib/find-similar";
+import { formatNumber } from "../../lib/numbers";
 import { Slider } from "../ui/slider";
 
 interface FindSimilarControlsProps {
@@ -31,7 +33,7 @@ export function FindSimilarControls({
       data-testid="find-similar-controls"
       className="flex flex-wrap items-center gap-x-4 gap-y-2 px-1 pb-4"
     >
-      <span className="text-sm text-muted-foreground">Fewer</span>
+      <span className="text-sm text-muted-foreground">{t("labels.similar.fewer", "Fewer")}</span>
       <Slider
         className="w-64"
         min={SIMILAR_COUNT_MIN}
@@ -39,11 +41,14 @@ export function FindSimilarControls({
         step={SIMILAR_COUNT_STEP}
         value={[count]}
         onValueChange={([next]) => onCountChange(next)}
-        aria-label="How many similar crops to show"
+        aria-label={t("labels.similar.howMany", "How many similar crops to show")}
       />
-      <span className="text-sm text-muted-foreground">More</span>
+      <span className="text-sm text-muted-foreground">{t("labels.similar.more", "More")}</span>
       <span className="text-sm" data-testid="find-similar-count">
-        Showing the {shown.toLocaleString()} most similar
+        {t("labels.similar.showing", "Showing the {{number}} most similar", {
+          count: shown,
+          number: formatNumber(shown),
+        })}
       </span>
     </div>
   );

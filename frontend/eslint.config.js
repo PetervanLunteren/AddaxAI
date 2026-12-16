@@ -66,13 +66,7 @@ export default defineConfig([
     },
   },
   {
-    // The files whose texts go through t(). Becomes all of src.
-    files: [
-      'src/*.tsx',
-      'src/{api,hooks,lib,utils}/**/*.{ts,tsx}',
-      'src/components/{layout,map,sites,ui}/**/*.{ts,tsx}',
-      'src/pages/SitesPage.tsx',
-    ],
+    files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/**/*.test.ts'],
     plugins: { i18next },
     rules: {

@@ -10,7 +10,9 @@
  * for Verify (filtered by this deployment's site) and Dashboard.
  */
 
+import { t } from "i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { formatNumber, formatPercent } from "../../lib/numbers";
 import { useState } from "react";
 import { toast } from "sonner";
 import { FolderOpen, Pencil, Play, Ruler, Scissors, Trash2 } from "lucide-react";
@@ -92,9 +94,9 @@ export function DeploymentInfoSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="scroll-shade w-full overflow-y-auto sm:max-w-xl">
         <SheetHeader>
-          <SheetTitle>Deployment info</SheetTitle>
+          <SheetTitle>{t("deploymentInfo.sheet.title", "Deployment info")}</SheetTitle>
           <SheetDescription>
-            Investigation snapshot for this deployment.
+            {t("deploymentInfo.sheet.description", "Investigation snapshot for this deployment.")}
           </SheetDescription>
         </SheetHeader>
 
@@ -106,7 +108,7 @@ export function DeploymentInfoSheet({
             disabled={!onEdit}
           >
             <Pencil className="mr-2 h-4 w-4" />
-            Edit
+            {t("common.edit", "Edit")}
           </Button>
           <Button
             type="button"
@@ -117,14 +119,14 @@ export function DeploymentInfoSheet({
             disabled={!data?.folder_path}
             title={
               !data?.folder_path
-                ? "No folder path set"
+                ? t("deployments.folder.notSet", "No folder path set")
                 : isElectron()
-                  ? "Open in file explorer"
-                  : "Only works in the desktop app"
+                  ? t("deploymentInfo.folder.explorer", "Open in file explorer")
+                  : t("deploymentInfo.folder.desktopOnly", "Only works in the desktop app")
             }
           >
             <FolderOpen className="mr-2 h-4 w-4" />
-            Open folder
+            {t("deploymentInfo.folder.open", "Open folder")}
           </Button>
           <Button
             type="button"
@@ -133,7 +135,7 @@ export function DeploymentInfoSheet({
             disabled={!onSplit || !data?.folder_path}
           >
             <Scissors className="mr-2 h-4 w-4" />
-            Split
+            {t("deployments.action.split", "Split")}
           </Button>
           <Button
             type="button"
@@ -143,16 +145,16 @@ export function DeploymentInfoSheet({
             disabled={!onDelete}
           >
             <Trash2 className="mr-2 h-4 w-4" />
-            Delete
+            {t("common.delete", "Delete")}
           </Button>
         </div>
 
         {isLoading && (
-          <p className="mt-6 text-sm text-muted-foreground">Loading...</p>
+          <p className="mt-6 text-sm text-muted-foreground">{t("common.loading", "Loading...")}</p>
         )}
         {isError && (
           <p className="mt-6 text-sm text-destructive">
-            Could not load deployment info.
+            {t("deploymentInfo.sheet.failed", "Could not load deployment info.")}
           </p>
         )}
         {data && deploymentId && (
@@ -184,24 +186,27 @@ function InfoBody({
 }) {
   const firstLast =
     info.first_captured_at_local && info.last_captured_at_local
-      ? `${formatCameraDateTime(info.first_captured_at_local)} to ${formatCameraDateTime(info.last_captured_at_local)}`
+      ? t("common.fromTo", "{{from}} to {{to}}", {
+          from: formatCameraDateTime(info.first_captured_at_local),
+          to: formatCameraDateTime(info.last_captured_at_local),
+        })
       : null;
 
   return (
     <div className="mt-6 space-y-6 text-sm">
-      <Section title="Reference">
+      <Section title={t("common.reference", "Reference")}>
         <Row
-          label="Deployment ID"
+          label={t("deploymentInfo.sheet.id", "Deployment ID")}
           value={<IdWithCopy value={info.deployment_id} />}
         />
       </Section>
 
       <Separator />
 
-      <Section title="Location">
-        <Row label="Path" value={info.folder_path ?? <NotSet />} />
-        <Row label="Paired cameras" value={info.paired_cameras ? "Yes" : "No"} />
-        <Row label="Site" value={info.site_name} />
+      <Section title={t("deploymentInfo.section.location", "Location")}>
+        <Row label={t("deploymentInfo.folder.path", "Path")} value={info.folder_path ?? <NotSet />} />
+        <Row label={t("deployments.badge.paired", "Paired cameras")} value={info.paired_cameras ? t("deploymentInfo.paired.yes", "Yes") : t("deploymentInfo.paired.no", "No")} />
+        <Row label={t("deployments.column.site", "Site")} value={info.site_name} />
       </Section>
 
       <Separator />
@@ -215,15 +220,15 @@ function InfoBody({
 
       <Separator />
 
-      <Section title="Dates">
-        <Row label="First / last file" value={firstLast ?? <NotSet />} />
+      <Section title={t("deploymentInfo.section.dates", "Dates")}>
+        <Row label={t("common.firstLastFile", "First / last file")} value={firstLast ?? <NotSet />} />
         <Row
-          label="Trap nights"
+          label={t("common.trapNights", "Trap nights")}
           value={
             info.trap_nights === null ? (
               <NotSet />
             ) : (
-              info.trap_nights.toLocaleString()
+              formatNumber(info.trap_nights)
             )
           }
         />
@@ -231,33 +236,31 @@ function InfoBody({
 
       <Separator />
 
-      <Section title="Files">
+      <Section title={t("common.files", "Files")}>
         <Row
-          label="Count"
-          value={
-            <>
-              {info.files.total.toLocaleString()} total
-              {" ("}
-              {info.files.images.toLocaleString()} images,{" "}
-              {info.files.videos.toLocaleString()} videos)
-            </>
-          }
+          label={t("common.count", "Count")}
+          value={t(
+            "common.fileCounts",
+            "{{total}} total ({{images}} images, {{videos}} videos)",
+            {
+              total: formatNumber(info.files.total),
+              images: formatNumber(info.files.images),
+              videos: formatNumber(info.files.videos),
+            },
+          )}
         />
-        <Row label="Size on disk" value={formatBytes(info.total_size_bytes)} />
+        <Row label={t("common.sizeOnDisk", "Size on disk")} value={formatBytes(info.total_size_bytes)} />
         <Row
-          label="Verified"
+          label={t("common.verified", "Verified")}
           value={
             <span>
-              {info.verification.verified.toLocaleString()} /{" "}
-              {info.verification.total.toLocaleString()}
+              {formatNumber(info.verification.verified)} /{" "}
+              {formatNumber(info.verification.total)}
               {info.verification.total > 0 && (
                 <span className="ml-2 text-muted-foreground">
                   (
-                  {Math.round(
-                    (info.verification.verified / info.verification.total) *
-                      100,
-                  )}
-                  %)
+                  {formatPercent(info.verification.verified / info.verification.total)}
+                  )
                 </span>
               )}
             </span>
@@ -267,14 +270,14 @@ function InfoBody({
 
       <Separator />
 
-      <Section title="Observations">
-        <Row label="Sequences" value={info.sequence_count.toLocaleString()} />
+      <Section title={t("common.observations", "Observations")}>
+        <Row label={t("common.sequences", "Sequences")} value={formatNumber(info.sequence_count)} />
         <Row
-          label="Observations"
-          value={info.observation_count.toLocaleString()}
+          label={t("common.observations", "Observations")}
+          value={formatNumber(info.observation_count)}
         />
         <Row
-          label="Rate"
+          label={t("common.rate", "Rate")}
           value={
             info.observation_rate_per_100_trap_nights === null ? (
               <NotSet />
@@ -291,9 +294,9 @@ function InfoBody({
 
       <Separator />
 
-      <Section title="Top species">
+      <Section title={t("common.topSpecies", "Top species")}>
         {info.top_species.length === 0 ? (
-          <p className="text-muted-foreground">No classified observations.</p>
+          <p className="text-muted-foreground">{t("common.noClassifiedObservations", "No classified observations.")}</p>
         ) : (
           <ol className="space-y-1">
             {info.top_species.map((s, i) => (
@@ -308,7 +311,7 @@ function InfoBody({
                   {resolveSpeciesName(s)}
                 </span>
                 <span className="tabular-nums">
-                  {s.count.toLocaleString()}
+                  {formatNumber(s.count)}
                 </span>
               </li>
             ))}
@@ -329,14 +332,14 @@ function InfoBody({
 function describeWarningType(type: string): string {
   switch (type) {
     case "video_processing_failure":
-      return "Could not be read";
+      return t("deploymentInfo.warning.unreadable", "Could not be read");
     case "video_frames_failed":
-      return "Some frames not analysed";
+      return t("deploymentInfo.warning.frames", "Some frames not analysed");
     case "skipped_by_media_filter":
       // Not a fault: the user asked for this. It is listed because the files
       // are absent from every count and export, so the deployment has to say
       // they exist.
-      return "Skipped by 'Media to analyse'";
+      return t("deploymentInfo.warning.mediaFilter", "Skipped by 'Media to analyse'");
     default:
       return type;
   }
@@ -372,12 +375,14 @@ function DeploymentWarningsSection({
   return (
     <>
       {skipped.length > 0 && (
-        <Section title="Skipped files">
+        <Section title={t("deploymentInfo.skipped.title", "Skipped files")}>
           <p className="mb-3 text-xs text-muted-foreground">
-            {skipped.length === 1
-              ? "1 file was skipped during analysis."
-              : `${skipped.length} files were skipped during analysis.`}{" "}
-            They are not in the database and won't appear on the dashboard.
+            {t("deploymentInfo.skipped.count", {
+              count: skipped.length,
+              defaultValue_one: "{{count}} file was skipped during analysis.",
+              defaultValue_other: "{{count}} files were skipped during analysis.",
+            })}{" "}
+            {t("deploymentInfo.skipped.help", "They are not in the database and won't appear on the dashboard.")}
           </p>
           {/* Cap visual height. Real-world deployments are 10k+ files, so a
               skip list can be hundreds of rows long; we cap the vertical
@@ -413,13 +418,14 @@ function DeploymentWarningsSection({
       {skipped.length > 0 && dateless.length > 0 && <Separator />}
 
       {dateless.length > 0 && (
-        <Section title="Files without a date">
+        <Section title={t("deploymentInfo.dateless.title", "Files without a date")}>
           <p className="text-xs text-muted-foreground">
-            {dateless.length === 1
-              ? "1 file had no capture date."
-              : `${dateless.length} files had no capture date.`}{" "}
-            They were still analysed and are in the database, just left
-            out of time-based stats, charts, and trap-night effort.
+            {t("deploymentInfo.dateless.count", {
+              count: dateless.length,
+              defaultValue_one: "{{count}} file had no capture date.",
+              defaultValue_other: "{{count}} files had no capture date.",
+            })}{" "}
+            {t("deploymentInfo.dateless.help", "They were still analysed and are in the database, just left out of time-based stats, charts, and trap-night effort.")}
           </p>
         </Section>
       )}
@@ -428,7 +434,7 @@ function DeploymentWarningsSection({
         processing.length > 0 && <Separator />}
 
       {processing.length > 0 && (
-        <Section title="Steps that did not run">
+        <Section title={t("deploymentInfo.section.notRun", "Steps that did not run")}>
           {processing.map((w, idx) => (
             <p key={idx} className="text-xs text-muted-foreground">
               {w.message}
@@ -467,11 +473,11 @@ function DistanceSection({
     mutationFn: () => distanceApi.remove(deploymentId),
     onSuccess: () => {
       invalidateAfterReferenceChange(queryClient, deploymentId);
-      toast.success("Reference points removed");
+      toast.success(t("distance.remove.done", "Reference points removed"));
       setConfirmRemove(false);
     },
     onError: (err) =>
-      toast.error("Could not remove the reference points", {
+      toast.error(t("distance.remove.failed", "Could not remove the reference points"), {
         description: err instanceof Error ? err.message : String(err),
       }),
   });
@@ -479,33 +485,39 @@ function DistanceSection({
   const reference = data.reference;
 
   return (
-    <Section title="Distance">
+    <Section title={t("distance.info.title", "Distance")}>
       {data.paired_cameras ? (
         <p className="text-sm text-muted-foreground">
-          Distance estimation needs one camera at one position. Split this deployment
-          to set reference points per camera.
+          {t("distance.info.paired", "Distance estimation needs one camera at one position. Split this deployment to set reference points per camera.")}
         </p>
       ) : (
         <>
           <Row
-            label="Reference points"
+            label={t("distance.info.points", "Reference points")}
             value={
               // A count, so none is 0: "n/a" would say it does not apply.
               reference
-                ? `${reference.points.length}, average error ${formatMetres(reference.fit.expected_error_m)}`
+                ? t("distance.info.pointsError", "{{points}}, average error {{error}}", {
+                    points: reference.points.length,
+                    error: formatMetres(reference.fit.expected_error_m),
+                  })
                 : "0"
             }
           />
           {status && (
-            <Row label="Distances" value={distanceStatusLabel(status)} />
+            <Row label={t("distance.info.distances", "Distances")} value={distanceStatusLabel(status)} />
           )}
           {/* A camera that takes a photo and a video per trigger: only the
               kind its reference image is can be measured. Said here,
               because no run takes these files or names them. */}
           {status && status.other_shape_files > 0 && (
             <Row
-              label="No distance"
-              value={`${status.other_shape_files} ${status.other_shape_files === 1 ? "file is" : "files are"} not the shape of the reference image`}
+              label={t("distance.info.noDistance", "No distance")}
+              value={t("distance.info.otherShape", {
+                count: status.other_shape_files,
+                defaultValue_one: "{{count}} file is not the shape of the reference image",
+                defaultValue_other: "{{count}} files are not the shape of the reference image",
+              })}
             />
           )}
           {/* The same buttons as the sheet's own actions at the top. */}
@@ -513,12 +525,12 @@ function DistanceSection({
             <Button type="button" variant="outline" onClick={onDistance}
               disabled={!onDistance}>
               <Ruler className="mr-2 h-4 w-4" />
-              {reference ? "Edit reference points" : "Set reference points"}
+              {reference ? t("distance.info.editPoints", "Edit reference points") : t("distance.info.setPoints", "Set reference points")}
             </Button>
             {onEstimate && status && needsDistanceRun(status) && (
               <Button type="button" variant="outline" onClick={onEstimate}>
                 <Play className="mr-2 h-4 w-4" />
-                Estimate distances
+                {t("deployments.action.estimate", "Estimate distances")}
               </Button>
             )}
             {reference && (
@@ -526,21 +538,20 @@ function DistanceSection({
                 className="text-destructive hover:text-destructive"
                 onClick={() => setConfirmRemove(true)}>
                 <Trash2 className="mr-2 h-4 w-4" />
-                Remove reference points
+                {t("distance.remove.button", "Remove reference points")}
               </Button>
             )}
           </div>
           <AlertDialog open={confirmRemove} onOpenChange={setConfirmRemove}>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Remove the reference points?</AlertDialogTitle>
+                <AlertDialogTitle>{t("distance.remove.title", "Remove the reference points?")}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This also removes the distances of this deployment, because they were
-                  estimated with these points.
+                  {t("distance.remove.help", "This also removes the distances of this deployment, because they were estimated with these points.")}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>{t("common.cancel", "Cancel")}</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={(e) => {
                     e.preventDefault();
@@ -549,7 +560,7 @@ function DistanceSection({
                   disabled={remove.isPending}
                   className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 >
-                  {remove.isPending ? "Removing..." : "Remove"}
+                  {remove.isPending ? t("distance.remove.busy", "Removing...") : t("distance.remove.confirm", "Remove")}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

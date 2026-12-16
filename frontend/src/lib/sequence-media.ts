@@ -5,14 +5,23 @@
  * Counts files, not frames (the sequence filmstrip used to mislabel its file
  * count as "frames"). Everything that isn't a video is counted as an image.
  */
+import { t } from "i18next";
+
 export function describeSequenceMedia(files: { file_type: string }[]): string {
   const videos = files.filter((f) => f.file_type === "video").length;
   const images = files.length - videos;
-  const parts: string[] = [];
-  if (videos > 0) parts.push(`${videos} video${videos === 1 ? "" : "s"}`);
-  if (images > 0) parts.push(`${images} image${images === 1 ? "" : "s"}`);
-  return (
-    parts.join(" and ") ||
-    `${files.length} file${files.length === 1 ? "" : "s"}`
-  );
+  const videoText = t("common.videoCount", {
+    count: videos,
+    defaultValue_one: "{{count}} video",
+    defaultValue_other: "{{count}} videos",
+  });
+  const imageText = t("common.imageCount", {
+    count: images,
+    defaultValue_one: "{{count}} image",
+    defaultValue_other: "{{count}} images",
+  });
+  if (videos > 0 && images > 0) {
+    return t("common.listAnd", "{{items}} and {{last}}", { items: videoText, last: imageText });
+  }
+  return videos > 0 ? videoText : imageText;
 }

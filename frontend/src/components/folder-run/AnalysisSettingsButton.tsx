@@ -18,6 +18,7 @@
  * mechanism as the setup step's model choices).
  */
 
+import { t } from "i18next";
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { SlidersHorizontal } from "lucide-react";
@@ -142,7 +143,7 @@ export function AnalysisSettingsButton({
   const pendingBeforeStats = useRef<ProjectStats | null>(null);
   const { showSummary, summaryUI } = useReprocessSummary(
     runId,
-    "Changes applied",
+    t("folderRun.refine.applied", "Changes applied"),
     FOLDER_RUN_METRICS,
   );
 
@@ -188,7 +189,7 @@ export function AnalysisSettingsButton({
       // "Changes applied" summary next to it would contradict it.
       if (nothingApplied) return;
       if (!before) {
-        toast.success("Changes applied");
+        toast.success(t("folderRun.refine.applied", "Changes applied"));
         return;
       }
       // Read the after-stats at the threshold that was just applied, not
@@ -200,7 +201,7 @@ export function AnalysisSettingsButton({
         const after = await fetchStats(runId, values.counting_threshold);
         showSummary(buildSaveResults(before, after));
       } catch {
-        toast.success("Changes applied");
+        toast.success(t("folderRun.refine.applied", "Changes applied"));
       }
     },
     // Without this the "Applying settings" window stayed open for good.
@@ -269,12 +270,12 @@ export function AnalysisSettingsButton({
       } catch {
         // Fall through to the plain toast.
       }
-      toast.success("Changes applied");
+      toast.success(t("folderRun.refine.applied", "Changes applied"));
     } catch (err) {
       pendingBeforeStats.current = null;
       setIsApplying(false);
       toast.error(
-        err instanceof Error ? err.message : "Could not apply settings",
+        err instanceof Error ? err.message : t("folderRun.refine.failed", "Could not apply settings"),
       );
     }
   };
@@ -289,15 +290,15 @@ export function AnalysisSettingsButton({
         onClick={() => setOpen(true)}
       >
         <SlidersHorizontal className="h-3.5 w-3.5 text-muted-foreground" />
-        Refine results
+        {t("folderRun.refine.title", "Refine results")}
       </Button>
 
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="right" className="scroll-shade w-full overflow-y-auto sm:max-w-4xl">
           <SheetHeader className="space-y-1">
-            <SheetTitle>Refine results</SheetTitle>
+            <SheetTitle>{t("folderRun.refine.title", "Refine results")}</SheetTitle>
             <SheetDescription>
-              Applies to the results below without re-running the models.
+              {t("folderRun.refine.help", "Applies to the results below without re-running the models.")}
             </SheetDescription>
           </SheetHeader>
           <div className="mt-2 space-y-0 divide-y border-t">
@@ -326,7 +327,7 @@ export function AnalysisSettingsButton({
               showClassifierFields={hasClassifier}
             />
             <SettingsRow
-              label="Count detections above"
+              label={t("settings.analysis.threshold", "Count detections above")}
               caption={SETTING_CAPTIONS.detectionThreshold}
             >
               <ConfidenceSlider
@@ -342,7 +343,7 @@ export function AnalysisSettingsButton({
               />
             </SettingsRow>
             {hasClassifier && taxonomy && (
-              <SettingsRow label="Species selection" caption={labelCaption}>
+              <SettingsRow label={t("folderRun.species.label", "Species selection")} caption={labelCaption}>
                 <LabelSelectionField
                   modelId={classifierId}
                   excludedClasses={values.excluded_classes}
@@ -372,7 +373,7 @@ export function AnalysisSettingsButton({
               onClick={apply}
               disabled={!dirty || isApplying || !!jobId}
             >
-              {isApplying || jobId ? "Applying..." : "Apply and reprocess"}
+              {isApplying || jobId ? t("folderRun.refine.applying", "Applying...") : t("folderRun.refine.apply", "Apply and reprocess")}
             </Button>
           </div>
         </SheetContent>
@@ -382,7 +383,7 @@ export function AnalysisSettingsButton({
         open={isApplying || !!jobId}
         message={progress.message}
         progress={progress.progress}
-        fallbackMessage="Saving settings..."
+        fallbackMessage={t("folderRun.refine.saving", "Saving settings...")}
       />
 
 

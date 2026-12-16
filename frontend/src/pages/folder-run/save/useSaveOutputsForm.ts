@@ -18,6 +18,7 @@
  * (what Timelapse needs).
  */
 
+import { t } from "i18next";
 import { useEffect, useRef, useState } from "react";
 import {
   useIsMutating,
@@ -288,7 +289,7 @@ export function useSaveOutputsForm({
       folderRunsApi.saveOutputs(runId, payload),
     onSuccess: (resp) => setJobId(resp.job_id),
     onError: (e) =>
-      setSaveError(e instanceof Error ? e : new Error("unknown")),
+      setSaveError(e instanceof Error ? e : new Error(t("saveStep.bar.unknownReason", "unknown"))),
   });
 
   const runSpawn = async () => {

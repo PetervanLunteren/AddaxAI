@@ -12,7 +12,9 @@
  * detection on screen.
  */
 
+import { t } from "i18next";
 import { useState } from "react";
+import { Trans } from "react-i18next";
 import { Bookmark, ChevronDown, Plus } from "lucide-react";
 
 import { Button } from "../ui/button";
@@ -26,8 +28,9 @@ interface QuickLabelButtonsProps {
   projectId: string;
   labelOptions: LabelOption[];
   labelOptionsLoading: boolean;
-  /** What a slot's label would land on, for the tooltip: "this detection". */
-  scope: string;
+  /** The tooltip of a slot, a whole sentence that says what its label
+   *  would land on: "Relabel this detection to Fox and verify". */
+  applyTitle: (label: string) => string;
   /** Greys out the apply buttons; changing a slot stays possible. */
   disabled: boolean;
   onApply: (option: LabelOption) => void;
@@ -37,10 +40,11 @@ interface QuickLabelButtonsProps {
  *  for the viewers and the shortcuts popup. */
 export function RemoveQuickLabelText({ slot }: { slot: number }) {
   return (
-    <>
-      Remove quick label from key
-      <Kbd>{String(slot)}</Kbd>
-    </>
+    <Trans
+      i18nKey="labels.quick.remove"
+      defaults="Remove quick label from key <key/>"
+      components={{ key: <Kbd>{String(slot)}</Kbd> }}
+    />
   );
 }
 
@@ -48,7 +52,7 @@ export function QuickLabelButtons({
   projectId,
   labelOptions,
   labelOptionsLoading,
-  scope,
+  applyTitle,
   disabled,
   onApply,
 }: QuickLabelButtonsProps) {
@@ -69,10 +73,12 @@ export function QuickLabelButtons({
               className="min-w-0 flex-1 justify-center rounded-r-none border-r-0"
               disabled={disabled}
               onClick={() => onApply(shortcutLabels[n])}
-              title={`Relabel ${scope} to ${shortcutLabels[n].displayName} and verify`}
+              title={applyTitle(shortcutLabels[n].displayName)}
             >
               <Bookmark className="h-4 w-4 mr-1" />
-              <span className="truncate">Set to {shortcutLabels[n].displayName}</span>
+              <span className="truncate">
+                {t("labels.quick.setTo", "Set to {{name}}", { name: shortcutLabels[n].displayName })}
+              </span>
               <Kbd>{String(n)}</Kbd>
             </Button>
             <Button
@@ -80,7 +86,7 @@ export function QuickLabelButtons({
               size="sm"
               className="w-9 shrink-0 rounded-l-none px-0 text-muted-foreground"
               onClick={() => setEditSlot(n)}
-              title={`Choose the label for key ${n}`}
+              title={t("labels.quick.choose", "Choose the label for key {{key}}", { key: n })}
             >
               <ChevronDown className="h-3.5 w-3.5" />
             </Button>
@@ -92,10 +98,10 @@ export function QuickLabelButtons({
           size="sm"
           className="w-full justify-center text-muted-foreground"
           onClick={() => setEditSlot(freeSlot)}
-          title={`Save a label on key ${freeSlot}`}
+          title={t("labels.quick.save", "Save a label on key {{key}}", { key: freeSlot })}
         >
           <Plus className="h-4 w-4 mr-1" />
-          Add a quick label
+          {t("labels.quick.add", "Add a quick label")}
           <Kbd>{String(freeSlot)}</Kbd>
         </Button>
       )}

@@ -10,10 +10,12 @@
  *
  * Each list holds the grid's keys and then its viewer's, so every key a
  * person can press on the tab is in one place; the buttons that have a
- * key also show it. One row per key: rows are keyed by it.
+ * key also show it. One row per key.
  */
 
+import { t } from "i18next";
 import { Keyboard } from "lucide-react";
+import { Trans } from "react-i18next";
 
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { VERIFY_TOOLBAR_ICON_CLASS } from "./VerifyToolbar";
@@ -46,7 +48,7 @@ interface LabelsKeyboardPopoverProps {
 export function ShortcutKey({ keys }: { keys: string }) {
   const parts = keys.split("+").map((p) => p.trim());
   return (
-    <code className="bg-muted text-muted-foreground px-1.5 py-0.5 rounded text-[11px] w-32 shrink-0 text-center whitespace-nowrap">
+    <code className="bg-muted text-muted-foreground px-1.5 py-0.5 rounded text-[11px] min-w-32 shrink-0 text-center whitespace-nowrap">
       {parts.map((part, i) => (
         <span key={i}>
           {part}
@@ -66,8 +68,8 @@ export function LabelsKeyboardPopover({
       <PopoverTrigger asChild>
         <button
           type="button"
-          title="Keyboard shortcuts"
-          aria-label="Keyboard shortcuts"
+          title={t("shortcuts.list.title", "Keyboard shortcuts")}
+          aria-label={t("shortcuts.list.title", "Keyboard shortcuts")}
           className={VERIFY_TOOLBAR_ICON_CLASS}
         >
           <Keyboard className="h-4 w-4" />
@@ -82,8 +84,8 @@ export function LabelsKeyboardPopover({
       >
         <div className="flex gap-8">
           <div>
-            {shortcuts.map(([key, action]) => (
-              <div key={key} className="flex items-center text-xs gap-3 h-7">
+            {shortcuts.map(([key, action], i) => (
+              <div key={i} className="flex items-center text-xs gap-3 h-7">
                 <ShortcutKey keys={key} />
                 <span>{action}</span>
               </div>
@@ -94,27 +96,34 @@ export function LabelsKeyboardPopover({
               {SHORTCUT_SLOTS.map((n) => (
                 <div key={n} className="flex items-center text-xs gap-3 h-7">
                   <ShortcutKey keys={String(n)} />
-                  <span>Change selected to</span>
-                  <LabelPicker
-                    value={labelSlots.shortcutLabels[n]?.value ?? null}
-                    onSelect={(option) =>
-                      labelSlots.onShortcutLabelsChange((prev) => ({
-                        ...prev,
-                        [n]: option,
-                      }))
-                    }
-                    removeAction={
-                      labelSlots.shortcutLabels[n]
-                        ? {
-                            label: <RemoveQuickLabelText slot={n} />,
-                            onSelect: () =>
-                              labelSlots.onShortcutLabelsChange((prev) => withoutSlot(prev, n)),
+                  <Trans
+                    i18nKey="shortcuts.list.changeTo"
+                    defaults="Change selected to <label/>"
+                    components={{
+                      label: (
+                        <LabelPicker
+                          value={labelSlots.shortcutLabels[n]?.value ?? null}
+                          onSelect={(option) =>
+                            labelSlots.onShortcutLabelsChange((prev) => ({
+                              ...prev,
+                              [n]: option,
+                            }))
                           }
-                        : undefined
-                    }
-                    options={labelSlots.labelOptions}
-                    isLoading={labelSlots.labelOptionsLoading}
-                    projectId={labelSlots.projectId}
+                          removeAction={
+                            labelSlots.shortcutLabels[n]
+                              ? {
+                                  label: <RemoveQuickLabelText slot={n} />,
+                                  onSelect: () =>
+                                    labelSlots.onShortcutLabelsChange((prev) => withoutSlot(prev, n)),
+                                }
+                              : undefined
+                          }
+                          options={labelSlots.labelOptions}
+                          isLoading={labelSlots.labelOptionsLoading}
+                          projectId={labelSlots.projectId}
+                        />
+                      ),
+                    }}
                   />
                 </div>
               ))}

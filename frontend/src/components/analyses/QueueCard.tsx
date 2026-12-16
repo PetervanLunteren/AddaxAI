@@ -6,6 +6,7 @@
  * Simple vertical list layout (not kanban).
  */
 
+import { t } from "i18next";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -110,7 +111,7 @@ export function QueueCard({ projectId }: QueueCardProps) {
       if (!readiness.ready) {
         useModelSetupGate.getState().requestOpen();
         toast.warning(
-          "Some models for this project need setup before you can run analyses.",
+          t("queue.run.needSetup", "Some models for this project need setup before you can run analyses."),
         );
         return;
       }
@@ -129,7 +130,7 @@ export function QueueCard({ projectId }: QueueCardProps) {
     } catch (error) {
       console.error("[QueueCard] Failed to process queue:", error);
       const message = error instanceof Error ? error.message : String(error);
-      toast.error(`Failed to start processing: ${message}`);
+      toast.error(t("queue.run.failed", "Failed to start processing: {{reason}}", { reason: message }));
     }
   };
 
@@ -161,7 +162,7 @@ export function QueueCard({ projectId }: QueueCardProps) {
             other card. Nesting it inside the flex row silently drops both. */}
         <CardHeader>
           <div className="flex items-center justify-between gap-3">
-            <CardTitle>Analysis queue</CardTitle>
+            <CardTitle>{t("queue.card.title", "Analysis queue")}</CardTitle>
             {/* -my-1.5 cancels the button's extra height, so the caption does
                 not shift down by 12px the moment this button appears. Same
                 reason as the Import button on the New deployment card. */}
@@ -175,12 +176,12 @@ export function QueueCard({ projectId }: QueueCardProps) {
                 {showAllStatuses ? (
                   <>
                     <EyeOff className="h-4 w-4 mr-2" />
-                    Hide {otherCount}
+                    {t("queue.card.hide", "Hide {{number}}", { number: otherCount })}
                   </>
                 ) : (
                   <>
                     <Eye className="h-4 w-4 mr-2" />
-                    Show {otherCount} more
+                    {t("queue.card.showMore", "Show {{number}} more", { number: otherCount })}
                   </>
                 )}
               </Button>
@@ -189,10 +190,14 @@ export function QueueCard({ projectId }: QueueCardProps) {
           <CardDescription>
             {entries && entries.length > 0 ? (
               <span>
-                {pendingCount} {pendingCount === 1 ? "deployment" : "deployments"} pending
+                {t("queue.card.pending", {
+                  count: pendingCount,
+                  defaultValue_one: "{{count}} deployment pending",
+                  defaultValue_other: "{{count}} deployments pending",
+                })}
               </span>
             ) : (
-              <span>No deployments in queue yet</span>
+              <span>{t("queue.card.empty", "No deployments in queue yet")}</span>
             )}
           </CardDescription>
         </CardHeader>
@@ -208,8 +213,8 @@ export function QueueCard({ projectId }: QueueCardProps) {
             <div className="border border-border rounded-lg p-3">
               <div className="text-center py-12 text-muted-foreground">
                 <ListTodo className="h-12 w-12 mx-auto mb-3 text-muted-foreground/50" />
-                <p className="text-sm">No deployments in queue</p>
-                <p className="text-xs mt-1">Add deployments using the form on the left</p>
+                <p className="text-sm">{t("queue.list.empty", "No deployments in queue")}</p>
+                <p className="text-xs mt-1">{t("queue.list.emptyHelp", "Add deployments using the form on the left")}</p>
               </div>
             </div>
           )}
@@ -223,7 +228,7 @@ export function QueueCard({ projectId }: QueueCardProps) {
             size="lg"
           >
             <Play className="h-4 w-4 mr-2" />
-            Run queue ({pendingCount})
+            {t("queue.run.button", "Run queue ({{number}})", { number: pendingCount })}
           </Button>
         </CardFooter>
       </Card>

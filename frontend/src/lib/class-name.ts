@@ -28,6 +28,8 @@ export function className(name: string): string {
       return t("class.blank", "Blank");
     case "empty":
       return t("common.empty", "Empty");
+    case "false detection":
+      return t("class.falseDetection", "False detection");
     default:
       return capitalize(name);
   }

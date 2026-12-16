@@ -15,7 +15,9 @@
  * the success callbacks hand to the host to push on its undo stack.
  */
 
+import { t } from "i18next";
 import { useState } from "react";
+import { Trans } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
 import {
   Ban,
@@ -164,7 +166,9 @@ export function BulkActionBar({
 
   const markFalseMutation = useMutation({
     mutationFn: () =>
-      run("false", () => detectionsApi.bulkRelabel(ids, "false detection", undefined, expandTracks)),
+      run("false", () =>
+        // eslint-disable-next-line i18next/no-literal-string -- a stored label
+        detectionsApi.bulkRelabel(ids, "false detection", undefined, expandTracks)),
     onSuccess: (data) => finish(data, onMarkFalse),
     onError: (err: Error) => toast.error(err.message),
   });
@@ -206,9 +210,9 @@ export function BulkActionBar({
         aria-hidden
         className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-28 bg-gradient-to-t from-background via-background/60 to-transparent backdrop-blur-sm [mask-image:linear-gradient(to_top,black,transparent)] [-webkit-mask-image:linear-gradient(to_top,black,transparent)]"
       />
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-background/95 backdrop-blur border rounded-xl shadow-lg px-4 py-2.5 flex items-center gap-3">
+      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-max max-w-[calc(100vw-2rem)] bg-background/95 backdrop-blur border rounded-xl shadow-lg px-4 py-2.5 flex flex-wrap items-center justify-center gap-3">
       <span className="text-sm font-medium min-w-[80px]">
-        {count} selected
+        {t("labels.bulk.selected", "{{count}} selected", { count })}
       </span>
 
       <Button
@@ -218,7 +222,7 @@ export function BulkActionBar({
         disabled={verifyMutation.isPending}
       >
         <Check className="h-4 w-4 mr-1" />
-        Verify
+        {t("labels.bulk.verify", "Verify")}
         <Kbd onPrimary>⏎</Kbd>
       </Button>
 
@@ -228,10 +232,10 @@ export function BulkActionBar({
           size="sm"
           onClick={() => unverifyMutation.mutate()}
           disabled={unverifyMutation.isPending}
-          title="Take the verified mark off. Labels stay."
+          title={t("labels.bulk.unverifyHelp", "Take the verified mark off. Labels stay.")}
         >
           <CircleMinus className="h-4 w-4 mr-1" />
-          Unverify
+          {t("labels.bulk.unverify", "Unverify")}
         </Button>
       )}
 
@@ -242,7 +246,7 @@ export function BulkActionBar({
         disabled={markFalseMutation.isPending}
       >
         <Ban className="h-4 w-4 mr-1" />
-        Mark false
+        {t("labels.bulk.markFalse", "Mark false")}
         <Kbd>X</Kbd>
       </Button>
 
@@ -251,10 +255,10 @@ export function BulkActionBar({
         size="sm"
         onClick={() => markUnknownMutation.mutate()}
         disabled={markUnknownMutation.isPending}
-        title="Mark as an unidentifiable animal and verify"
+        title={t("labels.bulk.unknownHelp", "Mark as an unidentifiable animal and verify")}
       >
         <CircleHelp className="h-4 w-4 mr-1" />
-        Unknown
+        {t("labels.bulk.unknown", "Unknown")}
         <Kbd>U</Kbd>
       </Button>
 
@@ -263,11 +267,19 @@ export function BulkActionBar({
           variant="outline"
           size="sm"
           onClick={() => onMatchMajority(ids)}
-          title={`Relabel all ${count} to ${majorityLabel} and verify`}
+          title={t(
+            "labels.bulk.setToHelp",
+            "Relabel all {{count}} to {{name}} and verify",
+            { count, name: majorityLabel },
+          )}
         >
           <CheckCheck className="h-4 w-4 mr-1 shrink-0" />
           <span className="truncate max-w-[180px]">
-            Set to <span className="capitalize">{majorityLabel}</span>
+            <Trans
+              i18nKey="labels.bulk.setTo"
+              defaults="Set to <name/>"
+              components={{ name: <span className="capitalize">{majorityLabel}</span> }}
+            />
           </span>
           <Kbd>M</Kbd>
         </Button>
@@ -280,7 +292,7 @@ export function BulkActionBar({
           onClick={() => setRelabelOpen(!relabelOpen)}
         >
           <Tag className="h-4 w-4 mr-1" />
-          Relabel
+          {t("labels.bulk.relabel", "Relabel")}
           <Kbd>R</Kbd>
         </Button>
         <div className="absolute bottom-full mb-2 left-0 z-50">
@@ -306,10 +318,10 @@ export function BulkActionBar({
           variant="outline"
           size="sm"
           onClick={onUndo}
-          title="Undo the last action"
+          title={t("labels.bulk.undoHelp", "Undo the last action")}
         >
           <Undo2 className="h-4 w-4 mr-1" />
-          Undo
+          {t("labels.bulk.undo", "Undo")}
           <Kbd>
             {UNDO_KBD}
           </Kbd>
@@ -321,8 +333,8 @@ export function BulkActionBar({
         size="sm"
         className="w-9 px-0"
         onClick={onDeselectAll}
-        title="Deselect (Esc)"
-        aria-label="Deselect"
+        title={t("labels.bulk.deselectHelp", "Deselect (Esc)")}
+        aria-label={t("labels.bulk.deselect", "Deselect")}
       >
         <X className="h-4 w-4" />
       </Button>

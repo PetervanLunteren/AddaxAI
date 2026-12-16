@@ -8,7 +8,9 @@
  * of Recent runs by itself, because that list is read from the same rows.
  */
 
+import { t } from "i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Trans } from "react-i18next";
 
 import { folderRunsApi } from "../../api/folder-runs";
 import {
@@ -60,24 +62,29 @@ export function DeleteRunDialog({ run, onClose, onDeleted }: DeleteRunDialogProp
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete this run?</AlertDialogTitle>
+          <AlertDialogTitle>{t("folderRun.delete.title", "Delete this run?")}</AlertDialogTitle>
           <AlertDialogDescription>
-            Deletes the analysis of{" "}
-            <span className="font-medium text-foreground">
-              {run?.folder_path}
-            </span>
-            , including any labels you verified. Your images, videos and
-            saved outputs are not touched. This cannot be undone.
+            <Trans
+              i18nKey="folderRun.delete.help"
+              defaults="Deletes the analysis of <folder/>, including any labels you verified. Your images, videos and saved outputs are not touched. This cannot be undone."
+              components={{
+                folder: (
+                  <span className="font-medium text-foreground">
+                    {run?.folder_path}
+                  </span>
+                ),
+              }}
+            />
           </AlertDialogDescription>
         </AlertDialogHeader>
         {remove.error && (
           <p className="break-words text-sm text-destructive-ink">
-            Could not delete the run: {remove.error.message}
+            {t("folderRun.delete.failed", "Could not delete the run: {{reason}}", { reason: remove.error.message })}
           </p>
         )}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={remove.isPending}>
-            Cancel
+            {t("common.cancel", "Cancel")}
           </AlertDialogCancel>
           <AlertDialogAction
             disabled={remove.isPending}
@@ -87,7 +94,7 @@ export function DeleteRunDialog({ run, onClose, onDeleted }: DeleteRunDialogProp
               if (run) remove.mutate(run.id);
             }}
           >
-            {remove.isPending ? "Deleting…" : "Delete run"}
+            {remove.isPending ? t("folderRun.delete.deleting", "Deleting…") : t("folderRun.delete.button", "Delete run")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

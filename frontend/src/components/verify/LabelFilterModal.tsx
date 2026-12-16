@@ -6,6 +6,7 @@
  * changes are only applied on "Apply".
  */
 
+import { t } from "i18next";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import type { TaxonomyNode } from "../../api/types";
 import { collectLiveLeafIds } from "../../lib/taxonomy-utils";
@@ -83,9 +84,9 @@ export function LabelFilterModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl h-[85vh] overflow-hidden flex flex-col">
         <DialogHeader>
-          <DialogTitle>Filter by label</DialogTitle>
+          <DialogTitle>{t("verifyFilter.labelModal.title", "Filter by label")}</DialogTitle>
           <DialogDescription>
-            Select which labels to include in results. Counts follow the other filters on the page.
+            {t("verifyFilter.labelModal.help", "Select which labels to include in results. Counts follow the other filters on the page.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -96,7 +97,7 @@ export function LabelFilterModal({
             mode="inclusion"
             onSelectionChange={setWorkingSet}
             fillHeight
-            emptyMessage="No labels with observations"
+            emptyMessage={t("verifyFilter.labelModal.empty", "No labels with observations")}
             countUnit={countUnit ?? "sequence"}
             countsLoading={countsLoading}
           />
@@ -104,13 +105,13 @@ export function LabelFilterModal({
 
         <DialogFooter>
           <Button variant="outline" onClick={handleCancel}>
-            Cancel
+            {t("common.cancel", "Cancel")}
           </Button>
           {/* Nothing ticked cannot be applied: every caller reads an
               empty list as "no filter", so "Clear all" + Apply would
               silently select everything. */}
           <Button onClick={handleApply} disabled={workingSet.size === 0}>
-            Apply
+            {t("verifyFilter.labelModal.apply", "Apply")}
           </Button>
         </DialogFooter>
       </DialogContent>

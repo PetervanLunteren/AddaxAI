@@ -5,6 +5,7 @@
  * Offers retry and cancel options.
  */
 
+import { t } from "i18next";
 import { AlertTriangle, RotateCw, ArrowLeft } from "lucide-react";
 import { Button } from "../ui/button";
 import { DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
@@ -30,8 +31,8 @@ export function ModelPreparationErrorView({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Preparation failed</DialogTitle>
-        <DialogDescription>An error occurred while preparing the model</DialogDescription>
+        <DialogTitle>{t("projectForm.prepare.failed", "Preparation failed")}</DialogTitle>
+        <DialogDescription>{t("projectForm.prepare.failedHelp", "An error occurred while preparing the model")}</DialogDescription>
       </DialogHeader>
 
       <div className="py-6 space-y-6">
@@ -43,7 +44,7 @@ export function ModelPreparationErrorView({
 
           {/* Error Message */}
           <div className="space-y-2">
-            <h3 className="font-semibold text-red-900 dark:text-destructive-ink">Preparation failed</h3>
+            <h3 className="font-semibold text-red-900 dark:text-destructive-ink">{t("projectForm.prepare.failed", "Preparation failed")}</h3>
             <p className="text-sm text-muted-foreground max-w-md">{errorMessage}</p>
           </div>
         </div>
@@ -52,11 +53,11 @@ export function ModelPreparationErrorView({
             guess list under a precise diagnosis only muddies it. */}
         {!isRevocationFailure && (
           <div className="bg-muted/50 rounded-md p-4 text-sm space-y-2">
-            <p className="font-medium">Common causes:</p>
+            <p className="font-medium">{t("projectForm.prepare.causes", "Common causes:")}</p>
             <ul className="list-disc list-inside space-y-1 text-muted-foreground">
-              <li>Network connection interrupted</li>
-              <li>Insufficient disk space</li>
-              <li>Download server temporarily unavailable</li>
+              <li>{t("projectForm.prepare.causeNetwork", "Network connection interrupted")}</li>
+              <li>{t("projectForm.prepare.causeDisk", "Insufficient disk space")}</li>
+              <li>{t("projectForm.prepare.causeServer", "Download server temporarily unavailable")}</li>
             </ul>
           </div>
         )}
@@ -67,14 +68,14 @@ export function ModelPreparationErrorView({
       </div>
 
       {/* Action Buttons */}
-      <div className="flex justify-between gap-3">
+      <div className="flex flex-wrap justify-between gap-3">
         <Button type="button" variant="outline" onClick={onCancel} className="gap-2">
           <ArrowLeft className="h-4 w-4" />
-          Back to form
+          {t("projectForm.prepare.back", "Back to form")}
         </Button>
         <Button type="button" onClick={onRetry} className="gap-2">
           <RotateCw className="h-4 w-4" />
-          Retry preparation
+          {t("projectForm.prepare.retry", "Retry preparation")}
         </Button>
       </div>
     </>

@@ -10,7 +10,10 @@
  * live on the Explore tab, next to the filter that decides that.
  */
 
+import { t } from "i18next";
 import { useQuery } from "@tanstack/react-query";
+import { className } from "../../lib/class-name";
+import { formatNumber } from "../../lib/numbers";
 import { useParams } from "react-router-dom";
 
 import { statisticsApi } from "../../api/statistics";
@@ -22,10 +25,7 @@ import { VerificationProgressChart } from "../../components/dashboard/Verificati
 import { WildlifeChart } from "../../components/dashboard/WildlifeChart";
 import { formatCameraDate } from "../../lib/datetime";
 import { shareNote } from "../../lib/share";
-import { capitalize } from "../../lib/utils";
 
-const plural = (n: number, word: string) =>
-  `${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
 // The overview sends "YYYY-MM-DD HH:MM:SS"; the T makes it ISO.
 const monthYear = (stamp: string) =>
   formatCameraDate(stamp.replace(" ", "T"), { month: "short", year: "numeric" });
@@ -48,7 +48,10 @@ export default function DashboardOverview() {
   const trapNights = overview?.trap_nights ?? 0;
   const span =
     overview?.first_file_date && overview.last_file_date
-      ? `${monthYear(overview.first_file_date)} to ${monthYear(overview.last_file_date)}`
+      ? t("common.fromTo", "{{from}} to {{to}}", {
+          from: monthYear(overview.first_file_date),
+          to: monthYear(overview.last_file_date),
+        })
       : null;
 
   return (
@@ -67,31 +70,42 @@ export default function DashboardOverview() {
         <div className="flex flex-col gap-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <StatTile
-              label="Files"
-              value={(overview?.total_files ?? 0).toLocaleString()}
+              label={t("common.files", "Files")}
+              value={formatNumber(overview?.total_files ?? 0)}
               note={
                 categories
                   ? shareNote([
                       // Per detector class, named as the info sheets name it.
                       ...Object.entries(categories.classes).map(
-                        ([name, count]) => ({ label: capitalize(name), count }),
+                        ([name, count]) => ({ label: className(name), count }),
                       ),
-                      { label: "Empty", count: categories.empty },
+                      { label: t("common.empty", "Empty"), count: categories.empty },
                     ])
                   : undefined
               }
               loading={overviewLoading}
             />
             <StatTile
-              label="Trap nights"
-              value={trapNights.toLocaleString()}
+              label={t("common.trapNights", "Trap nights")}
+              value={formatNumber(trapNights)}
               note={
                 overview
                   ? [
                       // Only what exists: "0 sites" is noise.
-                      overview.total_sites > 0 && plural(overview.total_sites, "site"),
+                      overview.total_sites > 0 &&
+                        t("dashboard.tile.siteCount", {
+                          count: overview.total_sites,
+                          number: formatNumber(overview.total_sites),
+                          defaultValue_one: "{{number}} site",
+                          defaultValue_other: "{{number}} sites",
+                        }),
                       overview.total_deployments > 0 &&
-                        plural(overview.total_deployments, "deployment"),
+                        t("dashboard.tile.deploymentCount", {
+                          count: overview.total_deployments,
+                          number: formatNumber(overview.total_deployments),
+                          defaultValue_one: "{{number}} deployment",
+                          defaultValue_other: "{{number}} deployments",
+                        }),
                       span,
                     ]
                       .filter(Boolean)

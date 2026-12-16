@@ -6,6 +6,7 @@
  * scanning grid. Thumbnails mirror the focus's box overlay and image filter.
  */
 
+import { t } from "i18next";
 import { Play } from "lucide-react";
 
 import { cn } from "../../lib/utils";
@@ -54,7 +55,9 @@ export function SequenceFilmstrip({
           under the picture did not say what the thumbnails were for. */}
       <div className="flex items-center justify-between gap-2 px-3 py-0.5 border-b shrink-0">
         <span className="text-xs text-muted-foreground">
-          Files in this sequence · {describeSequenceMedia(files)}
+          {t("sequence.filmstrip.title", "Files in this sequence · {{media}}", {
+            media: describeSequenceMedia(files),
+          })}
         </span>
         <TileSizeToggle value={tileSize} onChange={onTileSizeChange} />
       </div>
@@ -66,16 +69,16 @@ export function SequenceFilmstrip({
           }}
         >
           {files.map((file, index) => {
-            const t = times[index];
+            const time = times[index];
             const prev = index > 0 ? times[index - 1] : null;
             // First frame is the reference point ("start"); the rest show the
             // gap since the previous frame. "+0" would be wrong — there's no
             // previous frame to measure from.
             const offset =
               index === 0
-                ? "start"
-                : t != null && prev != null
-                  ? formatTimeOffset((t - prev) / 1000)
+                ? t("sequence.filmstrip.start", "start")
+                : time != null && prev != null
+                  ? formatTimeOffset((time - prev) / 1000)
                   : null;
             return (
             <button

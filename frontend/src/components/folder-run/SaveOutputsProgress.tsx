@@ -19,18 +19,19 @@
  * per-file counts (the quick data writers) show the spinner only.
  */
 
+import { t } from "i18next";
 import { Check, Loader2, Square } from "lucide-react";
 
 import { Progress } from "../ui/progress";
 
 const MODULE_LABELS: Record<string, string> = {
-  separate_folders: "Separating files",
-  annotated_copies: "Writing annotated copies",
-  recognition_json: "Writing recognition JSON",
-  csv: "Writing CSV",
-  tsv: "Writing TSV",
-  xlsx: "Writing XLSX",
-  run_readme: "Writing run details",
+  separate_folders: t("saveStep.progress.media", "Separating files"),
+  annotated_copies: t("saveStep.progress.annotated", "Writing annotated copies"),
+  recognition_json: t("saveStep.progress.recognition", "Writing recognition JSON"),
+  csv: t("saveStep.progress.csv", "Writing CSV"),
+  tsv: t("saveStep.progress.tsv", "Writing TSV"),
+  xlsx: t("saveStep.progress.xlsx", "Writing XLSX"),
+  run_readme: t("saveStep.progress.details", "Writing run details"),
 };
 
 interface SaveOutputsProgressProps {

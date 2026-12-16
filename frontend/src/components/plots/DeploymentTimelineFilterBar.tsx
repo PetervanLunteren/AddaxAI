@@ -3,6 +3,7 @@
  *   Sites | Date range | Sort | View | Density
  */
 
+import { t } from "i18next";
 import type { FilterChip } from "../../lib/filter-chips";
 import { ChartGantt, Grid3x3, Rows2, Rows4 } from "lucide-react";
 
@@ -26,11 +27,11 @@ export type TimelineSort =
   | "recent";
 
 export const TIMELINE_SORT_OPTIONS: { value: TimelineSort; label: string }[] = [
-  { value: "alpha", label: "Site name (alphabetically)" },
-  { value: "chrono", label: "First deployment (earliest)" },
-  { value: "trap-nights", label: "Trap-nights (most first)" },
-  { value: "deployments", label: "Deployments (most first)" },
-  { value: "recent", label: "Most recent activity" },
+  { value: "alpha", label: t("timeline.sort.alpha", "Site name (alphabetically)") },
+  { value: "chrono", label: t("timeline.sort.chrono", "First deployment (earliest)") },
+  { value: "trap-nights", label: t("timeline.sort.trapNights", "Trap-nights (most first)") },
+  { value: "deployments", label: t("timeline.sort.deployments", "Deployments (most first)") },
+  { value: "recent", label: t("timeline.sort.recent", "Most recent activity") },
 ];
 
 export type TimelineDensity = "normal" | "compact";
@@ -75,7 +76,7 @@ export function DeploymentTimelineFilterBar({
         onChange={(siteIds) => update({ siteIds })}
       />
 
-      <ControlField label="Date range">
+      <ControlField label={t("common.dateRange", "Date range")}>
         <DateRangePicker
           from={filters.dateFrom}
           to={filters.dateTo}
@@ -85,7 +86,7 @@ export function DeploymentTimelineFilterBar({
         />
       </ControlField>
 
-      <ControlField label="Sort">
+      <ControlField label={t("timeline.filter.sort", "Sort")}>
         <Select
           value={filters.sort}
           onValueChange={(v) => update({ sort: v as TimelineSort })}
@@ -103,17 +104,17 @@ export function DeploymentTimelineFilterBar({
         </Select>
       </ControlField>
 
-      <ControlField label="View">
+      <ControlField label={t("timeline.filter.view", "View")}>
         <SegmentedControl
           options={[
             {
               value: "bars",
-              title: "Bars: when each site was monitored",
+              title: t("timeline.filter.bars", "Bars: when each site was monitored"),
               icon: <ChartGantt className="h-4 w-4" />,
             },
             {
               value: "heatmap",
-              title: "Heatmap: how many files arrived each day",
+              title: t("timeline.filter.heatmap", "Heatmap: how many files arrived each day"),
               icon: <Grid3x3 className="h-4 w-4" />,
             },
           ]}
@@ -122,17 +123,17 @@ export function DeploymentTimelineFilterBar({
         />
       </ControlField>
 
-      <ControlField label="Density">
+      <ControlField label={t("timeline.filter.density", "Density")}>
         <SegmentedControl
           options={[
             {
               value: "normal",
-              title: "Normal: site names visible",
+              title: t("timeline.filter.normal", "Normal: site names visible"),
               icon: <Rows2 className="h-4 w-4" />,
             },
             {
               value: "compact",
-              title: "Compact: thin lines, no site labels",
+              title: t("timeline.filter.compact", "Compact: thin lines, no site labels"),
               icon: <Rows4 className="h-4 w-4" />,
             },
           ]}

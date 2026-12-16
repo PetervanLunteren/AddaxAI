@@ -18,6 +18,7 @@
  * a run id exists) only the current step is interactive.
  */
 
+import { t } from "i18next";
 import type { FolderRunStep } from "../../api/folder-runs";
 import { StepBar } from "../ui/step-bar";
 
@@ -27,10 +28,10 @@ interface Step {
 }
 
 const STEPS: Step[] = [
-  { id: "setup", label: "Setup" },
-  { id: "labels", label: "Labels" },
-  { id: "counts", label: "Counts" },
-  { id: "save", label: "Save" },
+  { id: "setup", label: t("folderRun.step.setup", "Setup") },
+  { id: "labels", label: t("folderRun.step.labels", "Labels") },
+  { id: "counts", label: t("folderRun.step.counts", "Counts") },
+  { id: "save", label: t("folderRun.step.save", "Save") },
 ];
 
 interface StepProgressProps {

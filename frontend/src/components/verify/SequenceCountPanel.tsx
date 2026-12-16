@@ -21,6 +21,7 @@
  * per sequence, under the list.
  */
 
+import { t } from "i18next";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -94,11 +95,23 @@ interface SequenceCountPanelProps {
 /** "12:41:05" in the camera's clock, seconds included: a peak in a
  *  90-minute clip is a moment, not a minute. */
 function clock(iso: string): string {
-  return formatCameraTime(
-    iso,
-    { hour: "2-digit", minute: "2-digit", second: "2-digit" },
-    "en-GB",
-  );
+  return formatCameraTime(iso, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+/** "MaxN 3 at 12:41:05, first 12:40:12", with the times the row has. */
+function maxNText(obs: SequenceObservationItem): string {
+  const number = obs.max_n;
+  const time = obs.max_n_time ? clock(obs.max_n_time) : null;
+  const first =
+    obs.first_arrival_time && obs.first_arrival_time !== obs.max_n_time
+      ? clock(obs.first_arrival_time)
+      : null;
+  if (time && first) {
+    return t("sequence.maxN.atFirst", "MaxN {{number}} at {{time}}, first {{first}}", { number, time, first });
+  }
+  if (time) return t("sequence.maxN.at", "MaxN {{number}} at {{time}}", { number, time });
+  if (first) return t("sequence.maxN.first", "MaxN {{number}}, first {{first}}", { number, first });
+  return t("sequence.maxN.number", "MaxN {{number}}", { number });
 }
 
 export function SequenceCountPanel({
@@ -123,14 +136,14 @@ export function SequenceCountPanel({
     // and demographics; mark them stale so the next visit refetches.
     queryClient.invalidateQueries({ queryKey: ["statistics"] });
   };
-  const onError = (verb: string) => (e: Error) =>
-    toast.error(`Could not ${verb}`, { description: e.message });
+  const onError = (title: string) => (e: Error) =>
+    toast.error(title, { description: e.message });
 
   const setCount = useMutation({
     mutationFn: ({ obsId, count }: { obsId: string; count: number }) =>
       sequencesApi.setObservationCount(sequenceId, obsId, count),
     onSuccess: invalidate,
-    onError: onError("set the count"),
+    onError: onError(t("sequence.failed.setCount", "Could not set the count")),
   });
   const addSpecies = useMutation({
     mutationFn: (opt: LabelOption) =>
@@ -140,7 +153,7 @@ export function SequenceCountPanel({
         label: opt.label ?? null,
       }),
     onSuccess: invalidate,
-    onError: onError("add the species"),
+    onError: onError(t("sequence.failed.addSpecies", "Could not add the species")),
   });
   const relabelSpecies = useMutation({
     mutationFn: ({ obsId, opt }: { obsId: string; opt: LabelOption }) =>
@@ -149,17 +162,17 @@ export function SequenceCountPanel({
         label: opt.label ?? null,
       }),
     onSuccess: invalidate,
-    onError: onError("change the species"),
+    onError: onError(t("sequence.failed.changeSpecies", "Could not change the species")),
   });
   const removeObs = useMutation({
     mutationFn: (obsId: string) => sequencesApi.deleteObservation(sequenceId, obsId),
     onSuccess: invalidate,
-    onError: onError("remove the species"),
+    onError: onError(t("sequence.failed.removeSpecies", "Could not remove the species")),
   });
   const resetCounts = useMutation({
     mutationFn: () => sequencesApi.resetCounts(sequenceId),
     onSuccess: invalidate,
-    onError: onError("reset the counts"),
+    onError: onError(t("sequence.failed.reset", "Could not reset the counts")),
   });
   const setAttributes = useMutation({
     mutationFn: ({
@@ -170,23 +183,23 @@ export function SequenceCountPanel({
       patch: ObservationAttributesPatch;
     }) => sequencesApi.setObservationAttributes(sequenceId, obsId, patch),
     onSuccess: invalidate,
-    onError: onError("save the details"),
+    onError: onError(t("sequence.failed.details", "Could not save the details")),
   });
   const splitObs = useMutation({
     mutationFn: (obsId: string) => sequencesApi.splitObservation(sequenceId, obsId),
     onSuccess: invalidate,
-    onError: onError("split the row"),
+    onError: onError(t("sequence.failed.split", "Could not split the row")),
   });
   const setNotes = useMutation({
     mutationFn: (next: string | null) => sequencesApi.setNotes(sequenceId, next),
     onSuccess: invalidate,
-    onError: onError("save the note"),
+    onError: onError(t("sequence.failed.note", "Could not save the note")),
   });
   const sameAsLast = useMutation({
     mutationFn: (rows: HumanObservationRow[]) =>
       sequencesApi.setHumanObservations(sequenceId, rows),
     onSuccess: invalidate,
-    onError: onError("copy the last counts"),
+    onError: onError(t("sequence.failed.copyLast", "Could not copy the last counts")),
   });
   // While a request runs the buttons are disabled but not dimmed
   // (`disabled:opacity-100`): with three selects per row the default 50%
@@ -390,7 +403,7 @@ export function SequenceCountPanel({
   return (
     <div className="mx-3 mt-3 mb-2 flex min-h-0 flex-1 flex-col rounded-lg border bg-muted/40">
       <div className="flex shrink-0 items-center gap-1.5 px-3 pt-3 pb-2">
-        <h3 className="text-sm font-semibold">Counts</h3>
+        <h3 className="text-sm font-semibold">{t("common.counts", "Counts")}</h3>
         <Badge variant="outline" className="text-xs">
           {visible.length}
         </Badge>
@@ -402,7 +415,7 @@ export function SequenceCountPanel({
             style={{ backgroundColor: "var(--primary-ink)" }}
           >
             <Check className="h-3 w-3" strokeWidth={3} />
-            Confirmed
+            {t("sequence.confirm.done", "Confirmed")}
           </span>
         )}
       </div>
@@ -444,7 +457,7 @@ export function SequenceCountPanel({
                   disabled={busy}
                   onClick={() => setRelabelObs(obs)}
                   className="-mx-1 -my-0.5 truncate rounded px-1 py-0.5 text-left transition-colors hover:bg-accent disabled:hover:bg-transparent"
-                  title={`${name} — click to change species`}
+                  title={t("sequence.row.changeSpecies", "{{name}} — click to change species", { name })}
                 >
                   {name}
                 </button>
@@ -455,7 +468,7 @@ export function SequenceCountPanel({
                   variant="ghost"
                   className="h-6 w-6 disabled:opacity-100"
                   disabled={busy}
-                  title="Decrease"
+                  title={t("sequence.row.decrease", "Decrease")}
                   onClick={() => applyCount(obs, obs.effective_count - 1)}
                 >
                   <Minus className="h-3.5 w-3.5" />
@@ -481,7 +494,7 @@ export function SequenceCountPanel({
                   variant="ghost"
                   className="h-6 w-6 disabled:opacity-100"
                   disabled={busy}
-                  title="Increase"
+                  title={t("sequence.row.increase", "Increase")}
                   onClick={() => applyCount(obs, obs.effective_count + 1)}
                 >
                   <Plus className="h-3.5 w-3.5" />
@@ -491,7 +504,7 @@ export function SequenceCountPanel({
                   variant="ghost"
                   className="h-6 w-6 text-muted-foreground disabled:opacity-100"
                   disabled={busy}
-                  title="Split into two rows"
+                  title={t("sequence.row.split", "Split into two rows")}
                   onClick={() => splitObs.mutate(obs.id)}
                 >
                   <Copy className="h-3.5 w-3.5" />
@@ -501,7 +514,7 @@ export function SequenceCountPanel({
                   variant="ghost"
                   className="h-6 w-6 text-muted-foreground disabled:opacity-100"
                   disabled={busy}
-                  title="Remove species"
+                  title={t("sequence.row.remove", "Remove species")}
                   onClick={() => applyCount(obs, 0)}
                 >
                   <X className="h-3.5 w-3.5" />
@@ -514,21 +527,17 @@ export function SequenceCountPanel({
             {obs.max_n > 0 && obs.max_n_file_id && (
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span className="min-w-0">
-                  MaxN {obs.max_n}
-                  {obs.max_n_time && ` at ${clock(obs.max_n_time)}`}
-                  {obs.first_arrival_time &&
-                    obs.first_arrival_time !== obs.max_n_time &&
-                    `, first ${clock(obs.first_arrival_time)}`}
+                  {maxNText(obs)}
                 </span>
                 {onShowMaxN && (
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => onShowMaxN(obs)}
-                    title="Show the frame this count was made on"
+                    title={t("sequence.maxN.showTitle", "Show the frame this count was made on")}
                     className="shrink-0 underline underline-offset-2 hover:no-underline"
                   >
-                    Show
+                    {t("sequence.maxN.show", "Show")}
                   </button>
                 )}
               </div>
@@ -570,7 +579,7 @@ export function SequenceCountPanel({
 
         {visible.length === 0 && (
           <div className="py-3 text-center text-xs text-muted-foreground">
-            No species recorded
+            {t("sequence.row.none", "No species recorded")}
           </div>
         )}
 
@@ -579,11 +588,11 @@ export function SequenceCountPanel({
         <button
           onClick={() => setAddOpen(true)}
           disabled={busy}
-          title="Add a species the AI missed (N)"
+          title={t("sequence.add.title", "Add a species the AI missed (N)")}
           className="flex w-full items-center justify-center gap-1.5 rounded border border-dashed px-2 py-1.5 text-sm text-muted-foreground hover:border-primary/50 hover:text-foreground"
         >
           <Plus className="h-3.5 w-3.5" />
-          Add species
+          {t("sequence.add.button", "Add species")}
         </button>
         {/* "Same as last": make this sequence's rows the rows of the last
             non-empty sequence confirmed in this modal session. Replace, not
@@ -594,13 +603,13 @@ export function SequenceCountPanel({
           disabled={busy || !sameAsLastRows}
           title={
             sameAsLastRows
-              ? "Same rows as the last confirmed sequence (C)"
-              : "Nothing confirmed yet in this session"
+              ? t("sequence.sameAsLast.title", "Same rows as the last confirmed sequence (C)")
+              : t("sequence.sameAsLast.none", "Nothing confirmed yet in this session")
           }
           className="flex w-full items-center justify-center gap-1.5 rounded border border-dashed px-2 py-1.5 text-sm text-muted-foreground hover:border-primary/50 hover:text-foreground disabled:opacity-60 disabled:hover:border-border disabled:hover:text-muted-foreground"
         >
           <ClipboardPaste className="h-3.5 w-3.5" />
-          Same as last
+          {t("sequence.sameAsLast.button", "Same as last")}
         </button>
         <LabelPicker
           headless
@@ -644,8 +653,8 @@ export function SequenceCountPanel({
             <Textarea
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="Add notes about this sequence..."
-              aria-label="Notes on this sequence"
+              placeholder={t("sequence.notes.placeholder", "Add notes about this sequence...")}
+              aria-label={t("sequence.notes.label", "Notes on this sequence")}
               autoFocus
               maxLength={2000}
               className="min-h-[80px] resize-none border-0 bg-transparent px-1 py-1 text-sm focus-visible:ring-0 focus-visible:ring-offset-0"
@@ -668,7 +677,7 @@ export function SequenceCountPanel({
                 onClick={() => setNotesExpanded(false)}
                 className="text-xs text-muted-foreground hover:text-foreground"
               >
-                Done
+                {t("sequence.notes.done", "Done")}
               </button>
             </div>
           </div>
@@ -678,7 +687,7 @@ export function SequenceCountPanel({
             onClick={openNotes}
             className="w-full rounded-md border bg-muted/30 p-2 text-left transition-colors hover:bg-muted/50"
           >
-            <p className="mb-0.5 text-xs text-muted-foreground">Notes</p>
+            <p className="mb-0.5 text-xs text-muted-foreground">{t("common.notes", "Notes")}</p>
             <p className="line-clamp-2 whitespace-pre-line text-sm">{notes}</p>
           </button>
         ) : (
@@ -687,7 +696,7 @@ export function SequenceCountPanel({
             onClick={openNotes}
             className="text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
-            + Add notes
+            {t("sequence.notes.add", "+ Add notes")}
           </button>
         )}
         {hasHumanEdits && (
@@ -698,7 +707,7 @@ export function SequenceCountPanel({
             className="w-full gap-1.5 text-muted-foreground"
           >
             <RotateCcw className="h-4 w-4" />
-            Reset to AI
+            {t("sequence.confirm.reset", "Reset to AI")}
           </Button>
         )}
         <Button
@@ -707,7 +716,7 @@ export function SequenceCountPanel({
           className="w-full gap-1.5"
         >
           <Check className="h-4 w-4" />
-          {confirmed ? "Confirmed" : "Confirm"}
+          {confirmed ? t("sequence.confirm.done", "Confirmed") : t("sequence.confirm.button", "Confirm")}
         </Button>
       </div>
     </div>

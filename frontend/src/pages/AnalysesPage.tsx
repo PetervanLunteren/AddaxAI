@@ -8,6 +8,7 @@
  * Replaces previous wizard-based approach with simpler form.
  */
 
+import { t } from "i18next";
 import { useParams } from "react-router-dom";
 import { AddDeploymentCard } from "../components/analyses/AddDeploymentCard";
 import { QueueCard } from "../components/analyses/QueueCard";
@@ -18,7 +19,7 @@ export function AnalysesPage() {
   if (!projectId) {
     return (
       <div className="p-8">
-        <p className="text-destructive-ink">Project ID missing</p>
+        <p className="text-destructive-ink">{t("common.projectIdMissing", "Project ID missing")}</p>
       </div>
     );
   }
@@ -30,9 +31,9 @@ export function AnalysesPage() {
         <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight">Process</h1>
+              <h1 className="text-2xl font-bold tracking-tight">{t("analyses.page.title", "Process")}</h1>
               <p className="text-sm text-muted-foreground">
-                Queue deployments for analysis
+                {t("analyses.page.subtitle", "Queue deployments for analysis")}
               </p>
             </div>
           </div>

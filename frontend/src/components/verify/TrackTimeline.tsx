@@ -72,6 +72,7 @@
  * belong to the player and its modal. No keyboard handling here.
  */
 
+import { t } from "i18next";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { ZoomIn, ZoomOut } from "lucide-react";
 
@@ -321,15 +322,38 @@ export function TrackTimeline({
 
   const spanText =
     step === 0
-      ? "whole clip"
+      ? t("viewer.timeline.wholeClip", "whole clip")
       : frameRate
-        ? `showing ${formatClipPosition(windowFrames / frameRate)}`
-        : `showing ${Math.round(windowFrames)} frames`;
+        ? t("viewer.timeline.showingTime", "showing {{time}}", {
+            time: formatClipPosition(windowFrames / frameRate),
+          })
+        : t("viewer.timeline.showingFrames", {
+            count: Math.round(windowFrames),
+            defaultValue_one: "showing {{count}} frame",
+            defaultValue_other: "showing {{count}} frames",
+          });
 
-  const maxNTitle = (name: string, m: TimelineMarker) =>
-    `The most ${name} at once${m.count != null ? `: ${m.count}` : ""}, at ${
-      frameRate ? formatClipPosition(m.frame / frameRate) : `frame ${m.frame}`
-    }`;
+  const maxNTitle = (name: string, m: TimelineMarker) => {
+    const number = m.count;
+    if (frameRate) {
+      const time = formatClipPosition(m.frame / frameRate);
+      return number != null
+        ? t("viewer.timeline.mostCountTime", "The most {{name}} at once: {{number}}, at {{time}}", { name, number, time })
+        : t("viewer.timeline.mostTime", "The most {{name}} at once, at {{time}}", { name, time });
+    }
+    const frame = m.frame;
+    return number != null
+      ? t("viewer.timeline.mostCountFrame", "The most {{name}} at once: {{number}}, at frame {{frame}}", { name, number, frame })
+      : t("viewer.timeline.mostFrame", "The most {{name}} at once, at frame {{frame}}", { name, frame });
+  };
+
+  const barTitle = (name: string, row: TrackRow) => {
+    const values = { name, from: row.track.start_frame, to: row.track.end_frame };
+    if (!showVerdicts) return t("viewer.timeline.bar", "{{name}}, frames {{from}} to {{to}}", values);
+    return row.verdict === "verified"
+      ? t("viewer.timeline.barVerified", "{{name}}, verified, frames {{from}} to {{to}}", values)
+      : t("viewer.timeline.barUnverified", "{{name}}, unverified, frames {{from}} to {{to}}", values);
+  };
 
   return (
     <div
@@ -343,7 +367,7 @@ export function TrackTimeline({
           fit, which took the shrinking away with it. */}
       <ResizeHandle
         onMouseDown={startDrag}
-        title="Drag to resize the timeline"
+        title={t("viewer.timeline.resize", "Drag to resize the timeline")}
         testId="timeline-resize-handle"
       />
       <div
@@ -374,8 +398,8 @@ export function TrackTimeline({
               <>
                 <button
                   type="button"
-                  aria-label="Zoom out"
-                  title="Zoom out"
+                  aria-label={t("viewer.timeline.zoomOut", "Zoom out")}
+                  title={t("viewer.timeline.zoomOut", "Zoom out")}
                   onClick={() => setZoomStep(Math.max(0, step - 1))}
                   className="shrink-0 text-muted-foreground hover:text-foreground"
                 >
@@ -388,15 +412,15 @@ export function TrackTimeline({
                   step={1}
                   value={step}
                   onChange={(e) => setZoomStep(Number(e.target.value))}
-                  aria-label="Zoom the timeline"
+                  aria-label={t("viewer.timeline.zoom", "Zoom the timeline")}
                   title={spanText}
                   data-testid="timeline-zoom"
                   className="h-1 min-w-0 flex-1 cursor-pointer accent-primary"
                 />
                 <button
                   type="button"
-                  aria-label="Zoom in"
-                  title="Zoom in"
+                  aria-label={t("viewer.timeline.zoomIn", "Zoom in")}
+                  title={t("viewer.timeline.zoomIn", "Zoom in")}
                   onClick={() => setZoomStep(Math.min(maxZoomStep, step + 1))}
                   className="shrink-0 text-muted-foreground hover:text-foreground"
                 >
@@ -455,7 +479,7 @@ export function TrackTimeline({
                           "focus-visible:ring-2 focus-visible:ring-ring",
                         )}
                       >
-                        MaxN
+                        {t("viewer.timeline.maxN", "MaxN")}
                       </button>
                     )}
                   </>
@@ -496,7 +520,7 @@ export function TrackTimeline({
                         type="button"
                         // The verdict in words, so the first hover teaches
                         // what faint and solid mean; not where no verdict shows.
-                        title={`${group.displayLabel}${showVerdicts ? `, ${row.verdict}` : ""}, frames ${row.track.start_frame} to ${row.track.end_frame}`}
+                        title={barTitle(group.displayLabel, row)}
                         data-testid="track-bar"
                         data-track-id={row.track.id}
                         data-verdict={row.verdict}
@@ -521,7 +545,7 @@ export function TrackTimeline({
                   })}
                 {rowIndex === 0 && maxN && inWindow(maxN.frame) && (
                   <span
-                    title={`MaxN at frame ${maxN.frame}`}
+                    title={t("viewer.timeline.maxNFrame", "MaxN at frame {{frame}}", { frame: maxN.frame })}
                     data-testid="maxn-marker"
                     className="pointer-events-none absolute -top-px h-0 w-0 -translate-x-1/2 border-x-[4px] border-t-[6px] border-x-transparent border-t-foreground"
                     style={{ left: `${pct(maxN.frame)}%` }}
@@ -590,6 +614,7 @@ function TimeRuler({
       frameCounts, windowStart, windowStart + windowFrames, ACTIVITY_BINS, sampleStep,
     );
     // A step outline across the slices, closed along the bottom.
+    // eslint-disable-next-line i18next/no-literal-string -- an SVG path
     let d = `M0 ${clipPeak}`;
     peaks.forEach((n, i) => {
       d += ` V${clipPeak - n} H${i + 1}`;
@@ -608,7 +633,12 @@ function TimeRuler({
   const label =
     hover == null
       ? ""
-      : `${frameRate ? `${formatClipPosition(hover / frameRate)} · ` : ""}frame ${hover}`;
+      : frameRate
+        ? t("viewer.timeline.momentTime", "{{time}} · frame {{frame}}", {
+            time: formatClipPosition(hover / frameRate),
+            frame: hover,
+          })
+        : t("viewer.timeline.momentFrame", "frame {{frame}}", { frame: hover });
   return (
     <div
       className="relative flex-1 cursor-pointer border-b border-border"
@@ -637,7 +667,7 @@ function TimeRuler({
           className="pointer-events-none absolute bottom-0 left-1 text-[9px] leading-3 text-muted-foreground"
           data-testid="activity-label"
         >
-          {activitySpecies?.name ?? "All"}
+          {activitySpecies?.name ?? t("viewer.timeline.allSpecies", "All")}
         </span>
       )}
       {hover != null && (
@@ -717,7 +747,7 @@ export const ClipTimeline = memo(function ClipTimeline({
     const tracks = file.tracks ?? [];
     const onShow = trackCards(tracks, file.detections, detectionThreshold);
     return trackRows(
-      tracks.filter((t) => onShow.has(t.id)),
+      tracks.filter((track) => onShow.has(track.id)),
       file.detections,
     );
   }, [file.tracks, file.detections, detectionThreshold]);
@@ -792,10 +822,20 @@ export function TrackSpan({
   const seconds = start != null && end != null ? Math.round(end - start) : 0;
   const text = [
     start != null && end != null
-      ? `from ${formatClipPosition(start)} to ${formatClipPosition(end)}`
-      : `frames ${track.start_frame} to ${track.end_frame}`,
-    seconds >= 1 ? `${seconds} s` : null,
-    `${track.frame_count} ${track.frame_count === 1 ? "frame" : "frames"}`,
+      ? t("viewer.track.times", "from {{start}} to {{end}}", {
+          start: formatClipPosition(start),
+          end: formatClipPosition(end),
+        })
+      : t("viewer.track.frames", "frames {{from}} to {{to}}", {
+          from: track.start_frame,
+          to: track.end_frame,
+        }),
+    seconds >= 1 ? t("viewer.track.seconds", "{{seconds}} s", { seconds }) : null,
+    t("viewer.track.frameCount", {
+      count: track.frame_count,
+      defaultValue_one: "{{count}} frame",
+      defaultValue_other: "{{count}} frames",
+    }),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -832,6 +872,7 @@ function barStyle(
   if (!showVerdicts || row.verdict !== "unverified") {
     return barBackground(row.color, row.gaps, from, to);
   }
+  // eslint-disable-next-line i18next/no-literal-string -- a CSS colour
   const fill = `color-mix(in srgb, ${row.color} ${UNVERIFIED_FILL_PERCENT}%, transparent)`;
   return barBackground(fill, row.gaps, from, to);
 }

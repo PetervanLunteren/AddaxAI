@@ -9,6 +9,7 @@
  * `verifyMoreActiveCount` the number on the button.
  */
 
+import { t } from "i18next";
 import type { ReactNode } from "react";
 
 import { ControlField } from "../ui/control-bar";
@@ -69,7 +70,7 @@ export function VerifyMoreFields({
     <>
       {showLikedFlaggedEmpty && (
         <>
-          <ControlField label="Liked">
+          <ControlField label={t("verifyFilter.option.liked", "Liked")}>
             <Select
               value={filters.favorited ?? "all"}
               onValueChange={(v) =>
@@ -83,14 +84,14 @@ export function VerifyMoreFields({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All</SelectItem>
-                <SelectItem value="favorited">Liked</SelectItem>
-                <SelectItem value="not_favorited">Not liked</SelectItem>
+                <SelectItem value="all">{t("verifyFilter.option.all", "All")}</SelectItem>
+                <SelectItem value="favorited">{t("verifyFilter.option.liked", "Liked")}</SelectItem>
+                <SelectItem value="not_favorited">{t("verifyFilter.option.notLiked", "Not liked")}</SelectItem>
               </SelectContent>
             </Select>
           </ControlField>
 
-          <ControlField label="Flagged">
+          <ControlField label={t("verifyFilter.option.flagged", "Flagged")}>
             <Select
               value={filters.flagged ?? "all"}
               onValueChange={(v) =>
@@ -104,9 +105,9 @@ export function VerifyMoreFields({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All</SelectItem>
-                <SelectItem value="flagged">Flagged</SelectItem>
-                <SelectItem value="not_flagged">Not flagged</SelectItem>
+                <SelectItem value="all">{t("verifyFilter.option.all", "All")}</SelectItem>
+                <SelectItem value="flagged">{t("verifyFilter.option.flagged", "Flagged")}</SelectItem>
+                <SelectItem value="not_flagged">{t("verifyFilter.option.notFlagged", "Not flagged")}</SelectItem>
               </SelectContent>
             </Select>
           </ControlField>
@@ -114,7 +115,7 @@ export function VerifyMoreFields({
       )}
 
       {showEmpty && (
-        <ControlField label="Empty">
+        <ControlField label={t("common.empty", "Empty")}>
           <Select
             value={filters.empty ?? emptyDefault}
             onValueChange={(v) =>
@@ -130,9 +131,9 @@ export function VerifyMoreFields({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All</SelectItem>
-              <SelectItem value="show_only">Show only empty</SelectItem>
-              <SelectItem value="hide">Hide empty</SelectItem>
+              <SelectItem value="all">{t("verifyFilter.option.all", "All")}</SelectItem>
+              <SelectItem value="show_only">{t("verifyFilter.option.showEmpty", "Show only empty")}</SelectItem>
+              <SelectItem value="hide">{t("verifyFilter.option.hideEmpty", "Hide empty")}</SelectItem>
             </SelectContent>
           </Select>
         </ControlField>

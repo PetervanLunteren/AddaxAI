@@ -8,6 +8,7 @@
  * via the top-N filter.
  */
 
+import { t } from "i18next";
 import { useMemo } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -121,8 +122,8 @@ export function ConfusionMatrixPage() {
   return (
     <div className="min-h-screen">
       <PageHeader
-        title="Confusion matrix"
-        subtitle="Agreement between AI and human labels"
+        title={t("nav.confusionMatrix", "Confusion matrix")}
+        subtitle={t("matrix.page.subtitle", "Agreement between AI and human labels")}
         actions={
           // Nothing verified yet means nothing to save: the page shows
           // its empty state instead of a view.
@@ -131,7 +132,7 @@ export function ConfusionMatrixPage() {
               data?.grand_total
                 ? [
                     {
-                      label: DATA_CSV,
+                      ...DATA_CSV,
                       onSelect: () =>
                         saveCsv(
                           "confusion-matrix",
@@ -172,22 +173,12 @@ export function ConfusionMatrixPage() {
           plotKey="confusion-matrix"
           what={
             <p>
-              One cell per detection. Row is the current label after human
-              verification. Column is what the AI originally predicted.
-              Diagonal cells are agreements. Off-diagonal cells show which
-              class the AI mistook for which. Cell colour is darker
-              when the cell dominates its row (or its column in precision
-              mode), so the strong pairs stand out.
+              {t("matrix.about.what", "One cell per detection. Row is the current label after human verification. Column is what the AI originally predicted. Diagonal cells are agreements. Off-diagonal cells show which class the AI mistook for which. Cell colour is darker when the cell dominates its row (or its column in precision mode), so the strong pairs stand out.")}
             </p>
           }
           how={
             <p>
-              Only verified detections count. The predicted column comes from
-              the raw AI output captured at analysis time and is never
-              changed by rollup, smoothing, or relabels. Classes are grouped
-              at the selected taxonomic rank. The top-N filter keeps the
-              biggest classes and folds the rest into an "Other" row and
-              column so the totals still add up.
+              {t("matrix.about.how", "Only verified detections count. The predicted column comes from the raw AI output captured at analysis time and is never changed by rollup, smoothing, or relabels. Classes are grouped at the selected taxonomic rank. The top-N filter keeps the biggest classes and folds the rest into an \"Other\" row and column so the totals still add up.")}
             </p>
           }
         />

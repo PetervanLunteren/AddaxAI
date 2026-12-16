@@ -17,6 +17,7 @@
  * ```
  */
 
+import { t } from "i18next";
 import { useState, useEffect, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { modelsApi } from "../../api/models";
@@ -70,7 +71,7 @@ export function SpeciesSelector({
     <div className={fillHeight ? "h-full" : ""}>
       {isLoading ? (
         <div className="text-sm text-muted-foreground py-4">
-          Loading taxonomy...
+          {t("taxonomy.tree.loading", "Loading taxonomy...")}
         </div>
       ) : (
         <TreeSelector
@@ -80,7 +81,7 @@ export function SpeciesSelector({
           onSelectionChange={handleSelectionChange}
           height={treeHeight}
           fillHeight={fillHeight}
-          emptyMessage="No taxonomy available for this model"
+          emptyMessage={t("taxonomy.tree.noTaxonomy", "No taxonomy available for this model")}
         />
       )}
     </div>

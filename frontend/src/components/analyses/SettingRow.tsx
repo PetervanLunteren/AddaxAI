@@ -15,6 +15,7 @@
  * definition.
  */
 
+import { t } from "i18next";
 import type { ReactNode } from "react";
 
 import { FormDescription, FormItem, FormLabel } from "../ui/form";
@@ -55,7 +56,7 @@ export function SettingRow({
           <FormLabel>{label}</FormLabel>
           {isCustom && (
             <Badge variant="secondary" className="font-normal">
-              Custom
+              {t("analyses.setting.custom", "Custom")}
             </Badge>
           )}
         </div>

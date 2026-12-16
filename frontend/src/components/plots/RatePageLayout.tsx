@@ -8,12 +8,13 @@
  * a link from Explore lands on the same selection on either page.
  */
 
+import { t } from "i18next";
 import { useQuery } from "@tanstack/react-query";
 
 import { sequencesApi } from "../../api/sequences";
 import { useNoSiteDeployments } from "../../hooks/useNoSiteDeployments";
 import { wideSpan } from "../../lib/date-span";
-import { speciesLabelMap } from "../../lib/species-name-mode";
+import { getSpeciesNameMode } from "../../lib/species-name-mode";
 import { rateCsvScope, type FileDates, type RateCsvScope } from "../../lib/insights-csv";
 import type { useExploreFilters } from "../../pages/dashboard/useExploreFilters";
 import { ExploreFilterBar } from "../dashboard/ExploreFilterBar";
@@ -26,8 +27,24 @@ import { DownloadMenu } from "./DownloadMenu";
 import { buildSiteNameMap } from "../../lib/filter-chips";
 
 export interface RateDownload {
+  id: string;
   label: string;
   save: (scope: RateCsvScope, dates: FileDates) => void;
+}
+
+/**
+ * Label names for a CSV, under the names the user chose to see. Not
+ * `speciesLabelMap`: that one shows a detector class in the language of
+ * the app, and a file is the same in every language.
+ */
+export function csvLabelNames(
+  options:
+    | { common_labels?: Record<string, string>; scientific_labels?: Record<string, string> }
+    | undefined,
+): Record<string, string> {
+  const names =
+    getSpeciesNameMode() === "scientific" ? options?.scientific_labels : options?.common_labels;
+  return names ?? {};
 }
 
 interface RatePageLayoutProps {
@@ -86,7 +103,7 @@ export function RatePageLayout({
       siteIds: scope.siteIds,
       siteNames: buildSiteNameMap(explore.sites),
       labelIds: scope.labelTaxonomyIds,
-      labelNames: filterOptions ? speciesLabelMap(filterOptions) : {},
+      labelNames: csvLabelNames(filterOptions),
     });
     download.save(fileScope, { from: fileScope.dateFrom, to: fileScope.dateTo });
   };
@@ -98,7 +115,7 @@ export function RatePageLayout({
         subtitle={subtitle}
         actions={
           <DownloadMenu
-            items={downloads.map((d) => ({ label: d.label, onSelect: () => save(d) }))}
+            items={downloads.map((d) => ({ id: d.id, label: d.label, onSelect: () => save(d) }))}
           />
         }
       />
@@ -107,7 +124,7 @@ export function RatePageLayout({
         <NoSiteBanner
           projectId={projectId}
           count={noSite?.count ?? 0}
-          reason="They have no site to count them under, so they are left out here."
+          reason={t("plots.ratePage.noSite", "They have no site to count them under, so they are left out here.")}
         />
         <MissingDatesBanner projectId={projectId} />
         <ExploreFilterBar
@@ -123,12 +140,12 @@ export function RatePageLayout({
 
         {explore.noSiteMatch ? (
           <Callout variant="info">
-            No site has these tags. Pick other sites or tags to see results.
+            {t("dashboard.filter.noSiteMatch", "No site has these tags. Pick other sites or tags to see results.")}
           </Callout>
         ) : !explore.ready ? (
-          <p className="text-sm text-muted-foreground">Loading...</p>
+          <p className="text-sm text-muted-foreground">{t("common.loading", "Loading...")}</p>
         ) : error ? (
-          <Callout variant="error">Could not load this page: {error.message}</Callout>
+          <Callout variant="error">{t("plots.ratePage.failed", "Could not load this page: {{reason}}", { reason: error.message })}</Callout>
         ) : tooWide ? (
           // A corrupt capture year: the backend sends the two dates and
           // no rows, so the view itself would only say it is empty.

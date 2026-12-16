@@ -9,6 +9,7 @@
  * navigates on.
  */
 
+import { t } from "i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -39,8 +40,8 @@ export function FolderRunCountsStep() {
       {(_run, runId) => (
         <div className="space-y-6 pb-24">
           <StepHeader
-            title="Check counts"
-            caption="This step is optional. Confirm the AI's counts, adjust any that are wrong, or go straight to saving."
+            title={t("folderRun.counts.title", "Check counts")}
+            caption={t("folderRun.counts.help", "This step is optional. Confirm the AI's counts, adjust any that are wrong, or go straight to saving.")}
           />
           <VerifyView projectId={runId} />
           <StepActionBar>
@@ -50,7 +51,7 @@ export function FolderRunCountsStep() {
               className="gap-2"
             >
               <ArrowLeft className="h-4 w-4" />
-              Back
+              {t("folderRun.step.back", "Back")}
             </Button>
             <Button
               onClick={() => advance.mutate()}
@@ -58,7 +59,7 @@ export function FolderRunCountsStep() {
               size="lg"
               className="gap-2"
             >
-              Continue
+              {t("folderRun.step.continue", "Continue")}
               <ArrowRight className="h-4 w-4" />
             </Button>
           </StepActionBar>

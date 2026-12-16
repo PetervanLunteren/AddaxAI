@@ -6,11 +6,13 @@
  * Actions: view details, delete
  */
 
+import { t } from "i18next";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Folder, Trash2, Eye, EyeOff, LifeBuoy } from "lucide-react";
 import { basename } from "@/lib/path-utils";
-import { formatDateSpan, formatOffsetSummary } from "@/lib/utils";
+import { cn, formatDateSpan, formatOffsetSummary } from "@/lib/utils";
+import { formatLocale } from "@/lib/locale";
 import { exportDiagnosticReport } from "@/lib/diagnostic-export";
 import { Button } from "@/components/ui/button";
 import { TagPills } from "@/components/ui/tag-pills";
@@ -38,11 +40,11 @@ export function QueueItem({ entry, onDelete }: QueueItemProps) {
   const { data: scanResult, isLoading: isScanning } = useFolderScan(entry.folder_path);
 
   // Derive deployment name from folder path
-  const deploymentName = basename(entry.folder_path) || "Unknown";
+  const deploymentName = basename(entry.folder_path) || t("common.unknown", "Unknown");
 
   const siteLabel = entry.site_id
-    ? (site?.name ?? "Loading...")
-    : "(no site)";
+    ? (site?.name ?? t("common.loading", "Loading..."))
+    : t("common.noSite", "(no site)");
 
   const hasTags = entry.tags && Object.keys(entry.tags).length > 0;
   const hasOffset =
@@ -51,32 +53,32 @@ export function QueueItem({ entry, onDelete }: QueueItemProps) {
 
   // Status badge styling
   const getStatusBadge = () => {
-    const baseClasses = "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium";
+    const baseClasses = cn("inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium");
 
     switch (entry.status) {
       case "pending":
         return {
-          classes: `${baseClasses} bg-muted text-muted-foreground`,
-          label: "Pending"
+          classes: cn(baseClasses, "bg-muted text-muted-foreground"),
+          label: t("queue.status.pending", "Pending")
         };
       case "processing":
         return {
-          classes: `${baseClasses} bg-primary/10 text-primary-ink`,
-          label: "Processing"
+          classes: cn(baseClasses, "bg-primary/10 text-primary-ink"),
+          label: t("queue.status.processing", "Processing")
         };
       case "completed":
         return {
-          classes: `${baseClasses} bg-success-subtle text-success-ink`,
-          label: "Completed"
+          classes: cn(baseClasses, "bg-success-subtle text-success-ink"),
+          label: t("queue.status.completed", "Completed")
         };
       case "failed":
         return {
-          classes: `${baseClasses} bg-destructive-subtle text-destructive-ink`,
-          label: "Failed"
+          classes: cn(baseClasses, "bg-destructive-subtle text-destructive-ink"),
+          label: t("queue.status.failed", "Failed")
         };
       default:
         return {
-          classes: `${baseClasses} bg-muted text-muted-foreground`,
+          classes: cn(baseClasses, "bg-muted text-muted-foreground"),
           label: entry.status
         };
     }
@@ -124,7 +126,7 @@ export function QueueItem({ entry, onDelete }: QueueItemProps) {
             size="icon"
             className="h-8 w-8"
             onClick={() => setShowDetails((v) => !v)}
-            title={showDetails ? "Hide details" : "View details"}
+            title={showDetails ? t("queue.item.hideDetails", "Hide details") : t("queue.item.viewDetails", "View details")}
           >
             {showDetails ? (
               <EyeOff className="h-4 w-4" />
@@ -137,7 +139,7 @@ export function QueueItem({ entry, onDelete }: QueueItemProps) {
             size="icon"
             className="h-8 w-8 text-destructive-ink hover:text-destructive-ink hover:bg-destructive-subtle"
             onClick={() => onDelete(entry.id)}
-            title="Delete"
+            title={t("common.delete", "Delete")}
           >
             <Trash2 className="h-4 w-4" />
           </Button>
@@ -149,27 +151,31 @@ export function QueueItem({ entry, onDelete }: QueueItemProps) {
         <div className="mt-3 pt-3 border-t border-border">
           <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-xs">
             {/* Site */}
-            <dt className="text-muted-foreground font-medium">Site:</dt>
+            <dt className="text-muted-foreground font-medium">{t("queue.item.site", "Site:")}</dt>
             <dd className="text-foreground">{siteLabel}</dd>
 
             {/* Files */}
-            <dt className="text-muted-foreground font-medium">Files:</dt>
+            <dt className="text-muted-foreground font-medium">{t("queue.item.files", "Files:")}</dt>
             <dd className="text-foreground">
               {isScanning ? (
-                "Scanning..."
+                t("queue.item.scanning", "Scanning...")
               ) : scanResult?.total_count ? (
-                `${scanResult.total_count} (${scanResult.image_count} images, ${scanResult.video_count} videos)`
+                t("queue.item.fileCounts", "{{total}} ({{images}} images, {{videos}} videos)", {
+                  total: scanResult.total_count,
+                  images: scanResult.image_count,
+                  videos: scanResult.video_count,
+                })
               ) : (
-                "No files"
+                t("queue.item.noFiles", "No files")
               )}
             </dd>
 
             {/* GPS (from folder scan) */}
             {!isScanning && scanResult && (
               <>
-                <dt className="text-muted-foreground font-medium">GPS:</dt>
+                <dt className="text-muted-foreground font-medium">{t("queue.item.gps", "GPS:")}</dt>
                 <dd className="text-foreground">
-                  {scanResult.gps_location ? "Found in EXIF" : "Not found"}
+                  {scanResult.gps_location ? t("queue.item.gpsFound", "Found in EXIF") : t("queue.item.gpsNotFound", "Not found")}
                 </dd>
               </>
             )}
@@ -189,23 +195,24 @@ export function QueueItem({ entry, onDelete }: QueueItemProps) {
               if (!range) return null;
               return (
                 <>
-                  <dt className="text-muted-foreground font-medium">Date range:</dt>
+                  <dt className="text-muted-foreground font-medium">{t("queue.item.dateRange", "Date range:")}</dt>
                   <dd className="text-foreground">
-                    {`roughly ${range}`}
-                    {fromFileMtime && " (from file dates)"}
+                    {fromFileMtime
+                      ? t("queue.item.roughFileDates", "roughly {{range}} (from file dates)", { range })
+                      : t("queue.item.roughDates", "roughly {{range}}", { range })}
                   </dd>
                 </>
               );
             })()}
 
             {/* Created */}
-            <dt className="text-muted-foreground font-medium">Created:</dt>
-            <dd className="text-foreground">{new Date(entry.created_at_utc).toLocaleString()}</dd>
+            <dt className="text-muted-foreground font-medium">{t("queue.item.created", "Created:")}</dt>
+            <dd className="text-foreground">{new Date(entry.created_at_utc).toLocaleString(formatLocale())}</dd>
 
             {/* Datetime offset (only when non-zero) */}
             {hasOffset && (
               <>
-                <dt className="text-muted-foreground font-medium">Time offset:</dt>
+                <dt className="text-muted-foreground font-medium">{t("queue.item.timeOffset", "Time offset:")}</dt>
                 <dd className="text-foreground">
                   {formatOffsetSummary(
                     entry.datetime_offset_seconds ?? 0,
@@ -218,15 +225,15 @@ export function QueueItem({ entry, onDelete }: QueueItemProps) {
             {/* Paired cameras (only when on) */}
             {entry.paired_cameras && (
               <>
-                <dt className="text-muted-foreground font-medium">Paired cameras:</dt>
-                <dd className="text-foreground">Subfolders count as one camera</dd>
+                <dt className="text-muted-foreground font-medium">{t("queue.item.pairedCameras", "Paired cameras:")}</dt>
+                <dd className="text-foreground">{t("queue.item.pairedHelp", "Subfolders count as one camera")}</dd>
               </>
             )}
 
             {/* Notes */}
             {entry.notes && (
               <>
-                <dt className="text-muted-foreground font-medium">Notes:</dt>
+                <dt className="text-muted-foreground font-medium">{t("queue.item.notes", "Notes:")}</dt>
                 <dd className="text-foreground whitespace-pre-wrap break-words">
                   {entry.notes}
                 </dd>
@@ -236,7 +243,7 @@ export function QueueItem({ entry, onDelete }: QueueItemProps) {
             {/* Tags */}
             {hasTags && (
               <>
-                <dt className="text-muted-foreground font-medium">Tags:</dt>
+                <dt className="text-muted-foreground font-medium">{t("queue.item.tags", "Tags:")}</dt>
                 <dd className="text-foreground">
                   <TagPills tags={entry.tags} maxVisible={8} />
                 </dd>
@@ -250,7 +257,7 @@ export function QueueItem({ entry, onDelete }: QueueItemProps) {
                 reporting it does not start with hunting through a menu. */}
             {entry.error && (
               <>
-                <dt className="text-destructive-ink font-medium">Error:</dt>
+                <dt className="text-destructive-ink font-medium">{t("queue.item.error", "Error:")}</dt>
                 <dd className="text-destructive-ink">
                   {entry.error}
                   <Button
@@ -260,7 +267,7 @@ export function QueueItem({ entry, onDelete }: QueueItemProps) {
                     onClick={() => void exportDiagnosticReport()}
                   >
                     <LifeBuoy className="h-3.5 w-3.5" />
-                    Export diagnostic report
+                    {t("queue.exportReport", "Export diagnostic report")}
                   </Button>
                 </dd>
               </>

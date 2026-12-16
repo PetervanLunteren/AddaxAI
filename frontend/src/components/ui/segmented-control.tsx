@@ -30,7 +30,7 @@ export function SegmentedControl({ options, value, onChange }: SegmentedControlP
   return (
     <div
       role="radiogroup"
-      className="flex h-9 w-full rounded-md border border-input bg-background overflow-hidden"
+      className="flex min-h-9 w-full rounded-md border border-input bg-background overflow-hidden"
     >
       {options.map((opt, i) => {
         const active = opt.value === value;

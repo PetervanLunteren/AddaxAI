@@ -16,6 +16,7 @@
  * of the filter bar, like View and Density on the Deployment timeline.
  */
 
+import { t } from "i18next";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
@@ -23,7 +24,7 @@ import { useParams } from "react-router-dom";
 import { sequencesApi } from "../api/sequences";
 import { statisticsApi, type TrendPeriodSize } from "../api/statistics";
 import { PlotExplainer } from "../components/plots/PlotExplainer";
-import { RatePageLayout } from "../components/plots/RatePageLayout";
+import { RatePageLayout, csvLabelNames } from "../components/plots/RatePageLayout";
 import { RateTrendChart, type NamedTrendSeries } from "../components/plots/RateTrendChart";
 import { Callout } from "../components/ui/callout";
 import { ControlField } from "../components/ui/control-bar";
@@ -51,9 +52,9 @@ import { useExploreFilters } from "./dashboard/useExploreFilters";
 
 type Lines = "summed" | "species" | "charts";
 const LINES: { value: Lines; label: string }[] = [
-  { value: "summed", label: "Summed" },
-  { value: "species", label: "Per species" },
-  { value: "charts", label: "One chart per species" },
+  { value: "summed", label: t("trend.lines.summed", "Summed") },
+  { value: "species", label: t("trend.lines.species", "Per species") },
+  { value: "charts", label: t("trend.lines.charts", "One chart per species") },
 ];
 const TREND_SETTINGS = "addaxai:trend";
 
@@ -87,6 +88,7 @@ export function TrendPage() {
     queryFn: () => sequencesApi.getFilterOptions(id),
   });
   const labelNames = filterOptions ? speciesLabelMap(filterOptions) : {};
+  const csvNames = csvLabelNames(filterOptions);
 
   // A line per species needs one to four of them. With more the page says
   // so instead of drawing a part of the selection. The label filter turns
@@ -125,8 +127,8 @@ export function TrendPage() {
   return (
     <RatePageLayout
       projectId={id}
-      title="Trend"
-      subtitle="Observation rate over time, with its uncertainty"
+      title={t("nav.trend", "Trend")}
+      subtitle={t("trend.page.subtitle", "Observation rate over time, with its uncertainty")}
       explore={explore}
       dates={data && { first: data.first_date, last: data.last_date }}
       error={error}
@@ -134,12 +136,15 @@ export function TrendPage() {
         ...(canDraw && series[0]?.periods.length
           ? [
               {
-                label: DATA_CSV,
+                ...DATA_CSV,
                 save: (fileScope: RateCsvScope, dates: FileDates) =>
                   saveCsv(
                     `trend-${periodSize}`,
                     trendPeriodsCsv(
-                      series.map((s) => ({ label: s.name ?? "", periods: s.periods })),
+                      series.map((s) => ({
+                        label: s.labelId === null ? "" : (csvNames[s.labelId] ?? s.labelId),
+                        periods: s.periods,
+                      })),
                       fileScope,
                     ),
                     dates,
@@ -152,7 +157,7 @@ export function TrendPage() {
         ...(chart
           ? [
               {
-                label: IMAGE_PNG,
+                ...IMAGE_PNG,
                 save: (_scope: RateCsvScope, dates: FileDates) =>
                   saveChartPng(
                     chart,
@@ -164,7 +169,7 @@ export function TrendPage() {
           : []),
       ]}
       barExtra={
-        <ControlField label="Lines">
+        <ControlField label={t("trend.filter.lines", "Lines")}>
           <Select value={lines} onValueChange={(v) => setLines(v as Lines)}>
             <SelectTrigger size="bar">
               <SelectValue />
@@ -180,14 +185,14 @@ export function TrendPage() {
         </ControlField>
       }
       moreExtra={
-        <ControlField label="Period">
+        <ControlField label={t("trend.filter.period", "Period")}>
           <Select value={periodSize} onValueChange={(v) => setPicked(v as TrendPeriodSize)}>
             <SelectTrigger size="bar">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="week">Weekly</SelectItem>
-              <SelectItem value="month">Monthly</SelectItem>
+              <SelectItem value="week">{t("trend.period.weekly", "Weekly")}</SelectItem>
+              <SelectItem value="month">{t("trend.period.monthly", "Monthly")}</SelectItem>
             </SelectContent>
           </Select>
         </ControlField>
@@ -197,39 +202,12 @@ export function TrendPage() {
           plotKey="trend"
           what={
             <p>
-              Each site gets its own observation rate. A line is the average
-              of those site rates per week or month, and the band shows how sure
-              that average is: with more sites, or sites that agree, the band is
-              narrower. Lines chooses what a line is: Summed draws one line for
-              every label in the filter together, Per species draws a line for
-              each of up to four species, and One chart per species gives each
-              its own chart and scale, for a rare species next to a common one. Hover a point for its dates, its 95% confidence interval
-              and the number of sites behind it. An observation counts
-              individuals: each event's confirmed count, or the AI's count where
-              not yet confirmed. A trap night is one day a camera was active.
-              The average of the site rates differs from the single rate on the
-              dashboard when sites ran for different lengths of time: here every
-              site weighs the same. The rate is an index of how many animals
-              there are, not a count of them: it can track density closely
-              (Rovero & Marshall 2009), but it also rises and falls with how
-              active animals are, for example between seasons.
+              {t("trend.about.what", "Each site gets its own observation rate. A line is the average of those site rates per week or month, and the band shows how sure that average is: with more sites, or sites that agree, the band is narrower. Lines chooses what a line is: Summed draws one line for every label in the filter together, Per species draws a line for each of up to four species, and One chart per species gives each its own chart and scale, for a rare species next to a common one. Hover a point for its dates, its 95% confidence interval and the number of sites behind it. An observation counts individuals: each event's confirmed count, or the AI's count where not yet confirmed. A trap night is one day a camera was active. The average of the site rates differs from the single rate on the dashboard when sites ran for different lengths of time: here every site weighs the same. The rate is an index of how many animals there are, not a count of them: it can track density closely (Rovero & Marshall 2009), but it also rises and falls with how active animals are, for example between seasons.")}
             </p>
           }
           how={
             <p>
-              Per site, rate = observations / trap_nights, shown in the unit
-              chosen under View &gt; Rate unit. A site with effort and no
-              observations is a rate of zero. Then mean and standard deviation
-              across the n sites, and 95% confidence interval = mean ± t × SD /
-              √n, with t from Student's distribution for n − 1 degrees of
-              freedom, the method of New Zealand's camera trap catch index
-              (Sweetapple & Hickling 2024). The lower bound stops at zero. A site counts in a week or
-              month when it was active on at least 80% of its days, so a camera
-              that started or stopped partway does not distort the period. A
-              period without such a site is a gap, not a zero, and so is a week
-              or month the date range cuts short. Deployments without a site are
-              left out. With few sites the interval is wide and rough. Read the
-              number of sites next to it.
+              {t("trend.about.how", "Per site, rate = observations / trap_nights, shown in the unit chosen under View > Rate unit. A site with effort and no observations is a rate of zero. Then mean and standard deviation across the n sites, and 95% confidence interval = mean ± t × SD / √n, with t from Student's distribution for n − 1 degrees of freedom, the method of New Zealand's camera trap catch index (Sweetapple & Hickling 2024). The lower bound stops at zero. A site counts in a week or month when it was active on at least 80% of its days, so a camera that started or stopped partway does not distort the period. A period without such a site is a gap, not a zero, and so is a week or month the date range cuts short. Deployments without a site are left out. With few sites the interval is wide and rough. Read the number of sites next to it.")}
             </p>
           }
           references={[ROVERO_MARSHALL_2009, SWEETAPPLE_HICKLING_2024]}
@@ -246,7 +224,7 @@ export function TrendPage() {
         />
       ) : (
         <Callout variant="info">
-          Pick one to four species to draw a line for each, or set Lines to Summed.
+          {t("trend.empty.pickSpecies", "Pick one to four species to draw a line for each, or set Lines to Summed.")}
         </Callout>
       )}
     </RatePageLayout>

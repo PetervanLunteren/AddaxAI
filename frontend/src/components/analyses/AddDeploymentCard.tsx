@@ -5,7 +5,9 @@
  * Clean, simple inputs with info tooltips and inline validation.
  */
 
+import { t } from "i18next";
 import { useState } from "react";
+import { Trans } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { ChevronDown, Plus, Upload } from "lucide-react";
@@ -138,14 +140,16 @@ export function AddDeploymentCard({ projectId }: AddDeploymentCardProps) {
   // blocks submission.
   const validationMessages: string[] = [];
   if (!folderPath) {
-    validationMessages.push("Select a folder");
+    validationMessages.push(t("addDeployment.why.selectFolder", "Select a folder"));
   } else if (isScanning) {
-    validationMessages.push("Scanning folder...");
+    validationMessages.push(t("addDeployment.why.scanning", "Scanning folder..."));
   } else if (!hasFiles) {
-    validationMessages.push("Selected folder contains no images");
+    validationMessages.push(t("addDeployment.why.noImages", "Selected folder contains no images"));
   } else if (blockingQueueEntry) {
     validationMessages.push(
-      `This folder is already in the queue (status: ${blockingQueueEntry.status}). Remove it from the queue first.`,
+      blockingQueueEntry.status === "processing"
+        ? t("addDeployment.why.processing", "This folder is already in the queue (status: processing). Remove it from the queue first.")
+        : t("addDeployment.why.pending", "This folder is already in the queue (status: pending). Remove it from the queue first."),
     );
   }
 
@@ -224,7 +228,7 @@ export function AddDeploymentCard({ projectId }: AddDeploymentCardProps) {
             flex row silently drops both. */}
         <CardHeader>
           <div className="flex items-center justify-between gap-3">
-            <CardTitle>New deployment</CardTitle>
+            <CardTitle>{t("addDeployment.card.title", "New deployment")}</CardTitle>
             {/* -my-1.5 cancels the button's extra height. A sm button is 36px
                 and the title's line box is 24px, so without it the row grows
                 and the caption below sits 12px lower than on a card whose
@@ -236,14 +240,14 @@ export function AddDeploymentCard({ projectId }: AddDeploymentCardProps) {
               onClick={() => setImportOpen(true)}
             >
               <Upload className="mr-2 h-4 w-4" />
-              Import from CSV
+              {t("common.importCsv", "Import from CSV")}
             </Button>
           </div>
           {/* Which fields are optional is marked on the fields themselves,
               the same way the CSV import dialog marks its columns. Saying it
               once up here meant saying it before the reader had seen the
               fields it was talking about. */}
-          <CardDescription>Pick a folder to add it to the queue.</CardDescription>
+          <CardDescription>{t("addDeployment.card.description", "Pick a folder to add it to the queue.")}</CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-6">
@@ -262,7 +266,7 @@ export function AddDeploymentCard({ projectId }: AddDeploymentCardProps) {
             datetimeOffsetSeconds={datetimeOffsetSeconds}
             cameraOffsets={cameraOffsets}
             onAdjustDates={() => setOffsetModalOpen(true)}
-            missingDateNote="AddaxAI will still detect and classify these files, but with no date they are left out of time-based stats, charts, and trap-night effort."
+            missingDateNote={t("addDeployment.missingDates", "AddaxAI will still detect and classify these files, but with no date they are left out of time-based stats, charts, and trap-night effort.")}
             useFileMtimeFallback={useFileMtimeFallback}
             onUseFileMtimeFallbackChange={setFileMtimeChecked}
             caption={SETTING_CAPTIONS.folder}
@@ -291,9 +295,9 @@ export function AddDeploymentCard({ projectId }: AddDeploymentCardProps) {
                 className="flex items-center gap-2 text-left text-sm font-semibold leading-none transition-colors hover:text-primary"
               >
                 <span>
-                  Options
+                  {t("addDeployment.options.title", "Options")}
                   <span className="ml-1 font-normal text-muted-foreground">
-                    optional
+                    {t("csvImport.columns.optional", "optional")}
                   </span>
                 </span>
                 <ChevronDown
@@ -316,15 +320,15 @@ export function AddDeploymentCard({ projectId }: AddDeploymentCardProps) {
               {/* Notes */}
               <div className="space-y-2">
                 <FieldHeader
-                  label={<Label htmlFor="deployment-notes">Notes</Label>}
-                  caption="Free-text for your own records. Shown on the deployment's info panel."
+                  label={<Label htmlFor="deployment-notes">{t("common.notes", "Notes")}</Label>}
+                  caption={t("addDeployment.options.notesHelp", "Free-text for your own records. Shown on the deployment's info panel.")}
                 />
                 <Textarea
                   id="deployment-notes"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   maxLength={1000}
-                  placeholder="e.g., Lens was covered in baboon fingerprints"
+                  placeholder={t("addDeployment.options.notesExample", "e.g., Lens was covered in baboon fingerprints")}
                 />
               </div>
 
@@ -332,9 +336,9 @@ export function AddDeploymentCard({ projectId }: AddDeploymentCardProps) {
               <TagsEditor
                 value={tags}
                 onChange={setTags}
-                keyPlaceholder="e.g., season"
-                valuePlaceholder="e.g., wet"
-                description="Labels to group and filter deployments later."
+                keyPlaceholder={t("addDeployment.options.tagKey", "e.g., season")}
+                valuePlaceholder={t("addDeployment.options.tagValue", "e.g., wet")}
+                description={t("addDeployment.options.tagsHelp", "Labels to group and filter deployments later.")}
               />
             </CollapsibleContent>
           </Collapsible>
@@ -345,7 +349,7 @@ export function AddDeploymentCard({ projectId }: AddDeploymentCardProps) {
             <Callout variant="error" size="compact" onDismiss={clearSubmitError}>
               {submitError instanceof Error
                 ? submitError.message
-                : "Something went wrong. Try again."}
+                : t("addDeployment.error", "Something went wrong. Try again.")}
             </Callout>
           )}
           {/* Surface duplicate-blocker messages above the disabled button so
@@ -365,19 +369,26 @@ export function AddDeploymentCard({ projectId }: AddDeploymentCardProps) {
                     <Link
                       to={`/projects/${projectId}/deployments?info=${blockingDeployment.id}`}
                     >
-                      View
+                      {t("common.view", "View")}
                     </Link>
                   </Button>
                 ) : undefined
               }
             >
               {blockingDeployment ? (
-                <>This folder is already a deployment in this project.</>
+                t("addDeployment.exists", "This folder is already a deployment in this project.")
+              ) : blockingQueueEntry?.status === "processing" ? (
+                <Trans
+                  i18nKey="addDeployment.queued.processing"
+                  defaults="This folder is already in the queue (status: <status>processing</status>)."
+                  components={{ status: <strong /> }}
+                />
               ) : (
-                <>
-                  This folder is already in the queue (status:{" "}
-                  <strong>{blockingQueueEntry?.status}</strong>).
-                </>
+                <Trans
+                  i18nKey="addDeployment.queued.pending"
+                  defaults="This folder is already in the queue (status: <status>pending</status>)."
+                  components={{ status: <strong /> }}
+                />
               )}
             </Callout>
           )}
@@ -393,10 +404,10 @@ export function AddDeploymentCard({ projectId }: AddDeploymentCardProps) {
                   >
                     <Plus className="h-4 w-4 mr-2" />
                     {addToQueue.isPending
-                      ? "Adding..."
+                      ? t("addDeployment.button.adding", "Adding...")
                       : blockingDeployment
-                        ? "Reprocess folder"
-                        : "Add to queue"}
+                        ? t("addDeployment.button.reprocess", "Reprocess folder")
+                        : t("addDeployment.button.add", "Add to queue")}
                   </Button>
                 </div>
               </TooltipTrigger>
@@ -443,20 +454,17 @@ export function AddDeploymentCard({ projectId }: AddDeploymentCardProps) {
       <TypeToConfirmDialog
         open={confirmReprocess}
         onOpenChange={setConfirmReprocess}
-        title="Reprocess this folder?"
+        title={t("addDeployment.reprocess.title", "Reprocess this folder?")}
         confirmWord="REPROCESS"
-        confirmLabel="Overwrite and reprocess"
-        pendingLabel="Reprocessing..."
+        confirmLabel={t("addDeployment.reprocess.confirm", "Overwrite and reprocess")}
+        pendingLabel={t("addDeployment.reprocess.pending", "Reprocessing...")}
         onConfirm={() => addToQueue.mutate()}
         isPending={addToQueue.isPending}
         error={addToQueue.error?.message ?? null}
         variant="destructive"
       >
         <p className="text-sm text-muted-foreground">
-          This folder is already in the database. Processing it again
-          overwrites the previous predictions, including any verifications,
-          count confirmations and distance reference points. This cannot be
-          undone.
+          {t("addDeployment.reprocess.warning", "This folder is already in the database. Processing it again overwrites the previous predictions, including any verifications, count confirmations and distance reference points. This cannot be undone.")}
         </p>
       </TypeToConfirmDialog>
 

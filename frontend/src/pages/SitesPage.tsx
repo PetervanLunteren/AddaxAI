@@ -5,6 +5,7 @@
  */
 
 import { useState, useMemo } from "react";
+import { formatLocale } from "../lib/locale";
 import { useQuery } from "@tanstack/react-query";
 import { t } from "i18next";
 import { useParams, useSearchParams } from "react-router-dom";
@@ -103,7 +104,7 @@ export function SitesPage() {
       if (s.habitat_type && s.habitat_type.trim()) set.add(s.habitat_type);
     }
     return Array.from(set)
-      .sort((a, b) => a.localeCompare(b))
+      .sort((a, b) => a.localeCompare(b, formatLocale()))
       .map((h) => ({ value: h, label: h }));
   }, [sites]);
 
@@ -115,7 +116,7 @@ export function SitesPage() {
       }
     }
     return Array.from(set)
-      .sort((a, b) => a.localeCompare(b))
+      .sort((a, b) => a.localeCompare(b, formatLocale()))
       .map((k) => ({ value: k, label: k }));
   }, [sites]);
 

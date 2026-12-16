@@ -2,7 +2,9 @@
  * Edit Project Dialog.
  */
 
+import { t } from "i18next";
 import { useEffect, useState } from "react";
+import { Trans } from "react-i18next";
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -32,7 +34,7 @@ import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 
 const projectSchema = z.object({
-  name: z.string().min(1, "Project name is required").max(100, "Name too long"),
+  name: z.string().min(1, t("projectForm.name.required", "Project name is required")).max(100, t("projectForm.name.tooLong", "Name too long")),
   description: projectDescriptionField,
 });
 
@@ -98,7 +100,7 @@ export function EditProjectDialog({
     },
     onError: (error: Error) => {
       form.setError("root", {
-        message: error.message || "Failed to update project",
+        message: error.message || t("projects.edit.failed", "Failed to update project"),
       });
     },
   });
@@ -115,9 +117,9 @@ export function EditProjectDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Edit project</DialogTitle>
+          <DialogTitle>{t("projects.edit.title", "Edit project")}</DialogTitle>
           <DialogDescription>
-            Update project details
+            {t("projects.edit.help", "Update project details")}
           </DialogDescription>
         </DialogHeader>
 
@@ -128,9 +130,9 @@ export function EditProjectDialog({
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Project name</FormLabel>
+                    <FormLabel>{t("projectForm.name.label", "Project name")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Yellowstone camera trap project" {...field} value={field.value ?? ""} />
+                      <Input placeholder={t("projects.edit.namePlaceholder", "e.g., Yellowstone camera trap project")} {...field} value={field.value ?? ""} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -142,10 +144,10 @@ export function EditProjectDialog({
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description</FormLabel>
+                    <FormLabel>{t("projectForm.description.label", "Description")}</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="Notes about purpose, location, team members, etc."
+                        placeholder={t("projectForm.description.placeholder", "Notes about purpose, location, team members, etc.")}
                         className="resize-y"
                         rows={2}
                         maxLength={500}
@@ -179,7 +181,11 @@ export function EditProjectDialog({
 
               <div className="rounded-lg border bg-muted/50 p-4">
                 <p className="text-sm text-muted-foreground">
-                  <strong>Note:</strong> Other project settings can be edited in the project settings page.
+                  <Trans
+                    i18nKey="projects.edit.note"
+                    defaults="<bold>Note:</bold> Other project settings can be edited in the project settings page."
+                    components={{ bold: <strong /> }}
+                  />
                 </p>
               </div>
 
@@ -195,10 +201,10 @@ export function EditProjectDialog({
                   variant="outline"
                   onClick={() => onOpenChange(false)}
                 >
-                  Cancel
+                  {t("common.cancel", "Cancel")}
                 </Button>
                 <Button type="submit" disabled={updateMutation.isPending}>
-                  {updateMutation.isPending ? "Saving..." : "Save changes"}
+                  {updateMutation.isPending ? t("projectForm.save.busy", "Saving...") : t("projectForm.save.submit", "Save changes")}
                 </Button>
               </DialogFooter>
           </form>

@@ -7,6 +7,7 @@
  * - Electron native picker or manual input for dev
  */
 
+import { t } from "i18next";
 import { Fragment, useState } from "react";
 import {
   ChevronDown,
@@ -35,6 +36,7 @@ import { isElectron } from "@/lib/platform";
 import { formatOffsetSummary } from "@/lib/utils";
 
 // Dev-only: Test deployment folders for quick selection
+/* eslint-disable no-restricted-syntax -- only in the dev build */
 const TEST_DEPLOYMENTS: { scope: string; path: string }[] = [
   {
     scope: "Deployment",
@@ -89,6 +91,7 @@ const TEST_DEPLOYMENTS: { scope: string; path: string }[] = [
     path: "/Users/peter/Downloads/example-data/distance-test-data/7-socrates-deer-park",
   },
 ];
+/* eslint-enable no-restricted-syntax */
 
 interface FolderSelectorProps {
   value: string | null;
@@ -186,15 +189,15 @@ export function FolderSelector({
   // 7 Apr 2024" when the whole folder lands on one day (common for a
   // single clip). Null when the files could not be stat'ed, which is
   // what hides the opt-in entirely.
-  const fileDatesPhrase = (() => {
+  const fileDatesLabel = (() => {
     const from = scanResult?.mtime_start_date;
     const to = scanResult?.mtime_end_date;
     if (!from || !to) return null;
     const first = formatDate(from);
     const last = formatDate(to);
     return first === last
-      ? `which are all ${first}`
-      : `which run from ${first} to ${last}`;
+      ? t("analyses.folder.useFileDate", "Use the file dates from your computer, which are all {{date}}", { date: first })
+      : t("analyses.folder.useFileDates", "Use the file dates from your computer, which run from {{first}} to {{last}}", { first, last });
   })();
 
   // Handle Electron folder selection
@@ -229,7 +232,7 @@ export function FolderSelector({
         {/* Label + caption (suppressed when the parent provides its own label) */}
         {!hideLabel && (
           <FieldHeader
-            label={<label className="text-sm font-medium">Folder</label>}
+            label={<label className="text-sm font-medium">{t("analyses.folder.label", "Folder")}</label>}
             caption={caption}
           />
         )}
@@ -273,7 +276,7 @@ export function FolderSelector({
             }
           >
             <FolderOpen className="h-4 w-4" />
-            Choose folder…
+            {t("analyses.folder.choose", "Choose folder…")}
           </Button>
         ) : inElectron ? (
           <button
@@ -302,8 +305,8 @@ export function FolderSelector({
             />
             <span className="text-sm">
               {isDragOver
-                ? "Drop to select folder"
-                : "Drop folder here or click to browse"}
+                ? t("analyses.folder.drop", "Drop to select folder")
+                : t("analyses.folder.dropOrBrowse", "Drop folder here or click to browse")}
             </span>
           </button>
         ) : (
@@ -322,12 +325,14 @@ export function FolderSelector({
                   variant="outline"
                   size="icon"
                   className="shrink-0"
+                  // eslint-disable-next-line i18next/no-literal-string -- only in the dev build
                   title="Quick select test deployment"
                 >
                   <ChevronDown className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-80">
+                {/* eslint-disable-next-line i18next/no-literal-string -- only in the dev build */}
                 <DropdownMenuLabel>Tests</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {TEST_DEPLOYMENTS.map(({ scope, path }) => (
@@ -352,19 +357,19 @@ export function FolderSelector({
             compactScanResult ? (
               <div className="flex items-center gap-2 pl-3 text-xs text-muted-foreground">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                <span>Scanning folder...</span>
+                <span>{t("addDeployment.why.scanning", "Scanning folder...")}</span>
               </div>
             ) : (
               <div className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin shrink-0" />
-                <span>Scanning folder...</span>
+                <span>{t("addDeployment.why.scanning", "Scanning folder...")}</span>
               </div>
             )
           ) : scanError ? (
             <Callout variant="error" size="compact">
               {scanError instanceof Error
                 ? scanError.message
-                : "Could not read this folder. Check the drive and try again."}
+                : t("analyses.folder.unreadable", "Could not read this folder. Check the drive and try again.")}
             </Callout>
           ) : hasFiles ? (
             <>
@@ -386,7 +391,7 @@ export function FolderSelector({
                 <Callout variant="warning">
                   <div className="space-y-2">
                     <p className="font-medium">
-                      No capture dates found.
+                      {t("analyses.folder.noCaptureDates", "No capture dates found.")}
                     </p>
 
                     <p>{missingDateNote}</p>
@@ -396,7 +401,7 @@ export function FolderSelector({
                         could be read, so there is no dead state. The
                         range is shown up front because it is the only
                         safeguard: a copied folder reads as today. */}
-                    {onUseFileMtimeFallbackChange && fileDatesPhrase && (
+                    {onUseFileMtimeFallbackChange && fileDatesLabel && (
                       <label className="flex cursor-pointer items-start gap-3 rounded border border-warning-border bg-warning-subtle p-3">
                         <Checkbox
                           checked={useFileMtimeFallback}
@@ -404,8 +409,7 @@ export function FolderSelector({
                           className="mt-0.5"
                         />
                         <span className="text-sm font-medium">
-                          Use the file dates from your computer,{" "}
-                          {fileDatesPhrase}
+                          {fileDatesLabel}
                         </span>
                       </label>
                     )}
@@ -414,7 +418,7 @@ export function FolderSelector({
                     {scanResult.datetime_validation_log && scanResult.datetime_validation_log.length > 0 && (
                       <details className="mt-2 rounded border border-warning-border bg-warning-subtle p-3">
                         <summary className="cursor-pointer text-sm font-medium">
-                          Technical details
+                          {t("analyses.folder.technical", "Technical details")}
                         </summary>
                         <div className="mt-2 space-y-1 font-mono text-xs text-amber-900 dark:text-warning-ink">
                           {scanResult.datetime_validation_log.map((log, idx) => (
@@ -437,7 +441,7 @@ export function FolderSelector({
                 holds no images. */
           scanResult ? (
             <Callout variant="error" size="compact">
-              No images found in this folder
+              {t("analyses.folder.noImages", "No images found in this folder")}
             </Callout>
           ) : null
         ) : null}
@@ -483,23 +487,23 @@ function CompactScanLine({
   let dateRange: string;
   if (range) {
     dateRange = datesFromFileMtime
-      ? `Dates span roughly ${range} (from file dates)`
-      : `Dates span roughly ${range}`;
+      ? t("analyses.folder.fileDateRange", "Dates span roughly {{range}} (from file dates)", { range })
+      : t("analyses.folder.dateRange", "Dates span roughly {{range}}", { range });
   } else {
-    dateRange = "No dates found";
+    dateRange = t("analyses.folder.noDates", "No dates found");
   }
 
   const parts: string[] = [];
   if (imageCount > 0) {
-    parts.push(`${imageCount} ${imageCount === 1 ? "image" : "images"}`);
+    parts.push(t("analyses.folder.imageCount", { count: imageCount, defaultValue_one: "{{count}} image", defaultValue_other: "{{count}} images" }));
   }
   if (videoCount > 0) {
-    parts.push(`${videoCount} ${videoCount === 1 ? "video" : "videos"}`);
+    parts.push(t("analyses.folder.videoCount", { count: videoCount, defaultValue_one: "{{count}} video", defaultValue_other: "{{count}} videos" }));
   }
   parts.push(dateRange);
   const hasCameraOffsets = Object.values(cameraOffsets).some((s) => s !== 0);
   if (offsetSeconds !== 0 || hasCameraOffsets) {
-    parts.push(`offset ${formatOffsetSummary(offsetSeconds, cameraOffsets)}`);
+    parts.push(t("analyses.folder.offset", "offset {{offset}}", { offset: formatOffsetSummary(offsetSeconds, cameraOffsets) }));
   }
 
   return (
@@ -513,7 +517,7 @@ function CompactScanLine({
             onClick={onAdjustDates}
             className="text-primary font-medium hover:underline"
           >
-            Adjust dates
+            {t("offset.modal.title", "Adjust dates")}
           </button>
         </>
       )}
@@ -605,7 +609,7 @@ function BreadcrumbsRow({
         onClick={onClear}
         className="shrink-0"
       >
-        Change
+        {t("analyses.folder.change", "Change")}
       </Button>
     </div>
   );

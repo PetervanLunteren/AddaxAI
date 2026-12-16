@@ -15,6 +15,7 @@
  * different tile types to save about a hundred lines.
  */
 
+import { t } from "i18next";
 import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -175,10 +176,10 @@ export function FilesGrid({
             >
               <span className="text-xs text-muted-foreground font-medium whitespace-nowrap">
                 {group.key === "none"
-                  ? "No sequence"
+                  ? t("labels.sequence.none", "No sequence")
                   : group.items[0].captured_at_local
                     ? `${formatCameraDate(group.items[0].captured_at_local)} · ${formatCameraTime(group.items[0].captured_at_local)}`
-                    : "Sequence"}{" "}
+                    : t("files.grid.sequence", "Sequence")}{" "}
                 ({group.items.length})
               </span>
               <div className="h-px flex-1 bg-border" />
@@ -193,7 +194,7 @@ export function FilesGrid({
                   }}
                   className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline whitespace-nowrap"
                 >
-                  Select
+                  {t("labels.sequence.select", "Select")}
                 </button>
               )}
             </div>
@@ -348,7 +349,7 @@ const FileTile = memo(function FileTile({
         <div className="pointer-events-none absolute top-1 left-1 flex max-w-[calc(100%-2rem)] flex-col items-start gap-0.5">
           {item.file_type === "video" && (
             <span className="rounded bg-black/60 px-1 py-0.5 text-[10px] leading-none text-white">
-              Video
+              {t("files.type.video", "Video")}
             </span>
           )}
           {chips.slice(0, MAX_CHIPS).map((chip) => (
@@ -365,7 +366,7 @@ const FileTile = memo(function FileTile({
           ))}
           {chips.length > MAX_CHIPS && (
             <span className="rounded bg-black/60 px-1.5 py-0.5 text-xs leading-tight text-white">
-              +{chips.length - MAX_CHIPS} more
+              {t("files.grid.moreSpecies", "+{{count}} more", { count: chips.length - MAX_CHIPS })}
             </span>
           )}
         </div>
