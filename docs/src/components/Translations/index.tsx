@@ -44,9 +44,11 @@ function Text({ children }: { children: string }): ReactElement {
   );
 }
 
-/** The reader's own language when we have it, else the first one. */
+/** The language in the link (?language=es), so a link can be sent to someone
+ *  who speaks it. Else the reader's own when we have it, else the first one. */
 function firstChoice(codes: string[]): string {
-  const own = navigator.language.toLowerCase();
+  const linked = new URLSearchParams(window.location.search).get("language");
+  const own = (linked ?? navigator.language).toLowerCase();
   return (
     codes.find((code) => own === code.toLowerCase()) ??
     codes.find((code) => own.split("-")[0] === code.toLowerCase().split("-")[0]) ??
