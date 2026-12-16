@@ -28,6 +28,7 @@ from app.core.job_cancellation import (
     is_cancel_requested,
 )
 from app.core.logging_config import get_logger
+from app.core.progress_text import progress_text
 from app.core.websocket_manager import ws_manager
 from app.db.backup import live_db_path
 from app.db.base import get_db
@@ -98,7 +99,9 @@ async def _run_job(
     except JobCancelledError:
         logger.info(f"Package job {job_id} cancelled")
         job_crud.update_job_status(db, job_id, "cancelled")
-        await ws_manager.send_cancelled(job_id, "Export cancelled")
+        await ws_manager.send_cancelled(
+            job_id, progress_text("bundle.cancelled", "Export cancelled")
+        )
     except Exception as e:
         logger.error(f"Package job {job_id} failed: {e}", exc_info=True)
         job_crud.fail_job(db, job_id, str(e))
@@ -155,8 +158,10 @@ def _pick_thumbnail(db: Session, settings: Settings, project_id: str) -> None:
 
 
 async def process_package_export_job(job_id: str) -> None:
-    await _run_job(job_id, _export, cancellable=True, done_message="Bundle written")
+    done = progress_text("bundle.written", "Bundle written")
+    await _run_job(job_id, _export, cancellable=True, done_message=done)
 
 
 async def process_package_import_job(job_id: str) -> None:
-    await _run_job(job_id, _import, cancellable=False, done_message="Bundle imported")
+    done = progress_text("bundle.imported", "Bundle imported")
+    await _run_job(job_id, _import, cancellable=False, done_message=done)

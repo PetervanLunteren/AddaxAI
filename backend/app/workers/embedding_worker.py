@@ -13,6 +13,7 @@ from pathlib import Path
 from app.api.crud import job as job_crud
 from app.api.crud import project as project_crud
 from app.core.logging_config import get_logger
+from app.core.progress_text import progress_text
 from app.core.websocket_manager import ws_manager
 from app.db.base import get_db, refresh_query_statistics
 from app.ml.embedding_utils import build_embedding_input_owned_session, save_embeddings_to_db
@@ -55,7 +56,9 @@ async def process_re_embedding_job(job_id: str) -> None:
             raise ValueError(f"Project not found: {project_id}")
 
         job_crud.update_job_status(db, job_id, "running")
-        await ws_manager.send_progress(job_id, "Starting embedding...", 0.0)
+        await ws_manager.send_progress(
+            job_id, progress_text("embedding.start", "Starting embedding..."), 0.0
+        )
 
         # Find all deployments with detections
         deployments = (
@@ -70,12 +73,13 @@ async def process_re_embedding_job(job_id: str) -> None:
         total = len(deployments)
         if total == 0:
             logger.info("No deployments with detections found")
-            await ws_manager.send_progress(job_id, "No detections to embed", 1.0)
+            nothing = progress_text("embedding.nothing", "No detections to embed")
+            await ws_manager.send_progress(job_id, nothing, 1.0)
             job_crud.update_job_status(db, job_id, "completed")
             await ws_manager.send_complete(
                 job_id=job_id,
                 success=True,
-                message="No detections to embed",
+                message=nothing,
             )
             db.close()
             return
@@ -106,7 +110,7 @@ async def process_re_embedding_job(job_id: str) -> None:
             # Send deployment context message (matches useTaskProgress protocol)
             await ws_manager.send_progress(
                 job_id,
-                "Collecting the cards to embed...",
+                progress_text("embedding.collect", "Collecting the cards to embed..."),
                 progress,
                 phase="embedding",
                 phase_progress=0.0,
@@ -231,9 +235,19 @@ async def process_re_embedding_job(job_id: str) -> None:
                 total_errors += 1
 
         # Report completion
-        message = f"Re-embedded {total_embedded} detections across {total} deployments"
+        message = progress_text(
+            "embedding.done",
+            "Re-embedded {detections} detections across {deployments} deployments",
+            detections=total_embedded,
+            deployments=total,
+        )
         if total_errors:
-            message += f" ({total_errors} errors)"
+            message = progress_text(
+                "embedding.doneWithErrors",
+                "{result} ({errors} errors)",
+                result=message,
+                errors=total_errors,
+            )
 
         # In a thread: jobs run on the event loop that serves the app, and
         # this reads the whole database (34 s on a 4.6 GB one). On the loop

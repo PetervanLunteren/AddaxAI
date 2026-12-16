@@ -22,6 +22,7 @@ from app.api.schemas.export import (
     RecognitionJsonWritten,
 )
 from app.core.logging_config import get_logger
+from app.core.progress_text import progress_text
 from app.core.websocket_manager import ws_manager
 from app.db.base import get_db
 from app.ml.postprocessing_outputs.recognition_json import write_recognition_json
@@ -88,7 +89,12 @@ async def process_recognition_json_export_job(job_id: str) -> None:
         async def _report(done: int) -> None:
             await ws_manager.send_progress(
                 job_id,
-                f"{done}/{total} deployment folders written",
+                progress_text(
+                    "recognition.written",
+                    "{done}/{total} deployment folders written",
+                    done=done,
+                    total=total,
+                ),
                 done / total if total else 1.0,
                 data={"metrics": {"current": done, "total": total, "unit": "deployment"}},
             )
@@ -112,7 +118,7 @@ async def process_recognition_json_export_job(job_id: str) -> None:
         await ws_manager.send_complete(
             job_id=job_id,
             success=True,
-            message="Recognition files written",
+            message=progress_text("recognition.done", "Recognition files written"),
             data=result.model_dump(),
         )
         logger.info(

@@ -54,6 +54,7 @@ from app.core.job_cancellation import (
     is_cancel_requested,
 )
 from app.core.logging_config import get_logger
+from app.core.progress_text import progress_text
 from app.core.websocket_manager import ws_manager
 from app.db.base import get_db
 from app.ml.postprocessing_outputs._output_context import (
@@ -103,13 +104,13 @@ _MODULE_ORDER: tuple[str, ...] = (
 
 # User-facing names for the progress messages.
 _MODULE_LABELS: dict[str, str] = {
-    "separate_folders": "Separating files",
-    "annotated_copies": "Writing annotated copies",
-    "recognition_json": "Writing recognition JSON",
-    "csv": "Writing CSV",
-    "tsv": "Writing TSV",
-    "xlsx": "Writing XLSX",
-    "run_readme": "Writing run details",
+    "separate_folders": progress_text("save.separate", "Separating files"),
+    "annotated_copies": progress_text("save.annotated", "Writing annotated copies"),
+    "recognition_json": progress_text("save.recognition", "Writing recognition JSON"),
+    "csv": progress_text("save.csv", "Writing CSV"),
+    "tsv": progress_text("save.tsv", "Writing TSV"),
+    "xlsx": progress_text("save.xlsx", "Writing XLSX"),
+    "run_readme": progress_text("save.readme", "Writing run details"),
 }
 
 
@@ -303,7 +304,7 @@ async def process_save_outputs_job(job_id: str) -> None:
             module_index=0,
             total_modules=total_modules,
             active_modules=active_modules,
-            status="Starting",
+            status=progress_text("save.start", "Starting"),
         )
 
         # Count source files once up front so the completion screen can
@@ -474,13 +475,13 @@ async def process_save_outputs_job(job_id: str) -> None:
             module_index=total_modules,
             total_modules=total_modules,
             active_modules=active_modules,
-            status="Done",
+            status=progress_text("save.done", "Done"),
         )
         job_crud.update_job_status(db, job_id, "completed")
         await ws_manager.send_complete(
             job_id=job_id,
             success=True,
-            message="Save outputs complete",
+            message=progress_text("save.complete", "Save outputs complete"),
             data=result_payload,
         )
         logger.info(
@@ -492,7 +493,7 @@ async def process_save_outputs_job(job_id: str) -> None:
         logger.info(f"folder_run_save_outputs job {job_id} cancelled")
         job_crud.update_job_status(db, job_id, "cancelled")
         await ws_manager.send_cancelled(
-            job_id, "Save cancelled by user"
+            job_id, progress_text("save.cancelled", "Save cancelled by user")
         )
     except Exception as e:
         logger.exception(
@@ -593,7 +594,13 @@ def _make_file_progress_cb(
 
         coro = ws_manager.send_progress(
             job_id,
-            f"{label} ({done:,} / {total:,})",
+            progress_text(
+                "save.count",
+                "{part} ({done:,} / {total:,})",
+                part=label,
+                done=done,
+                total=total,
+            ),
             overall,
             # Within-module fraction. The save modal's bar renders this
             # one, so it matches the "(N / M)" text beside it instead of

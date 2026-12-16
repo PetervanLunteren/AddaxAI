@@ -17,6 +17,7 @@ from app.api.crud import job as job_crud
 from app.api.crud import project as project_crud
 from app.api.crud import sequence as sequence_crud
 from app.core.logging_config import get_logger
+from app.core.progress_text import progress_text
 from app.core.websocket_manager import ws_manager
 from app.db.base import get_db, refresh_query_statistics
 from app.ml.postprocessing import (
@@ -94,7 +95,9 @@ async def process_postprocessing_job(job_id: str) -> None:
             raise ValueError(f"Project not found: {project_id}")
 
         job_crud.update_job_status(db, job_id, "running")
-        await ws_manager.send_progress(job_id, "Starting postprocessing...", 0.0)
+        await ws_manager.send_progress(
+            job_id, progress_text("reprocess.start", "Starting postprocessing..."), 0.0
+        )
 
         # Rollup, the taxa list and smoothing together: the label cleanup
         # steps of docs/understanding/label-cleanup.md.
@@ -118,7 +121,8 @@ async def process_postprocessing_job(job_id: str) -> None:
         total = len(deployments_with_cls)
         if total == 0:
             logger.info("No deployments with classifications found")
-            await ws_manager.send_progress(job_id, "No classifications to process", 1.0)
+            nothing = progress_text("reprocess.nothing", "No classifications to process")
+            await ws_manager.send_progress(job_id, nothing, 1.0)
             job_crud.update_job_status(db, job_id, "completed")
             await ws_manager.send_complete(
                 job_id=job_id,
@@ -158,7 +162,12 @@ async def process_postprocessing_job(job_id: str) -> None:
             progress = (idx - 1) / total
             await ws_manager.send_progress(
                 job_id,
-                f"Processing deployment {idx}/{total}...",
+                progress_text(
+                    "reprocess.deployment",
+                    "Processing deployment {number}/{total}...",
+                    number=idx,
+                    total=total,
+                ),
                 progress,
                 phase="postprocessing",
                 phase_progress=progress,
@@ -360,14 +369,24 @@ async def process_postprocessing_job(job_id: str) -> None:
         n_skipped = sum(entry["count"] for entry in skipped.values())
         done = total - n_skipped
         if done == 0:
-            message = "Could not apply settings to any folder"
+            message = progress_text(
+                "reprocess.none", "Could not apply settings to any folder"
+            )
         else:
-            message = (
-                f"Settings applied to {done} of {total} folders "
-                f"({total_updated} detections updated)"
+            message = progress_text(
+                "reprocess.done",
+                "Settings applied to {done} of {total} folders ({updated} detections updated)",
+                done=done,
+                total=total,
+                updated=total_updated,
             )
             if n_skipped:
-                message += f", {n_skipped} skipped"
+                message = progress_text(
+                    "reprocess.doneWithSkipped",
+                    "{result}, {skipped} skipped",
+                    result=message,
+                    skipped=n_skipped,
+                )
 
         # Regroup the whole project: the user asked for a reprocess, so every
         # deployment gets the current rule (a group someone worked on is kept).

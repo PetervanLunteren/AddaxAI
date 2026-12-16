@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { API_BASE_URL } from "../lib/api-client";
+import { progressText, type ProgressStep } from "../lib/progress-text";
 
 export interface TqdmMetrics {
   raw_line: string;
@@ -37,7 +38,9 @@ export type AnalysisPhase =
 export interface ProgressMessage {
   type: "progress" | "complete" | "error" | "cancelled";
   job_id: string;
+  /** English. Shown through `progressText`, which takes `step` with it. */
   message: string;
+  step?: ProgressStep | null;
   progress?: number; // 0.0-1.0 (overall progress, for backward compatibility)
   phase?: AnalysisPhase;
   phase_progress?: number; // 0.0-1.0 (progress within current phase)
@@ -228,7 +231,7 @@ export function useTaskProgress({
 
             // Store the pending update
             pendingUpdateRef.current = {
-              message: data.message,
+              message: progressText(data.message, data.step),
               progress: data.progress ?? 0,
               phase: data.phase ?? null,
               phaseProgress: data.phase_progress ?? 0,
@@ -265,7 +268,7 @@ export function useTaskProgress({
             }
 
             flushSync(() => {
-              setMessage(data.message);
+              setMessage(progressText(data.message, data.step));
               setProgress(1.0);
             });
             if (onComplete) {
@@ -292,11 +295,12 @@ export function useTaskProgress({
               clearTimeout(updateTimeoutRef.current);
             }
 
+            const cancelledText = progressText(data.message, data.step);
             flushSync(() => {
-              setMessage(data.message);
+              setMessage(cancelledText);
             });
             if (onCancelled) {
-              onCancelled(data.message);
+              onCancelled(cancelledText);
             }
           }
         } catch (error) {

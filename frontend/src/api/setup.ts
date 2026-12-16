@@ -14,6 +14,7 @@
 
 import { api } from "../lib/api-client";
 import type { DataType } from "../lib/data-type";
+import type { ProgressStep } from "../lib/progress-text";
 
 export interface SetupStatus {
   ready: boolean;
@@ -21,7 +22,9 @@ export interface SetupStatus {
   env_installed: boolean;
   install_in_progress: boolean;
   progress_pct: number;
+  /** English. Show it through `progressText`, together with `step`. */
   message: string;
+  step: ProgressStep | null;
   error: string | null;
   /**
    * Names a failure the UI can offer a specific remedy for.

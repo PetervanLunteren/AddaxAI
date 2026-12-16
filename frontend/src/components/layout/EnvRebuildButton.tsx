@@ -37,6 +37,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../ui/dialog";
+import { progressText } from "../../lib/progress-text";
 
 type Phase = "idle" | "confirm" | "rebuilding" | "done" | "error";
 
@@ -153,7 +154,7 @@ export function EnvRebuildButton({ envNames, onDone }: EnvRebuildButtonProps) {
               </div>
               <div className="bg-muted/50 rounded-md px-3 py-2 min-w-0">
                 <p className="text-[11px] leading-none text-muted-foreground font-mono truncate">
-                  {status?.message || t("envRebuild.starting", "Starting rebuild...")}
+                  {(status && progressText(status.message, status.step)) || t("envRebuild.starting", "Starting rebuild...")}
                 </p>
               </div>
             </div>

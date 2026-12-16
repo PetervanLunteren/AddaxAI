@@ -30,6 +30,7 @@ from typing import ClassVar
 from app.core.config import get_settings
 from app.core.job_cancellation import JobCancelledError, is_cancel_requested
 from app.core.logging_config import get_logger
+from app.core.progress_text import progress_text
 from app.ml.schemas.model_manifest import ModelManifest
 from app.utils.fs_remove import safe_rmtree
 from app.utils.subprocess_env import clean_python_env
@@ -364,42 +365,72 @@ def parse_micromamba_progress(
     # ~1% at each, so the user sees forward motion even before any
     # actual package download has begun.
     if "searching index cache" in lower:
-        return max(current_progress, 0.01), "Loading package index..."
+        return (
+            max(current_progress, 0.01),
+            progress_text("environment.index", "Loading package index..."),
+        )
     if "fetch shard index" in lower:
-        return max(current_progress, 0.02), "Loading package index..."
+        return (
+            max(current_progress, 0.02),
+            progress_text("environment.index", "Loading package index..."),
+        )
     if "parsing packages" in lower:
-        return max(current_progress, 0.03), "Resolving dependencies..."
+        return (
+            max(current_progress, 0.03),
+            progress_text("environment.resolve", "Resolving dependencies..."),
+        )
     if "resolving environment" in lower:
-        return max(current_progress, 0.04), "Resolving dependencies..."
+        return (
+            max(current_progress, 0.04),
+            progress_text("environment.resolve", "Resolving dependencies..."),
+        )
 
     # Conda download / link phase.
     if "transaction" in lower and "starting" not in lower:
-        return max(current_progress, conda_start), "Downloading packages..."
+        return (
+            max(current_progress, conda_start),
+            progress_text("environment.downloadPackages", "Downloading packages..."),
+        )
     if "using cache" in lower:
         # Older event: package weights were already cached, conda is
         # reusing them. Tiny lift between resolve and transaction.
-        return max(current_progress, conda_start * 0.5), "Downloading packages..."
+        return (
+            max(current_progress, conda_start * 0.5),
+            progress_text("environment.downloadPackages", "Downloading packages..."),
+        )
     if line.startswith("Linking "):
         midpoint = conda_start + (conda_end - conda_start) * 0.5
-        return max(current_progress, midpoint), "Installing packages..."
+        return (
+            max(current_progress, midpoint),
+            progress_text("environment.installPackages", "Installing packages..."),
+        )
     if "transaction finished" in lower:
-        return max(current_progress, conda_end), "Conda packages installed"
+        return (
+            max(current_progress, conda_end),
+            progress_text("environment.condaDone", "Conda packages installed"),
+        )
 
     # Pip phase.
     if "installing pip packages" in lower:
-        return max(current_progress, pip_start), "Installing Python packages..."
+        return (
+            max(current_progress, pip_start),
+            progress_text("environment.installPython", "Installing Python packages..."),
+        )
     if line.startswith("Collecting "):
         return (
             max(current_progress, pip_start + pip_range * 0.3),
-            "Downloading Python packages...",
+            progress_text("environment.downloadPython", "Downloading Python packages..."),
         )
     if "installing collected packages" in lower:
         return (
             max(current_progress, pip_start + pip_range * 0.7),
-            "Installing Python packages...",
+            progress_text("environment.installPython", "Installing Python packages..."),
         )
     if line.startswith("Successfully installed"):
-        return max(current_progress, 0.95), "Python packages installed"
+        return (
+            max(current_progress, 0.95),
+            progress_text("environment.pythonDone", "Python packages installed"),
+        )
 
     # pip's raw progress bar: "Progress <done> of <total>", in bytes.
     # The bar itself does not move here, because these numbers describe
@@ -430,7 +461,10 @@ def parse_micromamba_progress(
         finishing = conda_start + (conda_end - conda_start) * 0.85
         return (
             max(current_progress, finishing),
-            "Finishing install, compiling files (can take a few minutes)...",
+            progress_text(
+                "environment.compile",
+                "Finishing install, compiling files (can take a few minutes)...",
+            ),
         )
 
     # No known phase: leave progress alone, show the raw line so the
@@ -697,8 +731,11 @@ class EnvironmentManager:
             )
             if progress_callback:
                 progress_callback(
-                    f"Another rebuild of {env_name} is already running; "
-                    "waiting for it to finish...",
+                    progress_text(
+                        "environment.wait",
+                        "Another rebuild of {name} is already running; waiting for it to finish...",
+                        name=env_name,
+                    ),
                     0.0,
                 )
             lock.acquire(blocking=True)
@@ -830,7 +867,9 @@ class EnvironmentManager:
             )
             # Create environment with micromamba
             if progress_callback:
-                progress_callback("Starting package installation...", 0.1)
+                progress_callback(
+                    progress_text("environment.start", "Starting package installation..."), 0.1
+                )
 
             # (temp_env_path is bound above the try, so the cleanup
             # handler can always read it.)
@@ -1089,13 +1128,17 @@ class EnvironmentManager:
                 )
 
             if progress_callback:
-                progress_callback("Packages installed successfully", 0.95)
+                progress_callback(
+                    progress_text("environment.installed", "Packages installed successfully"), 0.95
+                )
 
             logger.info(f"Environment created in temporary location: {temp_env_path}")
 
             # Atomic rename - only move to final location if creation was successful
             if progress_callback:
-                progress_callback("Finalizing environment...", 0.98)
+                progress_callback(
+                    progress_text("environment.finalize", "Finalizing environment..."), 0.98
+                )
 
             logger.info(f"Moving environment from {temp_env_path} to {env_path}")
             _rename_with_retries(temp_env_path, env_path)
@@ -1119,7 +1162,7 @@ class EnvironmentManager:
                 )
 
             if progress_callback:
-                progress_callback("Environment ready", 1.0)
+                progress_callback(progress_text("environment.ready", "Environment ready"), 1.0)
 
         except JobCancelledError:
             # Cancelled mid-build. The temp env was already removed at the

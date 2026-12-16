@@ -15,6 +15,7 @@ import anyio.from_thread
 from fastapi import WebSocket
 
 from app.core.logging_config import get_logger
+from app.core.progress_text import step_of
 
 logger = get_logger(__name__)
 
@@ -152,6 +153,7 @@ class ConnectionManager:
             "type": "progress",
             "job_id": job_id,
             "message": message,
+            "step": step_of(message),
             "progress": progress,
             "phase": phase,
             "phase_progress": phase_progress,
@@ -231,6 +233,7 @@ class ConnectionManager:
             "job_id": job_id,
             "success": success,
             "message": message,
+            "step": step_of(message),
             "data": data or {},
         }
 
@@ -331,6 +334,7 @@ class ConnectionManager:
             "type": "cancelled",
             "job_id": job_id,
             "message": message,
+            "step": step_of(message),
         }
 
         async with self._lock:

@@ -24,6 +24,7 @@ from app.api.crud import export_formats
 from app.api.crud import job as job_crud
 from app.api.schemas.job import JobUpdate
 from app.core.logging_config import get_logger
+from app.core.progress_text import progress_text
 from app.core.websocket_manager import ws_manager
 from app.db.base import get_db
 from app.models import Project
@@ -55,7 +56,12 @@ def _thumbnail_progress(
         asyncio.run_coroutine_threadsafe(
             ws_manager.send_progress(
                 job_id,
-                f"Generating thumbnails ({done}/{total})",
+                progress_text(
+                    "camtrap.thumbnails",
+                    "Generating thumbnails ({done}/{total})",
+                    done=done,
+                    total=total,
+                ),
                 frac,
                 phase="thumbnails",
                 phase_progress=frac,
@@ -134,7 +140,9 @@ async def process_camtrap_export_job(job_id: str) -> None:
             set_active_project_timezone(project.timezone)
 
         job_crud.update_job_status(db, job_id, "running")
-        await ws_manager.send_progress(job_id, "Building tables...", 0.0)
+        await ws_manager.send_progress(
+            job_id, progress_text("camtrap.tables", "Building tables..."), 0.0
+        )
 
         loop = asyncio.get_running_loop()
         on_thumbnail = _thumbnail_progress(job_id, loop) if include_thumbnails else None
@@ -154,7 +162,9 @@ async def process_camtrap_export_job(job_id: str) -> None:
                 _stage_package, db, project, deployment_ids, staging, on_thumbnail
             )
 
-            await ws_manager.send_progress(job_id, "Packaging ZIP...", 0.99)
+            await ws_manager.send_progress(
+                job_id, progress_text("camtrap.zip", "Packaging ZIP..."), 0.99
+            )
             path = export_formats.unique_export_path(
                 Path(output_dir),
                 export_formats.export_file_name(project.name, "camtrap-dp", "zip"),
@@ -175,7 +185,10 @@ async def process_camtrap_export_job(job_id: str) -> None:
             db, job_id, JobUpdate(status="completed", result=result)
         )
         await ws_manager.send_complete(
-            job_id=job_id, success=True, message="Export written", data=result
+            job_id=job_id,
+            success=True,
+            message=progress_text("camtrap.done", "Export written"),
+            data=result,
         )
         logger.info(
             f"CamtrapDP export job {job_id} done: {n_media} media rows, "

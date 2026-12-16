@@ -32,6 +32,7 @@ from app.core.job_cancellation import (
     is_cancel_requested,
     track_subprocess,
 )
+from app.core.progress_text import progress_text
 from app.core.subprocess_group import popen_group
 from app.ml.environment_manager import EnvironmentManager
 from app.ml.gpu_guard import cuda_guard_overrides
@@ -226,7 +227,11 @@ def estimate(
                     line = raw.strip()
                     if line.startswith("COMPUTE_DEVICE:"):
                         device = format_device_name(line.split(":", 1)[1])
-                        on_progress("Estimating distances...", 0.0, {"compute_device": device})
+                        on_progress(
+                            progress_text("distance.estimate", "Estimating distances..."),
+                            0.0,
+                            {"compute_device": device},
+                        )
                         continue
                     # The script writes a file's line before its tqdm tick.
                     reader.read()

@@ -30,6 +30,7 @@ from app.api.crud import project as project_crud
 from app.api.crud import sequence as sequence_crud
 from app.core.job_cancellation import JobCancelledError, clear_cancel
 from app.core.logging_config import get_logger
+from app.core.progress_text import progress_text
 from app.core.websocket_manager import ws_manager
 from app.db.base import get_db, get_session_factory, refresh_query_statistics
 from app.ml import detection_checkpoint as ckpt
@@ -246,7 +247,9 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
 
     # SEND IMMEDIATE PROGRESS MESSAGE BEFORE ANY WORK
     # This ensures late-connecting WebSockets receive at least one early message
-    await ws_manager.send_progress(job_id, "Job started, preparing...", 0.0)
+    await ws_manager.send_progress(
+        job_id, progress_text("run.start", "Job started, preparing..."), 0.0
+    )
 
     total_entries = len(queue_entry_ids)
     logger.info(f"Batch job {job_id}: Processing {total_entries} queue entries sequentially")
@@ -262,7 +265,9 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
     classification_model_id = project.classification_model_id
 
     # Initialize ML infrastructure (once for all deployments)
-    await ws_manager.send_progress(job_id, "Initializing ML models...", 0.01)
+    await ws_manager.send_progress(
+        job_id, progress_text("run.models", "Initializing ML models..."), 0.01
+    )
 
     manifest_manager = ManifestManager()
     env_manager = EnvironmentManager()
@@ -562,7 +567,9 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                         f"{len(video_files)} video(s)"
                     )
                     await deployment_progress_callback(
-                        "Preparing videos...", "video_classification", 0.0
+                        progress_text("run.videos", "Preparing videos..."),
+                        "video_classification",
+                        0.0,
                     )
                     from app.ml.full_image_detection import (
                         synthesize_full_image_video_json,
@@ -681,7 +688,12 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                             metrics["remaining"] = _tqdm_time((total - done) / rate)
                         asyncio.run_coroutine_threadsafe(
                             deployment_progress_callback(
-                                f"Selecting video frames: {done}/{total}",
+                                progress_text(
+                                    "run.frames",
+                                    "Selecting video frames: {done}/{total}",
+                                    done=done,
+                                    total=total,
+                                ),
                                 "video_frame_selection",
                                 (done / total) if total else 1.0,
                                 metrics,
@@ -774,7 +786,9 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                         f"{len(image_files)} image(s)"
                     )
                     await deployment_progress_callback(
-                        "Preparing images...", "image_classification", 0.0
+                        progress_text("run.images", "Preparing images..."),
+                        "image_classification",
+                        0.0,
                     )
                     from app.ml.full_image_detection import synthesize_full_image_json
 
@@ -812,7 +826,10 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                         f"{len(image_files)} images from an interrupted run"
                     )
                     await deployment_progress_callback(
-                        "Detection already finished in the interrupted run, reusing it",
+                        progress_text(
+                            "run.reuse",
+                            "Detection already finished in the interrupted run, reusing it",
+                        ),
                         "image_detection",
                         1.0,
                         {
@@ -920,7 +937,9 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                 # ============================================================
                 if json_files_to_merge:
                     logger.info(f"Phase 5: Merging {len(json_files_to_merge)} JSON files")
-                    await deployment_progress_callback("Merging results...", "saving", 0.5)
+                    await deployment_progress_callback(
+                        progress_text("run.merge", "Merging results..."), "saving", 0.5
+                    )
 
                     # Offloaded: merge reads/writes large JSON for the whole
                     # deployment. Running it on the event loop blocks the backend
@@ -1012,7 +1031,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                 if final_json_path.exists():
                     logger.info("Phase 6: Loading results to database")
                     await deployment_progress_callback(
-                        "Loading to database...", "saving", 0.75
+                        progress_text("run.load", "Loading to database..."), "saving", 0.75
                     )
 
                     from app.ml.json_pipeline import (
@@ -1039,7 +1058,12 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                             metrics["remaining"] = _tqdm_time((total - done) / rate)
                         asyncio.run_coroutine_threadsafe(
                             deployment_progress_callback(
-                                f"Saving to database: {done}/{total}",
+                                progress_text(
+                                    "run.save",
+                                    "Saving to database: {done}/{total}",
+                                    done=done,
+                                    total=total,
+                                ),
                                 "saving",
                                 (done / total) if total else 1.0,
                                 metrics,
@@ -1174,7 +1198,12 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                             metrics["remaining"] = _tqdm_time((total - done) / rate)
                         asyncio.run_coroutine_threadsafe(
                             deployment_progress_callback(
-                                f"Refining results: {done}/{total}",
+                                progress_text(
+                                    "run.refineCount",
+                                    "Refining results: {done}/{total}",
+                                    done=done,
+                                    total=total,
+                                ),
                                 "postprocessing",
                                 (done / total) if total else 1.0,
                                 metrics,
@@ -1183,7 +1212,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                         )
 
                     await deployment_progress_callback(
-                        "Refining results...", "postprocessing", 0.0,
+                        progress_text("run.refine", "Refining results..."), "postprocessing", 0.0,
                     )
                     pp_warnings: list[dict] = []
                     pp_result = await asyncio.to_thread(
@@ -1252,7 +1281,9 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                 if embedding_model_id and final_json_path.exists():
                     logger.info(f"Phase 8: Computing embeddings with {embedding_model_id}")
                     await deployment_progress_callback(
-                        "Computing embeddings...", "embedding", 0.0
+                        progress_text("embedding.compute", "Computing embeddings..."),
+                        "embedding",
+                        0.0,
                     )
 
                     emb_manifest = manifest_manager.get_model(embedding_model_id)
@@ -1270,7 +1301,9 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                     # the cards of a big deployment is seconds of database
                     # work, and the modal should say so rather than "Waiting".
                     await deployment_progress_callback(
-                        "Collecting the cards to embed...", "embedding", 0.0
+                        progress_text(
+                            "embedding.collect", "Collecting the cards to embed..."
+                        ), "embedding", 0.0
                     )
                     input_data = await asyncio.to_thread(
                         build_embedding_input_owned_session,
@@ -1356,7 +1389,8 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                         logger.debug(f"Cleaned up intermediate: {intermediate.name}")
 
                 # Send final progress update before completion
-                await deployment_progress_callback("Complete", "finalize", 1.0)
+                await deployment_progress_callback(
+                    progress_text("run.complete", "Complete"), "finalize", 1.0)
 
                 # Update queue entry with deployment ID
                 queue_crud.update_queue_status(
@@ -1484,7 +1518,11 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
         await ws_manager.send_complete(
             job_id=job_id,
             success=True,
-            message=f"Successfully processed {succeeded} deployments",
+            message=progress_text(
+                "run.processed",
+                "Successfully processed {deployments} deployments",
+                deployments=succeeded,
+            ),
             data={
                 "deployments_processed": succeeded,
                 "total_files": total_files,
@@ -1602,7 +1640,9 @@ async def process_deployment_analysis(job_id: str) -> None:
         Exception: If processing fails (caught and logged)
     """
     try:
-        await ws_manager.send_progress(job_id, "Starting deployment analysis...", 0.0)
+        await ws_manager.send_progress(
+            job_id, progress_text("run.deployment", "Starting deployment analysis..."), 0.0
+        )
 
         # Get database session
         db = next(get_db())
