@@ -81,8 +81,8 @@
   vertical-align: top;
 }
 
-.table td:nth-child(-n + 2) {
-  width: 46%;
+.table td {
+  width: 50%;
 }
 
 .value {
@@ -99,4 +99,14 @@
 
 .style {
   margin-top: 1rem;
+}
+
+/* In the glossary the word stands out from its explanation */
+.words td {
+  font-weight: 600;
+}
+
+.words .meaning {
+  font-size: 0.8rem;
+  font-weight: normal;
 }

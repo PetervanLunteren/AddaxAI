@@ -21,8 +21,6 @@ interface Language {
 
 type Tab = "words" | "texts";
 
-const EMAIL = "peter@addaxdatascience.com";
-
 /** How many rows to show before "Show more". All of them at once is slow. */
 const STEP = 100;
 
@@ -44,12 +42,6 @@ function Text({ children }: { children: string }): ReactElement {
       )}
     </>
   );
-}
-
-function suggestionLink(row: Row, languageName: string): string {
-  const subject = `AddaxAI translation, ${languageName}`;
-  const body = `English: ${row.english}\nNow: ${row.translation}\nBetter: `;
-  return `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 /** The reader's own language when we have it, else the first one. */
@@ -96,12 +88,16 @@ export default function Translations(): ReactElement {
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return (data?.[tab] ?? []).filter(
-      (row) =>
-        !q ||
-        row.english.toLowerCase().includes(q) ||
-        row.translation.toLowerCase().includes(q),
-    );
+    const all = data?.[tab] ?? [];
+    if (!q) return all;
+    // Shortest first, so a search for a button shows the button and not a
+    // long sentence that mentions it
+    return all
+      .filter(
+        (row) =>
+          row.english.toLowerCase().includes(q) || row.translation.toLowerCase().includes(q),
+      )
+      .sort((a, b) => a.english.length - b.english.length);
   }, [data, tab, query]);
 
   if (failed) return <p>The translations could not be loaded. Reload the page to try again.</p>;
@@ -160,12 +156,11 @@ export default function Translations(): ReactElement {
       </div>
 
       <div className={styles.tableWrap}>
-        <table className={styles.table}>
+        <table className={`${styles.table} ${tab === "words" ? styles.words : ""}`}>
           <thead>
             <tr>
               <th>English</th>
               <th>{name}</th>
-              <th aria-label="Suggest a better one" />
             </tr>
           </thead>
           <tbody>
@@ -177,9 +172,6 @@ export default function Translations(): ReactElement {
                 </td>
                 <td lang={code}>
                   <Text>{row.translation}</Text>
-                </td>
-                <td>
-                  <a href={suggestionLink(row, name)}>Suggest</a>
                 </td>
               </tr>
             ))}
