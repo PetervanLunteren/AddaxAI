@@ -7,11 +7,13 @@
  * here is advice: the user can save a weak reference, but is told.
  */
 
+import { t } from "i18next";
 import type {
   DistanceFileItem,
   DistancePicture,
   DistanceReferenceInput,
 } from "../api/types";
+import { formatDecimals } from "./numbers";
 
 /** The fewest points that can be checked and saved. */
 export const MIN_POINTS = 3;
@@ -36,12 +38,20 @@ export const PRACTICE_FAR_M = 20;
  *  over the whole reference object. So the click has to land well inside
  *  something solid. */
 export const POINT_ADVICE = [
-  `At least ${MIN_POINTS} points, but more is better. ` +
-    `Aim for ${PRACTICE_MIN_POINTS} to ${PRACTICE_MAX_POINTS}.`,
-  `Spread them from about ${PRACTICE_NEAR_M} m to ${PRACTICE_FAR_M} m, as far as the view goes. ` +
-    "Distances beyond the farthest point are guessed.",
-  "Click the middle of the person, the sign or another solid object, " +
-    "not thin poles or bushes. Scroll to zoom in.",
+  t("distance.advice.number", "At least {{min}} points, but more is better. Aim for {{from}} to {{to}}.", {
+    min: MIN_POINTS,
+    from: PRACTICE_MIN_POINTS,
+    to: PRACTICE_MAX_POINTS,
+  }),
+  t(
+    "distance.advice.spread",
+    "Spread them from about {{near}} m to {{far}} m, as far as the view goes. Distances beyond the farthest point are guessed.",
+    { near: PRACTICE_NEAR_M, far: PRACTICE_FAR_M },
+  ),
+  t(
+    "distance.advice.where",
+    "Click the middle of the person, the sign or another solid object, not thin poles or bushes. Scroll to zoom in.",
+  ),
 ];
 
 /** An error stands out in the table when it is past both of these: more
@@ -79,27 +89,27 @@ function normalise(r: DistanceReferenceInput) {
 export const REFERENCE_STEPS = [
   {
     id: "camera",
-    label: "Camera",
-    heading: "Make sure this deployment is one camera at one position",
-    text: "If the view changes between these pictures, split the deployment first and come back for each part.",
+    label: t("distance.step.camera", "Camera"),
+    heading: t("distance.step.cameraHeading", "Make sure this deployment is one camera at one position"),
+    text: t("distance.step.cameraText", "If the view changes between these pictures, split the deployment first and come back for each part."),
   },
   {
     id: "reference",
-    label: "Reference image",
-    heading: "Choose the reference image",
-    text: "Pick a daylight picture with a clear view of the ground: no animals, fog or strong shadows.",
+    label: t("distance.step.reference", "Reference image"),
+    heading: t("distance.step.referenceHeading", "Choose the reference image"),
+    text: t("distance.step.referenceText", "Pick a daylight picture with a clear view of the ground: no animals, fog or strong shadows."),
   },
   {
     id: "points",
-    label: "Points",
-    heading: "Mark the reference points",
-    text: "Click the picture where you know the distance and type the metres, on as many pictures as you need.",
+    label: t("distance.step.points", "Points"),
+    heading: t("distance.step.pointsHeading", "Mark the reference points"),
+    text: t("distance.step.pointsText", "Click the picture where you know the distance and type the metres, on as many pictures as you need."),
   },
   {
     id: "check",
-    label: "Check and save",
-    heading: "Check the fit and save",
-    text: "Check the depth map and the error table, and save if all looks good. A large error can indicate a mistyped or misplaced point.",
+    label: t("distance.step.check", "Check and save"),
+    heading: t("distance.step.checkHeading", "Check the fit and save"),
+    text: t("distance.step.checkText", "Check the depth map and the error table, and save if all looks good. A large error can indicate a mistyped or misplaced point."),
   },
 ] as const;
 export type ReferenceStep = (typeof REFERENCE_STEPS)[number]["id"];
@@ -174,9 +184,12 @@ export function browsable(
 /** What a running Check is doing, from its progress: `done` pictures of
  *  `total`, both 0 while the model loads. */
 export function checkProgressText(progress: { done: number; total: number } | null): string {
-  if (!progress || progress.total === 0) return "Loading the depth model...";
-  if (progress.done >= progress.total) return "Drawing the distance lines...";
-  return `Checking picture ${progress.done + 1} of ${progress.total}...`;
+  if (!progress || progress.total === 0) return t("distance.check.loading", "Loading the depth model...");
+  if (progress.done >= progress.total) return t("distance.check.drawing", "Drawing the distance lines...");
+  return t("distance.check.picture", "Checking picture {{number}} of {{total}}...", {
+    number: progress.done + 1,
+    total: progress.total,
+  });
 }
 
 /** The deployment "Save and next deployment" goes to: the next row of the
@@ -206,7 +219,7 @@ export function parseMetres(text: string): number | null {
 
 /** "1.2 m": one decimal, the precision a reference is good for. */
 export function formatMetres(value: number): string {
-  return `${value.toFixed(1)} m`;
+  return `${formatDecimals(value, 1)} m`;
 }
 
 /** A box's stored distance as its label shows it: whole metres, "12 m",
@@ -214,5 +227,6 @@ export function formatMetres(value: number): string {
  *  "25 m or more". The annotated copies draw the same text through
  *  `format_box_distance` in `backend/app/ml/inference/distance.py`. */
 export function formatBoxDistance(distanceM: number): string {
+  // eslint-disable-next-line i18next/no-literal-string -- a number and its unit
   return distanceM >= MAX_M ? `${MAX_M}+ m` : `${Math.round(distanceM)} m`;
 }

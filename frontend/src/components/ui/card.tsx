@@ -22,7 +22,7 @@ const Card = React.forwardRef<
     {...props}
   />
 ));
-Card.displayName = "Card";
+Card.displayName = "Card"; // eslint-disable-line i18next/no-literal-string -- for the dev tools
 
 const CardHeader = React.forwardRef<
   HTMLDivElement,

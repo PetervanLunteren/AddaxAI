@@ -355,7 +355,7 @@ export function LabelSelectionField({
         type="button"
         variant="outline"
         size="sm"
-        className="h-7 text-xs"
+        className="min-h-7 py-0.5 text-xs"
         onClick={openTaxaListPicker}
       >
         Choose .csv file

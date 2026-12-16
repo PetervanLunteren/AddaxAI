@@ -1,3 +1,4 @@
+import { t } from "i18next";
 import type { CaptionedOption } from "../components/ui/captioned-select";
 
 /**
@@ -11,23 +12,23 @@ import type { CaptionedOption } from "../components/ui/captioned-select";
 export const SMOOTHING_LEVELS: readonly CaptionedOption[] = [
   {
     value: "off",
-    label: "Off",
-    caption: "Keeps the AI's labels as is, outliers included.",
+    label: t("smoothing.off", "Off"),
+    caption: t("smoothing.offHelp", "Keeps the AI's labels as is, outliers included."),
   },
   {
     value: "mild",
-    label: "Mild",
-    caption: "Fixes only the clearest outliers.",
+    label: t("smoothing.mild", "Mild"),
+    caption: t("smoothing.mildHelp", "Fixes only the clearest outliers."),
   },
   {
     value: "normal",
-    label: "Normal",
-    caption: "A good default for most projects.",
+    label: t("smoothing.normal", "Normal"),
+    caption: t("smoothing.normalHelp", "A good default for most projects."),
   },
   {
     value: "aggressive",
-    label: "Aggressive",
+    label: t("smoothing.aggressive", "Aggressive"),
     caption:
-      "Replaces more outliers with the dominant species. Best when multi-species sequences are rare.",
+      t("smoothing.aggressiveHelp", "Replaces more outliers with the dominant species. Best when multi-species sequences are rare."),
   },
 ];

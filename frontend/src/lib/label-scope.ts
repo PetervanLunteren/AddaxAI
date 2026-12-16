@@ -16,6 +16,7 @@
  * scope is put into words where the filter bar is hidden.
  */
 
+import { t } from "i18next";
 import type { LabelFilters } from "../api/types";
 import { formatShortDate } from "./datetime";
 import { NO_SITE_SENTINEL } from "./filter-url";
@@ -33,19 +34,27 @@ export function scopeFilters(f: LabelScope): LabelScope {
 }
 
 function sitesText(siteIds: string[], siteNames: Record<string, string>): string {
-  if (siteIds.length === 0) return "all sites";
-  if (siteIds.length > 1) return `${siteIds.length} sites`;
+  if (siteIds.length === 0) return t("scope.allSites", "all sites");
+  if (siteIds.length > 1) return t("common.siteCount", {
+        count: siteIds.length,
+        defaultValue_one: "{{count}} site",
+        defaultValue_other: "{{count}} sites",
+      });
   const [id] = siteIds;
-  return id === NO_SITE_SENTINEL ? NO_SITE_LABEL : (siteNames[id] ?? "1 site");
+  return id === NO_SITE_SENTINEL ? NO_SITE_LABEL : (siteNames[id] ?? t("common.siteCount", {
+        count: siteIds.length,
+        defaultValue_one: "{{count}} site",
+        defaultValue_other: "{{count}} sites",
+      }));
 }
 
 function datesText(scope: LabelScope, locale?: string): string {
   const from = formatShortDate(scope.date_from, locale);
   const to = formatShortDate(scope.date_to, locale);
-  if (from && to) return `${from} to ${to}`;
-  if (from) return `from ${from}`;
-  if (to) return `until ${to}`;
-  return "all dates";
+  if (from && to) return t("common.fromTo", "{{from}} to {{to}}", { from, to });
+  if (from) return t("scope.from", "from {{date}}", { date: from });
+  if (to) return t("scope.until", "until {{date}}", { date: to });
+  return t("scope.allDates", "all dates");
 }
 
 /**
@@ -65,5 +74,8 @@ export function scopeText(
 ): string {
   const dates = datesText(scope, locale);
   if (!showSites) return dates;
-  return `in ${sitesText(scope.site_ids ?? [], siteNames)}, ${dates}`;
+  return t("scope.sitesAndDates", "in {{sites}}, {{dates}}", {
+    sites: sitesText(scope.site_ids ?? [], siteNames),
+    dates,
+  });
 }

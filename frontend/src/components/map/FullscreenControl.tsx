@@ -7,13 +7,16 @@
  * Escape key exits fullscreen.
  */
 
+import { t } from "i18next";
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import { useMap } from "react-leaflet";
 
+/* eslint-disable no-restricted-syntax -- SVG, no text */
 const EXPAND_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
 
 const COLLAPSE_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+/* eslint-enable no-restricted-syntax */
 
 export function FullscreenControl() {
   const map = useMap();
@@ -27,7 +30,7 @@ export function FullscreenControl() {
       const container = L.DomUtil.create("div", "leaflet-bar");
       const btn = L.DomUtil.create("button", "", container) as HTMLButtonElement;
       btn.type = "button";
-      btn.title = "Toggle fullscreen";
+      btn.title = t("map.fullscreen", "Toggle fullscreen");
       btn.innerHTML = EXPAND_ICON;
       btn.style.cssText =
         "display:flex;align-items:center;justify-content:center;width:34px;height:34px;background:white;border:none;cursor:pointer;";

@@ -27,6 +27,7 @@
  * too (`_refuse_mixed_domains` in backend `routers/projects.py`).
  */
 
+import { t } from "i18next";
 import { useSyncExternalStore } from "react";
 import type {
   FieldValues,
@@ -43,8 +44,8 @@ export type DataType = "camera_trap" | "underwater";
 
 /** Toggle order and labels. Values are the catalog's `domain` values. */
 export const DATA_TYPE_OPTIONS: readonly { value: DataType; label: string }[] = [
-  { value: "camera_trap", label: "Camera trap" },
-  { value: "underwater", label: "Underwater" },
+  { value: "camera_trap", label: t("dataType.cameraTrap", "Camera trap") },
+  { value: "underwater", label: t("dataType.underwater", "Underwater") },
 ];
 
 /** The detector a new form starts on, per type: the general-purpose

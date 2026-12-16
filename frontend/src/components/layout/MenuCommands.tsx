@@ -15,6 +15,7 @@
  * an old AddaxAI is found, and so also fires in the browser dev server.
  */
 
+import { t } from "i18next";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -76,7 +77,7 @@ export function MenuCommands() {
     window.electronAPI
       ?.getVersion?.()
       .then(setVersion)
-      .catch(() => setVersion("(unknown)"));
+      .catch(() => setVersion(t("menu.versionUnknown", "(unknown)")));
   }, []);
 
   // Dev-only: these dialogs are normally opened from the Electron native
@@ -161,13 +162,13 @@ export function MenuCommands() {
     const remember = () =>
       localStorage.setItem(UPDATE_TOAST_DISMISSED_VERSION, latest);
 
-    toast.info(`AddaxAI ${formatVersion(latest)} is available`, {
+    toast.info(t("updates.app.available", "AddaxAI {{version}} is available", { version: formatVersion(latest) }), {
       id: UPDATE_TOAST_ID,
-      description: `You are running ${formatVersion(version)}.`,
+      description: t("updates.app.running", "You are running {{version}}.", { version: formatVersion(version) }),
       duration: Infinity,
       onDismiss: remember,
       action: {
-        label: "Details",
+        label: t("common.details", "Details"),
         onClick: () => {
           remember();
           toast.dismiss(UPDATE_TOAST_ID);
@@ -205,20 +206,22 @@ export function MenuCommands() {
 
     const openUserDataFolder = async () => {
       if (!setupStatus?.user_data_dir) {
-        toast.error("User data path is unknown.");
+        toast.error(t("menu.userDataUnknown", "User data path is unknown."));
         return;
       }
       const err = await api.openPath(setupStatus.user_data_dir);
-      if (err) toast.error(`Could not open folder: ${err}`);
+      if (err) toast.error(t("common.openFolderFailed", "Could not open folder: {{reason}}", { reason: err }));
     };
 
     const openBackupsFolder = async () => {
       try {
         const { path } = await backupApi.getDir();
         const err = await api.openPath(path);
-        if (err) toast.error(`Could not open folder: ${err}`);
+        if (err) toast.error(t("common.openFolderFailed", "Could not open folder: {{reason}}", { reason: err }));
       } catch (err) {
-        toast.error(`Could not locate backups folder: ${(err as Error).message}`);
+        toast.error(t("menu.backupsFailed", "Could not locate backups folder: {{reason}}", {
+            reason: (err as Error).message,
+          }));
       }
     };
 

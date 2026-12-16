@@ -9,6 +9,7 @@
  * launch and want it back on a later one.
  */
 
+import { t } from "i18next";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Download, X } from "lucide-react";
@@ -54,11 +55,11 @@ export function CrashBanner() {
             className="shrink-0"
           >
             <Download className="h-3.5 w-3.5 mr-1.5" />
-            Export report
+            {t("crash.export", "Export report")}
           </Button>
           <button
             onClick={() => setDismissed(true)}
-            aria-label="Dismiss"
+            aria-label={t("common.dismiss", "Dismiss")}
             className="rounded p-1 hover:bg-white/10 shrink-0"
           >
             <X className="h-4 w-4" />

@@ -11,8 +11,11 @@
  *   verbatim regardless of the viewer's timezone, so `toLocale*` is WRONG
  *   there — use `datetime.ts`.
  * - Audit (`*_utc`): an absolute moment. It SHOULD render in the viewer's own
- *   timezone, so plain `toLocale*` is exactly right — use this file.
+ *   timezone, so plain `toLocale*` is exactly right. Use this file.
  */
+
+import { t } from "i18next";
+import { formatLocale } from "./locale";
 
 /**
  * Human "when" for an audit timestamp: a relative headline
@@ -21,11 +24,11 @@
  */
 export function formatAuditWhen(iso: string): { rel: string; abs: string } {
   const d = new Date(iso);
-  const time = d.toLocaleTimeString(undefined, {
+  const time = d.toLocaleTimeString(formatLocale(), {
     hour: "2-digit",
     minute: "2-digit",
   });
-  const abs = d.toLocaleDateString(undefined, {
+  const abs = d.toLocaleDateString(formatLocale(), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -38,9 +41,15 @@ export function formatAuditWhen(iso: string): { rel: string; abs: string } {
   );
 
   let rel: string;
-  if (days <= 0) rel = `Today, ${time}`;
-  else if (days === 1) rel = `Yesterday, ${time}`;
-  else if (days < 7) rel = `${days} days ago`;
+  if (days <= 0) rel = t("time.today", "Today, {{time}}", { time });
+  else if (days === 1) rel = t("time.yesterday", "Yesterday, {{time}}", { time });
+  else if (days < 7) {
+    rel = t("time.daysAgo", {
+      count: days,
+      defaultValue_one: "{{count}} day ago",
+      defaultValue_other: "{{count}} days ago",
+    });
+  }
   else rel = abs;
   return { rel, abs };
 }

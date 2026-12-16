@@ -66,7 +66,7 @@ export function downloadFileName(
 
 /** A label as part of a file name: "V. vulpes" becomes "v-vulpes". */
 export function fileSlug(text: string): string {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 }
 
 export function saveCsv(name: string, csv: string, dates?: FileDates): void {
@@ -255,8 +255,10 @@ export function classPerformanceCsv(data: PerformanceResponse, filters: CsvFilte
           "class", c.class_name, c.common_name, c.scientific_name,
           c.support, metric(c.precision), metric(c.recall), metric(c.f1),
         ]),
-      average("macro average", data.macro_precision, data.macro_recall, data.macro_f1),
-      average("weighted average", data.weighted_precision, data.weighted_recall, data.weighted_f1),
+      // eslint-disable-next-line i18next/no-literal-string -- a value in the CSV, the same in every language
+    average("macro average", data.macro_precision, data.macro_recall, data.macro_f1),
+      // eslint-disable-next-line i18next/no-literal-string -- a value in the CSV, the same in every language
+    average("weighted average", data.weighted_precision, data.weighted_recall, data.weighted_f1),
     ],
     filters,
   );

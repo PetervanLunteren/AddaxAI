@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-syntax -- class names, no text */
 /**
  * The backdrop behind every modal: a dark, slightly blurred layer over the
  * page. One string for all of them (Dialog, AlertDialog, Sheet and the

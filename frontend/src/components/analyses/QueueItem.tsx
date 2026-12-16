@@ -256,7 +256,7 @@ export function QueueItem({ entry, onDelete }: QueueItemProps) {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="mt-2 flex h-7 items-center gap-1.5 px-2 text-xs"
+                    className="mt-2 flex min-h-7 items-center gap-1.5 px-2 py-0.5 text-xs"
                     onClick={() => void exportDiagnosticReport()}
                   >
                     <LifeBuoy className="h-3.5 w-3.5" />

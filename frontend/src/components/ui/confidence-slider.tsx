@@ -21,6 +21,7 @@
  * value label stays aligned with the track.
  */
 
+import { t } from "i18next";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
@@ -125,8 +126,8 @@ export function ConfidenceSlider({
         {onReset && (
           <button
             type="button"
-            title="Reset to default"
-            aria-label="Reset to default"
+            title={t("common.resetDefault", "Reset to default")}
+            aria-label={t("common.resetDefault", "Reset to default")}
             onClick={onReset}
             disabled={resetDisabled}
             className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-30"

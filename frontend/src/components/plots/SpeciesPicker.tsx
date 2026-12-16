@@ -137,7 +137,7 @@ export function SpeciesPicker({
             role="combobox"
             aria-expanded={open}
             disabled={disabled || isLoading}
-            className="flex-1 min-w-0 justify-between h-9 text-sm font-normal"
+            className="flex-1 min-w-0 justify-between min-h-9 text-sm font-normal"
           >
             <span className="flex items-center gap-2 truncate">
               {swatchColor && (

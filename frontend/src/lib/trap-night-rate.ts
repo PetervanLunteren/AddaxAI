@@ -18,6 +18,10 @@
  * says so, instead of a count under a rate axis.
  */
 
+import { t } from "i18next";
+import { formatLocale } from "./locale";
+import { formatNumber } from "./numbers";
+
 export type RateUnit = "night" | "week" | "month" | "hundred";
 
 interface RateUnitSpec {
@@ -33,10 +37,10 @@ interface RateUnitSpec {
 }
 
 export const RATE_UNITS: Record<RateUnit, RateUnitSpec> = {
-  night: { nights: 1, decimals: 4, label: "per trap night", short: "/ night" },
-  week: { nights: 7, decimals: 3, label: "per 7 trap nights", short: "/ 7 nights" },
-  month: { nights: 30, decimals: 3, label: "per 30 trap nights", short: "/ 30 nights" },
-  hundred: { nights: 100, decimals: 2, label: "per 100 trap nights", short: "/ 100 nights" },
+  night: { nights: 1, decimals: 4, label: t("rate.night", "per trap night"), short: t("rate.nightShort", "/ night") },
+  week: { nights: 7, decimals: 3, label: t("rate.week", "per 7 trap nights"), short: t("rate.weekShort", "/ 7 nights") },
+  month: { nights: 30, decimals: 3, label: t("rate.month", "per 30 trap nights"), short: t("rate.monthShort", "/ 30 nights") },
+  hundred: { nights: 100, decimals: 2, label: t("rate.hundred", "per 100 trap nights"), short: t("rate.hundredShort", "/ 100 nights") },
 };
 
 const STORAGE_KEY = "addaxai:rate-unit";
@@ -105,7 +109,7 @@ export function rateFromPer100(ratePer100: number, unit: RateUnit = current): nu
 /** A rate as text: thousands separators, the unit's decimals at most,
  *  no trailing zeros. */
 export function formatRate(value: number, unit: RateUnit = current): string {
-  return value.toLocaleString(undefined, {
+  return value.toLocaleString(formatLocale(), {
     maximumFractionDigits: RATE_UNITS[unit].decimals,
   });
 }
@@ -113,7 +117,7 @@ export function formatRate(value: number, unit: RateUnit = current): string {
 /** A rate for where the full text does not fit, such as a bubble on the
  *  map: two significant digits (0.051, 1.5, 12), and 1.2K from a thousand. */
 export function formatRateShort(value: number): string {
-  return value.toLocaleString(undefined, {
+  return value.toLocaleString(formatLocale(), {
     notation: "compact",
     maximumSignificantDigits: 2,
   });
@@ -131,10 +135,28 @@ export function describeRatePer100(ratePer100: number, unit: RateUnit = current)
 
 export type WildlifeCountMode = "events" | "max_n";
 
-const UNIT: Record<WildlifeCountMode, { axis: string; one: string; many: string }> = {
-  events: { axis: "Independent events", one: "event", many: "events" },
-  max_n: { axis: "Observations", one: "individual", many: "individuals" },
-};
+function axisTitle(mode: WildlifeCountMode): string {
+  return mode === "events"
+    ? t("wildlife.events", "Independent events")
+    : t("common.observations", "Observations");
+}
+
+function countText(mode: WildlifeCountMode, count: number): string {
+  const number = formatNumber(count);
+  return mode === "events"
+    ? t("wildlife.eventCount", {
+        count,
+        number,
+        defaultValue_one: "{{number}} event",
+        defaultValue_other: "{{number}} events",
+      })
+    : t("wildlife.individualCount", {
+        count,
+        number,
+        defaultValue_one: "{{number}} individual",
+        defaultValue_other: "{{number}} individuals",
+      });
+}
 
 export function wildlifeBarValue(
   count: number,
@@ -149,7 +171,7 @@ export function wildlifeAxisTitle(
   trapNights: number,
   unit: RateUnit = current,
 ): string {
-  const { axis } = UNIT[mode];
+  const axis = axisTitle(mode);
   return trapNights > 0 ? `${axis} ${rateLabel(unit)}` : axis;
 }
 
@@ -161,10 +183,15 @@ export function wildlifeTooltipLabel(
   trapNights: number,
   unit: RateUnit = current,
 ): string {
-  const words = UNIT[mode];
-  const plain = `${count.toLocaleString()} ${count === 1 ? words.one : words.many}`;
+  const plain = countText(mode, count);
   if (trapNights <= 0) return plain;
-  const rate = formatRate(rateValue(count, trapNights, unit), unit);
-  const nights = `${trapNights.toLocaleString()} trap night${trapNights === 1 ? "" : "s"}`;
-  return `${rate} ${rateLabel(unit)} (${plain} over ${nights})`;
+  return t("wildlife.rateTooltip", {
+    count: trapNights,
+    rate: formatRate(rateValue(count, trapNights, unit), unit),
+    unit: rateLabel(unit),
+    counted: plain,
+    nights: formatNumber(trapNights),
+    defaultValue_one: "{{rate}} {{unit}} ({{counted}} over {{nights}} trap night)",
+    defaultValue_other: "{{rate}} {{unit}} ({{counted}} over {{nights}} trap nights)",
+  });
 }

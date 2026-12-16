@@ -10,28 +10,30 @@
  * are the ones that must stand out.
  */
 
+import { t } from "i18next";
 import chroma from "chroma-js";
 
 /** Every ramp the app knows. The first is the default. */
 export const RATE_RAMPS = [
-  { id: "teal", label: "Teal", scale: chroma.scale(["#f9f871", "#0f6064"]).mode("lab") },
+  { id: "teal", label: t("ramp.teal", "Teal"), scale: chroma.scale(["#f9f871", "#0f6064"]).mode("lab") },
   // ColorBrewer yellow-orange-red, stopped at its bright red: its last
   // quarter runs into a dark burgundy that sinks into dark imagery as
   // much as teal does, and there the highest rates must stand out.
-  { id: "heat", label: "Heat", scale: chroma.scale("YlOrRd").padding([0, 0.25]) },
+  { id: "heat", label: t("ramp.heat", "Heat"), scale: chroma.scale("YlOrRd").padding([0, 0.25]) },
   // Colour-blind safe, and the usual choice in scientific figures.
+  // eslint-disable-next-line no-restricted-syntax -- a name
   { id: "viridis", label: "Viridis", scale: chroma.scale("viridis") },
   // The two classic heat map looks, offered because people know them.
   // Rainbow ("jet") has uneven steps and fails colour-blind readers, so
   // it is a choice, never a default. Thermal ("hot") starts at black.
   {
     id: "rainbow",
-    label: "Rainbow",
+    label: t("ramp.rainbow", "Rainbow"),
     scale: chroma.scale(["#0000ff", "#00ffff", "#00ff00", "#ffff00", "#ff0000"]),
   },
   {
     id: "thermal",
-    label: "Thermal",
+    label: t("ramp.thermal", "Thermal"),
     scale: chroma.scale(["#000000", "#ff0000", "#ffff00", "#ffffff"]),
   },
 ] as const;

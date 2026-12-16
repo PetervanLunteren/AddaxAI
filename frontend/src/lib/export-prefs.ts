@@ -13,10 +13,12 @@
  * which is where that advice is true and needed.
  */
 
-export const FRAMES_TABLE_LABEL = "Include the frames table";
+import { t } from "i18next";
+
+export const FRAMES_TABLE_LABEL = t("export.frames.label", "Include the frames table");
 
 export const FRAMES_TABLE_CAPTION =
-  "One row per box per video frame. Can grow large.";
+  t("export.frames.caption", "One row per box per video frame. Can grow large.");
 
 const FRAMES_KEY = "addaxai.export.includeFrames";
 const FOLDER_KEY = "addaxai.export.lastFolder";

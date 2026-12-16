@@ -2185,7 +2185,7 @@ export function LabelsTab({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-7"
+                  className="min-h-7 py-0.5"
                   onClick={reload}
                 >
                   Reload

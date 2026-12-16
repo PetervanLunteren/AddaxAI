@@ -4,7 +4,10 @@
  * rates.
  */
 
+import { t } from "i18next";
 import type { HexCell } from "../../lib/hex-grid";
+import { formatNumber } from "../../lib/numbers";
+import { formatLocale } from "../../lib/locale";
 import { describeRatePer100 } from "../../lib/trap-night-rate";
 
 interface HexPopupProps {
@@ -21,30 +24,30 @@ export function HexPopup({ hexCell }: HexPopupProps) {
   } = hexCell;
 
   const orderedSites = [...sites].sort((a, b) =>
-    a.site_name.localeCompare(b.site_name, undefined, { sensitivity: "base" })
+    a.site_name.localeCompare(b.site_name, formatLocale(), { sensitivity: "base" })
   );
 
   return (
     <div className="p-2 min-w-[280px] max-w-[400px]">
       <div className="mb-3 pb-2 border-b border-border">
         <div className="font-semibold text-foreground mb-1 text-sm">
-          Aggregated metrics
+          {t("map.popup.aggregated", "Aggregated metrics")}
         </div>
         <div className="space-y-1 text-xs">
           <div className="flex justify-between">
-            <span className="text-muted-foreground">Sites</span>
-            <span className="font-medium">{site_count}</span>
+            <span className="text-muted-foreground">{t("common.sites", "Sites")}</span>
+            <span className="font-medium">{formatNumber(site_count)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-muted-foreground">Total trap nights</span>
-            <span className="font-medium">{trap_nights}</span>
+            <span className="text-muted-foreground">{t("map.popup.totalNights", "Total trap nights")}</span>
+            <span className="font-medium">{formatNumber(trap_nights)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-muted-foreground">Total observations</span>
-            <span className="font-medium">{observation_count}</span>
+            <span className="text-muted-foreground">{t("map.popup.totalObservations", "Total observations")}</span>
+            <span className="font-medium">{formatNumber(observation_count)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-muted-foreground">Rate</span>
+            <span className="text-muted-foreground">{t("common.rate", "Rate")}</span>
             <span className="font-medium">
               {describeRatePer100(rate_per_100)}
             </span>
@@ -54,14 +57,22 @@ export function HexPopup({ hexCell }: HexPopupProps) {
 
       <div>
         <div className="font-semibold text-foreground mb-2 text-sm">
-          {orderedSites.length === 1 ? "Site" : "Sites"} ({orderedSites.length})
+          {t("map.popup.siteList", {
+            count: orderedSites.length,
+            defaultValue_one: "Site ({{count}})",
+            defaultValue_other: "Sites ({{count}})",
+          })}
         </div>
         <div className="scroll-shade max-h-[200px] overflow-y-auto space-y-2">
           {orderedSites.map((site) => {
             const isZero = site.observation_count === 0;
             const depSuffix =
               site.deployment_count > 1
-                ? ` (${site.deployment_count} deployments)`
+                ? ` (${t("common.deploymentCount", {
+                    count: site.deployment_count,
+                    defaultValue_one: "{{count}} deployment",
+                    defaultValue_other: "{{count}} deployments",
+                  })})`
                 : "";
             return (
               <div
@@ -73,17 +84,17 @@ export function HexPopup({ hexCell }: HexPopupProps) {
                   <span className="text-muted-foreground font-normal">{depSuffix}</span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
-                  <span>Trap nights: {site.trap_nights}</span>
+                  <span>{t("map.popup.nights", "Trap nights: {{nights}}", { nights: formatNumber(site.trap_nights) })}</span>
                   <span>
-                    Obs: {site.observation_count}
+                    {t("map.popup.observations", "Obs: {{number}}", { number: formatNumber(site.observation_count) })}
                     {isZero && (
-                      <span className="text-muted-foreground ml-1">(empty)</span>
+                      <span className="text-muted-foreground ml-1">{t("map.popup.empty", "(empty)")}</span>
                     )}
                   </span>
                 </div>
                 {!isZero && (
                   <div className="text-muted-foreground">
-                    Rate: {describeRatePer100(site.rate_per_100)}
+                    {t("map.popup.rate", "Rate: {{rate}}", { rate: describeRatePer100(site.rate_per_100) })}
                   </div>
                 )}
               </div>

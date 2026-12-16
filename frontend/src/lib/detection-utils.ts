@@ -3,7 +3,10 @@
  * detail/canvas components.
  */
 
+import { t } from "i18next";
 import type React from "react";
+import { cn } from "./utils";
+import { className } from "./class-name";
 import type { DetectionResponse } from "../api/types";
 import { getSpeciesColor } from "../utils/species-colors";
 import { resolveSpeciesName } from "./species-name-mode";
@@ -47,6 +50,7 @@ export function getDetectionColor(detection: {
  * pressing X on the Labels page. Either way the box is stored, shown as
  * a card, and kept out of every count and off every canvas.
  */
+/* eslint-disable no-restricted-syntax -- stored labels, never shown from here */
 export const NON_LABEL_CLASSES = new Set([
   "bait",
   "blank",
@@ -56,6 +60,7 @@ export const NON_LABEL_CLASSES = new Set([
   "none",
   "vide",
 ]);
+/* eslint-enable no-restricted-syntax */
 
 /** The same rule as the backend's `is_a_real_detection()`, inverted.
  *  `null` is a real detection the classifier simply never named. */
@@ -165,41 +170,24 @@ export function getObservationBadge(type: string): {
   className: string;
   style?: React.CSSProperties;
 } {
+  // A category from a detector we know nothing about ("shark") shows as
+  // what it is, in neutral colours.
+  const label = type ? className(type) : t("class.unclassified", "Unclassified");
   switch (type) {
     case "animal":
-      return {
-        label: "Animal",
-        className: "bg-success-subtle text-success-ink border-success-border",
-      };
+      return { label, className: cn("bg-success-subtle text-success-ink border-success-border") };
     case "person":
       return {
-        label: "Person",
-        className: "text-white border-transparent",
+        label,
+        className: cn("text-white border-transparent"),
         style: { backgroundColor: "#ff8236" },
       };
     case "vehicle":
-      return {
-        label: "Vehicle",
-        className: "bg-info-subtle text-info-ink border-info-border",
-      };
-    case "blank":
-      return {
-        label: "Blank",
-        className: "bg-muted text-muted-foreground border-border",
-      };
+      return { label, className: cn("bg-info-subtle text-info-ink border-info-border") };
     case "unknown":
-      return {
-        label: "Unknown",
-        className: "bg-warning-subtle text-warning-ink border-warning-border",
-      };
+      return { label, className: cn("bg-warning-subtle text-warning-ink border-warning-border") };
     default:
-      // A category from a detector we know nothing about ("shark",
-      // "fish"). Show what it is rather than "Unclassified", which
-      // would be a lie: the detector was perfectly clear about it.
-      return {
-        label: type ? type[0].toUpperCase() + type.slice(1) : "Unclassified",
-        className: "bg-muted text-muted-foreground border-border",
-      };
+      return { label, className: cn("bg-muted text-muted-foreground border-border") };
   }
 }
 

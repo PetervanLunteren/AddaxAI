@@ -18,6 +18,7 @@
  * `onDismiss`); there is no separate Banner component.
  */
 
+import { t } from "i18next";
 import type { LucideIcon } from "lucide-react";
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -45,6 +46,7 @@ interface CalloutProps {
 // -900 shades are darker than the inks and keeping them keeps light
 // mode pixel-identical, so the dark override lives here, in the one
 // component, instead of as a fourth token.
+/* eslint-disable no-restricted-syntax -- class names */
 const VARIANTS: Record<
   CalloutVariant,
   { box: string; text: string; icon: LucideIcon; iconColor: string }
@@ -74,6 +76,7 @@ const VARIANTS: Record<
     iconColor: "text-destructive-ink",
   },
 };
+/* eslint-enable no-restricted-syntax */
 
 const SIZES: Record<
   CalloutSize,
@@ -121,7 +124,7 @@ export function Callout({
         <button
           type="button"
           onClick={onDismiss}
-          aria-label="Dismiss"
+          aria-label={t("common.dismiss", "Dismiss")}
           className={cn(
             "shrink-0 rounded p-0.5 opacity-60 transition-opacity hover:opacity-100",
             v.iconColor,

@@ -306,7 +306,7 @@ export function LabelPicker({
         <Button
           variant="ghost"
           size="sm"
-          className="h-6 px-1.5 gap-1 text-xs font-medium justify-start"
+          className="min-h-6 py-0.5 px-1.5 gap-1 text-xs font-medium justify-start"
           title={triggerTitle ?? displayLabel}
           onClick={(e) => {
             e.stopPropagation();

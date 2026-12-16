@@ -22,6 +22,12 @@ export function className(name: string): string {
       return t("class.fish", "Fish");
     case "elasmobranch":
       return t("class.elasmobranch", "Elasmobranch");
+    case "unknown":
+      return t("common.unknown", "Unknown");
+    case "blank":
+      return t("class.blank", "Blank");
+    case "empty":
+      return t("common.empty", "Empty");
     default:
       return capitalize(name);
   }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { SaveResults, StatSnapshot } from "../components/projects/SaveResultsModal";
-import { hasChanges, metricsPhrase } from "./saveMetrics";
+import { hasChanges, seeEffectText } from "./saveMetrics";
 
 const snap = (total: number, labels: [string, number][]): StatSnapshot => ({
   total,
@@ -41,9 +41,9 @@ describe("hasChanges", () => {
   });
 });
 
-describe("metricsPhrase", () => {
+describe("seeEffectText", () => {
   it("names the shown cards", () => {
-    expect(metricsPhrase(["labels", "counts"])).toBe("labels and counts");
-    expect(metricsPhrase(["labels"])).toBe("labels");
+    expect(seeEffectText(["labels", "counts"])).toBe("See the effect on labels and counts");
+    expect(seeEffectText(["labels"])).toBe("See the effect on labels");
   });
 });

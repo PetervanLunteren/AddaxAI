@@ -25,6 +25,6 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     );
   }
 );
-Textarea.displayName = "Textarea";
+Textarea.displayName = "Textarea"; // eslint-disable-line i18next/no-literal-string -- for the dev tools
 
 export { Textarea };

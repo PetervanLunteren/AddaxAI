@@ -4,6 +4,7 @@
  * Table-based view of all deployments in a project with sorting, filters, and edit actions.
  */
 
+import { t } from "i18next";
 import { useState, useMemo, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
@@ -524,9 +525,12 @@ export function DeploymentsPage() {
             applies to and skips the rest, and its count says how many. */}
         {selectedCount > 0 && (
           <TableSelectionBar
-            selected={selectedCount}
-            total={filtered.length}
-            noun="deployments"
+            label={t("deployments.selected", {
+              count: filtered.length,
+              selected: selectedCount,
+              defaultValue_one: "{{selected}} of {{count}} deployment selected",
+              defaultValue_other: "{{selected}} of {{count}} deployments selected",
+            })}
             onClear={selection.clear}
           >
             <TooltipProvider delayDuration={100}>

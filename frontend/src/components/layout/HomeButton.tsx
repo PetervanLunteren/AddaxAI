@@ -1,3 +1,4 @@
+import { t } from "i18next";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
@@ -12,7 +13,7 @@ import { Button } from "../ui/button";
  */
 export function HomeButton() {
   return (
-    <Link to="/" aria-label="Home" title="Home" className="shrink-0">
+    <Link to="/" aria-label={t("common.home", "Home")} title={t("common.home", "Home")} className="shrink-0">
       <Button variant="ghost" size="icon">
         <ArrowLeft className="h-4 w-4" />
       </Button>

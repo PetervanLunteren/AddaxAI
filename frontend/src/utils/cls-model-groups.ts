@@ -8,6 +8,7 @@
  * truth for sort order.
  */
 
+import { t } from "i18next";
 import type { ModelInfo } from "../api/types";
 
 export type ClsRegion =
@@ -29,13 +30,13 @@ export interface ClsModelGroup {
  *  these are headers, not body copy (CONVENTIONS rule 12 capitalises
  *  the first letter of headers). */
 const REGION_LABELS: Record<ClsRegion, string> = {
-  global: "Global",
-  africa: "Africa",
-  americas: "Americas",
-  asia: "Asia",
-  europe: "Europe",
-  oceania: "Oceania",
-  other: "Other",
+  global: t("region.global", "Global"),
+  africa: t("region.africa", "Africa"),
+  americas: t("region.americas", "Americas"),
+  asia: t("region.asia", "Asia"),
+  europe: t("region.europe", "Europe"),
+  oceania: t("region.oceania", "Oceania"),
+  other: t("region.other", "Other"),
 };
 
 /** Group a flat ModelInfo[] into one ClsModelGroup per region.

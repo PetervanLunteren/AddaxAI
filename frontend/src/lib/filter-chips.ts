@@ -7,7 +7,9 @@
  * Display choices (sort, density, view mode) have no chip.
  */
 
+import { t } from "i18next";
 import { NO_SITE_SENTINEL } from "./filter-url";
+import { NO_SITE_LABEL } from "./site-filter-options";
 
 export interface FilterChip {
   key: string;
@@ -21,7 +23,7 @@ export interface FilterChip {
 export function buildSiteNameMap(
   sites: { id: string; name: string }[] | undefined,
 ): Record<string, string> {
-  const map: Record<string, string> = { [NO_SITE_SENTINEL]: "(no site)" };
+  const map: Record<string, string> = { [NO_SITE_SENTINEL]: NO_SITE_LABEL };
   for (const s of sites ?? []) map[s.id] = s.name;
   return map;
 }
@@ -36,14 +38,18 @@ export function siteChips(
   if (siteIds.length <= 2) {
     return siteIds.map((id) => ({
       key: `site-${id}`,
-      label: `Site: ${siteNames[id] ?? id}`,
+      label: t("filterChip.site", "Site: {{name}}", { name: siteNames[id] ?? id }),
       onRemove: () => setSiteIds(siteIds.filter((s) => s !== id)),
     }));
   }
   return [
     {
       key: "sites",
-      label: `${siteIds.length} sites`,
+      label: t("common.siteCount", {
+        count: siteIds.length,
+        defaultValue_one: "{{count}} site",
+        defaultValue_other: "{{count}} sites",
+      }),
       onRemove: () => setSiteIds([]),
     },
   ];
@@ -60,14 +66,14 @@ export function dateChips(
   if (dateFrom) {
     out.push({
       key: "date-from",
-      label: `From: ${dateFrom}`,
+      label: t("filterChip.from", "From: {{date}}", { date: dateFrom }),
       onRemove: onClearFrom,
     });
   }
   if (dateTo) {
     out.push({
       key: "date-to",
-      label: `To: ${dateTo}`,
+      label: t("filterChip.to", "To: {{date}}", { date: dateTo }),
       onRemove: onClearTo,
     });
   }
@@ -87,14 +93,22 @@ export function labelChips(
       // A label the project no longer has (its last box was relabelled
       // while the filter was on) has no name. Same words as the Labels
       // field, never the internal id.
-      label: displayLabels?.[id] ?? "1 label",
+      label: displayLabels?.[id] ?? t("common.labelCount", {
+        count: 1,
+        defaultValue_one: "{{count}} label",
+        defaultValue_other: "{{count}} labels",
+      }),
       onRemove: () => setLabels(labels.filter((s) => s !== id)),
     }));
   }
   return [
     {
       key: "labels",
-      label: `${labels.length} labels`,
+      label: t("common.labelCount", {
+        count: labels.length,
+        defaultValue_one: "{{count}} label",
+        defaultValue_other: "{{count}} labels",
+      }),
       onRemove: () => setLabels([]),
     },
   ];

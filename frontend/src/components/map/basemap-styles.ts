@@ -12,6 +12,8 @@
  * never come from the style server.
  */
 
+import { t } from "i18next";
+
 export function openFreeMapStyleUrl(dark: boolean): string {
   return dark
     ? "https://tiles.openfreemap.org/styles/dark"
@@ -21,6 +23,7 @@ export function openFreeMapStyleUrl(dark: boolean): string {
 // What openfreemap.org asks for, minus the part they call optional
 // (their own name): OpenMapTiles built the tiles, OpenStreetMap is the
 // data.
+/* eslint-disable no-restricted-syntax -- credit lines, written as their owners ask */
 export const OPENFREEMAP_ATTRIBUTION =
   '<a href="https://www.openmaptiles.org/" target="_blank">&copy; OpenMapTiles</a> ' +
   'Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
@@ -40,10 +43,10 @@ export const OSM_LAYER = {
  */
 export const BASE_LAYERS = [
   // "Street", not "Light": in dark mode it is drawn dark.
-  { id: "positron", name: "Street" },
+  { id: "positron", name: t("map.background.street", "Street") },
   {
     id: "satellite",
-    name: "Satellite",
+    name: t("map.background.satellite", "Satellite"),
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     attribution:
       "Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community",
@@ -51,7 +54,7 @@ export const BASE_LAYERS = [
   { id: "osm", name: "OpenStreetMap", ...OSM_LAYER },
   {
     id: "topo",
-    name: "Topographic",
+    name: t("map.background.topographic", "Topographic"),
     url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
     // The credit line opentopomap.org asks for.
     attribution:

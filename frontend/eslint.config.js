@@ -15,7 +15,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 // comparison (e.key === 'Enter').
 const TEXT = '/^[A-Z][a-z]+$|[A-Za-z,.]+ [A-Za-z]+/'
 const IN_T =
-  ':not(CallExpression[callee.name="t"], Property[key.name=/^defaultValue/], BinaryExpression[operator="==="])'
+  ':not(CallExpression[callee.name=/^(t|cn)$/], Property[key.name=/^defaultValue/], BinaryExpression[operator="==="])'
 const textThePluginSkips = [
   'VariableDeclarator[id.name=/^[A-Z][A-Z0-9_]*$/]',
   'AssignmentPattern',
@@ -68,10 +68,10 @@ export default defineConfig([
   {
     // The files whose texts go through t(). Becomes all of src.
     files: [
+      'src/*.tsx',
+      'src/{api,hooks,lib,utils}/**/*.{ts,tsx}',
+      'src/components/{layout,map,sites,ui}/**/*.{ts,tsx}',
       'src/pages/SitesPage.tsx',
-      'src/components/sites/**/*.tsx',
-      'src/components/ui/csv-import-dialog.tsx',
-      'src/components/ui/info-sheet-parts.tsx',
     ],
     ignores: ['src/**/*.test.ts'],
     plugins: { i18next },
@@ -84,24 +84,33 @@ export default defineConfig([
         words: {
           exclude: [
             // One word that starts with a small letter or a digit is code,
-            // such as 'map' or 'max-w-xs'. Text for people starts with a
-            // capital or has more than one word.
-            '[a-z0-9][A-Za-z0-9_./:-]*',
+            // such as 'map', 'max-w-xs' or '&count_mode='. Text for people
+            // starts with a capital or has more than one word.
+            '[a-z0-9&?-][A-Za-z0-9_./:;=&?-]*',
+            // A selector, a special value, a time zone, a time, and GeoJSON
+            '\\[data-.*',
+            '__[a-z]+__',
+            'Etc/.*',
+            '(UTC|T)[0-9:+Z]+',
+            'Feature|Polygon',
+            // The name of a component or an error class, such as 'CardTitle'
+            '([A-Z][a-z]+){2,}',
             // A path, a package or a file extension, such as '/projects/4',
             // '@/lib/utils' or '.csv'
-            '[./@].*',
+            '!?[./@].*',
             // A web address, and a size such as '0 B'
             'https?://.*',
             '\\d+ [KMGT]?B',
             // No letters at all
             '[^A-Za-z]*',
-            // A colour from the theme, such as '1px solid hsl(var(--border))'
-            '.*hsl\\(var\\(--.*',
+            // CSS: a colour or gradient, and a variable such as '--card'
+            '.*(rgba?|hsl|linear-gradient|radial-gradient|var)\\(.*',
+            '--[a-z-]+',
             // A colour code, and one word in capitals such as 'POST' or 'UTC'
             '#[0-9a-fA-F]+',
             '[A-Z]+',
             // Names that are never translated, see glossary.csv
-            'AddaxAI|MegaDetector|SpeciesNet|Timelapse|Camtrap DP|Google Maps|GBIF',
+            'AddaxAI|MegaDetector|SpeciesNet|Timelapse|Camtrap DP|Google Maps|OpenStreetMap|Viridis|GBIF',
           ],
         },
         // cn and cva take class names, the console, the log and a thrown

@@ -20,6 +20,7 @@
  * quietly and permanently. This toast is the one that grabs attention.
  */
 
+import { t } from "i18next";
 import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -51,18 +52,20 @@ export function DeploymentHealthToast() {
     sessionStorage.setItem(sessionKey, "1");
 
     toast.warning(
-      count === 1
-        ? "1 deployment folder couldn't be found"
-        : `${count} deployment folders couldn't be found`,
+      t("missingFolders.title", {
+        count,
+        defaultValue_one: "{{count}} deployment folder couldn't be found",
+        defaultValue_other: "{{count}} deployment folders couldn't be found",
+      }),
       {
         // A stable id keeps a re-run of this effect from stacking a second
         // copy of a toast that now never expires on its own.
         id: toastIdFor(projectId),
         description:
-          "They may have been moved, renamed, or unmounted. We'll help reconnect them.",
+          t("missingFolders.help", "They may have been moved, renamed, or unmounted. We'll help reconnect them."),
         duration: Infinity,
         action: {
-          label: "View",
+          label: t("common.view", "View"),
           onClick: () => navigate(`/projects/${projectId}/deployments`),
         },
       },

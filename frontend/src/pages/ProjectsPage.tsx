@@ -25,7 +25,7 @@ import {
   CardHeader,
   CardTitle,
 } from "../components/ui/card";
-import { formatCompact } from "../lib/utils";
+import { compactNumber } from "../lib/compact-number";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -248,13 +248,13 @@ export function ProjectsPage() {
                 <div className="border-t border-border/50 mx-6" />
                 <CardFooter className="pt-3 pb-4 px-6">
                   <p className="text-xs text-muted-foreground">
-                    {formatCompact(project.file_count)} files
+                    {compactNumber(project.file_count)} files
                     {" · "}
-                    {formatCompact(project.observation_count)} observations
+                    {compactNumber(project.observation_count)} observations
                     {" · "}
-                    {formatCompact(project.deployment_count)} deployments
+                    {compactNumber(project.deployment_count)} deployments
                     {" · "}
-                    {formatCompact(project.trap_nights)} trap nights
+                    {compactNumber(project.trap_nights)} trap nights
                   </p>
                 </CardFooter>
               </Card>

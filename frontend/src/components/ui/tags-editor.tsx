@@ -7,6 +7,7 @@
  * only receives cleaned output via onChange.
  */
 
+import { t } from "i18next";
 import { useState, useMemo, useCallback } from "react";
 import { Plus, X } from "lucide-react";
 import { Input } from "./input";
@@ -58,8 +59,8 @@ function toDict(rows: TagRow[]): Record<string, string> {
 export function TagsEditor({
   value,
   onChange,
-  keyPlaceholder = "e.g., Baboon risk",
-  valuePlaceholder = "e.g., High",
+  keyPlaceholder = t("tags.keyExample", "e.g., Baboon risk"),
+  valuePlaceholder = t("tags.valueExample", "e.g., High"),
   description,
 }: TagsEditorProps) {
   const [rows, setRows] = useState<TagRow[]>(() => {
@@ -118,7 +119,7 @@ export function TagsEditor({
 
   return (
     <div className="space-y-2">
-      <FieldHeader label={<Label>Tags</Label>} caption={description} />
+      <FieldHeader label={<Label>{t("common.tags", "Tags")}</Label>} caption={description} />
       {rows.length > 0 && (
         <div className="space-y-2">
           {rows.map((row, i) => {
@@ -148,7 +149,7 @@ export function TagsEditor({
                   size="icon"
                   className="shrink-0"
                   onClick={() => removeRow(i)}
-                  title="Remove tag"
+                  title={t("tags.remove", "Remove tag")}
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -159,7 +160,7 @@ export function TagsEditor({
       )}
       {hasDuplicates && (
         <p className="text-sm text-destructive">
-          Duplicate keys are not allowed. Later entries will overwrite earlier ones.
+          {t("tags.duplicate", "Duplicate keys are not allowed. Later entries will overwrite earlier ones.")}
         </p>
       )}
       <Button
@@ -169,7 +170,7 @@ export function TagsEditor({
         onClick={addRow}
       >
         <Plus className="h-4 w-4 mr-1" />
-        Add tag
+        {t("tags.add", "Add tag")}
       </Button>
     </div>
   );

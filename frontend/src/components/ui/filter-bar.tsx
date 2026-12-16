@@ -9,6 +9,7 @@
  * uses `ControlBar` directly.
  */
 
+import { t } from "i18next";
 import { Search } from "lucide-react";
 
 import type { FilterChip } from "../../lib/filter-chips";
@@ -84,6 +85,7 @@ interface FilterBarProps {
 }
 
 const DATE_INPUT_CLASSES =
+  /* eslint-disable-next-line no-restricted-syntax -- class names */
   "flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring [&::-webkit-date-and-time-value]:text-left [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 relative";
 
 /** Set or remove a key on the filter object based on whether the value is "empty". */
@@ -226,7 +228,7 @@ export function FilterBar({ value, onChange, fields }: FilterBarProps) {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder={field.placeholder ?? "Search..."}
+                placeholder={field.placeholder ?? t("filterBar.search", "Search...")}
                 value={(value[field.key] as string | undefined) ?? ""}
                 onChange={(e) =>
                   onChange(setField(value, field.key, e.target.value))
@@ -242,8 +244,8 @@ export function FilterBar({ value, onChange, fields }: FilterBarProps) {
               onChange={(v) =>
                 onChange(setField(value, field.key, v))
               }
-              placeholder={field.placeholder ?? `All ${field.label.toLowerCase()}`}
-              searchPlaceholder={`Search ${field.label.toLowerCase()}...`}
+              placeholder={field.placeholder ?? t("filterBar.all", "All")}
+              searchPlaceholder={t("filterBar.search", "Search...")}
               summary={field.summary}
             />
           )}
@@ -279,7 +281,7 @@ export function FilterBar({ value, onChange, fields }: FilterBarProps) {
               }
             >
               <SelectTrigger size="bar">
-                <SelectValue placeholder={field.placeholder ?? "Select..."} />
+                <SelectValue placeholder={field.placeholder ?? t("filterBar.select", "Select...")} />
               </SelectTrigger>
               <SelectContent>
                 {field.options.map((opt) => (

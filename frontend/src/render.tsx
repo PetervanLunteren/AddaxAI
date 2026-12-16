@@ -4,13 +4,18 @@
 
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { defaults as chartDefaults } from 'chart.js'
 import { polyfillCountryFlagEmojis } from 'country-flag-emoji-polyfill'
 import 'leaflet/dist/leaflet.css'
 import 'react-day-picker/style.css'
 import './index.css'
 import App from './App.tsx'
+import { formatLocale } from './lib/locale'
 import { logger } from './lib/logger'
 import { ThemeProvider } from './lib/ThemeProvider'
+
+// The numbers on the axes of every chart, in the language of the app
+chartDefaults.locale = formatLocale()
 
 // Windows' Segoe UI Emoji ships without country flag glyphs by design,
 // so 🇪🇺 / 🇳🇱 / etc. render as the letter pair (e.g. "EU"). The
@@ -28,6 +33,7 @@ import { ThemeProvider } from './lib/ThemeProvider'
 //    Camera-trap testers often run with no internet and the CDN
 //    fetch would fail silently, leaving flags broken even with the
 //    polyfill installed. The woff2 is ~77 kB and lives in public/.
+// eslint-disable-next-line i18next/no-literal-string -- a font name
 polyfillCountryFlagEmojis("Twemoji Country Flags", "/TwemojiCountryFlags.woff2")
 
 // React 19 hands an error that an error boundary catches to this option

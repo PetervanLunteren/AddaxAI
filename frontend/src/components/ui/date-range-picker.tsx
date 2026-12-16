@@ -8,7 +8,9 @@
  * format the trigger label.
  */
 
+import { t } from "i18next";
 import { useState } from "react";
+import { formatLocale } from "../../lib/locale";
 import { format, parseISO } from "date-fns";
 
 import { Button } from "./button";
@@ -32,13 +34,16 @@ interface DateRangePickerProps {
   className?: string;
 }
 
+const shortDate = (date: Date): string =>
+  date.toLocaleDateString(formatLocale(), { day: "numeric", month: "short", year: "numeric" });
+
 export function DateRangePicker({
   from,
   to,
   onChange,
   minDate,
   maxDate,
-  placeholder = "All dates",
+  placeholder = t("dateRange.all", "All dates"),
   className,
 }: DateRangePickerProps) {
   const [open, setOpen] = useState(false);
@@ -52,8 +57,8 @@ export function DateRangePicker({
 
   const label = range.from
     ? range.to
-      ? `${format(range.from, "d MMM yyyy")} – ${format(range.to, "d MMM yyyy")}`
-      : format(range.from, "d MMM yyyy")
+      ? `${shortDate(range.from)} – ${shortDate(range.to)}`
+      : shortDate(range.from)
     : placeholder;
 
   return (
@@ -92,7 +97,7 @@ export function DateRangePicker({
               size="sm"
               onClick={() => onChange({ from: undefined, to: undefined })}
             >
-              Clear
+              {t("common.clear", "Clear")}
             </Button>
           </div>
         )}

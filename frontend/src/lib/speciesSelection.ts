@@ -16,6 +16,7 @@
  * on the model id also fires on load and on restore, where nothing changed.
  */
 
+import { t } from "i18next";
 import type { FieldValues, Path, PathValue, UseFormSetValue } from "react-hook-form";
 import { z } from "zod";
 import type { TaxaMapping } from "../api/types";
@@ -65,7 +66,7 @@ export const ALL_LABELS_CODE = "ALL";
 
 /** The error a form shows when a geofenced classifier has no choice yet:
  *  no country, no taxa list and not "All labels". */
-export const SPECIES_CHOICE_REQUIRED = "Choose a country, a taxa list or All labels.";
+export const SPECIES_CHOICE_REQUIRED = t("speciesSelection.required", "Choose a country, a taxa list or All labels.");
 
 /** Map a form-level country code to what the API accepts: the ALL
  *  sentinel becomes null (no geofence filter). Use at every payload

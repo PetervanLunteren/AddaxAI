@@ -7,36 +7,33 @@
  * grids (`components/verify/BulkActionBar`), which belongs to cards.
  */
 
+import { t } from "i18next";
 import type { ReactNode } from "react";
 
 import { Button } from "./button";
 
 interface TableSelectionBarProps {
-  selected: number;
-  total: number;
-  /** Plural noun, e.g. "deployments". */
-  noun: string;
+  /** The whole sentence, "3 of 12 deployments selected". */
+  label: string;
   onClear: () => void;
   /** The actions on the selection, as small outline buttons. */
   children: ReactNode;
 }
 
 export function TableSelectionBar({
-  selected,
-  total,
-  noun,
+  label,
   onClear,
   children,
 }: TableSelectionBarProps) {
   return (
     <div className="mb-3 flex flex-wrap items-center gap-3 rounded-md border bg-muted/40 p-3">
       <span className="text-sm font-medium">
-        {selected} of {total} {noun} selected
+        {label}
       </span>
       <div className="ml-auto flex flex-wrap items-center gap-2">
         {children}
         <Button variant="ghost" size="sm" onClick={onClear}>
-          Clear selection
+          {t("tableSelection.clear", "Clear selection")}
         </Button>
       </div>
     </div>

@@ -9,16 +9,11 @@
  * own to get wrong and it follows the user's locale.
  */
 
-// Pinned to "en" rather than the browser locale, which is the one
-// deliberate choice here: en-GB renders "4.5k" and en-US "4.5K", and a
-// chip that changes case depending on the machine is not worth the
-// authenticity. The app is English-only today; when multi-language
-// support lands this is the line to revisit.
-const COMPACT = new Intl.NumberFormat("en", {
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
+import { formatLocale } from "./locale";
 
 export function compactNumber(value: number): string {
-  return COMPACT.format(value);
+  return value.toLocaleString(formatLocale(), {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  });
 }

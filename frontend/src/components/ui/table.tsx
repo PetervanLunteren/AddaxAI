@@ -14,7 +14,7 @@ const Table = React.forwardRef<
     />
   </div>
 ))
-Table.displayName = "Table"
+Table.displayName = "Table" // eslint-disable-line i18next/no-literal-string -- for the dev tools
 
 const TableHeader = React.forwardRef<
   HTMLTableSectionElement,

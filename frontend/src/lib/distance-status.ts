@@ -4,6 +4,7 @@
  * backend (`api/crud/distance_estimate.py`).
  */
 
+import { t } from "i18next";
 import type { DistanceStatus } from "../api/types";
 
 /** The status as words. Plain text wherever it shows: the actions are in
@@ -11,11 +12,11 @@ import type { DistanceStatus } from "../api/types";
 export function distanceStatusLabel({ status }: Pick<DistanceStatus, "status">): string {
   switch (status) {
     case "none":
-      return "Not set";
+      return t("distance.status.none", "Not set");
     case "to_estimate":
-      return "Ready to estimate";
+      return t("distance.status.ready", "Ready to estimate");
     case "estimated":
-      return "Estimated";
+      return t("distance.status.estimated", "Estimated");
   }
 }
 

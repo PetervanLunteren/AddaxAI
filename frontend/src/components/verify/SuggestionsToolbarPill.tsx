@@ -61,7 +61,7 @@ export function SuggestionsToolbarPill({
         variant="default"
         size="sm"
         onClick={onEnter}
-        className="h-6 px-2 text-xs"
+        className="min-h-6 py-0.5 px-2 text-xs"
       >
         Review
       </Button>

@@ -1,3 +1,4 @@
+/* eslint-disable i18next/no-literal-string, no-restricted-syntax -- citations, the same in every language */
 /**
  * Literature behind the Trend and Species rates pages, for their "About
  * this view" references. Each page lists only what its own text cites.

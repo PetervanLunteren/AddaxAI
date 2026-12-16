@@ -15,6 +15,8 @@
  * See DEVELOPERS.md "Datetime conventions".
  */
 
+import { formatLocale } from "./locale";
+
 /**
  * Parse the local components of an ISO 8601 string with offset into a
  * Date object pinned to UTC, so subsequent `toLocaleString` calls with
@@ -40,7 +42,7 @@ const UTC: Intl.DateTimeFormatOptions = { timeZone: "UTC" };
 export function formatCameraDate(
   iso: string | null | undefined,
   options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" },
-  locale: string | string[] | undefined = undefined,
+  locale: string | string[] = formatLocale(),
 ): string {
   const d = parseLocalAsUtc(iso);
   if (!d) return "";
@@ -53,7 +55,7 @@ export function formatCameraDate(
 export function formatCameraTime(
   iso: string | null | undefined,
   options: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" },
-  locale: string | string[] | undefined = undefined,
+  locale: string | string[] = formatLocale(),
 ): string {
   const d = parseLocalAsUtc(iso);
   if (!d) return "";
@@ -73,7 +75,7 @@ export function formatCameraDateTime(
     hour: "2-digit",
     minute: "2-digit",
   },
-  locale: string | string[] | undefined = undefined,
+  locale: string | string[] = formatLocale(),
 ): string {
   const d = parseLocalAsUtc(iso);
   if (!d) return "";
@@ -129,7 +131,7 @@ export function msToNaiveString(ms: number): string {
  */
 export function formatShortDate(
   date: string | null | undefined,
-  locale?: string | string[],
+  locale: string | string[] = formatLocale(),
 ): string {
   if (!date) return "";
   const d = new Date(date);

@@ -9,6 +9,7 @@
  * rules are in FRONTEND_CONVENTIONS.md, "Control bar".
  */
 
+import { t } from "i18next";
 import { SlidersHorizontal, X } from "lucide-react";
 
 import type { FilterChip } from "../../lib/filter-chips";
@@ -87,7 +88,7 @@ function More({
             className="h-9 w-full justify-start text-sm font-normal"
           >
             <SlidersHorizontal className="text-muted-foreground" />
-            More
+            {t("common.more", "More")}
             {activeCount > 0 && (
               <span className="ml-auto rounded-full bg-primary px-1.5 py-0.5 text-xs text-primary-foreground">
                 {activeCount}
@@ -127,7 +128,7 @@ function Chips({ chips, onClearAll }: { chips: FilterChip[]; onClearAll: () => v
             type="button"
             onClick={chip.onRemove}
             className="ml-0.5 rounded-full p-0.5 hover:bg-black/10"
-            aria-label={`Remove filter: ${chip.label}`}
+            aria-label={t("controlBar.removeFilter", "Remove filter: {{filter}}", { filter: chip.label })}
           >
             <X className="h-3 w-3" />
           </button>
@@ -138,7 +139,7 @@ function Chips({ chips, onClearAll }: { chips: FilterChip[]; onClearAll: () => v
         onClick={onClearAll}
         className="text-xs text-muted-foreground transition-colors hover:text-foreground"
       >
-        Clear all
+        {t("common.clearAll", "Clear all")}
       </button>
     </div>
   );

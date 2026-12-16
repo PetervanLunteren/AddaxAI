@@ -3,6 +3,7 @@
  * Routes in backend/app/api/routers/distance.py.
  */
 
+import { t } from "i18next";
 import { ApiError, api } from "../lib/api-client";
 import { streamNdjson } from "../lib/ndjson-stream";
 import type {
@@ -78,7 +79,7 @@ export function modelSetupRequired(err: unknown): SetupModel | null {
   }
   return {
     model_id: detail.model_id,
-    friendly_name: "Depth model for distance estimation",
+    friendly_name: t("distance.depthModel", "Depth model for distance estimation"),
     emoji: "📏",
     needs_weights: detail.needs_weights === true,
     needs_env: detail.needs_env === true,

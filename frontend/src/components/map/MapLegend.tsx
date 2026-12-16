@@ -10,6 +10,7 @@
  * a "+" when a site lies above it.
  */
 
+import { t } from "i18next";
 import { useEffect } from "react";
 import L from "leaflet";
 import { useMap } from "react-leaflet";
@@ -32,6 +33,7 @@ export function MapLegend({ domain, ramp }: MapLegendProps) {
     const legend = new L.Control({ position: "bottomright" });
 
     legend.onAdd = () => {
+      /* eslint-disable i18next/no-literal-string -- HTML and CSS around texts that are translated */
       const div = L.DomUtil.create("div", "info legend");
       // Theme tokens, not literals: the legend is raw Leaflet DOM, so
       // it does not inherit Tailwind classes and must reference the
@@ -47,7 +49,7 @@ export function MapLegend({ domain, ramp }: MapLegendProps) {
 
       div.innerHTML = `
         <div style="font-size: 12px; font-weight: 600; margin-bottom: 8px; line-height: 1.3;">
-          Observations<br>${rateLabel()}
+          ${t("common.observations", "Observations")}<br>${rateLabel()}
         </div>
         <div style="display: flex; align-items: center;">
           <div style="
@@ -72,6 +74,7 @@ export function MapLegend({ domain, ramp }: MapLegendProps) {
         </div>
       `;
 
+      /* eslint-enable i18next/no-literal-string */
       return div;
     };
 

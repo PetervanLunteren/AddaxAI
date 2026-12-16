@@ -639,11 +639,11 @@ function ReferenceEditor({
         </span>
         {file?.file_type === "video" && (
           <div className="flex gap-1">
-            <Button variant="outline" size="sm" className="h-7" title="Shift + ←"
+            <Button variant="outline" size="sm" className="min-h-7 py-0.5" title="Shift + ←"
               disabled={!canBrowse} onClick={() => stepFrame(-1)}>
               Frame back
             </Button>
-            <Button variant="outline" size="sm" className="h-7" title="Shift + →"
+            <Button variant="outline" size="sm" className="min-h-7 py-0.5" title="Shift + →"
               disabled={!canBrowse} onClick={() => stepFrame(1)}>
               Frame on
             </Button>
@@ -903,7 +903,7 @@ function ReferenceEditor({
                   <div className="shrink-0 px-3 pt-3">
                     <Callout variant={message.variant} size="compact"
                       action={message.onRetry && (
-                        <Button variant="outline" size="sm" className="h-7"
+                        <Button variant="outline" size="sm" className="min-h-7 py-0.5"
                           onClick={message.onRetry}>
                           Try again
                         </Button>

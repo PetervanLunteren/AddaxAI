@@ -158,7 +158,7 @@ export function ExportScopeSelect({
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 px-2 text-xs"
+              className="min-h-6 py-0.5 px-2 text-xs"
               disabled={selected.size === total}
               onClick={() => apply(new Set(allIds))}
             >
@@ -167,7 +167,7 @@ export function ExportScopeSelect({
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 px-2 text-xs"
+              className="min-h-6 py-0.5 px-2 text-xs"
               disabled={selected.size === 0}
               onClick={() => apply(new Set())}
             >
