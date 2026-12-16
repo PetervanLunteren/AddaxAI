@@ -593,7 +593,7 @@
     },
     "photos": {
       "heroCaption": "Elk bezoek een nieuwe. Klik om het label te controleren.",
-      "heroTitle": "Willekeurig bevallig dier",
+      "heroTitle": "Willekeurig dier",
       "none": "Geen dierenfoto's met hoge zekerheid in deze selectie",
       "open": "{{name}}. Dit bestand openen op de pagina Labels",
       "refresh": "Andere tonen",
@@ -1439,7 +1439,7 @@
   "labels": {
     "badge": {
       "confirmed": "Bevestigd",
-      "flagged": "Gemarkeerd als te controleren",
+      "flagged": "Gemarkeerd",
       "liked": "Leuk gevonden"
     },
     "bulk": {

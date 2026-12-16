@@ -586,7 +586,7 @@ export function DeploymentTimelineChart({
           {t("timeline.chart.empty", "No deployments to show")}
         </div>
         <div className="text-sm text-muted-foreground max-w-xl mx-auto">
-          {t("timeline.chart.emptyHelp", "Analyse a folder on the Analyses page to populate the timeline. Deployments appear here once their files have been processed.")}
+          {t("timeline.chart.emptyHelp", "Analyse a folder on the Process page to populate the timeline. Deployments appear here once their files have been processed.")}
         </div>
       </div>
     );

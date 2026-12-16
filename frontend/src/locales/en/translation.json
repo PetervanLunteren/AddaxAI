@@ -752,7 +752,7 @@
     },
     "empty": {
       "noMatch": "No deployments match your filters.",
-      "none": "No deployments yet. Add deployments from the Analyses page."
+      "none": "No deployments yet. Add deployments from the Process page."
     },
     "estimate": {
       "failed": "Could not start the distance estimation",
@@ -1663,7 +1663,7 @@
       "topographic": "Topographic"
     },
     "empty": {
-      "help": "No sites match these filters. Try clearing them, or run an analysis on the Analyses page to populate the map.",
+      "help": "No sites match these filters. Try clearing them, or run an analysis on the Process page to populate the map.",
       "title": "No sites to show"
     },
     "failed": "Failed to load map: {{reason}}",
@@ -1710,7 +1710,7 @@
       "predictions": "No stored predictions to compare",
       "predictionsHelp": "This project was analysed before the prediction-history columns existed, so the raw machine label is not preserved alongside the current one. Re-run analysis on the deployments you want to see here; new detections will populate this matrix automatically.",
       "unverified": "No verified observations to compare",
-      "unverifiedHelp": "Verify some observations on the Edit page; once there are machine- labelled observations that a user has confirmed or relabelled, they will show up here."
+      "unverifiedHelp": "Verify some observations on the Labels page; once there are machine-labelled observations that a user has confirmed or relabelled, they will show up here."
     },
     "page": {
       "subtitle": "Agreement between AI and human labels"
@@ -2056,7 +2056,7 @@
     "table": {
       "class": "Class",
       "empty": "Nothing to score yet",
-      "emptyHelp": "Precision, recall, and F1 require verified detections. Verify some detections on the Verify page to populate this table.",
+      "emptyHelp": "Precision, recall, and F1 require verified detections. Verify some detections on the Labels page to populate this table.",
       "f1": "F1",
       "loading": "Computing metrics...",
       "macro": "Macro avg",
@@ -3496,7 +3496,7 @@
       "camerasOn_other": "{{date}}, {{count}} cameras",
       "concurrent": "Concurrent cameras",
       "empty": "No deployments to show",
-      "emptyHelp": "Analyse a folder on the Analyses page to populate the timeline. Deployments appear here once their files have been processed.",
+      "emptyHelp": "Analyse a folder on the Process page to populate the timeline. Deployments appear here once their files have been processed.",
       "fileCount_one": "{{number}} file",
       "fileCount_other": "{{number}} files",
       "loading": "Computing timeline...",

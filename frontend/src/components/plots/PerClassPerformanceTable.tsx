@@ -75,7 +75,7 @@ export function PerClassPerformanceTable({
           {t("performance.table.empty", "Nothing to score yet")}
         </div>
         <div className="text-sm text-muted-foreground max-w-xl mx-auto">
-          {t("performance.table.emptyHelp", "Precision, recall, and F1 require verified detections. Verify some detections on the Verify page to populate this table.")}
+          {t("performance.table.emptyHelp", "Precision, recall, and F1 require verified detections. Verify some detections on the Labels page to populate this table.")}
         </div>
       </div>
     );

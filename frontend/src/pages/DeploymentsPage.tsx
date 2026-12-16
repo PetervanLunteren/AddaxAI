@@ -736,7 +736,7 @@ export function DeploymentsPage() {
             <CardContent className="flex flex-col items-center justify-center py-12">
               <Tent className="h-12 w-12 mb-3 text-muted-foreground/30" />
               <p className="text-muted-foreground">
-                {t("deployments.empty.none", "No deployments yet. Add deployments from the Analyses page.")}
+                {t("deployments.empty.none", "No deployments yet. Add deployments from the Process page.")}
               </p>
             </CardContent>
           </Card>

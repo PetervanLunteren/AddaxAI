@@ -198,7 +198,7 @@ export function ObservationRateMap({
           {t("map.empty.title", "No sites to show")}
         </div>
         <div className="text-sm text-muted-foreground max-w-xl mx-auto">
-          {t("map.empty.help", "No sites match these filters. Try clearing them, or run an analysis on the Analyses page to populate the map.")}
+          {t("map.empty.help", "No sites match these filters. Try clearing them, or run an analysis on the Process page to populate the map.")}
         </div>
       </div>
     );

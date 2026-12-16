@@ -75,7 +75,7 @@ export function ConfusionMatrix({
         title={t("matrix.empty.unverified", "No verified observations to compare")}
         body={
           <>
-            {t("matrix.empty.unverifiedHelp", "Verify some observations on the Edit page; once there are machine- labelled observations that a user has confirmed or relabelled, they will show up here.")}
+            {t("matrix.empty.unverifiedHelp", "Verify some observations on the Labels page; once there are machine-labelled observations that a user has confirmed or relabelled, they will show up here.")}
           </>
         }
       />
