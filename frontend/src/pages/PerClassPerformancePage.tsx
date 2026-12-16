@@ -6,6 +6,7 @@
  * confusion matrix.
  */
 
+import { t } from "i18next";
 import { useMemo } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -112,8 +113,8 @@ export function PerClassPerformancePage() {
   return (
     <div className="min-h-screen">
       <PageHeader
-        title="Class performance"
-        subtitle="Precision, recall, and F1 score per class"
+        title={t("nav.classPerformance", "Class performance")}
+        subtitle={t("performance.page.subtitle", "Precision, recall, and F1 score per class")}
         actions={
           // Nothing verified yet means nothing to save: the page shows
           // its empty state instead of a view.
@@ -122,7 +123,7 @@ export function PerClassPerformancePage() {
               data?.grand_total
                 ? [
                     {
-                      label: DATA_CSV,
+                      ...DATA_CSV,
                       onSelect: () =>
                         saveCsv(
                           "class-performance",
@@ -161,24 +162,12 @@ export function PerClassPerformancePage() {
           plotKey="per-class-performance"
           what={
             <p>
-              One row per class. Support counts the verified detections for
-              each class. Precision shows how often the AI was right when
-              it predicted the class. Recall shows how often the AI caught
-              the real detections of the class. F1 combines precision and
-              recall into one number. Macro averages give every class the
-              same weight. Weighted averages give bigger classes more
-              weight.
+              {t("performance.about.what", "One row per class. Support counts the verified detections for each class. Precision shows how often the AI was right when it predicted the class. Recall shows how often the AI caught the real detections of the class. F1 combines precision and recall into one number. Macro averages give every class the same weight. Weighted averages give bigger classes more weight.")}
             </p>
           }
           how={
             <p>
-              Same verified detections as the confusion matrix. The AI
-              prediction is the raw top-1 saved at analysis time, not the
-              post-processed label. Classes are grouped at the selected
-              taxonomic rank. The top-N filter keeps the biggest classes
-              and puts the rest in an "Other" row. The Other row shows in
-              the table but is not counted in the macro or weighted
-              averages.
+              {t("performance.about.how", "Same verified detections as the confusion matrix. The AI prediction is the raw top-1 saved at analysis time, not the post-processed label. Classes are grouped at the selected taxonomic rank. The top-N filter keeps the biggest classes and puts the rest in an \"Other\" row. The Other row shows in the table but is not counted in the macro or weighted averages.")}
             </p>
           }
         />

@@ -8,6 +8,7 @@
  * projects. Project names are unique, so a new name is required.
  */
 
+import { t } from "i18next";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
@@ -58,8 +59,8 @@ import {
 } from "../ui/form";
 
 const duplicateSchema = z.object({
-  name: z.string().min(1, "Project name is required").max(100, "Name too long"),
-  description: z.string().max(500, "Description too long").optional(),
+  name: z.string().min(1, t("projectForm.name.required", "Project name is required")).max(100, t("projectForm.name.tooLong", "Name too long")),
+  description: z.string().max(500, t("projectForm.description.tooLong", "Description too long")).optional(),
   classification_model_id: z.string().nullable().optional(),
   excluded_classes: z.array(z.string()),
   taxa_mapping: taxaMappingField,
@@ -210,12 +211,12 @@ export function DuplicateProjectDialog({
     },
     onSuccess: (created) => {
       queryClient.invalidateQueries({ queryKey: ["projects"] });
-      toast.success(`Created "${created.name}"`);
+      toast.success(t("projects.duplicate.created", "Created \"{{name}}\"", { name: created.name }));
       onOpenChange(false);
       navigate(`/projects/${created.id}/dashboard`);
     },
     onError: (e: Error) => {
-      setError(e.message || "Could not duplicate project");
+      setError(e.message || t("projects.duplicate.failed", "Could not duplicate project"));
     },
   });
 
@@ -225,9 +226,9 @@ export function DuplicateProjectDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Duplicate project</DialogTitle>
+          <DialogTitle>{t("projects.duplicate.title", "Duplicate project")}</DialogTitle>
           <DialogDescription>
-            Create a new project from "{source.name}". Pick what to carry over.
+            {t("projects.duplicate.help", "Create a new project from \"{{name}}\". Pick what to carry over.", { name: source.name })}
           </DialogDescription>
         </DialogHeader>
 
@@ -237,10 +238,7 @@ export function DuplicateProjectDialog({
             className="space-y-6 py-2"
           >
             <Callout variant="info" size="compact">
-              Use this to start a new project from the same baseline, not to
-              clone the original. It copies settings and metadata only, never
-              analysis results, verifications, confirmed counts, or your images
-              and videos.
+              {t("projects.duplicate.baseline", "Use this to start a new project from the same baseline, not to clone the original. It copies settings and metadata only, never analysis results, verifications, confirmed counts, or your images and videos.")}
             </Callout>
 
             <FormField
@@ -248,10 +246,10 @@ export function DuplicateProjectDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Project name</FormLabel>
+                  <FormLabel>{t("projectForm.name.label", "Project name")}</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder={`${source.name} (copy)`}
+                      placeholder={t("projects.duplicate.namePlaceholder", "{{name}} (copy)", { name: source.name })}
                       {...field}
                     />
                   </FormControl>
@@ -265,12 +263,12 @@ export function DuplicateProjectDialog({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>{t("projectForm.description.label", "Description")}</FormLabel>
                   <FormControl>
                     <Textarea
                       rows={2}
                       maxLength={500}
-                      placeholder={`Duplicate of ${source.name}`}
+                      placeholder={t("projects.duplicate.notesPlaceholder", "Duplicate of {{name}}", { name: source.name })}
                       {...field}
                       value={field.value ?? ""}
                     />
@@ -286,7 +284,7 @@ export function DuplicateProjectDialog({
               render={({ field }) => (
                 <FormItem>
                   <FieldHeader
-                    label={<FormLabel>Classification model</FormLabel>}
+                    label={<FormLabel>{t("projectForm.classifier.label", "Classification model")}</FormLabel>}
                     caption={SETTING_CAPTIONS.classificationModel}
                   />
                   {classifiersForType.length === 0 ? (
@@ -301,16 +299,16 @@ export function DuplicateProjectDialog({
                           field.onChange(next);
                         }}
                         models={classificationModels}
-                        placeholder="Select classification model"
+                        placeholder={t("projectForm.classifier.select", "Select classification model")}
                         noneValue="none"
-                        noneLabel="No classification model"
+                        noneLabel={t("projectForm.classifier.none", "No classification model")}
                         onShowInfo={() => setShowModelInfo(true)}
                       >
                         <SelectItem value="none">
-                          ∅ No classification model
+                          ∅ {t("projectForm.classifier.none", "No classification model")}
                           <br />
                           <span className="text-xs text-muted-foreground">
-                            Run animal detector only, identify species manually
+                            {t("projectForm.classifier.noneHelp", "Run animal detector only, identify species manually")}
                           </span>
                         </SelectItem>
                         <ClassificationModelGroupedItems models={classifiersForType} />
@@ -326,7 +324,7 @@ export function DuplicateProjectDialog({
             {hasClassifier && taxonomy && (
               <FormItem>
                 <FieldHeader
-                  label={<FormLabel>Label selection</FormLabel>}
+                  label={<FormLabel>{t("projectForm.labels.label", "Label selection")}</FormLabel>}
                   caption={labelCaption}
                 />
                 <LabelSelectionField
@@ -360,25 +358,25 @@ export function DuplicateProjectDialog({
 
             <div className="space-y-3 rounded-md border p-3">
               <p className="text-sm font-medium">
-                Carry over from "{source.name}"
+                {t("projects.duplicate.carryOver", "Carry over from \"{{name}}\"", { name: source.name })}
               </p>
               <CopyRow
                 checked={copySettings}
                 onChange={setCopySettings}
-                title="Settings"
-                caption="Detection and embedding models, batch sizes, frame rate, detection threshold, smoothing, rollup, independence interval, and other processing options. Off starts from defaults."
+                title={t("projects.duplicate.settings", "Settings")}
+                caption={t("projects.duplicate.settingsHelp", "Detection and embedding models, batch sizes, frame rate, detection threshold, smoothing, rollup, independence interval, and other processing options. Off starts from defaults.")}
               />
               <CopyRow
                 checked={copySites}
                 onChange={setCopySites}
-                title="Sites"
-                caption="All camera sites including metadata like name, location, habitat, tags."
+                title={t("common.sites", "Sites")}
+                caption={t("projects.duplicate.sitesHelp", "All camera sites including metadata like name, location, habitat, tags.")}
               />
               <CopyRow
                 checked={copyDeployments}
                 onChange={setCopyDeployments}
-                title="Deployments"
-                caption="Existing deployments can't be copied with their results. Their folders are added to this project's queue to reprocess."
+                title={t("common.deployments", "Deployments")}
+                caption={t("projects.duplicate.deploymentsHelp", "Existing deployments can't be copied with their results. Their folders are added to this project's queue to reprocess.")}
               />
             </div>
 
@@ -392,10 +390,10 @@ export function DuplicateProjectDialog({
                 variant="outline"
                 onClick={() => onOpenChange(false)}
               >
-                Cancel
+                {t("common.cancel", "Cancel")}
               </Button>
               <Button type="submit" disabled={mutation.isPending}>
-                {mutation.isPending ? "Duplicating..." : "Duplicate project"}
+                {mutation.isPending ? t("projects.duplicate.busy", "Duplicating...") : t("projects.duplicate.title", "Duplicate project")}
               </Button>
             </DialogFooter>
           </form>

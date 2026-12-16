@@ -5,6 +5,7 @@
  * container chrome (tabs vs accordion vs flat list).
  */
 
+import { t } from "i18next";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -51,6 +52,7 @@ import { FolderSelector } from "../../../components/analyses/FolderSelector";
 import { ExportScopeSelect } from "../../../components/export/ExportScopeSelect";
 import { DateRangePicker } from "../../../components/ui/date-range-picker";
 import { FRAMES_TABLE_CAPTION, FRAMES_TABLE_LABEL } from "../../../lib/export-prefs";
+import { formatNumber } from "../../../lib/numbers";
 import { collectIssues } from "./media-options";
 import type { MediaFormHandles } from "./useMediaOptions";
 import type { UseSaveOutputsFormResult } from "./useSaveOutputsForm";
@@ -169,7 +171,7 @@ export function OutputFolderField({
     <Card>
       <CardContent className="space-y-3 p-6">
         <div>
-          <span className="block text-sm font-semibold">Output folder</span>
+          <span className="block text-sm font-semibold">{t("saveStep.folder.label", "Output folder")}</span>
           <span className="mt-0.5 block text-xs text-muted-foreground">
             {caption}
           </span>
@@ -181,7 +183,7 @@ export function OutputFolderField({
           hideLabel
           hideScanResult
           noScan
-          pickerTitle="Output folder"
+          pickerTitle={t("saveStep.folder.label", "Output folder")}
         />
       </CardContent>
     </Card>
@@ -215,14 +217,14 @@ export function MediaBody({ form }: { form: MediaFormHandles }) {
   // step and the project image copies dialog, so a user learns it once.
   return (
     <div className="space-y-4">
-      <Block title="Which files">
+      <Block title={t("saveStep.files.title", "Which files")}>
         {/* Only when there is something to pick: a folder run has one
             deployment, a one-camera project too, and neither sees this
             row. The picker owns its selection and reports the ids. */}
         {showDeploymentPicker && (
           <SettingRow
-            title="Deployments"
-            caption="Which cameras to copy from"
+            title={t("common.deployments", "Deployments")}
+            caption={t("saveStep.files.deployments", "Which cameras to copy from")}
           >
             <ExportScopeSelect
               projectId={form.projectId}
@@ -242,8 +244,8 @@ export function MediaBody({ form }: { form: MediaFormHandles }) {
             carries the run's own threshold, and two rows both called
             "Confidence" on one screen is how you get the wrong one. */}
         <SettingRow
-          title="Media confidence"
-          caption="Detections below this score are left out of the copies, except ones you verified."
+          title={t("saveStep.files.confidence", "Media confidence")}
+          caption={t("saveStep.files.confidenceHelp", "Detections below this score are left out of the copies, except ones you verified.")}
         >
           <ConfidenceSlider
             value={mediaThreshold}
@@ -263,8 +265,8 @@ export function MediaBody({ form }: { form: MediaFormHandles }) {
         </SettingRow>
 
         <SettingRow
-          title="Capture dates"
-          caption="Files without a capture time are left out once a date is set"
+          title={t("saveStep.files.dates", "Capture dates")}
+          caption={t("saveStep.files.datesHelp", "Files without a capture time are left out once a date is set")}
         >
           <DateRangePicker
             from={separate.dateFrom}
@@ -280,28 +282,28 @@ export function MediaBody({ form }: { form: MediaFormHandles }) {
         <CaptionedCheckbox
           checked={separate.likedOnly}
           onChange={(v) => setSeparate({ ...separate, likedOnly: v })}
-          label="Only liked files"
-          caption="The files you marked with a heart on the Labels page"
+          label={t("saveStep.files.liked", "Only liked files")}
+          caption={t("saveStep.files.likedHelp", "The files you marked with a heart on the Labels page")}
         />
         <CaptionedCheckbox
           checked={separate.verifiedOnly}
           onChange={(v) => setSeparate({ ...separate, verifiedOnly: v })}
-          label="Only verified files"
-          caption="Files where every box was verified"
+          label={t("saveStep.files.verified", "Only verified files")}
+          caption={t("saveStep.files.verifiedHelp", "Files where every box was verified")}
         />
 
         <CaptionedCheckbox
           checked={separate.copyEmpties}
           onChange={(v) => setSeparate({ ...separate, copyEmpties: v })}
-          label="Copy empty files"
-          caption="Images and videos with no animals, people, or vehicles"
+          label={t("saveStep.files.empty", "Copy empty files")}
+          caption={t("saveStep.files.emptyHelp", "Images and videos with no animals, people, or vehicles")}
         />
       </Block>
 
-      <Block title="Folders">
+      <Block title={t("saveStep.folders.title", "Folders")}>
         <SettingRow
-          title="Folder structure"
-          caption="How the copies are organised"
+          title={t("saveStep.folders.structure", "Folder structure")}
+          caption={t("saveStep.folders.structureHelp", "How the copies are organised")}
         >
           <Select
             value={separate.groupBy}
@@ -313,9 +315,9 @@ export function MediaBody({ form }: { form: MediaFormHandles }) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none">No subfolders</SelectItem>
-              <SelectItem value="flat">One folder per species</SelectItem>
-              <SelectItem value="taxonomic">Nested by taxonomy</SelectItem>
+              <SelectItem value="none">{t("saveStep.folders.none", "No subfolders")}</SelectItem>
+              <SelectItem value="flat">{t("saveStep.folders.flat", "One folder per species")}</SelectItem>
+              <SelectItem value="taxonomic">{t("saveStep.folders.taxonomic", "Nested by taxonomy")}</SelectItem>
             </SelectContent>
           </Select>
         </SettingRow>
@@ -327,12 +329,12 @@ export function MediaBody({ form }: { form: MediaFormHandles }) {
             <CaptionedCheckbox
               checked={separate.groupSequences}
               onChange={(v) => setSeparate({ ...separate, groupSequences: v })}
-              label="Keep sequences together"
-              caption="Every file in a sequence goes to one folder: the species you verified most often, or else the strongest detection"
+              label={t("saveStep.folders.sequences", "Keep sequences together")}
+              caption={t("saveStep.folders.sequencesHelp", "Every file in a sequence goes to one folder: the species you verified most often, or else the strongest detection")}
             />
             <SettingRow
-              title="Folder order"
-              caption="Whether species or your original folders sit on top"
+              title={t("saveStep.folders.order", "Folder order")}
+              caption={t("saveStep.folders.orderHelp", "Whether species or your original folders sit on top")}
             >
               <Select
                 value={separate.speciesLast ? "species-last" : "species-first"}
@@ -348,10 +350,10 @@ export function MediaBody({ form }: { form: MediaFormHandles }) {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="species-first">
-                    Species folder first
+                    {t("saveStep.folders.speciesFirst", "Species folder first")}
                   </SelectItem>
                   <SelectItem value="species-last">
-                    Species folder last
+                    {t("saveStep.folders.speciesLast", "Species folder last")}
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -360,19 +362,19 @@ export function MediaBody({ form }: { form: MediaFormHandles }) {
         )}
       </Block>
 
-      <Block title={canBlur ? "Boxes and blur" : "Boxes"}>
+      <Block title={canBlur ? t("saveStep.look.boxesAndBlur", "Boxes and blur") : t("saveStep.look.boxes", "Boxes")}>
         <CaptionedCheckbox
           checked={visualise.enabled}
           onChange={(v) => setVisualise({ enabled: v })}
-          label="Draw detection boxes"
-          caption="Boxes and labels drawn on each image. A video gets a still image with the boxes next to it, the video itself is not changed"
+          label={t("saveStep.look.draw", "Draw detection boxes")}
+          caption={t("saveStep.look.drawHelp", "Boxes and labels drawn on each image. A video gets a still image with the boxes next to it, the video itself is not changed")}
         />
         {canBlur && (
           <CaptionedCheckbox
             checked={anonymise.enabled}
             onChange={(v) => setAnonymise({ enabled: v })}
-            label="Blur people and vehicles"
-            caption="People and vehicles blurred on each image. A video cannot be blurred, so it is saved as a blurred still image only"
+            label={t("saveStep.look.blur", "Blur people and vehicles")}
+            caption={t("saveStep.look.blurHelp", "People and vehicles blurred on each image. A video cannot be blurred, so it is saved as a blurred still image only")}
           />
         )}
       </Block>
@@ -424,13 +426,18 @@ function LabelFilterRow({
   const includedCount = separate.includedLabelIds.length;
   const isAll = includedCount === 0 || includedCount >= allCount;
   const buttonText = isAll
-    ? "All labels"
-    : `${includedCount} of ${allCount} labels`;
+    ? t("saveStep.files.allLabels", "All labels")
+    : t("saveStep.files.someLabels", {
+        count: allCount,
+        included: includedCount,
+        defaultValue_one: "{{included}} of {{count}} label",
+        defaultValue_other: "{{included}} of {{count}} labels",
+      });
 
   return (
     <SettingRow
-      title="Labels"
-      caption="Which labels to copy and draw boxes for"
+      title={t("common.labels", "Labels")}
+      caption={t("saveStep.files.labels", "Which labels to copy and draw boxes for")}
     >
       <Button
         variant="outline"
@@ -469,14 +476,14 @@ export function ExportBody({
       <CaptionedCheckbox
         checked={exportOpts.spreadsheet}
         onChange={(v) => setExportOpts({ ...exportOpts, spreadsheet: v })}
-        label="Spreadsheet"
-        caption="Tables for the species summary, counts, detections and files"
+        label={t("saveStep.results.spreadsheet", "Spreadsheet")}
+        caption={t("saveStep.results.spreadsheetHelp", "Tables for the species summary, counts, detections and files")}
       />
       {exportOpts.spreadsheet && (
         <ChildRows>
           <SettingRow
-            title="Format"
-            caption="The same tables, as one workbook or one file each"
+            title={t("saveStep.results.format", "Format")}
+            caption={t("saveStep.results.formatHelp", "The same tables, as one workbook or one file each")}
           >
             <Select
               value={exportOpts.format}
@@ -491,10 +498,10 @@ export function ExportBody({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="csv">CSV, one file per table</SelectItem>
-                <SelectItem value="tsv">TSV, one file per table</SelectItem>
+                <SelectItem value="csv">{t("saveStep.results.csv", "CSV, one file per table")}</SelectItem>
+                <SelectItem value="tsv">{t("saveStep.results.tsv", "TSV, one file per table")}</SelectItem>
                 <SelectItem value="xlsx">
-                  Excel, one sheet per table
+                  {t("saveStep.results.xlsx", "Excel, one sheet per table")}
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -513,8 +520,8 @@ export function ExportBody({
               which is what keeps the tables from ever disagreeing with
               what the user signed off in step 2. */}
           <SettingRow
-            title="Detections included"
-            caption="Everything at this detection confidence or above, plus everything you verified."
+            title={t("saveStep.results.threshold", "Detections included")}
+            caption={t("saveStep.results.thresholdHelp", "Everything at this detection confidence or above, plus everything you verified.")}
           >
             <ConfidenceSlider
               value={form.countingThreshold}
@@ -547,13 +554,13 @@ export function ExportBody({
         checked={exportOpts.recognitionJson}
         onChange={(v) => setExportOpts({ ...exportOpts, recognitionJson: v })}
         label="JSON"
-        caption="Recognition file for Timelapse, MegaDetector output format, detections only"
+        caption={t("saveStep.results.jsonHelp", "Recognition file for Timelapse, MegaDetector output format, detections only")}
       />
       <CaptionedCheckbox
         checked={exportOpts.summary}
         onChange={(v) => setExportOpts({ ...exportOpts, summary: v })}
-        label="Run details"
-        caption="A text file with the models, settings, and details behind this run"
+        label={t("saveStep.results.details", "Run details")}
+        caption={t("saveStep.results.detailsHelp", "A text file with the models, settings, and details behind this run")}
       />
     </div>
   );
@@ -567,7 +574,7 @@ export function SaveErrorLine({ error }: { error: Error | null }) {
   if (!error) return null;
   return (
     <p className="line-clamp-2 min-w-0 flex-1 break-words text-sm text-destructive">
-      Could not save outputs: {error.message}
+      {t("saveStep.bar.failed", "Could not save outputs: {{reason}}", { reason: error.message })}
     </p>
   );
 }
@@ -612,14 +619,17 @@ export function CompletionDialog({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-primary" />
-              Outputs saved
+              {t("saveStep.done.title", "Outputs saved")}
             </DialogTitle>
             <DialogDescription>
               {sourceCount > 0
-                ? `${sourceCount.toLocaleString()} source ${
-                    sourceCount === 1 ? "file" : "files"
-                  } processed`
-                : "Your outputs were written to disk"}
+                ? t("saveStep.done.processed", {
+                    count: sourceCount,
+                    number: formatNumber(sourceCount),
+                    defaultValue_one: "{{number}} source file processed",
+                    defaultValue_other: "{{number}} source files processed",
+                  })
+                : t("saveStep.done.written", "Your outputs were written to disk")}
             </DialogDescription>
           </DialogHeader>
 
@@ -630,7 +640,7 @@ export function CompletionDialog({
               leading "/" is a neutral character and bidi reordering
               moves it to the far right. Full path on hover. */}
           <div className="rounded-md border bg-muted/30 p-3 text-xs">
-            <p className="mb-1 text-muted-foreground">Saved to</p>
+            <p className="mb-1 text-muted-foreground">{t("saveStep.done.savedTo", "Saved to")}</p>
             <code
               className="block truncate text-left font-mono [direction:rtl]"
               title={result.output_dir}
@@ -649,18 +659,18 @@ export function CompletionDialog({
               folders to. */}
           <div className="space-y-2 pt-1">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              What next?
+              {t("saveStep.done.next", "What next?")}
             </p>
             <NextStepRow
               icon={FolderOpen}
-              title="Open output folder"
-              description="Show the files AddaxAI wrote."
+              title={t("saveStep.done.open", "Open output folder")}
+              description={t("saveStep.done.openHelp", "Show the files AddaxAI wrote.")}
               onClick={handleOpenResults}
             />
             <NextStepRow
               icon={Sparkles}
-              title="Turn into a project"
-              description="Add where the camera was for dashboards, maps and trap-night rates."
+              title={t("saveStep.done.promote", "Turn into a project")}
+              description={t("saveStep.done.promoteHelp", "Add where the camera was for dashboards, maps and trap-night rates.")}
               onClick={() => setPromoteOpen(true)}
             />
             {/* For whoever is done with this folder: the outputs are on
@@ -668,8 +678,8 @@ export function CompletionDialog({
                 media can go. */}
             <NextStepRow
               icon={Trash2}
-              title="Delete this run"
-              description="Remove the analysis from AddaxAI and free its disk space. Your images, videos and saved outputs are untouched."
+              title={t("saveStep.done.delete", "Delete this run")}
+              description={t("saveStep.done.deleteHelp", "Remove the analysis from AddaxAI and free its disk space. Your images, videos and saved outputs are untouched.")}
               onClick={() => setDeleteOpen(true)}
             />
           </div>
@@ -679,7 +689,7 @@ export function CompletionDialog({
               variant="outline"
               onClick={() => navigate("/folder-runs/new")}
             >
-              Analyse another folder
+              {t("saveStep.done.another", "Analyse another folder")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -709,8 +719,11 @@ export function IssuesPanel({ issues }: { issues: string[] }) {
     <Callout variant="warning" size="compact">
       <div className="space-y-1">
         <p className="font-medium">
-          {issues.length} issue{issues.length === 1 ? "" : "s"} during
-          save
+          {t("saveStep.issues.title", {
+            count: issues.length,
+            defaultValue_one: "{{count}} issue during save",
+            defaultValue_other: "{{count}} issues during save",
+          })}
         </p>
         <ul className="space-y-0.5">
           {shown.map((msg, i) => (
@@ -720,8 +733,11 @@ export function IssuesPanel({ issues }: { issues: string[] }) {
           ))}
           {extra > 0 && (
             <li className="italic">
-              and {extra} more (see logs/backend.log in the app's data
-              folder)
+              {t("saveStep.issues.more", {
+                count: extra,
+                defaultValue_one: "and {{count}} more (see logs/backend.log in the app's data folder)",
+                defaultValue_other: "and {{count}} more (see logs/backend.log in the app's data folder)",
+              })}
             </li>
           )}
         </ul>
@@ -754,7 +770,7 @@ export function BackSaveBar({
         className="gap-2"
       >
         <ArrowLeft className="h-4 w-4" />
-        Back
+        {t("folderRun.step.back", "Back")}
       </Button>
       {/* In the sticky bar, not under the form: the bar overlays the
           end of the column while scrolled, which clipped the message
@@ -769,10 +785,10 @@ export function BackSaveBar({
       >
         <Save className="h-4 w-4" />
         {form.thresholdSaving
-          ? "Updating counts..."
+          ? t("saveStep.bar.updatingCounts", "Updating counts...")
           : form.isSpawning
-            ? "Starting..."
-            : "Save outputs"}
+            ? t("saveStep.bar.starting", "Starting...")
+            : t("saveStep.bar.save", "Save outputs")}
       </Button>
     </StepActionBar>
   );

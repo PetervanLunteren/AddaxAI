@@ -13,6 +13,7 @@
  * its own context ("Settings saved!" vs "Changes applied").
  */
 
+import { t } from "i18next";
 import { useCallback, useRef, useState } from "react";
 import { Check, X } from "lucide-react";
 import { toast } from "sonner";
@@ -26,13 +27,13 @@ import { fetchProtection } from "../lib/reprocessStats";
 import {
   ALL_METRICS,
   hasChanges,
-  metricsPhrase,
+  seeEffectText,
   type SaveMetric,
 } from "../lib/saveMetrics";
 
 export function useReprocessSummary(
   projectId: string,
-  savedMessage = "Settings saved!",
+  savedMessage = t("saveResults.saved", "Settings saved!"),
   metrics: SaveMetric[] = ALL_METRICS,
 ): {
   showSummary: (results: SaveResults) => void;
@@ -86,7 +87,7 @@ export function useReprocessSummary(
               }}
               className="font-medium text-primary hover:underline"
             >
-              See the effect on {metricsPhrase(metrics)}
+              {seeEffectText(metrics)}
             </button>
           </span>
           <button

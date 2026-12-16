@@ -12,11 +12,13 @@
  * Type-to-confirm `RESTORE`, gated on a backup being selected first.
  */
 
+import { t } from "i18next";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Check, FileSearch } from "lucide-react";
 import { backupApi, type BackupEntry, type BackupKind } from "../../api/backup";
 import { formatAuditWhen } from "../../lib/auditTime";
+import { formatDecimals } from "../../lib/numbers";
 import { basename } from "../../lib/path-utils";
 import { cn } from "../../lib/utils";
 import { Callout } from "../ui/callout";
@@ -27,7 +29,7 @@ interface RestoreBackupDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-const FILE_FILTERS = [{ name: "SQLite database", extensions: ["db"] }];
+const FILE_FILTERS = [{ name: t("backup.restore.fileType", "SQLite database"), extensions: ["db"] }];
 
 interface Flavour {
   /** Badge text: the coarse human-vs-machine distinction. */
@@ -38,25 +40,25 @@ interface Flavour {
   badge: string;
 }
 
-const BADGE_AUTO = "text-primary-ink bg-primary/10 border-primary/30";
-const BADGE_MANUAL = "text-muted-foreground bg-transparent border-border";
+const BADGE_AUTO = cn("text-primary-ink bg-primary/10 border-primary/30");
+const BADGE_MANUAL = cn("text-muted-foreground bg-transparent border-border");
 
 // The badge stays coarse (Automatic vs Manual); the sub-line carries the
 // specific flavour so the user can read the detail without a rainbow of
 // badges.
 const FLAVOUR: Record<BackupKind, Flavour> = {
-  daily: { label: "Automatic", sub: "automatic daily backup", badge: BADGE_AUTO },
+  daily: { label: t("backup.kind.automatic", "Automatic"), sub: t("backup.kind.daily", "automatic daily backup"), badge: BADGE_AUTO },
   "pre-upgrade": {
-    label: "Automatic",
-    sub: "saved before an app update",
+    label: t("backup.kind.automatic", "Automatic"),
+    sub: t("backup.kind.preUpgrade", "saved before an app update"),
     badge: BADGE_AUTO,
   },
   "pre-restore": {
-    label: "Automatic",
-    sub: "saved before a restore",
+    label: t("backup.kind.automatic", "Automatic"),
+    sub: t("backup.kind.preRestore", "saved before a restore"),
     badge: BADGE_AUTO,
   },
-  manual: { label: "Manual", sub: "you saved this", badge: BADGE_MANUAL },
+  manual: { label: t("backup.kind.manual", "Manual"), sub: t("backup.kind.manualHelp", "you saved this"), badge: BADGE_MANUAL },
 };
 
 function formatBytes(n: number): string {
@@ -64,8 +66,8 @@ function formatBytes(n: number): string {
   const kb = n / 1024;
   if (kb < 999.5) return `${Math.round(kb)} KB`;
   const mb = kb / 1024;
-  if (mb < 999.95) return `${mb.toFixed(1)} MB`;
-  return `${(mb / 1024).toFixed(1)} GB`;
+  if (mb < 999.95) return `${formatDecimals(mb, 1)} MB`;
+  return `${formatDecimals(mb / 1024, 1)} GB`;
 }
 
 export function RestoreBackupDialog({
@@ -105,11 +107,11 @@ export function RestoreBackupDialog({
   const pick = async () => {
     setPickError(null);
     if (!window.electronAPI?.openFile) {
-      setPickError("File picker is only available in the desktop app.");
+      setPickError(t("backup.restore.desktopOnly", "File picker is only available in the desktop app."));
       return;
     }
     const path = await window.electronAPI.openFile({
-      title: "Select database backup",
+      title: t("backup.restore.select", "Select database backup"),
       filters: FILE_FILTERS,
     });
     if (path) {
@@ -145,17 +147,17 @@ export function RestoreBackupDialog({
     <TypeToConfirmDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Restore database from backup"
-      description="Pick a point to roll back to. AddaxAI restarts to finish the swap. A snapshot of the current database is saved first, so this is reversible."
+      title={t("backup.restore.title", "Restore database from backup")}
+      description={t("backup.restore.help", "Pick a point to roll back to. AddaxAI restarts to finish the swap. A snapshot of the current database is saved first, so this is reversible.")}
       confirmWord="RESTORE"
-      confirmLabel="Restore and restart"
-      pendingLabel="Restoring…"
+      confirmLabel={t("backup.restore.submit", "Restore and restart")}
+      pendingLabel={t("backup.restore.busy", "Restoring…")}
       onConfirm={() => restore.mutate()}
       isPending={restore.isPending}
       error={
         restore.isError
           ? ((restore.error as Error)?.message ??
-            "Restore failed. The backup file may be corrupt.")
+            t("backup.restore.failed", "Restore failed. The backup file may be corrupt."))
           : null
       }
       disabled={sourcePath === null}
@@ -166,24 +168,21 @@ export function RestoreBackupDialog({
           a restore cannot bring it back, and without this line they loop
           through restores looking for it. */}
       <Callout variant="info">
-        Your images and videos are never touched. Only the database is
-        swapped. An analysis that was interrupted is not in any backup;
-        run that analysis again instead.
+        {t("backup.restore.untouched", "Your images and videos are never touched. Only the database is swapped. An analysis that was interrupted is not in any backup; run that analysis again instead.")}
       </Callout>
 
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          Backups in AddaxAI
+          {t("backup.restore.list", "Backups in AddaxAI")}
         </p>
         <div className="scroll-shade max-h-64 space-y-1.5 overflow-y-auto rounded-lg border bg-muted/30 p-2">
           {isLoading ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              Loading backups…
+              {t("backup.restore.loading", "Loading backups…")}
             </p>
           ) : entries.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              No automatic or manual backups yet. You can still restore from a
-              file below.
+              {t("backup.restore.empty", "No automatic or manual backups yet. You can still restore from a file below.")}
             </p>
           ) : (
             entries.map((e) => {
@@ -222,7 +221,7 @@ export function RestoreBackupDialog({
                     <span className="block text-sm font-semibold">
                       {when.rel}
                     </span>
-                    <span className="block truncate text-xs text-muted-foreground tabular-nums">
+                    <span className="block text-xs text-muted-foreground tabular-nums">
                       {when.abs} · {sub}
                     </span>
                   </span>
@@ -257,12 +256,12 @@ export function RestoreBackupDialog({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold">
-              Restore from a file…
+              {t("backup.restore.fromFile", "Restore from a file…")}
             </span>
             <span className="block truncate text-xs text-muted-foreground">
               {customPath
                 ? basename(customPath)
-                : "Choose a .db backup from another folder or drive"}
+                : t("backup.restore.choose", "Choose a .db backup from another folder or drive")}
             </span>
           </span>
           {customPath && (

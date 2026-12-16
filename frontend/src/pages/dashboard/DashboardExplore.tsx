@@ -9,7 +9,9 @@
  * file on the Labels page where the label can be corrected.
  */
 
+import { t } from "i18next";
 import { useQuery } from "@tanstack/react-query";
+import { formatNumber } from "../../lib/numbers";
 import { useParams } from "react-router-dom";
 
 import { statisticsApi } from "../../api/statistics";
@@ -70,10 +72,10 @@ export default function DashboardExplore() {
 
       {explore.noSiteMatch ? (
         <Callout variant="info">
-          No site has these tags. Pick other sites or tags to see results.
+          {t("dashboard.filter.noSiteMatch", "No site has these tags. Pick other sites or tags to see results.")}
         </Callout>
       ) : !ready ? (
-        <p className="text-sm text-muted-foreground">Loading...</p>
+        <p className="text-sm text-muted-foreground">{t("common.loading", "Loading...")}</p>
       ) : (
         // Two columns that each flow on their own, so a short card lets
         // the one below it rise instead of leaving a gap.
@@ -91,24 +93,30 @@ export default function DashboardExplore() {
           <div className="flex flex-col gap-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <StatTile
-                label="Events"
-                value={(summary?.events ?? 0).toLocaleString()}
+                label={t("dashboard.tile.events", "Events")}
+                value={formatNumber(summary?.events ?? 0)}
                 note={summary ? rateNote(summary.events) : undefined}
                 loading={isLoading}
               />
               <StatTile
-                label="Observations"
-                value={(summary?.observations ?? 0).toLocaleString()}
+                label={t("common.observations", "Observations")}
+                value={formatNumber(summary?.observations ?? 0)}
                 note={summary ? rateNote(summary.observations) : undefined}
                 loading={isLoading}
               />
               <StatTile
-                label="Trap nights"
-                value={trapNights.toLocaleString()}
+                label={t("common.trapNights", "Trap nights")}
+                value={formatNumber(trapNights)}
                 // A project without sites has nothing to say "of".
                 note={
                   summary && sitesInView > 0
-                    ? `Detected at ${summary.sites_with_detections.toLocaleString()} of ${sitesInView.toLocaleString()} sites`
+                    ? t("dashboard.tile.detectedAt", {
+                        count: sitesInView,
+                        detected: formatNumber(summary.sites_with_detections),
+                        total: formatNumber(sitesInView),
+                        defaultValue_one: "Detected at {{detected}} of {{total}} sites",
+                        defaultValue_other: "Detected at {{detected}} of {{total}} sites",
+                      })
                     : undefined
                 }
                 loading={isLoading}

@@ -66,6 +66,7 @@ from app.api.schemas.package import (
 )
 from app.core.config import Settings
 from app.core.logging_config import get_logger
+from app.core.progress_text import progress_text
 from app.db.backup import manual_snapshot
 from app.db.base import Base, refresh_query_statistics
 from app.db.migrations import (
@@ -359,7 +360,7 @@ def _write_package(
     db_path = package_dir / DB_NAME
     tables = _export_tables()
     total_steps = len(tables) + 1
-    report("Preparing bundle", 0, total_steps)
+    report(progress_text("bundle.prepare", "Preparing bundle"), 0, total_steps)
     # The migration chain builds every table plus `alembic_version` at
     # head, which is what the import checks. `create_all` would stamp
     # nothing.
@@ -380,7 +381,9 @@ def _write_package(
                 [(d,) for d in deployment_ids],
             )
             for i, (table, where) in enumerate(tables, start=1):
-                report(f"Copying {table}", i, total_steps)
+                report(
+                    progress_text("bundle.table", "Copying {table}", table=table), i, total_steps
+                )
                 conn.execute(_copy_sql(table, "src", where), {"project_id": project_id})
             conn.execute("COMMIT")
         except BaseException:
@@ -462,7 +465,7 @@ def _copy_media(
         nonlocal done
         shutil.copy2(src_file, dst_file)
         done += 1
-        report("Copying photos and videos", done, total)
+        report(progress_text("bundle.media", "Copying photos and videos"), done, total)
 
     reserved: set[Path] = set()
     for dep, src in sources:
@@ -721,7 +724,7 @@ def import_package(
     tables = _deployment_tables("pkg")
     total_steps = len(tables) + 4
 
-    report("Checking the bundle", 0, total_steps)
+    report(progress_text("bundle.check", "Checking the bundle"), 0, total_steps)
     if _sha256(db_path) != manifest.project_db_sha256:
         raise PackageError(
             "The bundle's data file does not match its manifest. The copy "
@@ -755,7 +758,11 @@ def import_package(
                 "INSERT INTO temp.scope (id) VALUES (?)", [(d,) for d in to_import]
             )
 
-            report("Creating project, sites and labels", 1, total_steps)
+            report(
+                progress_text("bundle.create", "Creating project, sites and labels"),
+                1,
+                total_steps,
+            )
             project_created = (
                 raw.execute(
                     _copy_sql(
@@ -807,7 +814,9 @@ def import_package(
             )
             raw.execute(_copy_sql("jobs", "pkg", "1=1", or_ignore=True))
 
-            report("Removing replaced deployments", 2, total_steps)
+            report(
+                progress_text("bundle.replace", "Removing replaced deployments"), 2, total_steps
+            )
             kept_folders: dict[str, str | None] = {}
             if replaced:
                 kept_folders = dict(
@@ -825,10 +834,16 @@ def import_package(
                 )
 
             for i, (table, where) in enumerate(tables, start=3):
-                report(f"Copying {table}", i, total_steps)
+                report(
+                    progress_text("bundle.table", "Copying {table}", table=table), i, total_steps
+                )
                 raw.execute(_copy_sql(table, "pkg", where, remap_labels=True))
 
-            report("Connecting folders", total_steps - 1, total_steps)
+            report(
+                progress_text("bundle.connect", "Connecting folders"),
+                total_steps - 1,
+                total_steps,
+            )
             rows = raw.execute(
                 f"SELECT id, folder_path FROM pkg.deployments WHERE id IN {_SCOPE} "
                 "AND folder_path IS NOT NULL"
@@ -861,7 +876,9 @@ def import_package(
         if tmp is not None:
             tmp.cleanup()
 
-    report("Checking folders", total_steps, total_steps)
+    report(
+        progress_text("bundle.folders", "Checking folders"), total_steps, total_steps
+    )
     check_all_deployment_folders(db, manifest.project_id)
     refresh_query_statistics(db)
     db.commit()

@@ -1,0 +1,3681 @@
+{
+  "about": {
+    "citation": {
+      "help": "如果 AddaxAI 对您的发表成果有帮助，请按以下格式引用：",
+      "models": "所用各个模型（MegaDetector、DINOv2、物种识别模型等）的引用信息，可在项目设置中点击各模型下方的<details>模型详情</details>链接查看。",
+      "title": "引用",
+      "version": "如需引用软件的特定版本，请使用 Zenodo 上的存档版本：<doi/>"
+    },
+    "created": {
+      "commits_other": "{{count}} 次提交",
+      "contributors": "代码贡献者",
+      "order": "实时取自 GitHub。按提交次数排序，不代表贡献大小。",
+      "text": "由 Peter van Lunteren（<company/>，<email/>）开发和维护。特别感谢 Dan Morris，他是重要的合作伙伴，在各种难题上慷慨给予建议。没有他，就没有 AddaxAI 今天的样子。",
+      "title": "创建者"
+    },
+    "license": {
+      "license": "AddaxAI 许可证：<license/>",
+      "models": "AddaxAI 还附带来自不同开发者的检测模型、物种识别模型和嵌入模型。这些模型并非全部由 AddaxAI 创建或所有：每个模型都有自己的开发者、许可证、引用信息和预期用途。您有责任按照各模型的许可证使用模型。完整信息请在项目设置中点击各模型下方的<details>模型详情</details>链接查看。",
+      "source": "AddaxAI 源代码：<repository/>",
+      "title": "源代码和许可证"
+    },
+    "page": {
+      "title": "关于"
+    },
+    "what": {
+      "text": "AddaxAI 是一个开源项目，让所有保护工作者都能使用红外相机照片分析，没有付费门槛。应用以 MIT 许可证发布，您可以自由使用、修改和分享。数据保留在您的电脑上，复核工作不会公开。分析哪些内容、结果发往何处，完全由您决定。AddaxAI 也是一个模型平台，开发者可以在这里免费分享和托管物种识别模型，供他人使用。目标很简单：帮助生态学者把更多时间用在有意义的工作上，减少重复劳动。",
+      "title": "什么是 AddaxAI"
+    }
+  },
+  "addDeployment": {
+    "button": {
+      "add": "添加到队列",
+      "adding": "正在添加...",
+      "reprocess": "重新处理文件夹"
+    },
+    "card": {
+      "description": "选择一个文件夹，将其添加到队列。",
+      "title": "新建布设"
+    },
+    "error": "出了点问题。请重试。",
+    "exists": "此文件夹已是本项目中的一次布设。",
+    "missingDates": "AddaxAI 仍会对这些文件进行检测和物种识别，但由于没有日期，它们不会计入基于时间的统计、图表和相机日。",
+    "options": {
+      "notesExample": "例如：镜头上全是狒狒的指纹",
+      "notesHelp": "供您自己记录的自由文本。显示在布设的信息面板中。",
+      "tagKey": "例如：季节",
+      "tagsHelp": "用于以后对布设进行分组和筛选的标签。",
+      "tagValue": "例如：雨季",
+      "title": "选项"
+    },
+    "queued": {
+      "pending": "此文件夹已在队列中（状态：<status>等待中</status>）。",
+      "processing": "此文件夹已在队列中（状态：<status>处理中</status>）。"
+    },
+    "reprocess": {
+      "confirm": "覆盖并重新处理",
+      "pending": "正在重新处理...",
+      "title": "重新处理此文件夹？",
+      "warning": "此文件夹已在数据库中。重新处理会覆盖之前的预测结果，包括所有复核、数量确认和距离参考点。此操作无法撤销。"
+    },
+    "why": {
+      "noImages": "所选文件夹中没有照片",
+      "pending": "此文件夹已在队列中（状态：等待中）。请先将其从队列中移除。",
+      "processing": "此文件夹已在队列中（状态：处理中）。请先将其从队列中移除。",
+      "scanning": "正在扫描文件夹...",
+      "selectFolder": "选择文件夹"
+    }
+  },
+  "addSite": {
+    "button": {
+      "create": "创建相机位点",
+      "creating": "正在创建...",
+      "save": "保存更改",
+      "saving": "正在保存..."
+    },
+    "description": {
+      "add": "为此项目新建一个相机位点。点击地图设置位置。",
+      "edit": "更新此相机位点的详情。点击地图更改位置。"
+    },
+    "example": {
+      "elevation": "例如：2000",
+      "habitatType": "例如：森林、草地",
+      "latitude": "例如：44.4280",
+      "longitude": "例如：-110.5885",
+      "name": "例如：北侧林脊",
+      "notes": "例如：蜜獾总是偷走 SD 卡",
+      "tagKey": "例如：通行条件",
+      "tagValue": "例如：仅限四驱车"
+    },
+    "failed": {
+      "create": "无法创建相机位点。{{reason}}",
+      "update": "无法更新相机位点。{{reason}}"
+    },
+    "field": {
+      "elevation": "海拔（米）",
+      "habitatType": "生境类型",
+      "latitude": "纬度",
+      "location": "位置",
+      "longitude": "经度",
+      "name": "相机位点名称"
+    },
+    "invalid": {
+      "latitude": "请输入 -90 到 90 之间的纬度",
+      "latitudeRange": "纬度必须在 -90 到 90 之间",
+      "longitude": "请输入 -180 到 180 之间的经度",
+      "longitudeRange": "经度必须在 -180 到 180 之间",
+      "name": "相机位点名称为必填项",
+      "zero": "不允许使用 0, 0，这很可能是错误。请输入真实坐标。"
+    },
+    "map": {
+      "help": "点击地图上的任意位置放置相机位点标记",
+      "offline": "离线时无法使用地图。请手动输入坐标。",
+      "retry": "重新加载地图",
+      "streets": "街道"
+    },
+    "title": {
+      "add": "添加新相机位点",
+      "edit": "编辑相机位点"
+    }
+  },
+  "age": {
+    "adult": "成体",
+    "juvenile": "幼体",
+    "subadult": "亚成体"
+  },
+  "analyses": {
+    "folder": {
+      "change": "更改",
+      "choose": "选择文件夹…",
+      "dateRange": "日期范围约为 {{range}}",
+      "drop": "松开以选择文件夹",
+      "dropOrBrowse": "将文件夹拖到此处，或点击浏览",
+      "fileDateRange": "日期范围约为 {{range}}（根据文件日期）",
+      "imageCount_other": "{{count}} 张照片",
+      "label": "文件夹",
+      "noCaptureDates": "未找到拍摄日期。",
+      "noDates": "未找到日期",
+      "noImages": "此文件夹中没有照片",
+      "offset": "偏移 {{offset}}",
+      "technical": "技术详情",
+      "unreadable": "无法读取此文件夹。请检查硬盘后重试。",
+      "useFileDate": "使用电脑上的文件日期，均为 {{date}}",
+      "useFileDates": "使用电脑上的文件日期，从 {{first}} 到 {{last}}",
+      "videoCount_other": "{{count}} 个视频"
+    },
+    "interval": {
+      "disabled": "已停用",
+      "minutes_other": "{{count}} 分钟",
+      "unit": "分钟"
+    },
+    "page": {
+      "subtitle": "将布设加入分析队列",
+      "title": "处理"
+    },
+    "paired": {
+      "caption": "每台相机一个子文件夹，用于会被同一批动物触发的非独立相机。它们的文件合成一个序列，相机日只计一次。",
+      "label": "成对相机",
+      "readMore": "了解更多"
+    },
+    "phase": {
+      "embedding": "嵌入",
+      "imageClassification": "照片物种识别",
+      "imageDetection": "照片检测",
+      "refining": "正在优化结果",
+      "saving": "正在保存",
+      "videoClassification": "视频物种识别",
+      "videoDetection": "视频检测",
+      "videoFrames": "视频选帧"
+    },
+    "progress": {
+      "amount": "{{current}}/{{total}}",
+      "deployment": "布设",
+      "device": "运行设备：",
+      "elapsed": "已用时间：",
+      "finalizing": "正在收尾...",
+      "left": "剩余 {{time}}",
+      "remaining": "剩余时间：",
+      "starting": "正在启动..."
+    },
+    "run": {
+      "connecting": "正在连接进度更新...",
+      "initializing": "正在初始化...",
+      "pausedAnalysis": "此窗口会一直打开到分析结束，期间 AddaxAI 的其他部分暂停使用。分析会占用大量资源，运行时请避免其他繁重任务。正好出门去观观鸟。点击“取消”可停止处理并返回 AddaxAI。",
+      "pausedDistance": "此窗口会一直打开到距离估算结束，期间 AddaxAI 的其他部分暂停使用。距离估算会占用大量资源，运行时请避免其他繁重任务。正好出门去观观鸟。点击“取消”可停止处理并返回 AddaxAI。"
+    },
+    "setting": {
+      "batchDefault": "默认（GPU 为 {{gpu}}，CPU 为 {{cpu}}）",
+      "custom": "自定义",
+      "modelDefault": "模型默认值"
+    },
+    "site": {
+      "caption": "让此相机显示在地图上，并纳入相机位点比较。",
+      "kilometers": "{{distance}} km",
+      "label": "相机位点",
+      "meters": "{{distance}} m",
+      "none": "还没有相机位点，点击 + 添加",
+      "select": "选择相机位点（可选）"
+    }
+  },
+  "backendDown": {
+    "help": "AddaxAI 的后端已停止响应。这通常表示它在启动时崩溃，或遇到数据库迁移错误。请查看应用数据文件夹中的 <log/>（默认为 <folder/>，Windows 上为 <windowsFolder/>），如果问题持续存在，请报告。",
+    "retry": "立即重试",
+    "title": "后端无响应"
+  },
+  "backup": {
+    "folder": {
+      "desktopOnly": "仅在桌面应用中可用。",
+      "help": "选择任意文件夹。适合在外接硬盘上或照片档案旁保留一份副本。",
+      "title": "保存到所选文件夹…"
+    },
+    "kind": {
+      "automatic": "自动",
+      "daily": "每日自动备份",
+      "manual": "手动",
+      "manualHelp": "由您保存",
+      "preRestore": "还原前保存",
+      "preUpgrade": "应用更新前保存"
+    },
+    "restore": {
+      "busy": "正在还原…",
+      "choose": "从其他文件夹或硬盘选择 .db 备份",
+      "desktopOnly": "文件选择器仅在桌面应用中可用。",
+      "empty": "还没有自动或手动备份。您仍可以在下方从文件还原。",
+      "failed": "还原失败。备份文件可能已损坏。",
+      "fileType": "SQLite 数据库",
+      "fromFile": "从文件还原…",
+      "help": "选择要恢复到的时间点。AddaxAI 会重新启动以完成替换。替换前会先保存当前数据库的快照，因此可以恢复原状。",
+      "list": "AddaxAI 中的备份",
+      "loading": "正在加载备份…",
+      "select": "选择数据库备份",
+      "submit": "还原并重新启动",
+      "title": "从备份还原数据库",
+      "untouched": "您的照片和视频绝不会被改动，只替换数据库。被中断的分析不在任何备份中；请重新运行该分析。"
+    },
+    "ring": {
+      "help": "在应用数据文件夹的 <folder/> 文件夹中添加一份快照。该文件夹自动保留最近五份每日快照。",
+      "title": "保存到备份文件夹"
+    },
+    "save": {
+      "failed": "备份失败：{{reason}}",
+      "help": "为项目数据库创建快照。备份是单个 <extension/> 文件；您的原始照片和视频不会被改动。",
+      "note": "备注",
+      "noteHelp": "可选。会成为文件名的一部分，方便您在还原时认出此备份。",
+      "notePlaceholder": "例如：大批量分析之前",
+      "reveal": "显示位置",
+      "saved": "备份已保存",
+      "title": "备份数据库",
+      "working": "正在处理…"
+    }
+  },
+  "behaviour": {
+    "aggression": "攻击",
+    "courtship": "求偶",
+    "drinking": "饮水",
+    "foraging": "觅食",
+    "grooming": "理毛",
+    "marking": "标记",
+    "nursing": "哺乳",
+    "resting": "休息",
+    "travelling": "移动",
+    "vigilance": "警戒"
+  },
+  "bundle": {
+    "done": {
+      "added_other": "已添加 {{number}} 次布设，替换 {{replaced}} 次，保持不变 {{skipped}} 次",
+      "created_other": "项目已创建，包含 {{number}} 次布设"
+    },
+    "import": {
+      "choose": "选择 AddaxAI 项目包",
+      "failed": "导入失败",
+      "help": "AddaxAI 项目包是由另一个 AddaxAI 的“导出”页面生成的文件夹，名称以 .addaxai-bundle 结尾。它会作为新项目打开；如果该项目已在此电脑上，则添加到该项目中。",
+      "importing": "正在导入项目包",
+      "mediaInside": "照片保留在项目包内。请让它留在原处，或在导入前移到最终位置。",
+      "nothing": "没有可导入的内容：此项目包中的所有布设都已存在。如需采用项目包中的版本，请选择“替换”。",
+      "readFailed": "无法读取项目包。",
+      "reading": "正在读取项目包...",
+      "starting": "正在开始...",
+      "submit": "导入",
+      "title": "导入项目包"
+    },
+    "preview": {
+      "add_other": "添加到“{{project}}”：{{number}} 次新布设。",
+      "addSome_other": "添加到“{{project}}”：{{number}} 次新布设，{{existing}} 次已在此电脑上。",
+      "create_other": "创建项目“{{project}}”，包含 {{number}} 次布设。",
+      "dataOnly_other": "{{number}} 个文件，仅数据，不含照片。",
+      "madeWith": "由 AddaxAI {{version}} 生成。",
+      "withMedia_other": "{{number}} 个文件，包含照片和视频。"
+    },
+    "replace": {
+      "help": "适用于同事交回的工作成果。以对方的类别、更正和数量为准；此电脑上这些布设的原有内容将被删除。",
+      "label": "替换为项目包中的版本",
+      "submit": "替换并导入",
+      "title": "替换布设？",
+      "warning_other": "此电脑上的 {{number}} 次布设将替换为项目包中的版本，在此所做的类别、更正和数量也会被替换。替换前会先备份数据库。"
+    },
+    "skip": {
+      "help": "仅添加此处还没有的布设。",
+      "label": "保持不变"
+    }
+  },
+  "calendar": {
+    "next": "转到下个月",
+    "previous": "转到上个月",
+    "selected": "{{date}}，已选择",
+    "today": "今天，{{date}}"
+  },
+  "calibration": {
+    "about": {
+      "how": "校准会针对检测询问“这是……吗？”。应用在该类别的分数范围内均匀抽取检测，因此样本不会像已复核的检测那样偏向错误。至少有 10 个正确和 10 个错误答案后会拟合曲线，且只在已回答的分数范围内绘制。错误答案少于 10 个的类别，则显示您的答案可以保证的正确比例。“无法判断”的答案会保存，但不参与拟合。答案不会复核检测，也不会更改其类别。",
+      "howScope": "分数仅适用于此项目和此模型。其他调查、相机设置或模型需要各自校准。检测少于 {{min}} 次的类别不列出：等到曲线出现时，几乎所有检测都已回答过了。",
+      "what": "AI 给出的每个类别占一行：有多少次检测、目前的答案，以及三个分数。从 90% 分数起，100 个类别中至少有 90 个正确；95 和 99 同理。“未达到”表示曲线在您已回答的分数范围内达不到该水平，因此没有分数能如此可靠地区分该类别。",
+      "whatCurve": "展开一行可查看曲线：从左到右为 AI 分数，从下到上为类别正确的比例。阴影带为 95% 不确定性范围，答案越多越窄。下方的文字用语言说明同样的内容。数量和导出均不使用这些结果。"
+    },
+    "answer": {
+      "no": "否",
+      "right": "正确",
+      "unsure": "无法判断",
+      "wrong": "错误",
+      "yes": "是"
+    },
+    "curve": {
+      "right": "{{percent}} 正确（95% 范围为 {{low}} 至 {{high}}）",
+      "score": "分数 {{score}}",
+      "xAxis": "AI 分数",
+      "yAxis": "类别正确比例"
+    },
+    "dialog": {
+      "aiLabel": "AI 类别",
+      "allAnswered": "{{name}} 的所有检测均已回答",
+      "back": "返回",
+      "batchDone": "本批已完成",
+      "description": "要找出从哪个分数起可以信任此类别，应用需要各个分数段的正确和错误示例。请单独判断每张照片。此处的操作不会复核检测，也不会更改其类别。",
+      "enough": "答案已足够生成曲线",
+      "moreAnswers": "答案越多，曲线周围的范围带越窄。",
+      "nextBatch": "下一批",
+      "photo": "AI 标为 {{name}} 的检测",
+      "showResult": "显示结果",
+      "tally": "{{right}} 正确 · {{wrong}} 错误 · {{unsure}} 无法判断",
+      "title": "AI 给出的类别正确吗？"
+    },
+    "needed": {
+      "both": "还需 {{right}} 个正确和 {{wrong}} 个错误答案才能生成曲线",
+      "right": "还需 {{right}} 个正确答案才能生成曲线",
+      "wrong": "还需 {{wrong}} 个错误答案才能生成曲线"
+    },
+    "page": {
+      "allLeftOut_other": "全部 {{count}} 个 AI 类别的检测都少于 {{min}} 次，数量太少，无法校准。",
+      "leftOut_other": "未列出检测少于 {{min}} 次的 {{count}} 个类别。",
+      "noLabels": "校准需要物种识别模型给出的物种类别。此项目还没有。",
+      "subtitle": "各类别从哪个分数起可以信任 AI 的结果"
+    },
+    "status": {
+      "share": "{{judged}} 个中 {{right}} 个正确",
+      "shareBound": "{{judged}} 个中 {{right}} 个正确：正确率至少 {{percent}}"
+    },
+    "summary": {
+      "basedOn_other": "基于 {{count}} 个答案。阴影带为 95% 不确定性范围。",
+      "noneReached": "在您已回答的分数范围内，{{name}} 类别的正确比例在所有分数上都低于 {{lowest}}，因此没有分数能达到 {{targets}}。",
+      "passes": "曲线达到 {{passes}}。",
+      "passesSome": "曲线达到 {{passes}}，但在您已回答的分数范围内未达到 {{missed}}。",
+      "rises": "从左到右看，{{name}} 类别的正确比例随分数升高而上升。",
+      "slider": "在“类别”页面，“更多”下的物种识别置信度滑块可选出低于或高于某个分数的 {{name}} 类别。",
+      "targetAt": "{{percent}}（分数 {{score}}）"
+    },
+    "table": {
+      "answers": "答案",
+      "calibrate": "校准",
+      "continue": "继续",
+      "detections": "检测",
+      "done": "完成",
+      "notReached": "未达到",
+      "share90": "90% 正确",
+      "share95": "95% 正确",
+      "share99": "99% 正确",
+      "trust": "可信任类别的起始分数"
+    }
+  },
+  "class": {
+    "animal": "动物",
+    "blank": "空拍",
+    "elasmobranch": "板鳃类",
+    "falseDetection": "误检",
+    "fish": "鱼类",
+    "person": "人员",
+    "unclassified": "未识别",
+    "vehicle": "车辆"
+  },
+  "common": {
+    "age": "年龄",
+    "any": "不限",
+    "behaviour": "行为",
+    "cancel": "取消",
+    "chooseFile": "选择文件",
+    "clear": "清除",
+    "clearAll": "全部清除",
+    "close": "关闭",
+    "coordinates": "坐标",
+    "copy": "复制",
+    "count": "数量",
+    "counts": "数量",
+    "dateRange": "日期范围",
+    "delete": "删除",
+    "deleteWarning": "警告：此操作将永久删除",
+    "deleting": "正在删除...",
+    "deploymentCount_other": "{{count}} 次布设",
+    "deployments": "布设",
+    "details": "详情",
+    "dismiss": "忽略",
+    "edit": "编辑",
+    "empty": "空拍",
+    "fileCounts": "共 {{total}} 个（{{images}} 张照片，{{videos}} 个视频）",
+    "files": "文件",
+    "firstLastFile": "首个/最后一个文件",
+    "fromTo": "{{from}} 至 {{to}}",
+    "home": "首页",
+    "imageCount_other": "{{count}} 张照片",
+    "importCsv": "从 CSV 导入",
+    "info": "信息",
+    "labelCount_other": "{{count}} 个类别",
+    "labels": "类别",
+    "listAnd": "{{items}} 和 {{last}}",
+    "loading": "正在加载...",
+    "metadata": "元数据",
+    "more": "更多",
+    "name": "名称",
+    "noClassifiedObservations": "没有已识别物种的观测记录。",
+    "noSite": "（无相机位点）",
+    "notAvailable": "不适用",
+    "notes": "备注",
+    "notifications": "通知",
+    "observations": "观测记录",
+    "openFolderFailed": "无法打开文件夹：{{reason}}",
+    "originalsKept": "您的原始照片和视频不会被删除。仅移除 AddaxAI 生成的数据。",
+    "other": "其他",
+    "plusMore": "另外 {{number}} 个",
+    "projectIdMissing": "缺少项目 ID",
+    "rate": "拍摄率",
+    "reference": "参考",
+    "resetDefault": "恢复默认值",
+    "retry": "重试",
+    "search": "搜索",
+    "selectAll": "全选",
+    "sequences": "序列",
+    "sex": "性别",
+    "siteCount_other": "{{count}} 个相机位点",
+    "sites": "相机位点",
+    "sizeOnDisk": "占用磁盘空间",
+    "tags": "标签",
+    "topSpecies": "主要物种",
+    "trapNights": "相机日",
+    "tryAgain": "重试",
+    "unknown": "未知",
+    "update": "更新",
+    "verified": "已复核",
+    "videoCount_other": "{{count}} 个视频",
+    "view": "查看"
+  },
+  "confidence": {
+    "lowAdvice": "检测置信度越低，误检可能越多。请仔细检查。"
+  },
+  "controlBar": {
+    "removeFilter": "移除筛选条件：{{filter}}"
+  },
+  "counts": {
+    "page": {
+      "check": "检查 AI 的计数，更正有误的数量（可选）",
+      "empty": "运行一次布设分析即可开始"
+    }
+  },
+  "crash": {
+    "export": "导出报告"
+  },
+  "csvImport": {
+    "button": {
+      "importing": "正在导入..."
+    },
+    "columns": {
+      "help": "第一行必须包含这些列名。列的顺序不限，tag: 列的数量也不限。如果某个值包含逗号，请用双引号括起来。电子表格应用会自动处理。",
+      "notes": "供您自己记录的自由文本。",
+      "optional": "可选"
+    },
+    "file": {
+      "checking": "正在检查文件...",
+      "chooseOther": "选择其他文件",
+      "example": "下载示例"
+    },
+    "preview": {
+      "fine_other": "{{count}} 行没有问题："
+    },
+    "problem": {
+      "file": "无法导入此文件",
+      "help": "只要存在问题，就不会导入任何内容。请修正文件后重新选择。",
+      "nothing": "未导入任何内容",
+      "rows_other": "{{count}} 行中有 {{bad}} 行存在问题",
+      "unreadable": "无法读取该文件"
+    },
+    "rows": {
+      "list_other": "{{count}} 行：{{rows}}",
+      "more": "{{rows}}，另有 {{rest}} 行"
+    }
+  },
+  "dashboard": {
+    "activity": {
+      "caption": "一天中各小时的观测记录",
+      "clock": "24 小时活动时钟",
+      "compare": "比较物种",
+      "day": "白天",
+      "info": "按上方所选类别、相机位点和日期，统计一天中各小时的观测记录（采用每次事件已确认的数量，尚未确认的采用 AI 的计数）。",
+      "infoBands": "色带表示夜间、晨昏和白天，根据相机位点的坐标和时区计算。如果所有相机位点都没有坐标，则不显示。",
+      "infoCompare": "如需并排比较物种，请使用“比较物种”。它会以相同的相机位点和日期打开“活动节律重叠”。",
+      "night": "夜间",
+      "none": "没有活动数据",
+      "observationCount_other": "{{count}} 条观测记录",
+      "title": "活动节律",
+      "twilight": "晨昏"
+    },
+    "demographics": {
+      "caption": "在“数量”页面为每个序列设置性别、年龄和行为。",
+      "captionCount_other": "来自 {{number}} 条观测记录。在“数量”页面为每次事件设置性别、年龄和行为。",
+      "info": "按每个计数行所记录的内容划分的观测记录。AI 不会填写这些信息，因此未经人工设置的均显示为“未知”。",
+      "infoModels": "有些模型会在物种名称中预测性别或年龄，这些预测不计入此处；这里只统计“数量”页面上的字段。",
+      "title": "性别、年龄和行为"
+    },
+    "effort": {
+      "cameraCount_other": "{{count}} 台相机",
+      "caption": "每周运行的相机",
+      "empty": "没有拍摄日期，无法显示调查工作量",
+      "none": "无",
+      "open": "打开布设时间线",
+      "title": "调查工作量",
+      "week_other": "{{date}} 当周：{{count}} 台相机"
+    },
+    "empty": {
+      "observations": "此选择中没有观测记录"
+    },
+    "filter": {
+      "anyTags": "不限标签",
+      "noSiteMatch": "没有带这些标签的相机位点。请选择其他相机位点或标签以查看结果。",
+      "noTags": "没有相机位点标签。",
+      "searchTags": "搜索标签...",
+      "siteTags": "相机位点标签",
+      "tagChip": "标签：{{tag}}"
+    },
+    "map": {
+      "caption": "颜色越深，相机位点的拍摄率越高",
+      "empty": "此选择中没有带位置的相机位点",
+      "open": "打开地图",
+      "title": "分布位置",
+      "withoutSite_other": "{{count}} 次布设没有相机位点，不显示在地图上。"
+    },
+    "missingDates": {
+      "excluded_other": "不包括 {{number}} 个没有拍摄日期的文件。",
+      "files_other": "{{total}} 个文件中有 {{missing}} 个没有拍摄日期。",
+      "metrics_other": "基于时间的指标（活动节律、变化趋势、每相机日拍摄率）仅涵盖 {{number}} 个有日期的文件。"
+    },
+    "page": {
+      "explore": "探索",
+      "exploreCaption": "所选相机位点和日期的任意类别",
+      "overview": "概览",
+      "overviewCaption": "整个项目一览",
+      "views": "仪表板视图"
+    },
+    "photos": {
+      "heroCaption": "每次访问都会换一张。点击可检查其类别。",
+      "heroTitle": "随机动物风采",
+      "none": "此选择中没有置信度高的动物照片",
+      "open": "{{name}}。在“类别”页面打开此文件",
+      "refresh": "换一批",
+      "refreshLabel": "显示其他照片",
+      "wallCaption": "从置信度高的检测中随机选取",
+      "wallTitle": "随机精选"
+    },
+    "tile": {
+      "deploymentCount_other": "{{number}} 次布设",
+      "detectedAt_other": "在 {{total}} 个相机位点中的 {{detected}} 个检测到",
+      "events": "事件数",
+      "siteCount_other": "{{number}} 个相机位点"
+    },
+    "trend": {
+      "average12": "12 个月平均值",
+      "average4": "4 周平均值",
+      "average7": "7 天平均值",
+      "caption": "观测记录随时间的变化",
+      "info": "按上方所选类别、相机位点和日期，统计每天、每周或每月的观测记录（采用每次事件已确认的数量，尚未确认的采用 AI 的计数），而非检测次数。",
+      "infoRate": "这是数量，不是比率：运行的相机越多，数值越高。如需查看相对于相机日的拍摄率及其不确定性，请使用“打开变化趋势”。它会以相同的类别、相机位点和日期打开“变化趋势”。",
+      "none": "没有观测数据",
+      "open": "打开变化趋势",
+      "title": "观测记录趋势"
+    },
+    "verification": {
+      "caption": "总体进度和各类别进度",
+      "counts": "数量已确认",
+      "info": "有两项工作。“类别已复核”是您在“类别”页面检查过的类别所占百分比：包括高于检测阈值的每个边界框，以及 AI 未发现任何内容的每个文件（各计一个）。“数量已确认”是在“数量”页面确认过的序列所占百分比。下方列表仅涵盖边界框，因为 AI 未发现任何内容的文件没有可细分的物种。",
+      "labels": "类别已复核",
+      "loadingTaxa": "正在加载各分类单元的列表...",
+      "none": "没有需要复核的数据",
+      "perTaxon": "各分类单元的已复核检测",
+      "progress": "{{verified}}/{{total}}（{{percent}}）",
+      "progressEmpty": "{{verified}}/{{total}}",
+      "title": "复核"
+    },
+    "wideSpan": {
+      "text": "拍摄日期从 {{first}} 到 {{last}}，跨度太大，无法绘制图表。请在“布设”页面检查拍摄日期。"
+    },
+    "wildlife": {
+      "abundance": "个体数量",
+      "byEvents": "按独立事件数排列的前 10 位",
+      "byObservations": "按观测记录总数排列的前 10 位",
+      "countBy": "统计方式",
+      "frequency": "频次",
+      "info": "排名前 10 的野生动物分类单元。不包括人员、车辆以及空拍或误检等类别。频次统计包含该分类单元的独立事件数（RAI 的计算基础）。个体数量统计个体，采用每次事件已确认的数量，尚未确认的采用 AI 的计数。",
+      "infoCount": "AI 的计数是单帧画面中可见的最多个体数，因此同一动物不会在各帧之间重复计数。点击条形可探索该分类单元。选择更高的阶元可比较类群，例如在纲级别比较哺乳动物与鸟类。",
+      "none": "未检测到野生动物",
+      "rank": "分类阶元",
+      "title": "检测到的野生动物"
+    }
+  },
+  "dataType": {
+    "cameraTrap": "红外相机",
+    "underwater": "水下"
+  },
+  "dateRange": {
+    "all": "所有日期"
+  },
+  "deploymentEdit": {
+    "dialog": {
+      "description": "更新此布设的元数据",
+      "title": "编辑布设"
+    },
+    "notes": {
+      "example": "例如：镜头上全是狒狒的指纹",
+      "help": "供您自己记录的自由文本。显示在布设的信息面板中。"
+    },
+    "offset": {
+      "label": "日期时间偏移",
+      "relinkFirst": "请先重新链接文件夹，再调整日期"
+    },
+    "paired": {
+      "regroup": "保存后会重新划分此布设的序列。只有文件仍在一起的序列才会保留已确认的数量。",
+      "removesPoints": "保存后还会移除此布设的参考点和距离。成对相机不能使用参考点和距离。"
+    },
+    "save": {
+      "busy": "正在保存...",
+      "button": "保存更改",
+      "failed": "保存失败：{{reason}}",
+      "regrouping": "正在重新分组..."
+    },
+    "site": {
+      "splitHelp": "如果此布设包含来自多个相机位点的文件，请先<split>拆分</split>，再为每个部分指定相机位点。"
+    },
+    "tags": {
+      "help": "用于以后对布设进行分组和筛选的标签。",
+      "keyExample": "例如：季节",
+      "valueExample": "例如：雨季"
+    }
+  },
+  "deploymentInfo": {
+    "dateless": {
+      "count_other": "{{count}} 个文件没有拍摄日期。",
+      "help": "它们仍已分析并保存在数据库中，只是不计入基于时间的统计、图表和相机日。",
+      "title": "没有日期的文件"
+    },
+    "folder": {
+      "desktopOnly": "仅在桌面应用中可用",
+      "explorer": "在文件资源管理器中打开",
+      "open": "打开文件夹",
+      "path": "路径"
+    },
+    "paired": {
+      "no": "否",
+      "yes": "是"
+    },
+    "section": {
+      "dates": "日期",
+      "location": "位置",
+      "notRun": "未运行的步骤"
+    },
+    "sheet": {
+      "description": "此布设的详细信息快照。",
+      "failed": "无法加载布设信息。",
+      "id": "布设 ID",
+      "title": "布设信息"
+    },
+    "skipped": {
+      "count_other": "分析期间跳过了 {{count}} 个文件。",
+      "help": "它们不在数据库中，也不会显示在仪表板上。",
+      "title": "已跳过的文件"
+    },
+    "warning": {
+      "frames": "部分帧未分析",
+      "mediaFilter": "因“要分析的媒体”设置而跳过",
+      "unreadable": "无法读取"
+    }
+  },
+  "deployments": {
+    "action": {
+      "estimate": "估算距离",
+      "split": "拆分"
+    },
+    "badge": {
+      "paired": "成对相机"
+    },
+    "column": {
+      "distance": "距离",
+      "folder": "文件夹",
+      "period": "时段",
+      "site": "相机位点"
+    },
+    "delete": {
+      "deployment": "布设",
+      "description": "此操作无法撤销。该布设及所有相关数据将被永久删除。",
+      "lossFiles": "所有文件记录、观测记录和序列",
+      "lossMetadata": "该布设及其所有元数据",
+      "lossVerifications": "对这些观测记录的所有人工复核",
+      "title": "删除布设"
+    },
+    "empty": {
+      "noMatch": "没有符合筛选条件的布设。",
+      "none": "还没有布设。请在“处理”页面添加布设。"
+    },
+    "estimate": {
+      "failed": "无法开始距离估算",
+      "nothing": "所选布设均没有可估算的距离",
+      "selected": "估算距离（{{number}}）"
+    },
+    "folder": {
+      "missing": "AddaxAI 在硬盘上找不到此文件夹。它可能已重命名、移动，或位于未连接的硬盘上。请使用页面顶部的横幅重新链接。",
+      "notSet": "未设置文件夹路径"
+    },
+    "noSite": {
+      "count_other": "{{count}} 次布设没有相机位点。",
+      "view": "查看布设"
+    },
+    "page": {
+      "loading": "正在加载布设...",
+      "new": "新建布设",
+      "select": "选择 {{folder}}",
+      "selectAll": "选择所有布设",
+      "subtitle": "所有相机位点的布设时段"
+    },
+    "period": {
+      "days_other": "{{from}} - {{to}}（{{count}} 天）",
+      "sameDay": "{{date}}（1 天）"
+    },
+    "selected_other": "已选择 {{selected}}/{{count}} 次布设",
+    "site": {
+      "unknown": "未知"
+    }
+  },
+  "deploymentsImport": {
+    "button": "导入布设",
+    "buttonCount_other": "导入 {{count}} 次布设",
+    "columns": {
+      "folder": "文件夹的完整路径，其中存放一台相机一个时段的照片或视频，例如 /Volumes/Data/CAM01/deployment_001 或 D:\\Data\\CAM01\\deployment_001。包括子文件夹。",
+      "paired": "如果文件夹中每台相机各有一个子文件夹，且这些相机互不独立，会被同一批动物触发，则填 true。它们的文件合成一个序列，相机日只计一次。留空表示 false。",
+      "site": "此项目中已有的相机位点名称。留空可稍后设置。",
+      "tags": "每个标签一列。tag: 后面的部分是标签名称，单元格是标签的值，例如 tag:camera 列的值为 Reconyx。某行没有标签时，将单元格留空。标签会显示在布设和导出文件中。"
+    },
+    "description": "通过电子表格一次将多个文件夹添加到队列。将表格保存为 CSV 文件，然后在此处选择。保存前您会看到将要添加的内容，运行队列之前不会进行任何分析。",
+    "imported_other": "已导入 {{count}} 次布设",
+    "preview_other": "将导入 {{count}} 次布设：",
+    "row": {
+      "files": "{{images}} 张照片，{{videos}} 个视频",
+      "noSite": "无相机位点",
+      "paired": "成对"
+    },
+    "title": "从 CSV 导入布设"
+  },
+  "diagnostics": {
+    "building": "正在生成诊断报告…",
+    "failed": "无法生成诊断报告：{{reason}}",
+    "reset": {
+      "busy": "正在重置...",
+      "cache": "缓存的缩略图和附带的 micromamba 程序",
+      "database": "同时移除项目数据库（不可恢复）",
+      "databaseHelp": "删除 addaxai.db。所有项目、相机位点、布设和检测记录将永久丢失。仅在数据库本身已损坏，或您想完全重新开始时才勾选。",
+      "environments": "已安装的分析环境",
+      "help": "清除已安装的环境、模型、日志和其他 AddaxAI 文件。清除后应用会关闭；重新启动即可重新开始。",
+      "logs": "所有日志文件和崩溃转储",
+      "models": "已安装的模型权重",
+      "readOnly": "AddaxAI 只写入自己的数据目录；对于硬盘上的文件，本应用只读取，不修改。",
+      "submit": "重置并退出",
+      "title": "重置应用",
+      "untouched": "您的原始照片和视频绝不会被改动。"
+    }
+  },
+  "dialog": {
+    "file": "选择文件",
+    "folder": "选择包含红外相机照片的文件夹",
+    "folderMissing": "找不到此文件夹。",
+    "quit": {
+      "help": "现在退出会停止正在运行的工作，例如分析、导出或下载。",
+      "keep": "继续运行",
+      "quit": "退出",
+      "title": "AddaxAI 仍在工作"
+    },
+    "reset": {
+      "confirm": "删除数据库",
+      "help": "您的项目、布设和复核结果都保存在此数据库中，删除后将不复存在。硬盘上的照片和视频不会被改动。\n\n删除前会先在备份文件夹中保存一份副本，因此仍可恢复。",
+      "question": "删除 AddaxAI 数据库？",
+      "title": "删除数据库并重新开始"
+    },
+    "restore": {
+      "fileType": "AddaxAI 数据库",
+      "title": "选择要还原的备份"
+    }
+  },
+  "distance": {
+    "action": {
+      "back": "返回",
+      "checkPoints": "检查参考点",
+      "oneCamera": "一台相机，一个位置",
+      "save": "保存",
+      "usePicture": "使用此图片"
+    },
+    "advice": {
+      "number": "至少 {{min}} 个点，越多越好。建议 {{from}} 到 {{to}} 个。",
+      "spread": "将点分布在约 {{near}} m 到 {{far}} m 之间，尽量覆盖整个视野。超出最远点的距离只是推测值。",
+      "where": "点击人员、标志牌或其他实心物体的中间，不要点击细杆或灌木。滚动可放大。"
+    },
+    "camera": {
+      "noSubfolders": "此布设没有可用于拆分的子文件夹",
+      "split": "拆分此布设"
+    },
+    "check": {
+      "drawing": "正在绘制距离线...",
+      "help": "模型会在参考图像和每张带有点的图片上运行。",
+      "loading": "正在加载深度模型...",
+      "needsModel": "只有安装深度模型才能检查参考点。",
+      "picture": "正在检查第 {{number}}/{{total}} 张图片..."
+    },
+    "close": {
+      "confirm": "关闭且不保存",
+      "help": "{{name}} 的参考点更改尚未保存。",
+      "keep": "继续编辑",
+      "title": "关闭且不保存？"
+    },
+    "deployment": {
+      "days_other": "{{count}} 天",
+      "first": "首个",
+      "last": "最后",
+      "noFiles": "此布设没有照片或视频。",
+      "noFolder": "无",
+      "pictures": "图片",
+      "title": "布设"
+    },
+    "depthMap": {
+      "show": "显示深度图",
+      "title": "深度图"
+    },
+    "depthModel": "用于距离估算的深度模型",
+    "fit": {
+      "average": "平均误差",
+      "averageHelp": "以下误差的平均大小，不计正负号",
+      "distance": "距离",
+      "error": "误差",
+      "errorHelp": "拟合时排除此点后，对此点的估算偏差",
+      "notChecked": "未检查",
+      "title": "拟合精度"
+    },
+    "info": {
+      "distances": "距离",
+      "editPoints": "编辑参考点",
+      "noDistance": "无距离",
+      "otherShape_other": "{{count}} 个文件的画面比例与参考图像不同",
+      "paired": "距离估算需要一台相机处于一个位置。请拆分此布设，为每台相机设置参考点。",
+      "points": "参考点",
+      "pointsError": "{{points}} 个，平均误差 {{error}}",
+      "setPoints": "设置参考点",
+      "title": "距离"
+    },
+    "picture": {
+      "empty": "空拍",
+      "notEmpty": "非空拍",
+      "noTime": "没有拍摄时间"
+    },
+    "points": {
+      "addMore": "请先添加至少 {{min}} 个点",
+      "giveDistance": "请为每个点填写 {{min}} 到 {{max}} m 之间的距离",
+      "goTo": "转到所在图片",
+      "none": "还没有点。",
+      "outOfRange": "距离必须在 {{min}} 到 {{max}} m 之间。",
+      "remove": "移除此点",
+      "tips": "提示"
+    },
+    "reference": {
+      "browse": "浏览",
+      "noneEmpty": "此布设没有空拍图片。请选择画面前方遮挡最少的一张。",
+      "notEmpty": "参考图像中有动物、人员或车辆。如有可能，请选择空拍图片。",
+      "onlyEmpty": "仅显示正午前后的空拍"
+    },
+    "remove": {
+      "busy": "正在移除...",
+      "button": "移除参考点",
+      "confirm": "移除",
+      "done": "参考点已移除",
+      "failed": "无法移除参考点",
+      "help": "此操作还会移除此布设的距离，因为它们是根据这些点估算的。",
+      "title": "移除参考点？"
+    },
+    "run": {
+      "cancelled": "距离估算已取消",
+      "cancelledHelp": "已测得的距离会保留。再次估算可完成其余部分。",
+      "cancelling": "正在取消...",
+      "deployment": "一次布设",
+      "done": "距离已估算",
+      "failed": "距离估算失败",
+      "failedFiles_other": "{{count}} 个文件无法测量，没有距离。下次运行会重试。",
+      "fileCount_other": "{{count}} 个文件",
+      "help": "AddaxAI 正在测量每个检测到相机的距离。",
+      "measured": "已测量 {{files}}，来自 {{deployments}}。",
+      "moreFiles": "另有 {{number}} 个",
+      "row": "距离",
+      "stopping": "正在停止距离估算...",
+      "title": "正在估算距离"
+    },
+    "save": {
+      "andNext": "保存并转到下一次布设",
+      "busy": "正在保存...",
+      "done": "参考点已保存",
+      "failed": "无法保存参考点",
+      "last": "这是表格中的最后一次布设",
+      "next": "如需估算距离，请在表格中选择该布设。",
+      "removesOld": "保存这些点会移除根据旧点估算的距离。"
+    },
+    "status": {
+      "estimated": "已估算",
+      "none": "未设置",
+      "ready": "可以估算"
+    },
+    "step": {
+      "camera": "相机",
+      "cameraHeading": "请确认此布设是一台相机处于一个位置",
+      "cameraText": "如果这些图片的视野有变化，请先拆分布设，再分别处理每个部分。",
+      "check": "检查并保存",
+      "checkHeading": "检查拟合精度并保存",
+      "checkText": "检查深度图和误差表，如果一切正常则保存。误差较大可能表示某个点的距离输错或位置不对。",
+      "points": "点",
+      "pointsHeading": "标记参考点",
+      "pointsText": "在图片中点击您知道距离的位置，并输入米数。图片数量不限，按需标记。",
+      "reference": "参考图像",
+      "referenceHeading": "选择参考图像",
+      "referenceText": "选择一张地面清晰可见的白天图片：没有动物、雾气或浓重阴影。"
+    },
+    "viewer": {
+      "frameBack": "上一帧",
+      "frameBackKey": "Shift + ←",
+      "frameOn": "下一帧",
+      "frameOnKey": "Shift + →",
+      "next": "下一张（→）",
+      "picture": "图片",
+      "position": "{{number}}/{{total}}",
+      "positionFrame": "{{number}}/{{total}}，第 {{frame}} 帧",
+      "previous": "上一张（←）"
+    }
+  },
+  "download": {
+    "failed": "无法保存 {{filename}}",
+    "saved": "已将 {{filename}} 保存到“下载”文件夹",
+    "show": "在文件夹中显示"
+  },
+  "duration": {
+    "about": "约 {{time}}",
+    "each": "每个 {{time}}",
+    "hours": "{{hours}} 小时",
+    "hoursMinutes": "{{hours}} 小时 {{minutes}} 分钟",
+    "lessThanMinute": "不到一分钟",
+    "minutes": "{{minutes}} 分钟",
+    "perSecond": "{{rate}} 个/秒",
+    "seconds": "{{seconds}} 秒"
+  },
+  "envRebuild": {
+    "done": "环境已更新。",
+    "failed": "重建失败。",
+    "help": "环境将被清除并重建，以匹配此应用版本。根据电脑性能和网络连接，这可能需要 10 到 30 分钟。请保持应用打开以完成重建，但退出也是安全的：您的项目和数据不会被改动，下次打开 AddaxAI 时会重新开始重建。",
+    "later": "现在不方便？可以取消，稍后再更新，下次打开应用时会再次显示此通知。",
+    "startFailed": "无法开始重建",
+    "starting": "正在开始重建...",
+    "title": "更新分析环境",
+    "updateNow": "立即更新"
+  },
+  "export": {
+    "bundle": {
+      "data": "仅数据",
+      "dataHelp": "类别、更正和数量。照片和视频必须已在另一台电脑上，在那里每个文件夹需重新链接一次。",
+      "deployments_other": "{{number}} 次布设",
+      "files_other": "{{number}} 个文件",
+      "folder": "项目包会作为新文件夹写入您选择的文件夹中，以项目名称命名。",
+      "help": "所选布设或整个项目的类别和更正，可在另一个 AddaxAI 中打开：用于在另一台电脑上继续工作，或让团队成员检查后发回。",
+      "media": "包含照片和视频",
+      "mediaHelp": "内容完整独立：布设文件夹会复制到项目包中，大小与这些文件夹相同。导入后请让项目包留在原处。",
+      "next": "在另一台电脑上，选择“文件 > 导入项目包…”。导入同一项目较新的项目包时，会添加新的布设，也可以替换已有的布设。",
+      "size": "{{deployments}}，{{files}}，约 {{size}}。",
+      "title": "AddaxAI 项目包",
+      "written": "项目包已写入",
+      "wroteData": "{{deployments}}，{{files}}，仅数据。",
+      "wroteMedia": "{{deployments}}，{{files}}，包含照片和视频。"
+    },
+    "camtrap": {
+      "help": "由社区制定的标准化交换格式，用于共享和存档红外相机数据。",
+      "metadata": "仅元数据",
+      "metadataHelp": "按标准的三个表格提供布设、媒体和观测记录。体积小。",
+      "noDate": "没有拍摄日期的文件不会包含在数据包中。",
+      "oneCamera": "Camtrap DP 要求每次布设是一台相机在一个地点的一个时段，即一张 SD 卡上的照片。分享数据包之前，请检查您的<page>布设</page>。",
+      "thumbnails": "包含缩略图",
+      "thumbnailsHelp": "为每个文件添加一张小图，使数据包可以独立使用。体积更大，速度更慢。"
+    },
+    "copies": {
+      "folder": "副本会放入您所选文件夹中的 addaxai-media 文件夹。再次导出会替换该文件夹。您的原始文件绝不会被改动。",
+      "help": "按物种文件夹存放的照片副本，类别写入照片元数据。原始文件绝不会被改动。",
+      "nothing": "没有复制任何内容",
+      "pickDeployment": "请至少选择一次布设以查看预览",
+      "title": "照片副本",
+      "where": "副本位于 addaxai-media 文件夹中。",
+      "written_other": "已写入 {{number}} 个副本"
+    },
+    "dialog": {
+      "cancelled": "导出已取消。未保留任何内容。",
+      "cancelling": "正在取消...",
+      "contents": "内容",
+      "failed": "导出失败",
+      "format": "格式",
+      "openFolder": "打开文件夹",
+      "openFolderHelp": "在文件管理器中显示写入的内容。",
+      "savedIn": "已保存到",
+      "saveIn": "保存到",
+      "start": "开始",
+      "writing": "正在写入..."
+    },
+    "files": {
+      "written_other": "已写入 {{count}} 个文件"
+    },
+    "frames": {
+      "caption": "每个视频帧的每个边界框占一行。文件可能会很大。",
+      "label": "包含帧表格"
+    },
+    "noSite": {
+      "layers_other": "所选布设中有 {{count}} 次没有相机位点，因此没有坐标，不会包含在空间图层中。请在<page>“布设”页面</page>添加相机位点。",
+      "package_other": "所选布设中有 {{count}} 次没有相机位点，因此没有坐标，不会包含在数据包中。请在<page>“布设”页面</page>添加相机位点。"
+    },
+    "page": {
+      "copies": "按物种文件夹存放的照片副本，类别写入照片元数据。可选择绘制边界框和进行模糊处理。",
+      "export": "导出…",
+      "help": "以标准化格式导出项目数据",
+      "recognition": "Timelapse 可读取的文件，包含您的类别和更正，写入每个布设文件夹。",
+      "spatial": "用于 GIS 工具（QGIS、ArcGIS）的地理点图层。",
+      "title": "导出"
+    },
+    "progress": {
+      "starting": "正在开始..."
+    },
+    "recognition": {
+      "help": "Timelapse 可读取的文件，采用 MegaDetector 输出格式，包含您的类别和更正。",
+      "skipped_other": "跳过了 {{number}} 个文件夹：",
+      "title": "识别文件",
+      "where": "AddaxAI 会将 <file/> 写入每个所选布设的文件夹，其中的路径相对于该文件夹。已有的同名文件会被替换。在 Timelapse 中打开布设文件夹即可导入。",
+      "written_other": "已写入 {{number}} 个文件夹"
+    },
+    "scope": {
+      "all": "全部",
+      "deployments_other": "{{selected}}/{{count}} 次布设",
+      "noFolder": "（无文件夹）",
+      "none": "没有可选择的布设。",
+      "noSite": "无相机位点",
+      "nothing": "未选择任何内容",
+      "selected": "已选择 {{selected}}/{{total}} 个",
+      "unknownSite": "未知相机位点",
+      "wholeProject": "整个项目"
+    },
+    "spatial": {
+      "geojsonHelp": "纯文本，用于网络地图和脚本。",
+      "gpkgHelp": "一个文件包含两个图层。可直接在 QGIS 和 ArcGIS 中打开。",
+      "help": "用于 GIS 工具的两个点图层：一个是每台相机一个点，另一个是每台相机每个物种一个点。",
+      "shapefile": "Shapefile",
+      "shapefileHelp": "ZIP 文件，每个图层一个 Shapefile，用于较旧的 GIS 工具。",
+      "title": "空间数据"
+    },
+    "spreadsheet": {
+      "csvHelp": "同样的五个表格，分为五个文件，用于 R、Python 或任何电子表格。",
+      "excel": "Excel 工作簿（XLSX）",
+      "excelHelp": "一个文件，每个表格一个工作表：Summary、Counts、Detections、Files 和 Deployments。",
+      "help": "汇总、数量、检测、文件和布设，包含物种类别和您的更正。",
+      "title": "电子表格",
+      "tsvHelp": "与 CSV 相同，以制表符分隔。"
+    }
+  },
+  "files": {
+    "empty": {
+      "finished_other": "您已复核此视图中的全部 {{number}} 个文件。",
+      "goToDetections": "转到“检测”",
+      "none": "此视图中没有文件。",
+      "otherTab_other": "“检测”中还有 {{number}} 次检测，可前往查看。",
+      "outsideFilters_other": "另有 {{number}} 个文件不在筛选范围内。"
+    },
+    "grid": {
+      "moreSpecies_other": "+{{count}} 种",
+      "sequence": "序列"
+    },
+    "page": {
+      "loading": "（正在加载...）",
+      "next": "下一页",
+      "previous": "上一页",
+      "showing_other": "显示第 {{from}}-{{to}} 个，共 {{total}} 个文件",
+      "showingDetections_other": "显示第 {{from}}-{{to}} 个，共 {{total}} 个有检测的文件",
+      "showingEmpty_other": "显示第 {{from}}-{{to}} 个，共 {{total}} 个未发现内容的文件"
+    },
+    "picture": {
+      "noCaptureTime": "没有拍摄时间"
+    },
+    "signOff": {
+      "confirm": "全部标为正确",
+      "description": "点击一次，即按 AI 给出的类别将它们全部标为正确，等同于您逐一查看过。“取消复核”会对整段视频撤销此操作：所有检测都恢复为未检查，包括您自己检查过的，需要从头开始检查这段视频。",
+      "manyClips_other": "这 {{clips}} 段视频包含 {{number}} 次检测，其中 {{unchecked}} 次尚未检查。",
+      "oneClip_other": "这段视频包含 {{number}} 次检测，其中 {{unchecked}} 次尚未检查。",
+      "title": "将所有检测标为正确？"
+    },
+    "threshold": {
+      "empty": "如果没有检测置信度高于 {{confidence}} 的内容，文件即算作空拍。此阈值通过“<setting/>”设置。",
+      "minimum": "最小值为您的“<setting/>”设置（{{confidence}}）。"
+    },
+    "toast": {
+      "noBoxes": "所选内容中没有可见的边界框"
+    },
+    "type": {
+      "image": "照片",
+      "video": "视频"
+    }
+  },
+  "filterBar": {
+    "all": "全部",
+    "search": "搜索...",
+    "select": "选择..."
+  },
+  "filterChip": {
+    "from": "从：{{date}}",
+    "site": "相机位点：{{name}}",
+    "to": "至：{{date}}"
+  },
+  "folderRun": {
+    "advanced": {
+      "augmentation": "照片增强",
+      "classificationBatch": "物种识别批次大小",
+      "custom_other": "{{count}} 项自定义设置",
+      "detectionBatch": "检测批次大小",
+      "embeddingBatch": "嵌入批次大小",
+      "frameRate": "视频帧率",
+      "gate": "识别高于此值的检测",
+      "imageSize": "检测照片尺寸",
+      "media": "要分析的媒体",
+      "restore": "恢复默认设置"
+    },
+    "classifier": {
+      "label": "物种识别模型",
+      "none": "无物种识别模型",
+      "noneHelp": "仅运行动物检测器，手动识别物种",
+      "select": "选择物种识别模型"
+    },
+    "counts": {
+      "help": "此步骤为可选。确认 AI 的计数，更正有误的数量，或直接前往保存。",
+      "title": "检查数量"
+    },
+    "delete": {
+      "button": "删除分析",
+      "deleting": "正在删除…",
+      "failed": "无法删除此分析：{{reason}}",
+      "help": "删除 <folder/> 的分析，包括您已复核的所有类别。您的照片、视频和已保存的输出不会被改动。此操作无法撤销。",
+      "title": "删除此分析？"
+    },
+    "detector": {
+      "label": "检测模型",
+      "select": "选择检测模型"
+    },
+    "embedding": {
+      "label": "嵌入模型",
+      "none": "无嵌入模型",
+      "noneHelp": "如果不需要按相似度排序或聚类，可以跳过",
+      "select": "选择嵌入模型"
+    },
+    "finished": {
+      "review": "检查并编辑类别",
+      "reviewHelp": "人工参与的步骤：检查并编辑每次检测的类别。",
+      "save": "直接前往保存",
+      "saveHelp": "保留 AI 的类别和数量，保存结果或媒体副本以供进一步分析。"
+    },
+    "folder": {
+      "label": "文件夹",
+      "missingDates": "AddaxAI 仍会对这些文件进行检测和物种识别，但结果中的日期列将为空。",
+      "required": "选择文件夹"
+    },
+    "gate": {
+      "loading": "正在加载分析..."
+    },
+    "labels": {
+      "help": "此步骤为可选。更正 AI 标错的类别，或继续检查数量。",
+      "title": "检查类别"
+    },
+    "layout": {
+      "help": "对文件夹进行一次快速的单次分析",
+      "title": "分析文件夹",
+      "updatingCounts": "正在更新数量..."
+    },
+    "notice": {
+      "done": "此文件夹已分析过",
+      "failed": "上次分析未完成，请重新运行以获得结果",
+      "skip": "跳过分析"
+    },
+    "progress": {
+      "cancelling": "正在取消..."
+    },
+    "promote": {
+      "create": "创建项目",
+      "creating": "正在创建...",
+      "description": "说明",
+      "failed": "无法将此分析转为项目",
+      "help": "将此文件夹分析保留为完整项目，包含物种数量、复核历史、仪表板、地图和导出。已完成的分析会直接沿用，不会重新运行。",
+      "name": "项目名称",
+      "placeholder": "关于目的、地点、团队成员等的备注",
+      "title": "将此分析转为项目"
+    },
+    "recent": {
+      "delete": "删除此分析",
+      "deleteFor": "删除 {{folder}} 的分析",
+      "failed": "上次分析未完成",
+      "files_other": "{{number}} 个文件",
+      "folderGone": "未找到文件夹：已移动、已删除，或其所在硬盘未连接",
+      "help": "从上次停下的地方继续。打开一次分析会回到离开时的步骤。",
+      "loading": "正在加载最近的分析…",
+      "none": "还没有以前的分析。",
+      "notAnalysed": "尚未分析",
+      "show": "显示最近的分析",
+      "showAll": "显示全部",
+      "showing_other": "显示 {{shown}} 次分析，共 {{count}} 次",
+      "title": "最近的分析"
+    },
+    "refine": {
+      "applied": "更改已应用",
+      "apply": "应用并重新处理",
+      "applying": "正在应用...",
+      "failed": "无法应用设置",
+      "help": "应用于下方结果，无需重新运行模型。",
+      "saving": "正在保存设置...",
+      "title": "优化结果"
+    },
+    "rerun": {
+      "allCountsConfirmed_other": "全部 {{number}} 个数量均已确认",
+      "allLabelsVerified_other": "全部 {{number}} 个类别均已复核",
+      "analysed": "分析于 {{date}}",
+      "backup": "如果您改变主意，备份文件夹中有今天早些时候的数据库快照。",
+      "button": "重新运行分析",
+      "clearing": "正在清除之前的结果…",
+      "continue": "继续",
+      "continueTitle": "继续分析？",
+      "detectionDone_other": "运行中断前，全部 {{total}} 张照片的检测已完成。“继续”会跳过检测，检测之后的步骤将重新运行。",
+      "detectionPartial_other": "运行中断前，检测已完成 {{done}}/{{total}} 张照片。“继续”会从该处接着进行，检测之后的步骤将重新运行。",
+      "failedHelp": "上次运行被中断。其结果无法恢复，因此分析将从头开始。",
+      "failedTitle": "重新运行分析？",
+      "files_other": "{{number}} 个文件",
+      "help": "重新运行会删除现有的分析输出并重新开始。",
+      "progressLost": "您的复核和数量确认进度将丢失。",
+      "run": "运行分析",
+      "someCountsConfirmed_other": "已确认 {{done}}/{{number}} 个数量（{{percent}}）",
+      "someLabelsVerified_other": "已复核 {{done}}/{{number}} 个类别（{{percent}}）",
+      "species_other": "{{number}} 种物种",
+      "startOver": "从头开始",
+      "title": "重新运行分析？"
+    },
+    "setup": {
+      "advanced": "高级设置",
+      "help": "选择文件夹和 AI 模型。如有需要，可调整设置。",
+      "title": "设置分析",
+      "unknownError": "未知错误"
+    },
+    "species": {
+      "label": "物种选择"
+    },
+    "start": {
+      "button": "开始分析",
+      "failed": "无法开始分析：{{reason}}",
+      "modelsNotReady": "一个或多个所选模型需要先设置才能运行。请检查上方的模型行。",
+      "nothingToDo": "没有可分析的内容，此文件夹似乎已处理过。",
+      "pickFolder": "请先选择文件夹",
+      "prepareModels": "需要先准备模型",
+      "scanning": "正在扫描文件夹...",
+      "starting": "正在开始...",
+      "unknownReason": "未知错误",
+      "viewResults": "查看结果",
+      "waitForScan": "正在等待文件夹扫描"
+    },
+    "step": {
+      "back": "返回",
+      "continue": "继续",
+      "counts": "数量",
+      "labels": "类别",
+      "save": "保存",
+      "setup": "设置"
+    }
+  },
+  "home": {
+    "folder": {
+      "help": "单次分析。指定一个文件夹，获得结果文件用于您自己的分析。无需事先设置。",
+      "start": "开始文件夹分析",
+      "title": "分析文件夹"
+    },
+    "page": {
+      "help": "两者运行相同的 AI 和相同的检查步骤，区别在于最后得到的内容。",
+      "newHere": "初次使用？",
+      "title": "您想做什么？",
+      "tutorials": "观看视频教程"
+    },
+    "project": {
+      "help": "一个可以随时返回并不断添加内容的工作区。添加影像的来源地点，它会生成仪表板、地图和变化趋势，并随每个新文件夹不断充实。",
+      "start": "打开项目",
+      "title": "建立项目"
+    }
+  },
+  "infoSheet": {
+    "categories": {
+      "title": "观测类别"
+    },
+    "id": {
+      "copy": "复制 ID"
+    }
+  },
+  "labelPicker": {
+    "add": {
+      "applied": "类别“{{name}}”已创建并应用",
+      "named": "添加新类别“{{name}}”",
+      "new": "添加新类别"
+    },
+    "delete": {
+      "checking": "正在检查此类别的使用位置...",
+      "confirm": "删除类别",
+      "consequence": "这些边界框将恢复为未复核并失去类别，可重新设置。自定义类别在整个 AddaxAI 中共用，因此会从所有位置移除。",
+      "failed": "无法删除类别",
+      "help": "删除类别（从所有位置移除）",
+      "title": "删除“{{name}}”？",
+      "unused": "此类别尚未用于任何检测。它在整个 AddaxAI 中共用，将从所有位置移除。",
+      "usedManyProjects_other": "此类别用于 {{projects}} 个项目中的 {{count}} 次检测。",
+      "usedOneProject_other": "此类别用于 1 个项目中的 {{count}} 次检测。"
+    },
+    "edit": {
+      "title": "编辑类别"
+    },
+    "group": {
+      "custom": "自定义类别",
+      "general": "通用",
+      "model": "模型类别",
+      "quick": "快捷类别",
+      "recent": "最近使用"
+    },
+    "list": {
+      "capped": "显示 {{number}} 个类别中的 50 个。输入文字可搜索。",
+      "empty": "未找到类别。",
+      "noTaxonomy": "无分类信息",
+      "search": "搜索类别...",
+      "title": "选择类别"
+    },
+    "trigger": {
+      "placeholder": "选择类别..."
+    }
+  },
+  "labels": {
+    "badge": {
+      "confirmed": "已确认",
+      "flagged": "已标记",
+      "liked": "已点赞"
+    },
+    "bulk": {
+      "deselect": "取消选择",
+      "deselectHelp": "取消选择（Esc）",
+      "markFalse": "标为误检",
+      "relabel": "更改类别",
+      "selected_other": "已选择 {{count}} 个",
+      "setTo": "设为 <name/>",
+      "setToHelp_other": "将全部 {{count}} 个的类别更改为 {{name}} 并复核",
+      "undo": "撤销",
+      "undoHelp": "撤销上一步操作",
+      "unknown": "未知",
+      "unknownHelp": "标为无法识别的动物并复核",
+      "unverify": "取消复核",
+      "unverifyHelp": "取消已复核标记，类别保持不变。",
+      "verify": "复核"
+    },
+    "cap": {
+      "allVerified_other": "您已复核全部 {{number}} 个已加载的类别。",
+      "notLoaded_other": "另有 {{number}} 个尚未加载。",
+      "reload": "重新加载",
+      "sequences": "显示 {{total}} 次检测中最新的 {{loaded}} 次，为保持响应速度而设有上限。复核一部分后重新加载可显示更多，也可以缩小筛选范围。",
+      "similar": "已搜索 {{total}} 次已嵌入检测中最新的 {{loaded}} 次，为保持响应速度而设有上限。请返回并选择相机位点或日期范围，以搜索其余部分。",
+      "similarity": "显示 {{total}} 次已嵌入检测中最新的 {{loaded}} 次，为保持响应速度而设有上限。复核一部分后重新加载可显示更多，也可以缩小筛选范围。",
+      "suggestions": "建议来自 {{total}} 次已嵌入检测中最新的 {{loaded}} 次，为保持响应速度而设有上限。请返回并选择相机位点或日期范围，以检查其余部分。"
+    },
+    "cohort": {
+      "accept": "接受建议（{{number}}）",
+      "acceptHelp_other": "将 {{count}} 条观测记录的类别更改为 {{name}}，并标为已复核。",
+      "dismiss": "忽略（{{number}}）",
+      "dismissHelp_other": "隐藏此建议。这 {{count}} 条观测记录保留当前类别并保持未复核，您可以在普通排序中更改类别。",
+      "title_other": "<number>{{count}}</number> 条标为 <current/> 的观测记录看起来像 <suggested/>"
+    },
+    "crop": {
+      "frameCount_other": "{{count}} 帧",
+      "noLabel": "（无类别）",
+      "openTrack": "打开 AI 跟踪的各帧（T）。"
+    },
+    "embed": {
+      "missing_other": "有 {{count}} 次检测未显示",
+      "missingHelp": "“按相似度排序”仅显示有嵌入的检测。您自己绘制的边界框没有嵌入，在设置中关闭嵌入时分析的内容也没有。切换到“按序列排序”可查看全部检测，或点击“立即嵌入”进行嵌入。",
+      "needed": "“按相似度排序”需要嵌入",
+      "neededEmbed": "切换到“按序列排序”以检查这些检测，或进行嵌入以启用相似度排序。",
+      "neededModel": "切换到“按序列排序”以检查这些检测，或在项目设置中选择嵌入模型以启用相似度排序。",
+      "neededRun": "切换到“按序列排序”以检查这些检测，或使用嵌入模型运行分析以启用相似度排序。",
+      "now": "立即嵌入"
+    },
+    "empty": {
+      "allDone": "全部完成。所有类别均已复核。",
+      "clearFilters": "清除筛选条件",
+      "finished_other": "您已复核此视图中的全部 {{number}} 次检测。",
+      "goToFiles": "转到“文件”",
+      "none": "此视图中没有检测。",
+      "nothingLeft": "此视图中没有需要复核的内容了。",
+      "otherTab_other": "“文件”中还有 {{number}} 个文件，可前往查看。",
+      "outsideFilters_other": "另有 {{number}} 次检测不在筛选范围内。"
+    },
+    "error": {
+      "title": "无法加载此视图"
+    },
+    "focused": {
+      "backDetections": "返回检测",
+      "backSuggestions": "返回建议",
+      "frames": "AI 跟踪的各帧",
+      "framesOf": "AI 跟踪的各帧，{{file}}",
+      "similar": "与此裁剪图相似，{{scope}}",
+      "suggestions": "建议，{{scope}}",
+      "suggestionsLeft": "剩余建议：{{number}}，{{scope}}"
+    },
+    "loading": {
+      "detections": "正在加载检测",
+      "embeddings": "正在加载嵌入",
+      "narrowTip": "缩小筛选范围可加快速度。",
+      "neighbors": "正在比较相邻项",
+      "sort": "正在按相似度排序"
+    },
+    "page": {
+      "subtitle": "检查 AI 给出的类别，更正有误的类别（可选）"
+    },
+    "process": {
+      "help": "这些检测的置信度低于此次分析进行物种识别的阈值，因此从未处理供检查。处理后会在此处显示为没有类别的动物。无论是否处理，数据导出都会包含它们。",
+      "now": "立即处理",
+      "title_other": "此置信度范围内还有 {{number}} 次检测"
+    },
+    "quick": {
+      "add": "添加快捷类别",
+      "choose": "选择按键 {{key}} 的类别",
+      "remove": "从按键 <key/> 移除快捷类别",
+      "save": "将类别保存到按键 {{key}}",
+      "setTo": "设为 {{name}}"
+    },
+    "sequence": {
+      "none": "无序列",
+      "select": "选择"
+    },
+    "settings": {
+      "tileSize": "图块大小",
+      "title": "显示选项"
+    },
+    "similar": {
+      "empty": "此处没有未复核的检测了。请返回检测继续复核。",
+      "emptyTitle": "没有更多相似的裁剪图",
+      "failed": "无法查找相似的裁剪图",
+      "fewer": "更少",
+      "find": "查找相似项",
+      "howMany": "要显示的相似裁剪图数量",
+      "loading": "正在查找相似的裁剪图...",
+      "more": "更多",
+      "showing_other": "显示最相似的 {{number}} 个"
+    },
+    "sort": {
+      "newest": "按最新优先排序",
+      "oldest": "按最早优先排序",
+      "path": "按文件夹排序",
+      "random": "随机排序",
+      "sequences": "按序列排序",
+      "shuffle": "重新随机排列",
+      "similarity": "按相似度排序"
+    },
+    "suggestions": {
+      "count_other": "<number>{{count}}</number> 条建议",
+      "empty": "目前没有更多类别建议需要检查。请返回类别继续复核。",
+      "emptyTitle": "没有剩余建议",
+      "review": "检查"
+    },
+    "tab": {
+      "boxesLeft_other": "还有 {{number}} 个边界框未复核",
+      "detections": "检测",
+      "files": "文件",
+      "filesLeft_other": "还有 {{number}} 个文件未复核"
+    },
+    "toast": {
+      "allVerified": "所有类别均已复核",
+      "dismissed_other": "已忽略 {{count}} 条建议。",
+      "dismissFailed": "忽略失败",
+      "embedFailed": "无法开始嵌入",
+      "noLabels": "所选内容中没有可应用的类别",
+      "processFailed": "无法开始处理",
+      "relabelFailed": "更改类别失败",
+      "relabelled_other": "已将 {{count}} 个类别更改为 {{name}}。"
+    },
+    "toolbar": {
+      "exitFullWidth": "退出全宽",
+      "fullWidth": "全宽"
+    },
+    "track": {
+      "failed": "无法加载此轨迹的帧。",
+      "loading": "正在加载帧..."
+    },
+    "undo": {
+      "failed": "撤销失败",
+      "partly": "其中一些边界框已不存在。其余的已恢复。"
+    },
+    "wait": {
+      "frame": "正在加载帧…",
+      "slowDrive": "仍在处理。帧是从视频文件中读取的。使用更快的硬盘或直接连接可加快速度。"
+    },
+    "welcome": {
+      "gotIt": "知道了",
+      "guide": "随时点击工具栏中的 <icon/> 可打开完整指南。",
+      "intro": "AI 已为每次检测给出类别。您可以在此检查这些类别并更正有误的类别。这是可选的，但 AI 会出错，因此快速检查一遍会让数据更可靠。",
+      "tiles": "每个图块是一次检测。“按相似度排序”会把外观相似的排在一起，错误的类别因此更显眼。点击图块可选中它，按住 Shift 再点击另一个可选中其间的所有图块，然后对所选内容进行复核或更改类别。双击图块可将其打开。",
+      "title": "检查 AI 给出的类别",
+      "video": "观看视频教程"
+    }
+  },
+  "labelsProgress": {
+    "counting": "正在统计需要复核的类别",
+    "title": "已复核 {{verified}}/{{total}} 个类别：包括高于检测阈值的每个边界框，以及 AI 未发现任何内容的每个文件（各计一个）"
+  },
+  "legacy": {
+    "action": {
+      "dontAsk": "不再询问",
+      "remove": "移除",
+      "removing": "正在移除...",
+      "skip": "暂时跳过"
+    },
+    "status": {
+      "clean": "未找到旧版 AddaxAI。",
+      "found": "{{version}} 仍在此电脑上。新版本不需要它，而且它占用大量空间。",
+      "gone": "{{version}} 已不在此电脑上。",
+      "macPermission": "macOS 会请求访问“桌面”的权限，这是为了移除旧的快捷方式。",
+      "manual": "此文件夹需要管理员权限，因此您需要自行删除：",
+      "reinstall": "您可以随时从 AddaxAI 网站重新安装旧版本。",
+      "untouched": "您的照片、视频和结果不会被改动。"
+    },
+    "title": {
+      "ask": "移除旧版 AddaxAI？",
+      "removed": "旧版 AddaxAI 已移除"
+    }
+  },
+  "map": {
+    "about": {
+      "how": "拍摄率 = 观测记录/相机日，以“查看 > 拍摄率单位”中所选的单位显示，按相机位点汇总其所有布设，并限于当前的日期和类别筛选条件。事件遵循项目的检测阈值，但已复核的检测除外，即使低于阈值也会计入。六边形网格的颜色比例按每次显示计算，因此颜色深浅反映的是在当前视图中的排名，而不是项目之间的绝对比较。",
+      "what": "每个相机位点一个标记，按其拍摄率着色。一个相机位点可以先后有多次布设；每个标记汇总所有布设。有三种图层模式：六边形网格将邻近的相机位点汇总到网格中，点分别显示每个相机位点，聚类将邻近的点合并为一个圆圈，内部显示合并后的拍摄率。类别筛选器将观测记录数限定为所选的分类单元。",
+      "whatCounts": "观测记录统计个体数：采用每次事件已确认的数量，尚未确认的采用 AI 的计数，即单帧画面中可见的最多个体数，因此同一动物不会重复计数。一个相机日是一台相机运行一天。"
+    },
+    "background": {
+      "satellite": "卫星",
+      "street": "街道",
+      "topographic": "地形"
+    },
+    "empty": {
+      "help": "没有符合这些筛选条件的相机位点。请尝试清除筛选条件，或在“处理”页面运行分析，地图才会有内容。",
+      "title": "没有可显示的相机位点"
+    },
+    "failed": "无法加载地图：{{reason}}",
+    "filter": {
+      "clusters": "聚类",
+      "colours": "颜色",
+      "hexbins": "六边形网格",
+      "points": "点",
+      "viewMode": "显示方式"
+    },
+    "fullscreen": "切换全屏",
+    "loading": "正在加载地图数据...",
+    "page": {
+      "noSite": "它们不显示在地图上。",
+      "subtitle": "比较各相机位点的拍摄率"
+    },
+    "popup": {
+      "aggregated": "汇总指标",
+      "empty": "（空）",
+      "nights": "相机日：{{nights}}",
+      "observations": "观测记录：{{number}}",
+      "rate": "拍摄率：{{rate}}",
+      "siteList_other": "相机位点（{{count}}）",
+      "totalNights": "相机日总数",
+      "totalObservations": "观测记录总数"
+    }
+  },
+  "matrix": {
+    "about": {
+      "how": "仅统计已复核的检测。预测列来自分析时保存的原始 AI 输出，不受归并、平滑处理或更改类别的影响。类别按所选分类阶元分组。前 N 筛选器保留数量最多的类别，其余合并为“其他”行和列，因此总数仍然一致。",
+      "what": "每次检测对应一个单元格。行是人工复核后的当前类别，列是 AI 最初的预测。对角线上的单元格表示一致。对角线以外的单元格显示 AI 把哪个类别误认为哪个类别。单元格在其所在行（精确率模式下为列）中占比越大，颜色越深，因此较强的对应关系更显眼。"
+    },
+    "axis": {
+      "predicted": "预测（AI）",
+      "true": "实际（已复核）"
+    },
+    "cell": {
+      "ofColumn": "{{number}}（占该列 {{percent}}）",
+      "ofRow": "{{number}}（占该行 {{percent}}）"
+    },
+    "empty": {
+      "loading": "正在计算矩阵...",
+      "predictions": "没有可比较的已存储预测",
+      "predictionsHelp": "此项目分析时还没有预测历史列，因此除当前类别外，没有保留原始的 AI 类别。请对您想在此查看的布设重新运行分析；新的检测会自动填入此矩阵。",
+      "unverified": "没有可比较的已复核观测记录",
+      "unverifiedHelp": "请在“类别”页面复核一些观测记录；由 AI 给出类别的观测记录经用户确认或更改后，会显示在此处。"
+    },
+    "page": {
+      "subtitle": "AI 类别与人工类别的一致性"
+    }
+  },
+  "menu": {
+    "app": {
+      "about": "关于 AddaxAI",
+      "exit": "退出",
+      "hide": "隐藏 AddaxAI",
+      "hideOthers": "隐藏其他",
+      "quit": "退出",
+      "quitMac": "退出 AddaxAI",
+      "services": "服务",
+      "showAll": "全部显示",
+      "updates": "检查更新…"
+    },
+    "backupsFailed": "找不到备份文件夹：{{reason}}",
+    "edit": {
+      "copy": "复制",
+      "cut": "剪切",
+      "delete": "删除",
+      "paste": "粘贴",
+      "redo": "重做",
+      "selectAll": "全选",
+      "title": "编辑",
+      "undo": "撤销"
+    },
+    "file": {
+      "analyse": "分析文件夹…",
+      "backup": "备份数据库…",
+      "backups": "打开备份文件夹",
+      "home": "首页",
+      "importBundle": "导入项目包…",
+      "newProject": "新建项目…",
+      "restore": "从备份还原…",
+      "title": "文件",
+      "userData": "打开用户数据文件夹"
+    },
+    "help": {
+      "diagnostics": "导出诊断报告",
+      "documentation": "文档",
+      "removeOld": "移除旧版 AddaxAI…",
+      "reset": "重置应用…",
+      "title": "帮助",
+      "troubleshooting": "故障排除",
+      "videos": "视频教程"
+    },
+    "rateUnit": {
+      "hundred": "每 100 个相机日",
+      "month": "每月（30 个相机日）",
+      "night": "每个相机日",
+      "week": "每周（7 个相机日）"
+    },
+    "userDataUnknown": "用户数据路径未知。",
+    "versionUnknown": "（未知）",
+    "view": {
+      "cameraTrap": "红外相机",
+      "common": "俗名",
+      "dark": "深色",
+      "dataType": "数据类型",
+      "devTools": "切换开发者工具",
+      "forceReload": "强制重新加载",
+      "fullScreen": "切换全屏",
+      "helpTranslate": "帮助改进翻译",
+      "language": "语言",
+      "light": "浅色",
+      "rateUnit": "拍摄率单位",
+      "reload": "重新加载",
+      "resetZoom": "实际大小",
+      "scientific": "学名",
+      "speciesNames": "物种名称",
+      "system": "跟随系统",
+      "theme": "主题",
+      "title": "查看",
+      "underwater": "水下",
+      "zoomIn": "放大",
+      "zoomOut": "缩小"
+    },
+    "window": {
+      "front": "前置全部窗口",
+      "minimize": "最小化",
+      "title": "窗口",
+      "zoom": "缩放"
+    }
+  },
+  "missingFolders": {
+    "help": "它们可能已移动、重命名或卸载。我们会帮助您重新链接。",
+    "title_other": "找不到 {{count}} 个布设文件夹"
+  },
+  "models": {
+    "info": {
+      "cameraTrap": "红外相机影像",
+      "citation": "引用",
+      "classes": "类别（{{number}}）",
+      "classification": "物种识别模型",
+      "description": "说明",
+      "detection": "检测模型",
+      "developer": "开发者",
+      "dimensions": "{{number}} 维特征向量",
+      "embedding": "嵌入模型",
+      "license": "许可证",
+      "madeFor": "适用于",
+      "moreClasses": "{{classes}} … 另有 {{number}} 个",
+      "moreInformation": "更多信息",
+      "owner": "所有者",
+      "pleaseUpdate": "请<update>更新 AddaxAI<icon/></update>。",
+      "released": "发布时间",
+      "runsOnUltralytics": "基于 ultralytics 运行（AGPL-3.0）",
+      "specifications": "规格",
+      "trainingImage": "{{model}} 的训练照片",
+      "trainingImages": "训练照片",
+      "underwater": "水下影像",
+      "versionOk": "可以使用。",
+      "versions": "所需的最低 AddaxAI 版本为 {{required}}，您当前的版本为 {{current}}。",
+      "versionTitle": "版本要求"
+    },
+    "licence": {
+      "accept": "我已了解",
+      "allowed": "您可以使用 {{model}} 分析自己的照片和视频，并将结果用于研究、商业或个人工作。",
+      "notAllowed": "您不能将其内置到提供或出售给他人的应用、网站或服务中，除非您也以相同的许可证（AGPL-3.0）公开该软件的源代码。",
+      "once": "此信息只显示一次。",
+      "others": "{{models}} 同样适用。",
+      "read": "阅读许可证",
+      "saveFailed": "无法保存该选择。请重试。",
+      "saving": "正在保存...",
+      "title": "此模型使用的软件有单独的许可证"
+    },
+    "noClassifier": {
+      "chosen": "没有物种识别模型时，AddaxAI 会检测动物，但不识别物种。您可以在“类别”部分自行设置类别。",
+      "forDataType": "此数据类型还没有物种识别模型，因此 AddaxAI 会找出动物，但不识别物种。您可以在“类别”部分自行设置类别。"
+    },
+    "noDetector": "{{model}} 不使用检测模型，因此此处无需选择。",
+    "select": {
+      "details": "模型详情",
+      "needsVersion": "需要 AddaxAI {{version}} 或更高版本"
+    },
+    "setup": {
+      "helpOne": "继续之前，需要下载或重建以下模型。",
+      "helpSome": "继续之前，需要下载或重建以下模型。",
+      "needsBoth": "需要权重和环境",
+      "needsEnvironment": "需要环境",
+      "needsSetup": "需要设置",
+      "needsWeights": "需要权重",
+      "position": "{{model}}（{{number}}/{{total}}）",
+      "start": "设置",
+      "titleOne": "此模型需要设置",
+      "titleSome": "部分模型需要设置"
+    }
+  },
+  "multiSelect": {
+    "none": "没有结果。"
+  },
+  "nav": {
+    "activityOverlap": "活动节律重叠",
+    "calibration": "校准",
+    "classPerformance": "类别性能",
+    "confusionMatrix": "混淆矩阵",
+    "counts": "数量",
+    "dashboard": "仪表板",
+    "export": "导出",
+    "insights": "数据分析",
+    "labels": "类别",
+    "map": "地图",
+    "process": "处理",
+    "settings": "设置",
+    "speciesRates": "物种拍摄率",
+    "timeline": "布设时间线",
+    "trend": "变化趋势"
+  },
+  "offset": {
+    "camera": {
+      "all": "所有相机",
+      "label": "相机",
+      "only": "仅 {{camera}}"
+    },
+    "date": {
+      "extracted": "从文件提取的日期",
+      "notAvailable": "此文件没有可用日期",
+      "question": "实际日期应该是什么？",
+      "set": "点击设置日期",
+      "unknown": "未知",
+      "unreadable": "无法从此文件读取日期。请浏览到有日期的文件，或使用上方的按钮。"
+    },
+    "day_other": "{{count}} 天",
+    "fix": {
+      "minus12Hours": "-12 小时",
+      "minus1Hour": "-1 小时",
+      "minus1Second": "-1 秒",
+      "plus12Hours": "+12 小时",
+      "plus1Hour": "+1 小时",
+      "plus1Second": "+1 秒",
+      "title": "常用校正"
+    },
+    "hour_other": "{{count}} 小时",
+    "minute_other": "{{count}} 分钟",
+    "modal": {
+      "allFiles": "同样的校正将应用于该布设中的所有文件。",
+      "apply": "应用偏移",
+      "description": "相机时间错误对所有文件的影响相同。滚动可放大并查看照片上印的日期。如果与提取的日期不符，请为一张照片设置正确日期，再浏览几张确认偏移正确，然后点击应用。",
+      "noDates": "此文件夹中没有带日期时间元数据的文件。",
+      "oneCamera": "成对相机的时间会逐渐产生偏差：选择一台相机即可单独校正该相机。",
+      "pairedHint": "此布设是否包含多台互不独立的相机？请先在“选项”下勾选“成对相机”，然后每台相机可以单独调整时间。",
+      "position": "{{number}}/{{total}}",
+      "title": "调整日期"
+    },
+    "none": "无偏移",
+    "noneApplied": "未应用偏移",
+    "second_other": "{{count}} 秒",
+    "shift": {
+      "all": "所有日期将调整",
+      "camera": "仅 {{camera}} 将调整",
+      "clear": "清除偏移",
+      "noChange": "无变化"
+    }
+  },
+  "overlap": {
+    "about": {
+      "how": "检测按项目的独立事件时间间隔归入事件，每次事件中每个物种的 MaxN 作为该事件发生时刻的样本数。样本在 [0, 24) 小时的 240 点网格上以 von Mises 圆形核密度拟合（κ = 5）。重叠系数 Δ（Ridout & Linkie 2009）= ∫ min(f<sub>a</sub>, f<sub>b</sub>) dt，对全天积分；按照 R 包 `overlap` 的惯例，根据较小的样本量标为 Δ<sub>1</sub> 或 Δ<sub>4</sub>（min-N ≥ 50 时为 Δ<sub>4</sub>，低于 50 时为 Δ<sub>1</sub>）。95% 百分位 bootstrap 置信区间来自 1000 次重抽样，使用固定的随机种子。昼夜活动类型按 Bennie et al. 2014 划分：当 ≥ 70% 的活动密度落在一个时段（白天、晨昏或夜间，由项目的太阳时段界定）时，物种归为该类型，否则归为全天活动性。选择太阳时间时，每次检测的时钟时间按 Vazquez et al. 2019 的双锚点映射转换：将当天的日出和日落（由 astral 按项目时区计算）拉伸或压缩，以匹配数据集的平均日出和日落。没有日出的日期（极夜或极昼）的观测记录会被剔除，并在图例中计数。",
+      "what": "两条平滑曲线，每个物种一条，显示各物种在一天中各小时被检测到的频率。每条曲线都经过归一化，曲线下面积为 1。峰值表示物种何时活动，而不是检测次数的多少。选择两个物种时，曲线之间的阴影区域为重叠系数 Δ。底部的短线显示每条曲线所依据的原始检测时间。"
+    },
+    "chart": {
+      "density": "活动密度",
+      "hour": "一天中的小时（相机当地时间）",
+      "overlap": "重叠"
+    },
+    "diel": {
+      "cathemeral": "全天活动性",
+      "crepuscular": "晨昏性",
+      "diurnal": "昼行性",
+      "nocturnal": "夜行性",
+      "rule": "≥ 70% 的活动密度落在此时段。阈值依据 Bennie et al. 2014。"
+    },
+    "filter": {
+      "clockTime": "时钟时间",
+      "labelA": "类别 A",
+      "labelB": "类别 B",
+      "pick": "选择类别",
+      "pickSecond": "选择第二个类别",
+      "sunTime": "太阳时间",
+      "timeAxis": "时间轴"
+    },
+    "footer": {
+      "independence": "独立事件时间间隔：{{minutes}} 分钟",
+      "sunBands": "太阳时段按中间日期（{{date}}）绘制",
+      "timezone": "时区：{{timezone}}"
+    },
+    "page": {
+      "empty": "没有可显示的活动数据",
+      "emptyHelp": "请先在上方的下拉菜单中选择类别。",
+      "loading": "正在计算活动密度...",
+      "noCoordinates": "太阳时间模式需要至少一个带 GPS 坐标的相机位点。请为相机位点设置位置，或将时间轴切换为时钟时间。",
+      "subtitle": "比较两个类别的日活动节律"
+    },
+    "phase": {
+      "all": "白天 {{day}}% · 晨昏 {{twilight}}% · 夜间 {{night}}%",
+      "day": "白天 {{percent}}",
+      "mixed": "混合",
+      "night": "夜间 {{percent}}",
+      "twilight": "晨昏 {{percent}}"
+    },
+    "picker": {
+      "clear": "清除选择",
+      "loading": "正在加载类别...",
+      "none": "未找到类别。",
+      "search": "搜索类别..."
+    },
+    "readout": {
+      "bootstrap_other": "bootstrap {{count}} 次 · n_min = {{min}}",
+      "interval": "95% CI：{{low}} – {{high}}"
+    },
+    "sample": {
+      "count": "n = {{number}}",
+      "droppedPolar_other": "剔除 {{count}} 条（极昼或极夜日期）",
+      "low30": "检测次数太少，请谨慎解读",
+      "low50": "样本较小，使用 Δ₁",
+      "low75": "n 低于 75 时 Δ₄ 可能不可靠"
+    },
+    "sun": {
+      "dawn": "黎明",
+      "day": "白天",
+      "dusk": "黄昏",
+      "midnight": "午夜",
+      "night": "夜晚",
+      "noon": "正午",
+      "sunrise": "日出",
+      "sunset": "日落"
+    }
+  },
+  "pageError": {
+    "help": "绘制此页面时出了点问题。请打开其他页面，或重新启动 AddaxAI。如果问题持续出现，请从“帮助”菜单发送诊断报告。",
+    "home": "转到首页",
+    "title": "无法显示此页面"
+  },
+  "performance": {
+    "about": {
+      "how": "与混淆矩阵使用相同的已复核检测。AI 预测是分析时保存的原始首选结果，而不是后处理后的类别。类别按所选分类阶元分组。前 N 筛选器保留数量最多的类别，其余归入“其他”行。“其他”行显示在表格中，但不计入宏平均或加权平均。",
+      "what": "每个类别一行。样本数是每个类别的已复核检测次数。精确率表示 AI 预测为该类别时正确的频率。召回率表示 AI 找出该类别真实检测的频率。F1 将精确率和召回率合并为一个数值。宏平均对每个类别赋予相同权重。加权平均对较大的类别赋予更高权重。"
+    },
+    "class": {
+      "higherLevel": "较高级别的分类单元",
+      "noTaxonomy": "无分类信息"
+    },
+    "filter": {
+      "display": "显示",
+      "rank": "分类阶元",
+      "show": "显示"
+    },
+    "footer": {
+      "basedOn_other": "基于筛选范围内 {{total}} 次检测中的 {{number}} 次已复核检测",
+      "excluded_other": "已排除 {{number}} 次（没有已存储的预测；重新运行分析可将其纳入）",
+      "unverified_other": "{{number}} 次尚未复核"
+    },
+    "mode": {
+      "counts": "数量",
+      "countsTitle": "绝对数量",
+      "precision": "精确率",
+      "precisionTitle": "精确率：按列归一化（对角线 = 各类别精确率）",
+      "recall": "召回率",
+      "recallTitle": "召回率：按行归一化（对角线 = 各类别召回率）"
+    },
+    "page": {
+      "subtitle": "各类别的精确率、召回率和 F1 分数"
+    },
+    "show": {
+      "all": "全部",
+      "allTitle": "所有类别",
+      "top10": "前 10",
+      "top10Title": "前 10 个类别",
+      "top20": "前 20",
+      "top20Title": "前 20 个类别"
+    },
+    "table": {
+      "class": "类别",
+      "empty": "还没有可评分的内容",
+      "emptyHelp": "精确率、召回率和 F1 需要已复核的检测。请在“类别”页面复核一些检测，此表格才会有内容。",
+      "f1": "F1",
+      "loading": "正在计算指标...",
+      "macro": "宏平均",
+      "notAveraged": "不计入下方的宏平均/加权平均行",
+      "precision": "精确率",
+      "recall": "召回率",
+      "support": "样本数",
+      "weighted": "加权平均"
+    }
+  },
+  "plots": {
+    "download": {
+      "button": "下载",
+      "csv": "数据（CSV）",
+      "png": "图像（PNG）"
+    },
+    "explainer": {
+      "how": "计算方法",
+      "references": "参考文献",
+      "title": "关于此视图",
+      "what": "显示内容"
+    },
+    "ratePage": {
+      "failed": "无法加载此页面：{{reason}}",
+      "noSite": "它们没有可归属的相机位点，因此未计入此处。"
+    }
+  },
+  "progress": {
+    "bundle": {
+      "cancelled": "导出已取消",
+      "check": "正在检查项目包",
+      "connect": "正在链接文件夹",
+      "create": "正在创建项目、相机位点和类别",
+      "folders": "正在检查文件夹",
+      "imported": "项目包已导入",
+      "media": "正在复制照片和视频",
+      "prepare": "正在准备项目包",
+      "replace": "正在移除被替换的布设",
+      "table": "正在复制 {{table}}",
+      "written": "项目包已写入"
+    },
+    "camtrap": {
+      "done": "导出文件已写入",
+      "tables": "正在生成表格...",
+      "thumbnails": "正在生成缩略图（{{done}}/{{total}}）",
+      "zip": "正在打包 ZIP..."
+    },
+    "classify": {
+      "load": "正在加载物种识别模型...",
+      "run": "正在识别物种..."
+    },
+    "detect": {
+      "done": "检测完成",
+      "load": "正在初始化检测器...",
+      "prepare": "正在准备 MegaDetector...",
+      "resume": "从检测中断处继续：已完成 {{done}}/{{total}} 张照片",
+      "run": "正在对 {{images}} 张照片进行检测..."
+    },
+    "distance": {
+      "cancelled": "距离估算已取消",
+      "done": "距离已估算",
+      "estimate": "正在估算距离...",
+      "load": "正在加载深度模型..."
+    },
+    "download": {
+      "cached": "模型已在缓存中",
+      "done": "下载完成",
+      "failed": "下载失败：{{reason}}",
+      "files": "正在下载 {{files}} 个文件（{{size}} GB）...",
+      "info": "正在获取 {{repo}} 的仓库信息...",
+      "model": "正在从 HuggingFace 下载 {{model}}...",
+      "relay": "正在通过 AddaxAI 中继下载...",
+      "speed": "正在下载模型，速度 {{speed}} MB/s",
+      "start": "正在开始下载..."
+    },
+    "embedding": {
+      "collect": "正在收集要嵌入的卡片...",
+      "compute": "正在计算嵌入...",
+      "done": "已重新嵌入 {{deployments}} 次布设中的 {{detections}} 次检测",
+      "doneWithErrors": "{{result}}（{{errors}} 个错误）",
+      "load": "正在加载嵌入模型...",
+      "nothing": "没有可嵌入的检测",
+      "start": "正在开始嵌入..."
+    },
+    "environment": {
+      "compile": "正在完成安装，编译文件中（可能需要几分钟）...",
+      "condaDone": "Conda 软件包已安装",
+      "downloadPackages": "正在下载软件包...",
+      "downloadPython": "正在下载 Python 软件包...",
+      "finalize": "正在完成环境设置...",
+      "index": "正在加载软件包索引...",
+      "installed": "软件包安装成功",
+      "installPackages": "正在安装软件包...",
+      "installPython": "正在安装 Python 软件包...",
+      "pythonDone": "Python 软件包已安装",
+      "ready": "环境已就绪",
+      "resolve": "正在解析依赖项...",
+      "start": "正在开始安装软件包...",
+      "wait": "{{name}} 的另一次重建正在运行，正在等待其完成..."
+    },
+    "prepare": {
+      "already": "模型已准备好",
+      "cancelled": "模型准备已取消",
+      "done": "模型准备完成",
+      "environment": "正在构建环境...",
+      "installing": "正在安装：{{what}}",
+      "start": "正在开始准备模型...",
+      "weights": "正在从 HuggingFace 下载模型权重...",
+      "weightsDone": "权重已下载"
+    },
+    "recognition": {
+      "done": "识别文件已写入",
+      "written": "已写入 {{done}}/{{total}} 个布设文件夹"
+    },
+    "reprocess": {
+      "deployment": "正在处理第 {{number}}/{{total}} 次布设...",
+      "done": "设置已应用于 {{done}}/{{total}} 个文件夹（更新了 {{updated}} 次检测）",
+      "doneWithSkipped": "{{result}}，跳过 {{skipped}} 个",
+      "none": "无法将设置应用于任何文件夹",
+      "nothing": "没有可处理的物种识别结果",
+      "start": "正在开始后处理..."
+    },
+    "run": {
+      "complete": "已完成",
+      "deployment": "正在开始布设分析...",
+      "frames": "正在选取视频帧：{{done}}/{{total}}",
+      "images": "正在准备照片...",
+      "load": "正在载入数据库...",
+      "merge": "正在合并结果...",
+      "models": "正在初始化机器学习模型...",
+      "processed": "已成功处理 {{deployments}} 次布设",
+      "refine": "正在优化结果...",
+      "refineCount": "正在优化结果：{{done}}/{{total}}",
+      "reuse": "中断的运行中已完成检测，正在沿用其结果",
+      "save": "正在保存到数据库：{{done}}/{{total}}",
+      "start": "任务已开始，正在准备...",
+      "videos": "正在准备视频..."
+    },
+    "save": {
+      "annotated": "正在写入带标注的副本",
+      "cancelled": "用户已取消保存",
+      "complete": "输出已保存完毕",
+      "count": "{{part}}（{{done}}/{{total}}）",
+      "csv": "正在写入 CSV",
+      "done": "完成",
+      "readme": "正在写入分析详情",
+      "recognition": "正在写入识别 JSON",
+      "separate": "正在分类文件",
+      "start": "正在开始",
+      "tsv": "正在写入 TSV",
+      "xlsx": "正在写入 XLSX"
+    },
+    "setup": {
+      "done": "安装完成",
+      "start": "正在开始安装..."
+    },
+    "step": {
+      "prefix": "步骤 {{number}}/{{total}} - {{message}}"
+    },
+    "video": {
+      "done": "视频检测完成",
+      "start": "正在开始视频检测...",
+      "track": "正在跟踪第 {{current}}/{{total}} 帧"
+    }
+  },
+  "progressUnit": {
+    "animal": {
+      "perSecond": "每秒动物数",
+      "processing": "正在处理动物：",
+      "timePer": "每只动物用时"
+    },
+    "crop": {
+      "perSecond": "每秒裁剪图数",
+      "processing": "正在处理裁剪图：",
+      "timePer": "每张裁剪图用时"
+    },
+    "deployment": {
+      "perSecond": "每秒布设数",
+      "processing": "正在处理布设：",
+      "timePer": "每次布设用时"
+    },
+    "file": {
+      "perSecond": "每秒文件数",
+      "processing": "正在处理文件：",
+      "timePer": "每个文件用时"
+    },
+    "frame": {
+      "perSecond": "每秒帧数",
+      "processing": "正在处理帧：",
+      "timePer": "每帧用时"
+    },
+    "image": {
+      "perSecond": "每秒照片数",
+      "processing": "正在处理照片：",
+      "timePer": "每张照片用时"
+    },
+    "item": {
+      "perSecond": "每秒项目数",
+      "processing": "正在处理：",
+      "timePer": "每项用时"
+    },
+    "picture": {
+      "perSecond": "每秒图片数",
+      "processing": "正在处理图片：",
+      "timePer": "每张图片用时"
+    },
+    "video": {
+      "perSecond": "每秒视频数",
+      "processing": "正在处理视频：",
+      "timePer": "每个视频用时"
+    }
+  },
+  "projectForm": {
+    "classifier": {
+      "label": "物种识别模型",
+      "none": "无物种识别模型",
+      "noneHelp": "仅运行动物检测器，手动识别物种",
+      "select": "选择物种识别模型"
+    },
+    "description": {
+      "label": "说明",
+      "placeholder": "关于目的、地点、团队成员等的备注",
+      "tooLong": "说明过长"
+    },
+    "detector": {
+      "label": "检测模型",
+      "required": "检测模型为必填项",
+      "select": "选择检测模型"
+    },
+    "image": {
+      "drop": "拖放一张照片，或点击浏览",
+      "help": "显示在项目卡片上。如果留空，则使用项目中的一张动物照片。",
+      "label": "项目照片",
+      "limits": "JPEG 或 PNG，最大 5 MB",
+      "preview": "项目照片预览",
+      "tooLarge": "照片必须小于 5 MB",
+      "wrongType": "仅接受 JPEG 和 PNG 格式的照片"
+    },
+    "labels": {
+      "label": "类别选择"
+    },
+    "name": {
+      "label": "项目名称",
+      "required": "项目名称为必填项",
+      "tooLong": "名称过长"
+    },
+    "prepare": {
+      "back": "返回表单",
+      "busy": "正在准备...",
+      "cancel": "取消准备",
+      "cancelHelp": "模型准备已完成 {{percent}}。取消会停止准备，并丢弃正在进行的工作。您可以稍后重新准备。",
+      "cancelling": "正在取消...",
+      "cancelTitle": "取消准备？",
+      "causeDisk": "磁盘空间不足",
+      "causeNetwork": "网络连接中断",
+      "causes": "常见原因：",
+      "causeServer": "下载服务器暂时不可用",
+      "continue": "继续准备",
+      "downloading": "正在下载和安装...",
+      "duration": "这可能需要几分钟。",
+      "failed": "准备失败",
+      "failedHelp": "准备模型时发生错误",
+      "help": "这可能需要几分钟。您可以在下方取消，稍后重新准备。",
+      "needed": "需要先准备模型",
+      "oneTime": "此模型在使用前需要进行一次性设置。",
+      "required": "需要设置",
+      "retry": "重新准备",
+      "start": "开始设置",
+      "startFailed": "无法开始准备模型",
+      "steps": "AddaxAI 将下载模型并准备环境。",
+      "title": "正在准备模型...",
+      "unknownError": "发生未知错误"
+    },
+    "save": {
+      "busy": "正在保存...",
+      "submit": "保存更改"
+    }
+  },
+  "projects": {
+    "card": {
+      "deployments_other": "{{number}} 次布设",
+      "files_other": "{{number}} 个文件",
+      "observations_other": "{{number}} 条观测记录",
+      "trapNights_other": "{{number}} 个相机日"
+    },
+    "create": {
+      "creating": "正在创建...",
+      "failed": "无法创建项目",
+      "help": "项目是一个可以随时返回并不断添加内容的工作区。添加影像的来源地点，AddaxAI 会生成仪表板、地图和变化趋势，并随每个新文件夹不断充实。",
+      "namePlaceholder": "例如：2026 年肯尼亚调查",
+      "submit": "创建项目",
+      "title": "创建新项目"
+    },
+    "delete": {
+      "deploymentCount_other": "{{number}} 次布设",
+      "description": "此操作无法撤销。项目及所有相关数据将被永久删除。",
+      "files_other": "{{number}} 个照片和视频文件，及其所有 AI 预测和物种识别结果",
+      "metadata": "所有元数据和数据库记录",
+      "results": "所有观测结果和分析",
+      "siteCount_other": "{{number}} 个相机位点",
+      "slow": "移除大型项目可能需要几分钟，请等待其完成。",
+      "title": "删除项目"
+    },
+    "duplicate": {
+      "baseline": "用于以相同的基础设置新建项目，而不是克隆原项目。仅复制设置和元数据，绝不复制分析结果、复核、已确认的数量或您的照片和视频。",
+      "busy": "正在复制...",
+      "carryOver": "从“{{name}}”沿用",
+      "created": "已创建“{{name}}”",
+      "deploymentsHelp": "现有布设无法连同结果一起复制。它们的文件夹会添加到此项目的队列中重新处理。",
+      "failed": "无法复制项目",
+      "help": "以“{{name}}”为基础创建新项目。选择要沿用的内容。",
+      "namePlaceholder": "{{name}}（副本）",
+      "notesPlaceholder": "{{name}} 的副本",
+      "settings": "设置",
+      "settingsHelp": "检测模型和嵌入模型、批次大小、帧率、检测阈值、平滑处理、归并、独立事件时间间隔及其他处理选项。关闭则使用默认设置。",
+      "sitesHelp": "所有相机位点，包括名称、位置、生境、标签等元数据。",
+      "title": "复制项目"
+    },
+    "edit": {
+      "failed": "无法更新项目",
+      "help": "更新项目详情",
+      "namePlaceholder": "例如：黄石红外相机项目",
+      "note": "<bold>注意：</bold>其他项目设置可在项目设置页面中编辑。",
+      "title": "编辑项目"
+    },
+    "page": {
+      "duplicate": "复制",
+      "empty": "还没有项目。<create>点击此处</create>创建第一个项目。",
+      "loading": "正在加载项目...",
+      "new": "新建项目",
+      "subtitle": "管理野生动物监测项目",
+      "title": "项目"
+    }
+  },
+  "queue": {
+    "about": {
+      "cancelled": "查看运行停止前已完成的内容。已完成的检测结果会保留，供下次运行该文件夹时使用。",
+      "cancelledFolder": "运行在完成前已停止。已完成的检测结果会保留，供下次运行此文件夹时使用。",
+      "complete": "AddaxAI 已填入所发现的内容。您可以直接接受结果，但 AI 会出错，因此建议快速检查一遍。",
+      "completeFolder": "您的文件夹已分析完毕。您可以检查类别和数量，或直接前往保存。",
+      "failed": "运行在完成前已停止。请查看下方详情。",
+      "preparing": "正在准备布设队列...",
+      "preparingFolder": "正在准备分析...",
+      "running": "AddaxAI 正在分析您的文件...",
+      "stopping": "正在停止当前布设...",
+      "stoppingFolder": "正在停止分析..."
+    },
+    "button": {
+      "closing": "正在关闭...",
+      "more": "分析更多数据"
+    },
+    "cancelled": {
+      "before": "文件夹处理完成前，运行已停止。",
+      "completed_other": "已完成 {{done}}/{{count}} 次布设。",
+      "failed_other": "{{count}} 次失败。",
+      "partly": "运行停止前，文件夹已部分处理。",
+      "returned_other": "{{count}} 次已退回队列。"
+    },
+    "card": {
+      "empty": "队列中还没有布设",
+      "hide": "隐藏 {{number}} 次",
+      "pending_other": "{{count}} 次布设等待中",
+      "showMore": "再显示 {{number}} 次",
+      "title": "分析队列"
+    },
+    "dateless_other": "{{count}} 个文件没有拍摄日期。它们仍已分析并保存在您的数据中，只是不计入基于时间的统计和图表。",
+    "done": {
+      "deploymentsFailed_other": "{{count}} 次布设失败",
+      "images_other": "{{count}} 张照片",
+      "issues": "详情见下方：{{issues}}。",
+      "processed": "已处理 {{items}}。",
+      "processedFolder": "已处理文件夹。",
+      "processedMedia": "已处理 {{deployments}}，包含 {{media}}。",
+      "skipped_other": "跳过 {{count}} 个文件",
+      "someDeployments_other": "{{done}}/{{count}} 次布设",
+      "success": "已成功处理 {{items}}。",
+      "successFolder": "已成功处理文件夹。",
+      "successMedia": "已成功处理 {{deployments}}，包含 {{media}}。",
+      "videos_other": "{{count}} 个视频"
+    },
+    "exportReport": "导出诊断报告",
+    "failed": {
+      "help": "如果上方消息提到硬盘、文件夹或权限，请重新连接硬盘后再次运行。否则，诊断报告会汇集查明原因所需的日志，并保存到“下载”文件夹。",
+      "title": "分析期间出了点问题"
+    },
+    "issue": {
+      "framesFailed": "部分帧未分析",
+      "jobFailed": "布设失败",
+      "mediaFilter": "因“要分析的媒体”设置而跳过",
+      "noTimestamp": "没有拍摄时间戳",
+      "smoothingFailed": "平滑处理未运行",
+      "unreadable": "无法读取"
+    },
+    "item": {
+      "created": "创建时间：",
+      "dateRange": "日期范围：",
+      "error": "错误：",
+      "fileCounts": "{{total}}（{{images}} 张照片，{{videos}} 个视频）",
+      "files": "文件：",
+      "gps": "GPS：",
+      "gpsFound": "在 EXIF 中找到",
+      "gpsNotFound": "未找到",
+      "hideDetails": "隐藏详情",
+      "noFiles": "没有文件",
+      "notes": "备注：",
+      "pairedCameras": "成对相机：",
+      "pairedHelp": "子文件夹算作一台相机",
+      "roughDates": "约 {{range}}",
+      "roughFileDates": "约 {{range}}（根据文件日期）",
+      "scanning": "正在扫描...",
+      "site": "相机位点：",
+      "tags": "标签：",
+      "timeOffset": "时间偏移：",
+      "viewDetails": "查看详情"
+    },
+    "list": {
+      "empty": "队列中没有布设",
+      "emptyHelp": "使用左侧表单添加布设"
+    },
+    "log": {
+      "deployment": "布设",
+      "detail": "详情",
+      "download": "日志",
+      "errorBadge": "错误",
+      "errors_other": "{{count}} 个错误",
+      "issues_other": "{{count}} 个问题",
+      "severity": "严重程度",
+      "type": "类型",
+      "unknownError": "未知错误",
+      "warningBadge": "警告",
+      "warnings_other": "{{count}} 个警告"
+    },
+    "next": {
+      "counts": "确认数量",
+      "countsHelp": "检查 AI 在每条观测记录中计数的个体数。",
+      "dashboard": "打开仪表板",
+      "dashboardHelp": "查看所发现内容的概览。",
+      "labels": "检查类别",
+      "labelsHelp": "检查并更正每次检测的类别。",
+      "title": "接下来做什么？"
+    },
+    "run": {
+      "button": "运行队列（{{number}}）",
+      "failed": "无法开始处理：{{reason}}",
+      "needSetup": "此项目的部分模型需要先设置，才能运行分析。"
+    },
+    "status": {
+      "completed": "已完成",
+      "failed": "失败",
+      "pending": "等待中",
+      "processing": "处理中"
+    },
+    "title": {
+      "cancelled": "分析已取消",
+      "cancelling": "正在取消...",
+      "complete": "分析完成",
+      "failed": "分析失败",
+      "running": "正在分析"
+    }
+  },
+  "ramp": {
+    "heat": "热度",
+    "rainbow": "彩虹",
+    "teal": "青色",
+    "thermal": "热成像"
+  },
+  "rank": {
+    "all": "最具体",
+    "class": "纲",
+    "family": "科",
+    "genus": "属",
+    "order": "目",
+    "species": "种"
+  },
+  "rate": {
+    "hundred": "每 100 个相机日",
+    "hundredShort": "/ 100 相机日",
+    "month": "每 30 个相机日",
+    "monthShort": "/ 30 相机日",
+    "night": "每个相机日",
+    "nightShort": "/ 相机日",
+    "week": "每 7 个相机日",
+    "weekShort": "/ 7 相机日"
+  },
+  "reembed": {
+    "progress": {
+      "count": "{{current}}/{{total}}",
+      "detecting": "正在检测...",
+      "device": "运行设备：",
+      "elapsed": "已用时间：",
+      "heading": "嵌入",
+      "remaining": "剩余时间："
+    },
+    "result": {
+      "complete": "重新嵌入已完成。",
+      "failed": "重新嵌入失败"
+    },
+    "status": {
+      "complete": "已完成",
+      "initializing": "正在初始化...",
+      "starting": "正在启动...",
+      "waiting": "正在等待..."
+    },
+    "title": {
+      "complete": "重新嵌入已完成",
+      "running": "正在重新嵌入观测记录"
+    }
+  },
+  "region": {
+    "africa": "非洲",
+    "americas": "美洲",
+    "asia": "亚洲",
+    "europe": "欧洲",
+    "global": "全球",
+    "oceania": "大洋洲",
+    "other": "其他"
+  },
+  "relink": {
+    "banner": {
+      "choose": "选择文件夹",
+      "confirm": "是，正确",
+      "nowAt": "但现在似乎位于",
+      "reject": "否，我知道它在哪里",
+      "title_other": "找不到 {{count}} 次布设的文件",
+      "titleIn_other": "找不到 <folder/> 中 {{count}} 次布设的文件",
+      "wasAt": "数据原先位于"
+    },
+    "dialog": {
+      "checking": "正在检查文件...",
+      "description": "请指明这些文件现在的位置。更新任何内容之前，AddaxAI 会检查几个样本文件，确认文件夹正确。",
+      "failed": "出了点问题：{{reason}}",
+      "find_other": "查找 {{count}} 个文件夹",
+      "isNow": "现位置",
+      "title": "查找文件夹",
+      "titleFor": "查找 {{folder}} 的文件夹",
+      "was": "原位置",
+      "willUpdate_other": "将更新 {{selected}}/{{count}} 次布设"
+    },
+    "missing": {
+      "button": "重新链接",
+      "help_other": "{{count}} 个布设文件夹已移动、重命名或断开连接，因此其照片在此处显示为空白。您的类别和数量不受影响。",
+      "title": "部分照片无法显示"
+    },
+    "result": {
+      "chooseOther": "选择其他文件夹",
+      "done": "完成",
+      "failed_other": "{{count}} 次布设不匹配",
+      "help": "请尝试选择其他文件夹。如果照片在文件夹内部移动过，则无法重新链接，将该文件夹作为新布设重新添加会更简单。",
+      "notThere": "该位置没有此文件夹",
+      "sampleFiles_other": "{{count}} 个样本文件不匹配"
+    },
+    "site": {
+      "unknown": "未知相机位点"
+    },
+    "toast": {
+      "done_other": "已重新链接 {{count}} 次布设",
+      "partly": "已重新链接 {{successes}}/{{total}} 次。部分不匹配。",
+      "seeWhy": "这些文件不匹配。请查看不匹配的内容。",
+      "tryOther": "这些文件不匹配。请尝试其他文件夹。"
+    }
+  },
+  "reprocess": {
+    "failed": {
+      "help": "更改已保存，但重新生成结果失败：{{reason}}",
+      "title": "已保存，但未应用于结果"
+    },
+    "skipped": {
+      "folderMissing_other": "AddaxAI 找不到 {{count}} 个文件夹，例如：\n{{path}}\n它们可能已移动、重命名或断开连接。请在“布设”页面重新链接，然后再次应用设置。",
+      "noFolder_other": "{{count}} 次布设未设置文件夹，因此没有可重新处理的内容。请在“布设”页面打开它们并选择文件夹。",
+      "noResults_other": "{{count}} 个文件夹缺少原始 AI 结果，例如：\n{{path}}\nAddaxAI 将结果保存在每个文件夹内的隐藏子文件夹 .addaxai 中。复制或清理文件夹时，隐藏文件常会被遗漏。请重新分析这些文件夹以应用新设置。",
+      "title_other": "设置未应用于 {{count}} 个文件夹",
+      "unreadable_other": "AddaxAI 无法读取 {{count}} 个文件夹的 AI 结果，例如：\n{{path}}\n文件可能已损坏，或文件夹可能被锁定。请重新分析这些文件夹以重新生成结果。"
+    }
+  },
+  "saveResults": {
+    "countsHelp": "每个物种计数的个体数。",
+    "countsKept": "{{percent}} 的数量已确认，保持不变。",
+    "labelsHelp": "按物种类别分组的检测。",
+    "labelsKept": "{{percent}} 的类别已复核，保持不变。",
+    "noChange": "无变化。",
+    "saved": "设置已保存",
+    "seeBoth": "查看对类别和数量的影响",
+    "seeCounts": "查看对数量的影响",
+    "seeLabels": "查看对类别的影响",
+    "title": "对统计的影响",
+    "unchanged_other": "其他 {{count}} 个类别无变化"
+  },
+  "saveStep": {
+    "bar": {
+      "failed": "无法保存输出：{{reason}}",
+      "save": "保存输出",
+      "starting": "正在开始...",
+      "unknownReason": "未知",
+      "updatingCounts": "正在更新数量..."
+    },
+    "done": {
+      "another": "分析其他文件夹",
+      "delete": "删除此分析",
+      "deleteHelp": "从 AddaxAI 中移除此分析并释放磁盘空间。您的照片、视频和已保存的输出不会被改动。",
+      "next": "接下来做什么？",
+      "open": "打开输出文件夹",
+      "openHelp": "显示 AddaxAI 写入的文件。",
+      "processed_other": "已处理 {{number}} 个源文件",
+      "promote": "转为项目",
+      "promoteHelp": "添加相机所在位置，以获得仪表板、地图和每相机日拍摄率。",
+      "savedTo": "已保存到",
+      "title": "输出已保存",
+      "written": "您的输出已写入硬盘"
+    },
+    "files": {
+      "allLabels": "所有类别",
+      "confidence": "媒体置信度",
+      "confidenceHelp": "低于此分数的检测不会包含在副本中，您已复核的除外。",
+      "dates": "拍摄日期",
+      "datesHelp": "设置日期后，没有拍摄时间的文件将被排除",
+      "deployments": "从哪些相机复制",
+      "empty": "复制空拍文件",
+      "emptyHelp": "没有动物、人员或车辆的照片和视频",
+      "labels": "复制哪些类别并绘制边界框",
+      "liked": "仅已点赞的文件",
+      "likedHelp": "您在“类别”页面用爱心标记的文件",
+      "someLabels_other": "{{included}}/{{count}} 个类别",
+      "title": "文件范围",
+      "verified": "仅已复核的文件",
+      "verifiedHelp": "所有边界框均已复核的文件"
+    },
+    "folder": {
+      "help": "所有内容写入的位置，默认为您分析的文件夹。原始照片和视频绝不会被覆盖。",
+      "label": "输出文件夹"
+    },
+    "folders": {
+      "flat": "每个物种一个文件夹",
+      "none": "无子文件夹",
+      "order": "文件夹顺序",
+      "orderHelp": "物种文件夹和原始文件夹哪个在上层",
+      "sequences": "保持序列完整",
+      "sequencesHelp": "一个序列的所有文件放入同一文件夹：以您复核次数最多的物种为准，否则以置信度最高的检测为准",
+      "speciesFirst": "物种文件夹在上层",
+      "speciesLast": "物种文件夹在下层",
+      "structure": "文件夹结构",
+      "structureHelp": "副本的组织方式",
+      "taxonomic": "按分类阶元嵌套",
+      "title": "文件夹"
+    },
+    "issues": {
+      "more_other": "另有 {{count}} 个（见应用数据文件夹中的 logs/backend.log）",
+      "title_other": "保存期间出现 {{count}} 个问题"
+    },
+    "look": {
+      "blur": "模糊人员和车辆",
+      "blurHelp": "对每张照片中的人员和车辆进行模糊处理。视频无法模糊处理，因此仅保存为模糊处理后的静态图像",
+      "boxes": "边界框",
+      "boxesAndBlur": "边界框和模糊处理",
+      "draw": "绘制检测边界框",
+      "drawHelp": "在每张照片上绘制边界框和类别。视频旁会另存一张带边界框的静态图像，视频本身不变"
+    },
+    "media": {
+      "help": "将您的照片和视频分类到文件夹中。仅复制，原始文件留在原处。",
+      "title": "保存媒体副本"
+    },
+    "page": {
+      "help": "选择要写入硬盘的内容和保存位置。",
+      "title": "保存输出"
+    },
+    "preview": {
+      "empty_other": "{{number}} 个空拍",
+      "failed": "无法加载文件数量。",
+      "filtered_other": "{{number}} 个已筛除",
+      "help": "将写入输出文件夹的内容",
+      "loading": "正在加载文件数量...",
+      "more_other": "… 另有 {{number}} 个",
+      "moreFolders": "… 更多文件夹",
+      "partial": "（估计值，大小数据不完整）",
+      "pickOutput": "请在左侧至少选择一项输出以查看预览",
+      "title": "输出预览",
+      "videos_other": "{{number}} 个视频",
+      "videosAsStills_other": "{{number}} 个视频存为静态图像",
+      "written_other": "{{number}} 个源文件 → 写入 {{written}} 个"
+    },
+    "progress": {
+      "annotated": "正在写入带标注的副本",
+      "csv": "正在写入 CSV",
+      "details": "正在写入分析详情",
+      "media": "正在分类文件",
+      "recognition": "正在写入识别 JSON",
+      "title": "正在保存输出",
+      "tsv": "正在写入 TSV",
+      "xlsx": "正在写入 XLSX"
+    },
+    "results": {
+      "csv": "CSV，每个表格一个文件",
+      "details": "分析详情",
+      "detailsHelp": "文本文件，包含此次分析所用的模型、设置和详情",
+      "format": "格式",
+      "formatHelp": "相同的表格，可存为一个工作簿或各存一个文件",
+      "help": "数据表格和识别文件。您的媒体不会被改动。",
+      "jsonHelp": "用于 Timelapse 的识别文件，MegaDetector 输出格式，仅含检测",
+      "spreadsheet": "电子表格",
+      "spreadsheetHelp": "物种汇总、数量、检测和文件的表格",
+      "threshold": "包含的检测",
+      "thresholdHelp": "检测置信度达到或高于此值的所有检测，以及您已复核的所有内容。",
+      "title": "导出结果",
+      "tsv": "TSV，每个表格一个文件",
+      "xlsx": "Excel，每个表格一个工作表"
+    }
+  },
+  "scope": {
+    "allDates": "所有日期",
+    "allSites": "所有相机位点",
+    "from": "从 {{date}} 起",
+    "sitesAndDates": "{{sites}}，{{dates}}",
+    "until": "至 {{date}}"
+  },
+  "sequence": {
+    "add": {
+      "button": "添加物种",
+      "title": "添加 AI 遗漏的物种（N）"
+    },
+    "card": {
+      "imageCount_other": "{{count}} 张照片",
+      "mixedCount": "{{images}} 张照片 + {{videos}} 个视频",
+      "videoCount_other": "{{count}} 个视频"
+    },
+    "confirm": {
+      "button": "确认",
+      "done": "已确认",
+      "reset": "恢复 AI 结果"
+    },
+    "empty": {
+      "clear": "清除所有筛选条件",
+      "noMatch": "没有符合筛选条件的序列",
+      "noMatchHelp": "请尝试调整或清除筛选条件以查看更多序列。",
+      "none": "还没有序列",
+      "noneHelp": "运行布设分析时会自动生成序列，将红外相机照片按时间分组。"
+    },
+    "failed": {
+      "addSpecies": "无法添加物种",
+      "changeSpecies": "无法更改物种",
+      "copyLast": "无法复制上次的数量",
+      "details": "无法保存详情",
+      "note": "无法保存备注",
+      "removeSpecies": "无法移除物种",
+      "reset": "无法重置数量",
+      "setCount": "无法设置数量",
+      "split": "无法拆分此行"
+    },
+    "filmstrip": {
+      "resize": "拖动可调整胶片条大小",
+      "start": "开始",
+      "title": "此序列中的文件 · {{media}}"
+    },
+    "key": {
+      "click": "点击",
+      "enter": "Enter",
+      "escape": "Esc",
+      "holdI": "按住 I",
+      "scroll": "滚动",
+      "shiftArrows": "Shift + ← / →",
+      "shiftScroll": "Shift + 滚动",
+      "space": "空格键"
+    },
+    "list": {
+      "exitWide": "退出全宽",
+      "loading": "（正在加载...）",
+      "next": "下一页",
+      "previous": "上一页",
+      "showing_other": "显示第 {{from}}-{{to}} 个，共 {{count}} 个序列",
+      "wide": "全宽"
+    },
+    "loop": {
+      "start": "循环播放序列（空格键）",
+      "stop": "停止（空格键）"
+    },
+    "maxN": {
+      "at": "MaxN {{number}}，时间 {{time}}",
+      "atFirst": "MaxN {{number}}，时间 {{time}}，首次 {{first}}",
+      "first": "MaxN {{number}}，首次 {{first}}",
+      "number": "MaxN {{number}}",
+      "show": "显示",
+      "showTitle": "显示此计数所依据的帧"
+    },
+    "modal": {
+      "title": "序列查看器",
+      "viewing": "正在查看 {{file}}（{{number}}/{{total}}）"
+    },
+    "nav": {
+      "next": "下一个序列（→）",
+      "nextUnconfirmed": "下一个未确认的序列",
+      "previous": "上一个序列（←）"
+    },
+    "notes": {
+      "add": "+ 添加备注",
+      "done": "完成",
+      "label": "此序列的备注",
+      "placeholder": "添加关于此序列的备注..."
+    },
+    "row": {
+      "changeSpecies": "{{name}}，点击可更改物种",
+      "decrease": "减少",
+      "increase": "增加",
+      "none": "未记录物种",
+      "remove": "移除物种",
+      "split": "拆分为两行"
+    },
+    "sameAsLast": {
+      "button": "与上次相同",
+      "none": "本次使用中尚未确认任何内容",
+      "title": "与上一个已确认序列相同的行（C）"
+    },
+    "shortcuts": {
+      "addSpecies": "添加物种",
+      "adjustCount": "数量加减 1",
+      "boxes": "显示/隐藏 AI 边界框",
+      "changeSpecies": "更改物种",
+      "close": "关闭",
+      "confirm": "确认并转到下一个序列",
+      "flag": "标记/取消标记",
+      "focus": "聚焦缩略图",
+      "hide": "隐藏键盘快捷键",
+      "lifeStage": "年龄组：成体/亚成体/幼体",
+      "loop": "循环播放序列",
+      "sameAsLast": "与上次确认的相同",
+      "selectRow": "选择物种行",
+      "setCount": "设置数量（快速输入 12、130…）",
+      "sex": "性别：雄性/雌性",
+      "show": "显示键盘快捷键",
+      "stepFrame": "上一帧/下一帧",
+      "stepSequence": "上一个/下一个序列",
+      "storedBoxes": "显示所有已存储的边界框",
+      "title": "快捷键",
+      "watch": "观看聚焦的视频",
+      "zoom": "缩放图片"
+    },
+    "welcome": {
+      "card": "序列将拍摄时间相近的文件归为一组。每张卡片会打开到可见动物最多的时刻，让您一眼就能检查物种和数量。下方的胶片条是序列的其余部分；对于视频，则显示整段视频中的各帧。点击任意一帧可仔细查看。",
+      "dismiss": "知道了",
+      "intro": "AI 已统计每个序列中的物种数量。您可以在此检查并确认这些数量。这是可选的，但 AI 会出错，因此确认重要的数量会让数据更可靠。",
+      "keys": "按 <key>Enter</key> 确认并跳到下一个未确认的序列。随时点击工具栏中的 <help/> 可打开完整指南。",
+      "title": "检查 AI 的计数",
+      "video": "观看视频教程"
+    }
+  },
+  "settings": {
+    "analysis": {
+      "augmentation": "照片增强",
+      "frameRate": "视频帧率",
+      "gate": "识别高于此值的检测",
+      "help": "检测如何筛选、归入事件和计数。",
+      "imageSize": "检测照片尺寸",
+      "media": "要分析的媒体",
+      "newOnly": "仅适用于新的分析。",
+      "retroactive": "追溯应用于所有统计和导出。",
+      "threshold": "计入高于此值的检测",
+      "title": "分析和计数"
+    },
+    "apply": {
+      "help": "AddaxAI 正在应用您的设置，可能需要一些时间。",
+      "saving": "正在保存设置...",
+      "starting": "正在开始...",
+      "title": "正在应用设置"
+    },
+    "caption": {
+      "augmentation": "一种较慢的检测模式，可在难以辨认的照片或帧中多找到一些动物，但可能增加误检。默认关闭。",
+      "classificationBatch": "物种识别模型一次处理的裁剪图数量。默认值在任何电脑上都安全。在性能强的 GPU 上，较大的数值可能更快，但需要更多 GPU 内存。除非您清楚其作用，否则请勿更改。",
+      "classifier": "识别每张照片或每个视频中的物种。",
+      "detectionBatch": "检测模型一次处理的照片数量。默认值在任何电脑上都安全。在性能强的 GPU 上，较大的数值可能更快，但需要更多 GPU 内存。除非您清楚其作用，否则请勿更改。",
+      "detector": "在每张照片或每个视频帧中查找动物。",
+      "embedding": "为每只动物创建视觉指纹，用于在“类别”部分按相似度排序和搜索。可选。",
+      "embeddingBatch": "嵌入模型一次处理的裁剪图数量。默认值在任何电脑上都安全。在性能强的 GPU 上，较大的数值可能更快，但需要更多 GPU 内存。除非您清楚其作用，否则请勿更改。",
+      "folder": "包含要分析的照片或视频的文件夹。包括子文件夹。",
+      "frameRate": "AI 在视频中每秒查看的帧数。默认为每秒三帧。帧率较低时，AI 更容易在帧与帧之间跟丢动物，一只动物会被拆成多次检测，复核也更费时。",
+      "fullImage": "此模型对整张照片进行物种识别，因此不运行检测器。此设置不适用。",
+      "gate": "低于此置信度的检测会跳过物种识别模型、相似度模型和类别检查，但仍会保存和导出。默认值为 {{percent}}。",
+      "imageSize": "检测前，照片和视频帧会调整为此尺寸。较大的尺寸可找到较小或较远的动物，但速度较慢且占用更多内存。多数情况下，模型默认值最佳。",
+      "independence": "同一相机拍到的同一物种，在此时间范围内的序列计为一次事件。设为 2 分钟或更短时，每个序列都是单独的一次事件。默认为 30 分钟。",
+      "mediaFilter": "AI 查看哪些文件。被排除的文件不会分析，也不会出现在结果中。默认为照片和视频。",
+      "rollup": "当模型无法确定具体物种时，会改用更宽泛的类群作为类别，例如属或科。例如：无法确定是两种鹿中的哪一种时，会标为“鹿”，而不是猜测其中一种。默认开启。",
+      "selfDetecting": "此模型在检测的同时识别物种，因此此设置不适用。",
+      "smoothing": "查看归入同一序列的所有照片，将个别不一致的类别更改为与其余一致。例如：一组连拍大多为马鹿，只有一张标为狍，则将其更正为马鹿。",
+      "threshold": "低于此分数的检测视为噪声：在网格中隐藏，也不计入应用显示和保存的结果。没有高于此分数的检测的文件算作空拍。已复核的检测始终计入。默认值为 {{percent}}。"
+    },
+    "embedding": {
+      "label": "嵌入模型",
+      "none": "无嵌入模型",
+      "noneHelp": "如果不需要按相似度排序或聚类，可以跳过",
+      "select": "选择嵌入模型"
+    },
+    "fps": {
+      "every10": "每 10 秒 1 帧",
+      "every2": "每 2 秒 1 帧",
+      "every4": "每 4 秒 1 帧",
+      "four": "每秒 4 帧",
+      "one": "每秒 1 帧",
+      "ten": "每秒 10 帧",
+      "three": "每秒 3 帧",
+      "two": "每秒 2 帧"
+    },
+    "interval": {
+      "label": "独立事件时间间隔",
+      "retroactive": "追溯影响所有统计。"
+    },
+    "media": {
+      "all": "照片和视频",
+      "images": "仅照片",
+      "videos": "仅视频"
+    },
+    "models": {
+      "help": "用于分析照片的模型。更改仅适用于新的分析。",
+      "title": "模型"
+    },
+    "page": {
+      "loading": "正在加载项目设置...",
+      "notFound": "未找到项目",
+      "oneLabel": "必须至少保留一个类别",
+      "saveFailed": "无法保存设置",
+      "subtitle": "配置 AI 模型、类别和分析参数",
+      "title": "项目设置",
+      "updateFailed": "无法更新项目设置"
+    },
+    "performance": {
+      "classification": "物种识别批次大小",
+      "detection": "检测批次大小",
+      "embedding": "嵌入批次大小",
+      "help": "每个模型一次处理的照片数量。数值越大速度越快，但占用更多内存。除非出现内存不足的错误，否则请保持不变。",
+      "title": "性能"
+    },
+    "prepare": {
+      "help": "AddaxAI 正在下载和准备所选模型。",
+      "title": "正在准备模型"
+    },
+    "reembed": {
+      "confirm": "是，重新嵌入",
+      "failed": "无法开始重新嵌入",
+      "help_other": "将嵌入模型从 <from/> 更改为 <to/> 需要重新嵌入 <number/> 条观测记录。这可能需要一些时间。",
+      "keep": "否，保留当前模型",
+      "none": "无",
+      "title": "重新嵌入观测记录？"
+    },
+    "removeModel": {
+      "confirm": "移除模型",
+      "help": "现有的物种识别结果会保留，但今后的布设不会再生成新的结果。您可以随时重新启用物种识别。",
+      "title": "移除物种识别模型？"
+    },
+    "rollup": {
+      "label": "分类阶元归并"
+    },
+    "save": {
+      "defaults": "恢复默认设置",
+      "reset": "重置更改",
+      "unsaved": "您有未保存的更改"
+    },
+    "smoothing": {
+      "label": "平滑处理"
+    },
+    "species": {
+      "label": "物种选择"
+    },
+    "timezone": {
+      "auto": "自动（根据相机位点位置）",
+      "help": "相机的时区，用于导出和活动图表。不会更改文件的拍摄时间。保留“自动”则使用第一个相机位点的位置。选择城市可使用包含夏令时的地区时间，选择 UTC±N 则使用固定偏移。",
+      "label": "相机时区"
+    }
+  },
+  "setup": {
+    "help": {
+      "blocked": "您的 IT 团队可以放行下载服务器，您也可以从另一台电脑带入模型。",
+      "blockedLink": "了解方法",
+      "managed": "使用的是单位或大学的电脑？",
+      "managedLink": "了解如何在受限的电脑或网络上进行设置",
+      "smartApp": "Windows 智能应用控制已开启，可能会阻止部分分析软件。",
+      "smartAppLink": "了解如何检查和解决",
+      "variable": "上方消息中写明了需要设置的变量。",
+      "variableLink": "了解如何设置"
+    },
+    "page": {
+      "checking": "正在检查设置状态...",
+      "complete": "设置完成。正在打开 AddaxAI...",
+      "environment": "分析环境",
+      "failed": "设置失败",
+      "help": "AddaxAI 需要 AI 模型及其环境来分析您的照片和视频。现在会下载缺少的部分，已安装的内容会保留。根据网络连接，这可能需要 10 到 30 分钟。",
+      "installing": "正在安装...",
+      "internet": "需要互联网连接。",
+      "language": "语言",
+      "models": "默认模型",
+      "notReady": "未就绪",
+      "progress": "已完成 {{percent}}。您可以关闭应用，稍后继续；已完成的下载会保留。",
+      "question": "您将处理哪类数据？",
+      "questionHelp": "这决定安装和提供哪些 AI 模型。您可以稍后更改。",
+      "ready": "已就绪",
+      "start": "开始设置",
+      "starting": "正在开始...",
+      "title": "设置"
+    },
+    "revocation": {
+      "continue": "不检查吊销状态并继续",
+      "failed": "无法保存该选择。请重试。",
+      "help": "请让您的 IT 团队将 AddaxAI 下载服务器排除在流量检查之外。如果无法做到，您可以跳过此检查继续。证书仍会验证，只是不检查证书是否已被吊销。",
+      "more": "了解更多",
+      "starting": "正在开始..."
+    }
+  },
+  "sex": {
+    "female": "雌性",
+    "male": "雄性"
+  },
+  "shortcuts": {
+    "action": {
+      "browseDetections": "上一个/下一个检测",
+      "browseFiles": "上一个/下一个文件",
+      "browseFrames": "上一帧/下一帧",
+      "deselectAll": "取消全选",
+      "drawBox": "绘制边界框",
+      "escCrops": "取消选择/关闭",
+      "escFiles": "取消选择；在查看器中则停止绘制或关闭",
+      "extendRange": "扩展选择范围",
+      "flag": "标记为待复核",
+      "flagFile": "将文件标记为待复核",
+      "hideBoxes": "隐藏或显示边界框",
+      "markCorrect": "标为正确，然后转到下一个",
+      "markFalse": "标为误检",
+      "markUnknown": "标为未知（无法识别）",
+      "matchMajority": "更改为最常见的类别",
+      "matchSelection": "更改为所选内容中最常见的类别",
+      "nextBox": "选择下一个/上一个边界框",
+      "nextSequence": "选择下一个要检查的序列（按序列排序时）",
+      "openDetail": "打开详情",
+      "openFile": "打开文件",
+      "openFrames": "打开所选动物的各帧（视频）",
+      "play": "播放视频/返回其所在帧",
+      "relabel": "更改类别",
+      "relabelSelected": "更改所选内容的类别",
+      "savedLabel": "应用已保存的类别",
+      "select": "选择",
+      "selectAll": "全选",
+      "selectPage": "选择本页全部",
+      "showStored": "显示所有已存储的边界框",
+      "takeSuggestion": "采用相似裁剪图建议的类别",
+      "toggleSelect": "切换选择",
+      "undo": "撤销上一步操作",
+      "undoLabel": "撤销上一步类别操作",
+      "verify": "复核",
+      "verifySelected": "复核所选内容",
+      "zoom": "缩放图片"
+    },
+    "keys": {
+      "backspace": "X / Backspace",
+      "click": "点击",
+      "clickOutside": "点击外部",
+      "cmd": "Cmd",
+      "ctrl": "Ctrl",
+      "doubleClick": "双击",
+      "enter": "Enter",
+      "esc": "Esc",
+      "holdI": "按住 I",
+      "modClick": "{{mod}} + 点击",
+      "scroll": "滚动",
+      "shiftArrows": "Shift + ← / →",
+      "shiftClick": "Shift + 点击",
+      "shiftScroll": "Shift + 滚动",
+      "tab": "Tab / Shift + Tab"
+    },
+    "list": {
+      "changeTo": "将所选内容更改为 <label/>",
+      "title": "键盘快捷键"
+    }
+  },
+  "sidebar": {
+    "attention": "待处理",
+    "back": "返回项目列表",
+    "collapse": "收起侧边栏",
+    "collapseShort": "收起",
+    "expand": "展开侧边栏"
+  },
+  "sites": {
+    "column": {
+      "elevation": "海拔",
+      "habitatType": "生境类型"
+    },
+    "delete": {
+      "blocked": "此相机位点有布设时无法删除。",
+      "blockedHelp": "为避免数据失去归属，必须先处理布设。您可以在“布设”页面将它们改到其他相机位点，或将其删除。",
+      "deploymentCount_other": "此相机位点有 {{count}} 次布设",
+      "description": "此操作无法撤销。该相机位点将被永久删除。",
+      "goToDeployments": "转到布设",
+      "lossMetadata": "该相机位点及其所有元数据",
+      "lossTags": "所有标签和自定义字段",
+      "title": "删除相机位点"
+    },
+    "empty": {
+      "noMatch": "没有符合搜索条件的相机位点。",
+      "none": "还没有相机位点。使用“新相机位点”按钮添加，或从 CSV 文件一次导入多个。",
+      "title": "还没有相机位点"
+    },
+    "field": {
+      "all": "所有相机位点",
+      "count_other": "{{count}} 个相机位点",
+      "none": "未找到相机位点。",
+      "search": "搜索相机位点..."
+    },
+    "filter": {
+      "allHabitats": "所有生境",
+      "allTagKeys": "所有标签名称",
+      "habitat": "生境",
+      "habitatCount_other": "{{count}} 种生境",
+      "searchPlaceholder": "搜索名称、ID 等...",
+      "tagCount_other": "{{count}} 个标签",
+      "tagKeys": "标签名称",
+      "withDeployments": "有布设",
+      "withoutDeployments": "无布设"
+    },
+    "info": {
+      "description": "此相机位点的详细信息快照。",
+      "failed": "无法加载相机位点信息。",
+      "id": "相机位点 ID",
+      "openMaps": "在 Google 地图中打开",
+      "show": "显示",
+      "title": "相机位点信息"
+    },
+    "page": {
+      "loading": "正在加载相机位点...",
+      "new": "新相机位点",
+      "subtitle": "管理监测地点"
+    }
+  },
+  "sitesImport": {
+    "button": "导入相机位点",
+    "buttonCount_other": "导入 {{count}} 个相机位点",
+    "columns": {
+      "elevation": "海拔高度（米），例如 1620 或 1702.5。不使用千位分隔符。",
+      "habitat": "自由文本，例如森林或草地。",
+      "latitude": "-90 到 90 之间的十进制度数，例如 52.0907。使用点，不使用逗号。",
+      "longitude": "-180 到 180 之间的十进制度数，例如 5.1214。使用点，不使用逗号。",
+      "name": "相机位点名称。在此项目中必须唯一。",
+      "tags": "每个标签一列。tag: 后面的部分是标签名称，单元格是标签的值，例如 tag:tenure 列的值为 Aboriginal land。某行没有标签时，将单元格留空。标签会显示在相机位点和导出文件中。"
+    },
+    "description": "通过电子表格一次添加多个相机位点。将表格保存为 CSV 文件，然后在此处选择。保存前您会看到将要添加的内容。",
+    "imported_other": "已导入 {{count}} 个相机位点",
+    "preview_other": "将导入 {{count}} 个相机位点：",
+    "title": "从 CSV 导入相机位点"
+  },
+  "smoothing": {
+    "aggressive": "强",
+    "aggressiveHelp": "将更多不一致的类别替换为主要物种。适合很少有多物种序列的情况。",
+    "mild": "弱",
+    "mildHelp": "仅更正最明显的不一致类别。",
+    "normal": "标准",
+    "normalHelp": "适合大多数项目的默认选项。",
+    "off": "关闭",
+    "offHelp": "保持 AI 的类别不变，包括不一致的类别。"
+  },
+  "speciesRates": {
+    "about": {
+      "how": "每个相机位点的拍摄率 = 观测记录/相机日，以“查看 > 拍摄率单位”中所选的单位显示。日期范围内至少有一个相机日的相机位点均计入，从未拍到该物种的相机位点拍摄率为零。然后计算 n 个相机位点的平均值和标准差，95% 置信区间 = 平均值 ± t × SD / √n，其中 t 取自自由度为 n − 1 的 Student 分布，即新西兰红外相机捕获指数的方法（Sweetapple & Hickling 2024）。下限不低于零。只有一个相机位点时无法衡量离散程度，因此 SD 和置信区间留空。没有相机位点的布设不计入。没有物种类别的观测记录列在其检测器类别下。",
+      "what": "按上方所选相机位点和日期，每个物种一行。每个相机位点都有该物种自己的拍摄率。平均值是这些相机位点拍摄率的平均，SD 表示相机位点之间的差异，95% 置信区间表示平均值的可靠程度。平均值最高的排在最前。请将同一物种在不同时期或不同相机位点之间比较，而不要与其他物种比较：拍摄率还取决于物种被检测到的难易程度，因此拍摄率较高不代表动物更多（Sollmann et al. 2013）。如需比较两个时期，例如防控行动前后，请将日期范围设为其中一个时期并下载表格，然后再设为另一个。"
+    },
+    "page": {
+      "subtitle": "各物种的拍摄率及其不确定性"
+    },
+    "table": {
+      "caption_other": "观测记录（{{unit}}）：{{count}} 个相机位点拍摄率的平均值",
+      "ci": "95% CI",
+      "interval": "{{low}} 至 {{high}}",
+      "mean": "平均值",
+      "sd": "SD"
+    }
+  },
+  "speciesSelection": {
+    "required": "请选择国家、类群列表或“所有类别”。"
+  },
+  "split": {
+    "button": {
+      "busy": "正在拆分...",
+      "ok": "确定"
+    },
+    "depth": {
+      "decrease": "减小层级",
+      "increase": "增大层级",
+      "label": "拆分层级"
+    },
+    "dialog": {
+      "description": "一次布设是一台相机在一个位置连续记录，基本上就是一次取回的 SD 卡上的内容。如果您的文件夹混合了多次布设，请按文件夹层级拆分，使每个子文件夹成为单独的一次布设。原始照片和视频仍保留在硬盘上的原处。用于距离估算的参考点和距离不会保留。",
+      "original": "原始文件夹",
+      "title": "拆分布设"
+    },
+    "done_other": "已拆分为 {{count}} 次布设",
+    "preview": {
+      "loading": "正在加载预览...",
+      "none": "此层级没有包含媒体的子文件夹。",
+      "onlyOne": "此处只有一个文件夹包含文件，因此无法拆分。拆分至少需要两个各自包含文件的子文件夹。",
+      "willCreate_other": "将创建 {{count}} 次布设："
+    },
+    "target": {
+      "counts": "{{images}} 张照片，{{videos}} 个视频"
+    },
+    "toast": {
+      "failed": "拆分失败"
+    }
+  },
+  "startup": {
+    "button": {
+      "logs": "打开日志文件夹",
+      "quit": "退出",
+      "reset": "删除数据库并重新开始…",
+      "restore": "从备份还原…"
+    },
+    "error": {
+      "dataFolder": "AddaxAI 无法写入其数据文件夹 {{folder}}。该文件夹必须存在（或可以创建），并且您的用户账户具有写入权限。如果设置了环境变量 ADDAXAI_USER_DATA_DIR，请检查它是否指向您有写入权限的文件夹，然后点击“重试”。",
+      "otherBackend": "另一个 AddaxAI 后端（版本 {{version}}）正在端口 {{port}} 上运行，无法替换。请完全退出其他 AddaxAI 窗口，然后重新启动。",
+      "port": "端口 {{port}} 正被其他应用占用。请退出占用该端口的应用并重新启动 AddaxAI，或将 ADDAXAI_BACKEND_PORT 设为空闲端口。",
+      "stopped": "后端在启动过程中停止（{{detail}}）。详情请见日志。",
+      "title": "AddaxAI 无法启动"
+    },
+    "slow": {
+      "help": "AddaxAI 的启动时间比平时长。如果您的数据量较大，升级数据库可能需要几分钟。",
+      "leave": "您可以让它继续运行。",
+      "title": "仍在处理…"
+    },
+    "splash": {
+      "first": "首次启动需要进行设置，可能需要一分钟。",
+      "later": "这通常需要几秒钟。",
+      "title": "正在启动 AddaxAI…"
+    }
+  },
+  "tableSelection": {
+    "clear": "清除选择"
+  },
+  "tags": {
+    "add": "添加标签",
+    "duplicate": "标签名称不能重复。后面的条目会覆盖前面的条目。",
+    "keyExample": "例如：狒狒风险",
+    "remove": "移除标签",
+    "valueExample": "例如：高"
+  },
+  "taxonomy": {
+    "count": {
+      "detections_other": "{{count}} 次检测",
+      "files_other": "{{count}} 个文件",
+      "sequences_other": "{{count}} 个序列"
+    },
+    "countOf": {
+      "detections_other": "{{selected}}/{{count}} 次检测",
+      "files_other": "{{selected}}/{{count}} 个文件",
+      "sequences_other": "{{selected}}/{{count}} 个序列"
+    },
+    "field": {
+      "allIncluded": "已包含所有物种",
+      "allLabels": "所有类别",
+      "captionCountry": "按国家或使用您自己的类群列表筛选物种。",
+      "captionSpecies": "选择 AI 可以识别的物种，以减少误检。",
+      "change": "更改",
+      "chooseFile": "选择 .csv 文件",
+      "countryFailed": "无法加载该国家的物种列表",
+      "download": "下载",
+      "editSpecies": "编辑物种",
+      "howTo": "制作方法",
+      "included": "已包含 {{included}}/{{total}}",
+      "namedTaxaList": "类群列表：{{file}}",
+      "noLocation": "未找到地点。",
+      "refused": "无法使用 {{file}}",
+      "remove": "移除",
+      "searchAllLabels": "不筛选 显示所有类别",
+      "searchPlaceholder": "搜索国家或州...",
+      "searchTaxaList": "自定义类群列表 csv 文件 {{file}}",
+      "selectCountry": "选择国家",
+      "selectSpecies": "选择物种",
+      "taxaList": "自定义类群列表",
+      "taxaListOption": "自定义类群列表（.csv）",
+      "unreadable": "无法读取该文件。"
+    },
+    "modal": {
+      "apply": "应用",
+      "description": "此项决定 AI 可以识别哪些物种。如果 AI 识别出您未选择的物种，分类阶元归并会改为给出您保留的最接近的上级类群，例如该物种所在的科。关闭归并时，则改用您所选物种中可能性次高的物种，其分数通常很低。",
+      "invalidFile": "该文件不是有效的物种选择",
+      "kept_other": "已保留此模型包含的 {{count}} 种物种；其余已排除。",
+      "load": "加载选择",
+      "loaded_other": "已加载 {{count}} 种物种",
+      "noMatch": "此模型没有匹配的物种",
+      "otherModel": "该选择是为其他模型保存的",
+      "save": "保存选择",
+      "savedFor": "该文件是为 {{model}} 保存的。",
+      "title": "相机位点的物种",
+      "unreadable": "无法读取该文件"
+    },
+    "tree": {
+      "collapseAll": "全部收起",
+      "counting": "正在统计…",
+      "empty": "没有可用的类别",
+      "excludeAll": "全部排除",
+      "expandAll": "全部展开",
+      "includeAll": "全部包含",
+      "included": "当前包含 {{included}}/{{total}}",
+      "includedExcluded": "当前包含 {{included}}/{{total}}（已排除 {{excluded}} 个）",
+      "loading": "正在加载分类信息...",
+      "noMatch": "没有匹配的类别",
+      "noTaxonomy": "此模型没有分类信息",
+      "search": "搜索类别...",
+      "selected_other": "已选择 {{selected}}/{{count}} 个类别"
+    }
+  },
+  "taxonomySheet": {
+    "description": {
+      "create": "创建自定义类别。分类信息为可选。自定义类别在整个 AddaxAI 中共用。",
+      "edit": "编辑此自定义类别。分类信息为可选。更改会应用于所有使用它的位置。"
+    },
+    "gbif": {
+      "caption": "可选。查找分类信息，以便将类别归入分类树。使用学名效果最好，例如“Panthera leo”而不是“lion”。“诱饵”之类的类别不需要。",
+      "label": "GBIF 查询",
+      "noResults": "未找到结果",
+      "search": "搜索分类信息...",
+      "unreachable": "无法连接 GBIF"
+    },
+    "name": {
+      "caption": "显示在检测和类别筛选器中。",
+      "example": "例如：斑鬣狗"
+    },
+    "rank": {
+      "class": "纲",
+      "example": "例如：{{example}}",
+      "family": "科",
+      "genus": "属",
+      "order": "目",
+      "species": "种"
+    },
+    "status": {
+      "none": "无分类信息（可选）",
+      "set": "分类信息已设置"
+    },
+    "submit": {
+      "createWith": "创建（含分类信息）",
+      "createWithout": "创建（不含分类信息）",
+      "saveWith": "保存（含分类信息）",
+      "saveWithout": "保存（不含分类信息）"
+    },
+    "title": {
+      "add": "添加新类别",
+      "addCustom": "添加自定义类别",
+      "edit": "编辑自定义类别"
+    },
+    "toast": {
+      "created": "类别“{{name}}”已创建",
+      "createFailed": "无法创建类别",
+      "nameRequired": "名称为必填项",
+      "saved": "分类信息已保存",
+      "saveFailed": "无法保存分类信息"
+    }
+  },
+  "time": {
+    "daysAgo_other": "{{count}} 天前",
+    "today": "今天，{{time}}",
+    "yesterday": "昨天，{{time}}"
+  },
+  "timeline": {
+    "about": {
+      "how": "每个青色条形是一段连续的相机工作时段：从该相机的第一次拍摄到最后一次拍摄。时段内没有拍摄的日子仍计为有效相机日，符合红外相机文献中的通行做法。同一行条形之间的空白表示该相机位点当时没有监测。",
+      "howHeatmap": "热力图的每个单元格统计该相机位点当天拍摄的所有照片和视频，并将其所有相机合并为一行。它反映的是相机触发的多少，而不是经过的野生动物的多少：被晃动植被触发的相机，颜色会和繁忙的兽道一样深。颜色从最低数量延伸到范围的上三分之一，因此某个异常的日子不会让其他相机位点都显得很淡。屏幕上的范围超过一年时，单元格会改为按周显示，以保持清晰。没有拍摄时间的文件不计入此处，与本页其他部分相同，但条形提示中的文件数仍包含它们。",
+      "howStacked": "同一行中堆叠的条形表示该布设包含多台相机同时运行时的文件。顶部的同时运行相机图统计每个日历日有多少台相机在记录。空白较多的行或堆叠较高的布设，通常表示调查工作量不均衡，值得在方法部分说明，或在后续分析中加以控制。",
+      "what": "每个相机位点一行。顶部的面积图显示整个调查期间每天有多少台相机在运行。在顶部的日期轴上水平拖动，可放大特定范围。",
+      "whatBars": "条形视图显示相机位点何时处于监测中。每个青色条形是按文件夹划分的一段相机日区间：从一个子文件夹中该相机的第一个文件到最后一个文件。同一行条形之间的空白是该相机位点没有监测的时间。",
+      "whatHeatmap": "热力图视图显示每个相机位点拍摄了多少。每天一个单元格，颜色从浅黄色（文件少）到深青色（文件多）。单元格后面的浅色带是布设所设置的时段，因此有色带而没有单元格的部分，表示相机已布设但没有记录任何内容，这是条形图无法显示的。"
+    },
+    "bar": {
+      "camera": "相机：{{model}}",
+      "files": "文件：{{number}}",
+      "period": "时段：{{from}} → {{to}}",
+      "trapNights": "相机日：{{number}}"
+    },
+    "chart": {
+      "camerasOn_other": "{{date}}，{{count}} 台相机",
+      "concurrent": "同时运行的相机",
+      "empty": "没有可显示的布设",
+      "emptyHelp": "请在“处理”页面分析文件夹，时间线才会有内容。文件处理完成后，布设会显示在此处。",
+      "fileCount_other": "{{number}} 个文件",
+      "loading": "正在计算时间线...",
+      "noDates": "无法绘制时间线：布设还没有日期范围。",
+      "openSite": "{{site}}：点击可打开“布设”并按此相机位点筛选"
+    },
+    "filter": {
+      "bars": "条形：每个相机位点的监测时间",
+      "compact": "紧凑：细线，无相机位点名称",
+      "density": "密度",
+      "heatmap": "热力图：每天的文件数量",
+      "normal": "标准：显示相机位点名称",
+      "sort": "排序",
+      "view": "视图"
+    },
+    "legend": {
+      "perDay": "每天文件数",
+      "perDays_other": "每 {{count}} 天文件数",
+      "perWeek": "每周文件数"
+    },
+    "metrics": {
+      "days": "{{number}} 天",
+      "max": "最多相机数",
+      "maxFull": "同时运行的最多相机数",
+      "median": "时长中位数",
+      "medianFull": "布设时长中位数"
+    },
+    "page": {
+      "noSite": "它们显示在时间线底部的单独一行中。",
+      "subtitle": "调查工作量随时间的变化，按相机位点分组"
+    },
+    "sort": {
+      "alpha": "名称（按字母顺序）",
+      "chrono": "首次布设（最早优先）",
+      "deployments": "布设（最多优先）",
+      "recent": "最近活动",
+      "trapNights": "相机日（最多优先）"
+    }
+  },
+  "timezone": {
+    "fixed": "{{offset}}（固定，无夏令时）",
+    "fixedGroup": "固定时差",
+    "locations": "地点",
+    "none": "未找到时区。",
+    "search": "搜索国家或城市...",
+    "select": "选择时区"
+  },
+  "trend": {
+    "about": {
+      "how": "每个相机位点的拍摄率 = 观测记录/相机日，以“查看 > 拍摄率单位”中所选的单位显示。有调查工作量但没有观测记录的相机位点，拍摄率为零。然后计算 n 个相机位点的平均值和标准差，95% 置信区间 = 平均值 ± t × SD / √n，其中 t 取自自由度为 n − 1 的 Student 分布，即新西兰红外相机捕获指数的方法（Sweetapple & Hickling 2024）。下限不低于零。相机位点在一周或一个月中至少 80% 的日子处于运行状态时，才计入该周或该月，因此中途开始或停止的相机不会影响该周期的结果。没有此类相机位点的周期显示为空缺，而不是零，被日期范围截断的周或月也是如此。没有相机位点的布设不计入。相机位点较少时，置信区间较宽且粗略。请结合旁边显示的相机位点数解读。",
+      "what": "每个相机位点都有自己的拍摄率。线条是这些相机位点拍摄率每周或每月的平均值，色带表示平均值的可靠程度：相机位点越多或结果越一致，色带越窄。“线条”决定每条线代表什么：“合计”为筛选器中的所有类别共绘制一条线，“按物种”为最多四个物种各绘制一条线，“每个物种一张图表”则让每个物种有自己的图表和刻度，适合将稀有物种与常见物种并列查看。将鼠标悬停在某个点上，可查看其日期、95% 置信区间和所依据的相机位点数。观测记录统计个体数：采用每次事件已确认的数量，尚未确认的采用 AI 的计数。一个相机日是一台相机运行一天。当各相机位点的运行时间不同时，其拍摄率的平均值与仪表板上的单一拍摄率不同：在这里，每个相机位点的权重相同。拍摄率是反映动物多少的指数，不是动物的计数：它可以与密度密切相关（Rovero & Marshall 2009），但也会随动物的活跃程度升降，例如在不同季节之间。"
+    },
+    "chart": {
+      "axis": "观测记录（{{unit}}）",
+      "interval": "95% 置信区间",
+      "meanRate": "平均拍摄率"
+    },
+    "empty": {
+      "noEffort": "此选择中没有具有相机工作量的相机位点",
+      "partMonth": "在此选择中，没有相机位点在任何一个月中达到 80% 的运行天数。“物种拍摄率”仍会计入每个相机位点。",
+      "partWeek": "在此选择中，没有相机位点在任何一周中达到 80% 的运行天数。“物种拍摄率”仍会计入每个相机位点。",
+      "pickSpecies": "选择一到四个物种，为每个物种绘制一条线，或将“线条”设为“合计”。",
+      "singleMonth": "此日期范围只有一个月，太短，无法绘制变化趋势。可在“物种拍摄率”中查看。",
+      "singleWeek": "此日期范围只有一周，太短，无法绘制变化趋势。可在“物种拍摄率”中查看。"
+    },
+    "filter": {
+      "lines": "线条",
+      "period": "周期"
+    },
+    "lines": {
+      "charts": "每个物种一张图表",
+      "species": "按物种",
+      "summed": "合计"
+    },
+    "page": {
+      "subtitle": "拍摄率随时间的变化及其不确定性"
+    },
+    "period": {
+      "daily": "每天",
+      "monthly": "每月",
+      "weekly": "每周"
+    },
+    "tooltip": {
+      "interval": "95% CI：{{low}} 至 {{high}}",
+      "mean": "平均值",
+      "rate": "{{name}}：{{unit}} {{rate}}"
+    }
+  },
+  "typeToConfirm": {
+    "copy": "复制 {{word}}",
+    "prompt": "请输入 <word/> 以确认",
+    "working": "仍在处理，已用时 {{elapsed}}"
+  },
+  "updates": {
+    "app": {
+      "available": "AddaxAI {{version}} 现已推出",
+      "running": "您正在使用 {{version}}。"
+    },
+    "check": {
+      "ahead": "您正在使用的版本比最新发布的版本更新。",
+      "allNotes": "所有版本说明",
+      "checking": "正在检查...",
+      "download": "下载最新版本",
+      "failed": "无法检查更新：{{reason}}。请检查您的互联网连接。",
+      "help": "将已安装的版本与最新发布的版本进行比较。",
+      "installed": "已安装",
+      "latest": "最新",
+      "newer": "有更新的版本可用。",
+      "title": "检查更新",
+      "upToDate": "您使用的已是最新版本。"
+    },
+    "environmentHelp": "分析环境有比此电脑上所安装版本更新的版本。请重建环境以匹配此应用版本。",
+    "environments_other": "有可用的环境更新",
+    "models_other": "有可用更新",
+    "newModels_other": "有新模型可用",
+    "state": {
+      "updated": "已更新",
+      "updating": "正在更新"
+    }
+  },
+  "verifyFilter": {
+    "chip": {
+      "classificationFrom": "识别：≥ {{percent}}",
+      "classificationRange": "识别：{{from}} – {{to}}",
+      "classificationTo": "识别：≤ {{percent}}",
+      "detectionFrom": "检测：≥ {{percent}}",
+      "detectionRange": "检测：{{from}} – {{to}}",
+      "detectionTo": "检测：≤ {{percent}}",
+      "emptyOnly": "仅空拍",
+      "withEmpty": "包括空拍",
+      "withoutEmpty": "隐藏空拍"
+    },
+    "confidence": {
+      "classification": "物种识别置信度",
+      "classificationFloor": "此次分析中没有低于 {{percent}} 的物种识别结果。",
+      "countingFloor": "从您的“{{setting}}”设置（{{percent}}）开始计数。可在项目设置中调整。",
+      "detection": "检测置信度"
+    },
+    "labelModal": {
+      "apply": "应用",
+      "empty": "没有带观测记录的类别",
+      "help": "选择要包含在结果中的类别。数量会随页面上的其他筛选条件变化。",
+      "title": "按类别筛选"
+    },
+    "labels": {
+      "all": "所有类别",
+      "none": "未找到类别。",
+      "search": "搜索类别..."
+    },
+    "option": {
+      "all": "全部",
+      "confirmed": "已确认",
+      "flagged": "已标记",
+      "hideEmpty": "隐藏空拍",
+      "liked": "已点赞",
+      "notFlagged": "未标记",
+      "notLiked": "未点赞",
+      "showEmpty": "仅显示空拍",
+      "unconfirmed": "未确认",
+      "unverified": "未复核"
+    }
+  },
+  "viewer": {
+    "action": {
+      "accept": "接受“{{name}}”",
+      "markCorrect": "标为正确",
+      "markFalse": "标为误检",
+      "markUnknown": "标为未知",
+      "relabel": "更改类别",
+      "setAllMajority": "全部设为多数类别",
+      "setAllTo": "全部设为 {{label}}",
+      "title": "操作"
+    },
+    "box": {
+      "saveFailed": "无法保存边界框"
+    },
+    "boxes": {
+      "hide": "隐藏 AI 边界框（B）",
+      "noneStored": "此帧没有其他边界框",
+      "show": "显示 AI 边界框（B）",
+      "storedHold": "按住可显示所有已存储的边界框（I）",
+      "storedPaused": "暂停视频可显示所有已存储的边界框"
+    },
+    "context": {
+      "agreement_other": "10 张相似裁剪图中有 {{count}} 张为此类别",
+      "current": "{{time}} · 您正在复核的裁剪图",
+      "sequence": "序列上下文",
+      "sequenceCaption": "此序列中的其他帧",
+      "similarity": "相似度上下文",
+      "similarityCaption": "外观相似的裁剪图",
+      "suggestion": "多数看起来像：<name/>"
+    },
+    "defaultLabel": {
+      "ask": "每次都询问",
+      "help": "选择一个物种，之后绘制的每个边界框都会采用它，无需每次搜索类别。",
+      "reset": "恢复为每次都询问",
+      "title": "默认类别"
+    },
+    "detection": {
+      "centroid": "到中心点的距离：{{distance}}",
+      "openFile": "查看整个文件及其所有边界框，并复核文件本身",
+      "scope": "仅对突出显示的边界框操作。在<files>文件视图</files>中打开文件，可对所有边界框操作。",
+      "similarity": "相似度：{{percent}}",
+      "title": "{{name}} 检测详情",
+      "unknown": "未知",
+      "unknownTitle": "标为无法识别的动物并复核",
+      "unverify": "取消复核 <name/>",
+      "verify": "复核 <name/>"
+    },
+    "download": {
+      "crop": "下载裁剪图",
+      "cropFailed": "无法获取裁剪图（{{status}}）",
+      "image": "下载照片",
+      "video": "下载视频"
+    },
+    "draw": {
+      "start": "绘制边界框",
+      "startTitle": "在图片上拖动以绘制边界框。按 Esc 停止绘制。",
+      "stop": "停止绘制",
+      "stopTitle": "停止绘制（D 或 Esc）",
+      "titleMissed": "在 AI 遗漏的动物周围拖出边界框，然后为其命名（D）"
+    },
+    "file": {
+      "flag": "标记为待复核（{{key}}）",
+      "like": "点赞",
+      "loadingNext": "正在加载后续文件",
+      "openExplorer": "在文件资源管理器中打开",
+      "showInFolder": "在文件夹中显示",
+      "unflag": "取消标记",
+      "unlike": "取消点赞"
+    },
+    "image": {
+      "alt": "源图像",
+      "brightness": "亮度",
+      "contrast": "对比度",
+      "frameUnreadable": "无法从视频中读取此帧。",
+      "missing": "在硬盘上找不到此图片",
+      "reset": "重置为 {{percent}}",
+      "title": "图像（亮度、对比度）"
+    },
+    "markFalse": {
+      "all_other": "将全部 {{count}} 个边界框标为误检并复核",
+      "box": "将此边界框标为误检并复核",
+      "frame_other": "将此帧的 {{count}} 个边界框标为误检并复核",
+      "none": "将边界框标为误检并复核"
+    },
+    "markUnknown": {
+      "all_other": "将全部 {{count}} 个边界框标为无法识别的动物并复核",
+      "box": "将此边界框标为无法识别的动物并复核",
+      "frame_other": "将此帧的 {{count}} 个边界框标为无法识别的动物并复核",
+      "none": "将边界框标为无法识别的动物并复核"
+    },
+    "nav": {
+      "next": "下一个（→）",
+      "nextUnverified": "下一个未复核项",
+      "position": "{{number}}/{{total}}",
+      "previous": "上一个（←）"
+    },
+    "progress": {
+      "confirmed": "已确认 {{percent}}",
+      "counting": "正在统计…",
+      "verified": "已复核 {{percent}}"
+    },
+    "relabel": {
+      "all_other": "更改全部 {{count}} 个边界框的类别并复核",
+      "box": "更改此边界框的类别并复核",
+      "frame_other": "更改此帧 {{count}} 个边界框的类别并复核",
+      "none": "更改边界框的类别并复核"
+    },
+    "relabelTo": {
+      "all_other": "将全部 {{count}} 个边界框的类别更改为 {{label}} 并复核",
+      "box": "将此边界框的类别更改为 {{label}} 并复核",
+      "detection": "将此检测的类别更改为 {{label}} 并复核",
+      "frame_other": "将此帧 {{count}} 个边界框的类别更改为 {{label}} 并复核",
+      "none": "将边界框的类别更改为 {{label}} 并复核"
+    },
+    "scope": {
+      "all_other": "对全部 {{count}} 个边界框操作。点击边界框可选择单个。",
+      "empty": "没有可操作的边界框。",
+      "emptyFrame": "此帧没有边界框。",
+      "emptyFrameBars": "此帧没有边界框。点击条形可选择单个。",
+      "frame_other": "对此帧的 {{count}} 个边界框操作。点击边界框或条形可选择单个。",
+      "pickedVideo": "对您选择的边界框操作。暂停（P）后可绘制。",
+      "pickVideo": "选择条形可对其边界框操作。暂停（P）后可绘制。",
+      "selected": "对所选边界框操作。点击图片中边界框以外的位置，可恢复为全部。"
+    },
+    "similar": {
+      "button": "查找相似项",
+      "title": "显示与此最相似的裁剪图，以便一起检查"
+    },
+    "timeline": {
+      "allSpecies": "全部",
+      "bar": "{{name}}，第 {{from}} 至 {{to}} 帧",
+      "barUnverified": "{{name}}，未复核，第 {{from}} 至 {{to}} 帧",
+      "barVerified": "{{name}}，已复核，第 {{from}} 至 {{to}} 帧",
+      "maxN": "MaxN",
+      "maxNFrame": "MaxN 位于第 {{frame}} 帧",
+      "momentFrame": "第 {{frame}} 帧",
+      "momentTime": "{{time}} · 第 {{frame}} 帧",
+      "mostCountFrame": "{{name}} 同时出现最多：{{number}} 只，第 {{frame}} 帧",
+      "mostCountTime": "{{name}} 同时出现最多：{{number}} 只，时间 {{time}}",
+      "mostFrame": "{{name}} 同时出现最多的时刻，第 {{frame}} 帧",
+      "mostTime": "{{name}} 同时出现最多的时刻，时间 {{time}}",
+      "resize": "拖动可调整时间线大小",
+      "showingFrames_other": "显示 {{count}} 帧",
+      "showingTime": "显示 {{time}}",
+      "wholeClip": "整段视频",
+      "zoom": "缩放时间线",
+      "zoomIn": "放大",
+      "zoomOut": "缩小"
+    },
+    "toolbar": {
+      "guide": "打开指南"
+    },
+    "track": {
+      "frameCount_other": "{{count}} 帧",
+      "frames": "第 {{from}} 至 {{to}} 帧",
+      "seconds": "{{seconds}} 秒",
+      "times": "从 {{start}} 到 {{end}}"
+    },
+    "undo": {
+      "button": "撤销",
+      "title": "撤销上一步操作"
+    },
+    "verify": {
+      "all_other": "复核全部 {{count}} 个边界框",
+      "clip": "复核整段视频",
+      "clipTitle": "复核此视频中的所有检测，包括您尚未查看的，然后转到下一个文件。操作前会先询问。",
+      "emptyClip": "复核空拍视频",
+      "emptyPhoto": "复核空拍照片",
+      "frame_other": "复核此帧的 {{count}} 个边界框",
+      "frameTitle": "复核此帧的边界框，然后转到下一只尚未检查的动物",
+      "photoTitle": "按现有内容复核此照片中的所有边界框，然后转到下一个文件",
+      "thisFrame": "复核此帧",
+      "unverify": "取消复核",
+      "unverifyTitle": "取消复核：将此文件中的所有检测恢复为 AI 结果"
+    },
+    "verifyAs": {
+      "all_other": "按现有类别复核全部 {{count}} 个边界框",
+      "box": "按现有类别复核此边界框",
+      "frame_other": "按现有类别复核此帧的 {{count}} 个边界框",
+      "none": "按现有类别复核边界框",
+      "selected": "按现有类别复核此边界框，然后转到下一个"
+    },
+    "video": {
+      "recording": "正在录制…",
+      "recordingLeft": "{{percent}} · 剩余 {{seconds}} 秒",
+      "seeking": "正在定位…",
+      "unsupported": "不支持播放此视频格式",
+      "watch": "观看此视频（P）"
+    }
+  },
+  "wildlife": {
+    "eventCount_other": "{{number}} 次事件",
+    "events": "独立事件",
+    "individualCount_other": "{{number}} 只个体",
+    "rateTooltip_other": "{{unit}} {{rate}}（{{nights}} 个相机日内 {{counted}}）"
+  }
+}

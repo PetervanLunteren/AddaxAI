@@ -21,7 +21,7 @@ import { modelsApi } from "../api/models";
 import { projectsApi, projectQueryOptions } from "../api/projects";
 import { resolveSpeciesName } from "../lib/species-name-mode";
 import { mappedLabels } from "../lib/speciesSelection";
-import { capitalize } from "../lib/utils";
+import { className } from "../lib/class-name";
 
 export interface LabelOption {
   value: string;
@@ -43,7 +43,7 @@ export interface LabelOption {
 function categoryOption(category: string): LabelOption {
   return {
     value: category,
-    displayName: capitalize(category),
+    displayName: className(category),
     category,
     label: null,
   };

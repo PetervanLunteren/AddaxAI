@@ -5,7 +5,9 @@
  * modal (one source of truth for the reprocess UX).
  */
 
+import { t } from "i18next";
 import { RefreshCw } from "lucide-react";
+import { formatPercent } from "../../lib/numbers";
 import {
   Dialog,
   DialogContent,
@@ -17,7 +19,7 @@ export function ApplySettingsModal({
   open,
   message,
   progress,
-  fallbackMessage = "Starting...",
+  fallbackMessage = t("settings.apply.starting", "Starting..."),
 }: {
   open: boolean;
   /** Latest progress message from the job's WebSocket, if any. */
@@ -33,16 +35,16 @@ export function ApplySettingsModal({
         className="max-w-md"
         nonDismissable
       >
-        <DialogTitle className="sr-only">Applying settings</DialogTitle>
+        <DialogTitle className="sr-only">{t("settings.apply.title", "Applying settings")}</DialogTitle>
         <DialogDescription className="sr-only">
-          AddaxAI is applying your settings. This may take a moment.
+          {t("settings.apply.help", "AddaxAI is applying your settings. This may take a moment.")}
         </DialogDescription>
         <div className="flex flex-col items-center gap-4 py-4">
           <div className="rounded-full bg-primary/10 p-3">
             <RefreshCw className="h-6 w-6 text-primary animate-spin" />
           </div>
           <div className="text-center space-y-2">
-            <h3 className="font-semibold text-lg">Applying settings</h3>
+            <h3 className="font-semibold text-lg">{t("settings.apply.title", "Applying settings")}</h3>
             <p className="text-sm text-muted-foreground">
               {message || fallbackMessage}
             </p>
@@ -56,7 +58,7 @@ export function ApplySettingsModal({
                 />
               </div>
               <p className="text-xs text-muted-foreground text-center">
-                {Math.round(progress * 100)}%
+                {formatPercent(progress)}
               </p>
             </div>
           )}

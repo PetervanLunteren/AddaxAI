@@ -14,7 +14,9 @@
  * or the user has finished reviewing.
  */
 
+import { t } from "i18next";
 import { useQuery } from "@tanstack/react-query";
+import { Trans } from "react-i18next";
 import { Sparkles } from "lucide-react";
 
 import { labelsApi } from "../../api/labels";
@@ -53,17 +55,25 @@ export function SuggestionsToolbarPill({
     <div className="flex items-center gap-2 rounded-md border border-border bg-muted/30 px-2 py-1 text-xs">
       <Sparkles className="h-3.5 w-3.5 text-muted-foreground" />
       <span className="text-muted-foreground">
-        <span className="font-medium text-foreground">{total}</span>{" "}
-        suggestion{total === 1 ? "" : "s"}
+        <Trans
+          i18nKey="labels.suggestions.count"
+          defaults="<number>{{count}}</number> suggestions"
+          count={total}
+          tOptions={{
+            defaultValue_one: "<number>{{count}}</number> suggestion",
+            defaultValue_other: "<number>{{count}}</number> suggestions",
+          }}
+          components={{ number: <span className="font-medium text-foreground" /> }}
+        />
       </span>
       <Button
         type="button"
         variant="default"
         size="sm"
         onClick={onEnter}
-        className="h-6 px-2 text-xs"
+        className="min-h-6 py-0.5 px-2 text-xs"
       >
-        Review
+        {t("labels.suggestions.review", "Review")}
       </Button>
     </div>
   );

@@ -20,6 +20,7 @@ from huggingface_hub.errors import RepositoryNotFoundError
 from app.core.config import get_settings
 from app.core.job_cancellation import JobCancelledError
 from app.core.logging_config import get_logger
+from app.core.progress_text import progress_text
 from app.ml.hf_downloader import HuggingFaceRepoDownloader, NetworkBlockedError
 from app.ml.schemas.model_manifest import ModelManifest, category_dir, resolve_hf_repo
 from app.utils.fs_remove import safe_rmtree
@@ -114,7 +115,9 @@ def _download_repo_with_relay(
             f"through the relay at {relay}"
         )
         if progress_callback:
-            progress_callback("Downloading through the AddaxAI relay...", 0.0)
+            progress_callback(
+                progress_text("download.relay", "Downloading through the AddaxAI relay..."), 0.0
+            )
         try:
             success = HuggingFaceRepoDownloader(max_workers=4, endpoint=relay).download_repo(
                 repo_id=hf_repo,
@@ -312,7 +315,7 @@ class ModelStorage:
         if self.check_weights_ready(manifest):
             logger.info(f"Model {manifest.model_id} already cached at {model_path}")
             if progress_callback:
-                progress_callback("Model already cached", 1.0)
+                progress_callback(progress_text("download.cached", "Model already cached"), 1.0)
             return model_path
 
         # Determine HF repo
@@ -321,8 +324,11 @@ class ModelStorage:
 
         if progress_callback:
             progress_callback(
-                f"Downloading {manifest.friendly_name} "
-                f"from HuggingFace...",
+                progress_text(
+                    "download.model",
+                    "Downloading {model} from HuggingFace...",
+                    model=manifest.friendly_name,
+                ),
                 0.0,
             )
 
@@ -349,7 +355,7 @@ class ModelStorage:
             logger.info(f"Downloaded {manifest.model_id} to {model_path}")
 
             if progress_callback:
-                progress_callback("Download complete", 1.0)
+                progress_callback(progress_text("download.done", "Download complete"), 1.0)
 
             return model_path
 

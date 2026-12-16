@@ -19,7 +19,9 @@
  * DEVELOPERS.md "Datetime conventions" for why hours are camera local.
  */
 
+import { t } from "i18next";
 import { useMemo } from "react";
+import { formatDecimals } from "../../lib/numbers";
 import { Line } from "react-chartjs-2";
 
 import { useChartColors, useTheme } from "../../lib/theme";
@@ -139,8 +141,8 @@ const rugTicksPlugin: Plugin<"line"> = {
       ctx.strokeStyle = color;
       ctx.lineWidth = 1;
       ctx.globalAlpha = 0.6;
-      for (const t of times) {
-        const x = xScale.getPixelForValue(t);
+      for (const time of times) {
+        const x = xScale.getPixelForValue(time);
         if (x < chartArea.left || x > chartArea.right) continue;
         ctx.beginPath();
         ctx.moveTo(x, y);
@@ -228,7 +230,7 @@ export function ActivityOverlapChart({
     // Shaded overlap region (drawn first so curves render on top)
     if (overlapMin && data.species_b) {
       datasets.push({
-        label: "Overlap",
+        label: t("overlap.chart.overlap", "Overlap"),
         data: overlapMin,
         borderColor: "transparent",
         backgroundColor: OVERLAP_FILL,
@@ -273,7 +275,10 @@ export function ActivityOverlapChart({
 
   const options: ChartOptions<"line"> = useMemo(() => {
     const isSun = timeAxis === "sun";
-    const xTitle = isSun ? "" : "Hour of day (camera local)";
+    // The shaded region is the first dataset whenever there is one.
+    const isOverlap = (datasetIndex: number | undefined) =>
+      overlapMin !== null && datasetIndex === 0;
+    const xTitle = isSun ? "" : t("overlap.chart.hour", "Hour of day (camera local)");
     // In sun mode use the mean-anchor bands; in clock mode use the
     // single-reference bands. Both are shifted by `sunShift` so they
     // land correctly on the axis.
@@ -303,12 +308,12 @@ export function ActivityOverlapChart({
     const TOL = 0.01;
     const fmtTick = (value: number): string => {
       if (!isSun) return `${String(value).padStart(2, "0")}:00`;
-      if (Math.abs(value - xMin) < TOL || Math.abs(value - xMax) < TOL) return "midnight";
-      if (Math.abs(value - dawnPos) < TOL) return "dawn";
-      if (Math.abs(value - sunrisePos) < TOL) return "sunrise";
-      if (Math.abs(value - noonPos) < TOL) return "noon";
-      if (Math.abs(value - sunsetPos) < TOL) return "sunset";
-      if (Math.abs(value - duskPos) < TOL) return "dusk";
+      if (Math.abs(value - xMin) < TOL || Math.abs(value - xMax) < TOL) return t("overlap.sun.midnight", "midnight");
+      if (Math.abs(value - dawnPos) < TOL) return t("overlap.sun.dawn", "dawn");
+      if (Math.abs(value - sunrisePos) < TOL) return t("overlap.sun.sunrise", "sunrise");
+      if (Math.abs(value - noonPos) < TOL) return t("overlap.sun.noon", "noon");
+      if (Math.abs(value - sunsetPos) < TOL) return t("overlap.sun.sunset", "sunset");
+      if (Math.abs(value - duskPos) < TOL) return t("overlap.sun.dusk", "dusk");
       return "";
     };
     return {
@@ -348,16 +353,16 @@ export function ActivityOverlapChart({
                   { value: noonPos },
                   { value: sunsetPos },
                   { value: xMax },
-                ].filter((t) => t.value <= xMax);
+                ].filter((tick) => tick.value <= xMax);
               }
             : undefined,
           title: { display: !!xTitle, text: xTitle, color: colors.axis },
         },
         y: {
           beginAtZero: true,
-          title: { display: true, text: "Activity density", color: colors.axis },
+          title: { display: true, text: t("overlap.chart.density", "Activity density"), color: colors.axis },
           ticks: {
-            callback: (value) => Number(value).toFixed(2),
+            callback: (value) => formatDecimals(Number(value), 2),
             color: colors.axis,
           },
           grid: { color: colors.grid },
@@ -368,7 +373,7 @@ export function ActivityOverlapChart({
           display: true,
           position: "top",
           labels: {
-            filter: (item) => item.text !== "Overlap",
+            filter: (item) => !isOverlap(item.datasetIndex),
             color: colors.axis,
           },
         },
@@ -377,18 +382,18 @@ export function ActivityOverlapChart({
             title: (items) => {
               const x = Number(items[0]?.label ?? 0);
               if (isSun) {
-                if (inSunBand(x, dawnPos, sunrisePos)) return "dawn";
-                if (inSunBand(x, sunrisePos, sunsetPos)) return "day";
-                if (inSunBand(x, sunsetPos, duskPos)) return "dusk";
-                return "night";
+                if (inSunBand(x, dawnPos, sunrisePos)) return t("overlap.sun.dawn", "dawn");
+                if (inSunBand(x, sunrisePos, sunsetPos)) return t("overlap.sun.day", "day");
+                if (inSunBand(x, sunsetPos, duskPos)) return t("overlap.sun.dusk", "dusk");
+                return t("overlap.sun.night", "night");
               }
               const h = Math.floor(x);
               const m = Math.round((x - h) * 60);
               return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
             },
             label: (item) => {
-              if (item.dataset.label === "Overlap") return "";
-              return `${item.dataset.label}: ${(item.parsed.y ?? 0).toFixed(3)}`;
+              if (isOverlap(item.datasetIndex)) return "";
+              return `${item.dataset.label}: ${formatDecimals(item.parsed.y ?? 0, 3)}`;
             },
           },
         },
@@ -401,14 +406,14 @@ export function ActivityOverlapChart({
             : "rgba(30, 41, 59, 0.06)",
         },
         rugTicks: {
-          speciesA: data.species_a.raw_detection_times.map((t) => t - sunShift),
-          speciesB: data.species_b?.raw_detection_times.map((t) => t - sunShift),
+          speciesA: data.species_a.raw_detection_times.map((time) => time - sunShift),
+          speciesB: data.species_b?.raw_detection_times.map((time) => time - sunShift),
           colorA: slotColors.a,
           colorB: slotColors.b,
         },
       },
     };
-  }, [data, timeAxis, sunShift, colors, slotColors, resolvedTheme]);
+  }, [data, overlapMin, timeAxis, sunShift, colors, slotColors, resolvedTheme]);
 
   return (
     <div className="h-full w-full">

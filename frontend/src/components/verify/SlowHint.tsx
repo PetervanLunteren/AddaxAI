@@ -11,6 +11,7 @@
  * either way. A measured wait is honest in every case.
  */
 
+import { t } from "i18next";
 import { type ReactNode, useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -18,7 +19,7 @@ import { cn } from "@/lib/utils";
 export const SLOW_WAIT_MS = 5000;
 
 export const SLOW_DRIVE_HINT =
-  "Still working. The frames are read from the video file. A faster drive or a direct connection speeds this up.";
+  t("labels.wait.slowDrive", "Still working. The frames are read from the video file. A faster drive or a direct connection speeds this up.");
 
 export function SlowHint({
   afterMs = SLOW_WAIT_MS,

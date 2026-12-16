@@ -1,3 +1,4 @@
+import { t } from "i18next";
 import { Callout } from "@/components/ui/callout";
 
 /**
@@ -15,11 +16,8 @@ export function NoClassifierNotice({ noneAvailable = false }: { noneAvailable?: 
   return (
     <Callout variant="info" size="compact">
       {noneAvailable
-        ? "There is no classification model for this data type yet, so AddaxAI " +
-          "finds the animals but does not identify the species. You can label " +
-          "them yourself in the Labels section."
-        : "Without a classification model, AddaxAI detects animals but does not " +
-          "identify the species. You can label them yourself in the Labels section."}
+        ? t("models.noClassifier.forDataType", "There is no classification model for this data type yet, so AddaxAI finds the animals but does not identify the species. You can label them yourself in the Labels section.")
+        : t("models.noClassifier.chosen", "Without a classification model, AddaxAI detects animals but does not identify the species. You can label them yourself in the Labels section.")}
     </Callout>
   );
 }

@@ -5,6 +5,8 @@
  * contract; keep them in sync.
  */
 
+import { t } from "i18next";
+
 export type TaxonomicRank =
   | "all"
   | "class"
@@ -14,12 +16,12 @@ export type TaxonomicRank =
   | "species";
 
 export const RANK_OPTIONS: { value: TaxonomicRank; label: string }[] = [
-  { value: "all", label: "Most specific" },
-  { value: "species", label: "Species" },
-  { value: "genus", label: "Genus" },
-  { value: "family", label: "Family" },
-  { value: "order", label: "Order" },
-  { value: "class", label: "Class" },
+  { value: "all", label: t("rank.all", "Most specific") },
+  { value: "species", label: t("rank.species", "Species") },
+  { value: "genus", label: t("rank.genus", "Genus") },
+  { value: "family", label: t("rank.family", "Family") },
+  { value: "order", label: t("rank.order", "Order") },
+  { value: "class", label: t("rank.class", "Class") },
 ];
 
 export const DEFAULT_TAXONOMIC_RANK: TaxonomicRank = "all";

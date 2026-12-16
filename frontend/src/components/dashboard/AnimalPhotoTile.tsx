@@ -8,6 +8,7 @@
  * verifying.
  */
 
+import { t } from "i18next";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ImageOff } from "lucide-react";
@@ -58,7 +59,7 @@ export function AnimalPhotoTile({
   return (
     <Link
       to={`/projects/${projectId}/labels?view=files&lbl_file=${photo.file_id}`}
-      title={`${name}. Open this file on the Labels page`}
+      title={t("dashboard.photos.open", "{{name}}. Open this file on the Labels page", { name })}
       className={cn(
         "group relative block overflow-hidden rounded-md border bg-muted",
         crop.frame,

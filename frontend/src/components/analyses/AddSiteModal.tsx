@@ -8,6 +8,7 @@
  * - In edit mode: prefills all fields from existing site
  */
 
+import { t } from "i18next";
 import { useState, useEffect } from "react";
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -35,15 +36,15 @@ import { SiteMap } from "./SiteMap";
 
 // Validation schema
 const siteSchema = z.object({
-  name: z.string().min(1, "Site name is required"),
+  name: z.string().min(1, t("addSite.invalid.name", "Site name is required")),
   latitude: z
-    .number({ error: "Enter a latitude between -90 and 90" })
-    .min(-90, "Latitude must be between -90 and 90")
-    .max(90, "Latitude must be between -90 and 90"),
+    .number({ error: t("addSite.invalid.latitude", "Enter a latitude between -90 and 90") })
+    .min(-90, t("addSite.invalid.latitudeRange", "Latitude must be between -90 and 90"))
+    .max(90, t("addSite.invalid.latitudeRange", "Latitude must be between -90 and 90")),
   longitude: z
-    .number({ error: "Enter a longitude between -180 and 180" })
-    .min(-180, "Longitude must be between -180 and 180")
-    .max(180, "Longitude must be between -180 and 180"),
+    .number({ error: t("addSite.invalid.longitude", "Enter a longitude between -180 and 180") })
+    .min(-180, t("addSite.invalid.longitudeRange", "Longitude must be between -180 and 180"))
+    .max(180, t("addSite.invalid.longitudeRange", "Longitude must be between -180 and 180")),
   elevation_m: z
     .union([z.string(), z.number()])
     .optional()
@@ -63,7 +64,7 @@ const siteSchema = z.object({
 }).refine((d) => !(d.latitude === 0 && d.longitude === 0), {
   // 0,0 is "null island" in the Atlantic off Africa, so it is almost always
   // a placeholder rather than a real camera location.
-  message: "0, 0 is not allowed. This is probably an error. Enter the real coordinates.",
+  message: t("addSite.invalid.zero", "0, 0 is not allowed. This is probably an error. Enter the real coordinates."),
   path: ["latitude"],
 });
 
@@ -209,6 +210,8 @@ export function AddSiteModal({
   });
 
   const mutation = isEditMode ? updateSite : createSite;
+  const errorText =
+    mutation.error instanceof Error ? mutation.error.message : String(mutation.error);
 
   // Handle map location selection
   const handleLocationSelect = (lat: number, lon: number) => {
@@ -250,12 +253,12 @@ export function AddSiteModal({
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {isEditMode ? "Edit site" : "Add new site"}
+            {isEditMode ? t("addSite.title.edit", "Edit site") : t("addSite.title.add", "Add new site")}
           </DialogTitle>
           <DialogDescription>
             {isEditMode
-              ? "Update this site's details. Click on the map to change the location."
-              : "Create a new camera trap site for this project. Click on the map to set the location."}
+              ? t("addSite.description.edit", "Update this site's details. Click on the map to change the location.")
+              : t("addSite.description.add", "Create a new camera trap site for this project. Click on the map to set the location.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -263,12 +266,12 @@ export function AddSiteModal({
           {/* Site name */}
           <div className="space-y-2">
             <Label htmlFor="name">
-              Site name
+              {t("addSite.field.name", "Site name")}
             </Label>
             <Input
               id="name"
               {...register("name")}
-              placeholder="e.g., Forest ridge north"
+              placeholder={t("addSite.example.name", "e.g., Forest ridge north")}
               className={errors.name ? "border-destructive" : ""}
             />
             {errors.name && <p className="text-sm text-destructive-ink">{errors.name.message}</p>}
@@ -286,11 +289,11 @@ export function AddSiteModal({
                   onClick={handleRetryMap}
                 >
                   <RefreshCw className="h-4 w-4 mr-2" />
-                  Retry map
+                  {t("addSite.map.retry", "Retry map")}
                 </Button>
               }
             >
-              Map unavailable offline. Enter coordinates manually.
+              {t("addSite.map.offline", "Map unavailable offline. Enter coordinates manually.")}
             </Callout>
           )}
 
@@ -298,7 +301,7 @@ export function AddSiteModal({
           {showMap && (
             <div className="space-y-2">
               <Label>
-                Location
+                {t("addSite.field.location", "Location")}
               </Label>
               <SiteMap
                 projectId={projectId}
@@ -313,13 +316,13 @@ export function AddSiteModal({
           {/* Coordinates */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="latitude">Latitude</Label>
+              <Label htmlFor="latitude">{t("addSite.field.latitude", "Latitude")}</Label>
               <Input
                 id="latitude"
                 {...register("latitude", { valueAsNumber: true })}
                 type="number"
                 step="any"
-                placeholder="e.g., 44.4280"
+                placeholder={t("addSite.example.latitude", "e.g., 44.4280")}
               />
               {errors.latitude && (
                 <p className="text-sm text-destructive-ink">{errors.latitude.message}</p>
@@ -327,13 +330,13 @@ export function AddSiteModal({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="longitude">Longitude</Label>
+              <Label htmlFor="longitude">{t("addSite.field.longitude", "Longitude")}</Label>
               <Input
                 id="longitude"
                 {...register("longitude", { valueAsNumber: true })}
                 type="number"
                 step="any"
-                placeholder="e.g., -110.5885"
+                placeholder={t("addSite.example.longitude", "e.g., -110.5885")}
               />
               {errors.longitude && (
                 <p className="text-sm text-destructive-ink">{errors.longitude.message}</p>
@@ -344,33 +347,33 @@ export function AddSiteModal({
           {/* Extra fields */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="elevation_m">Elevation in meters</Label>
+              <Label htmlFor="elevation_m">{t("addSite.field.elevation", "Elevation in meters")}</Label>
               <Input
                 id="elevation_m"
                 {...register("elevation_m")}
                 type="number"
                 step="any"
-                placeholder="e.g., 2000"
+                placeholder={t("addSite.example.elevation", "e.g., 2000")}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="habitat_type">Habitat type</Label>
+              <Label htmlFor="habitat_type">{t("addSite.field.habitatType", "Habitat type")}</Label>
               <Input
                 id="habitat_type"
                 {...register("habitat_type")}
-                placeholder="e.g., Forest, Grassland"
+                placeholder={t("addSite.example.habitatType", "e.g., Forest, Grassland")}
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="notes">Notes</Label>
+            <Label htmlFor="notes">{t("common.notes", "Notes")}</Label>
             <Textarea
               id="notes"
               {...register("notes")}
               maxLength={1000}
-              placeholder="e.g., Honey badgers keep stealing the SD cards"
+              placeholder={t("addSite.example.notes", "e.g., Honey badgers keep stealing the SD cards")}
             />
           </div>
 
@@ -378,28 +381,27 @@ export function AddSiteModal({
           <TagsEditor
             value={tags}
             onChange={setTags}
-            keyPlaceholder="e.g., access"
-            valuePlaceholder="e.g., 4x4 only"
+            keyPlaceholder={t("addSite.example.tagKey", "e.g., access")}
+            valuePlaceholder={t("addSite.example.tagValue", "e.g., 4x4 only")}
           />
 
           {/* Error message */}
           {mutation.isError && (
             <div className="text-sm text-destructive-ink">
-              {isEditMode ? "Failed to update site." : "Failed to create site."}{" "}
-              {mutation.error instanceof Error
-                ? mutation.error.message
-                : String(mutation.error)}
+              {isEditMode
+                ? t("addSite.failed.update", "Failed to update site. {{reason}}", { reason: errorText })
+                : t("addSite.failed.create", "Failed to create site. {{reason}}", { reason: errorText })}
             </div>
           )}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              {t("common.cancel", "Cancel")}
             </Button>
             <Button type="submit" disabled={mutation.isPending || !selectedLocation}>
               {mutation.isPending
-                ? (isEditMode ? "Saving..." : "Creating...")
-                : (isEditMode ? "Save changes" : "Create site")}
+                ? (isEditMode ? t("addSite.button.saving", "Saving...") : t("addSite.button.creating", "Creating..."))
+                : (isEditMode ? t("addSite.button.save", "Save changes") : t("addSite.button.create", "Create site"))}
             </Button>
           </DialogFooter>
         </form>

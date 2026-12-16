@@ -12,6 +12,7 @@
  * the sign-off takes a deliberate Tab or click.
  */
 
+import { t } from "i18next";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,6 +23,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "../ui/alert-dialog";
+import { formatNumber } from "../../lib/numbers";
 
 export function SignOffDialog({
   open,
@@ -38,23 +40,41 @@ export function SignOffDialog({
   unchecked: number;
   onConfirm: () => void;
 }) {
-  const n = (v: number) => v.toLocaleString();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Mark every detection correct?</AlertDialogTitle>
+          <AlertDialogTitle>{t("files.signOff.title", "Mark every detection correct?")}</AlertDialogTitle>
           <AlertDialogDescription>
-            {clips === 1 ? "This clip holds" : `These ${n(clips)} clips hold`} {n(detections)}{" "}
-            {detections === 1 ? "detection" : "detections"}, {n(unchecked)} of them still unchecked. One click marks them all
-            correct with the label the AI gave, as if you had looked at each one. Unverify undoes
-            it for the whole clip: every detection is unchecked again, the ones you checked
-            yourself too, and you start the clip over.
+            {clips === 1
+              ? t("files.signOff.oneClip", {
+                  count: detections,
+                  number: formatNumber(detections),
+                  unchecked: formatNumber(unchecked),
+                  defaultValue_one:
+                    "This clip holds {{number}} detection, {{unchecked}} of them still unchecked.",
+                  defaultValue_other:
+                    "This clip holds {{number}} detections, {{unchecked}} of them still unchecked.",
+                })
+              : t("files.signOff.manyClips", {
+                  count: detections,
+                  clips: formatNumber(clips),
+                  number: formatNumber(detections),
+                  unchecked: formatNumber(unchecked),
+                  defaultValue_one:
+                    "These {{clips}} clips hold {{number}} detection, {{unchecked}} of them still unchecked.",
+                  defaultValue_other:
+                    "These {{clips}} clips hold {{number}} detections, {{unchecked}} of them still unchecked.",
+                })}{" "}
+            {t(
+              "files.signOff.description",
+              "One click marks them all correct with the label the AI gave, as if you had looked at each one. Unverify undoes it for the whole clip: every detection is unchecked again, the ones you checked yourself too, and you start the clip over.",
+            )}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm}>Mark them all correct</AlertDialogAction>
+          <AlertDialogCancel>{t("common.cancel", "Cancel")}</AlertDialogCancel>
+          <AlertDialogAction onClick={onConfirm}>{t("files.signOff.confirm", "Mark them all correct")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

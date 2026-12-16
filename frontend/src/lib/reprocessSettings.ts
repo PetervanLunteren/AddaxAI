@@ -10,6 +10,7 @@
  * here so the two can never drift.
  */
 
+import { t } from "i18next";
 import { toast } from "sonner";
 
 import { projectsApi } from "../api/projects";
@@ -103,8 +104,8 @@ export async function startReprocessIfNeeded(
  * sits where `warnIfDeploymentsSkipped` puts its toast, for the same reasons.
  */
 export function showReprocessFailed(reason: string): void {
-  toast.error("Saved, but not applied to the results", {
-    description: `The change was saved, but rebuilding the results failed: ${reason}`,
+  toast.error(t("reprocess.failed.title", "Saved, but not applied to the results"), {
+    description: t("reprocess.failed.help", "The change was saved, but rebuilding the results failed: {{reason}}", { reason }),
     duration: Infinity,
     position: "top-center",
   });
@@ -126,46 +127,46 @@ const SKIP_TEXT: Record<string, (c: SkippedCause) => string> = {
   // The folder itself is gone. Reconnecting it is the fix, and the
   // Deployments page already has that flow.
   folder_missing: ({ count, path }) =>
-    count === 1
-      ? `AddaxAI cannot find this folder:\n${path}\nIt may have been ` +
-        `moved, renamed or unplugged. Reconnect it on the Deployments ` +
-        `page, then apply your settings again.`
-      : `AddaxAI cannot find ${count} folders, for example:\n${path}\n` +
-        `They may have been moved, renamed or unplugged. Reconnect them ` +
-        `on the Deployments page, then apply your settings again.`,
+    t("reprocess.skipped.folderMissing", {
+      count,
+      path,
+      defaultValue_one:
+        "AddaxAI cannot find this folder:\n{{path}}\nIt may have been moved, renamed or unplugged. Reconnect it on the Deployments page, then apply your settings again.",
+      defaultValue_other:
+        "AddaxAI cannot find {{count}} folders, for example:\n{{path}}\nThey may have been moved, renamed or unplugged. Reconnect them on the Deployments page, then apply your settings again.",
+    }),
   // The folder is there but its AI results are not. Only a new analysis
   // can bring them back, so say what is missing and where it lived.
   no_results: ({ count, path }) =>
-    count === 1
-      ? `The raw AI results are missing for this folder:\n${path}\n` +
-        `AddaxAI keeps them in a hidden .addaxai subfolder inside it. ` +
-        `Copying or cleaning up a folder often leaves hidden files ` +
-        `behind. Analyse this folder again to apply the new settings.`
-      : `The raw AI results are missing for ${count} folders, for ` +
-        `example:\n${path}\nAddaxAI keeps them in a hidden .addaxai ` +
-        `subfolder inside each one. Copying or cleaning up a folder often ` +
-        `leaves hidden files behind. Analyse these folders again to apply ` +
-        `the new settings.`,
+    t("reprocess.skipped.noResults", {
+      count,
+      path,
+      defaultValue_one:
+        "The raw AI results are missing for this folder:\n{{path}}\nAddaxAI keeps them in a hidden .addaxai subfolder inside it. Copying or cleaning up a folder often leaves hidden files behind. Analyse this folder again to apply the new settings.",
+      defaultValue_other:
+        "The raw AI results are missing for {{count}} folders, for example:\n{{path}}\nAddaxAI keeps them in a hidden .addaxai subfolder inside each one. Copying or cleaning up a folder often leaves hidden files behind. Analyse these folders again to apply the new settings.",
+    }),
   // The results are there but could not be opened or parsed: a locked
   // folder, a half-written file, a disk owned by someone else.
   unreadable: ({ count, path }) =>
-    count === 1
-      ? `AddaxAI could not read the AI results for this folder:\n${path}\n` +
-        `The file may be damaged, or the folder may be locked. Analyse ` +
-        `this folder again to rebuild it.`
-      : `AddaxAI could not read the AI results for ${count} folders, for ` +
-        `example:\n${path}\nThe files may be damaged, or the folders may ` +
-        `be locked. Analyse these folders again to rebuild them.`,
+    t("reprocess.skipped.unreadable", {
+      count,
+      path,
+      defaultValue_one:
+        "AddaxAI could not read the AI results for this folder:\n{{path}}\nThe file may be damaged, or the folder may be locked. Analyse this folder again to rebuild it.",
+      defaultValue_other:
+        "AddaxAI could not read the AI results for {{count}} folders, for example:\n{{path}}\nThe files may be damaged, or the folders may be locked. Analyse these folders again to rebuild them.",
+    }),
   // No folder on the deployment row at all. Cannot happen in a folder
   // run, which is why this one says "deployment".
   no_folder: ({ count }) =>
-    count === 1
-      ? `1 deployment has no folder set, so there is nothing to ` +
-        `reprocess for it. Open it on the Deployments page and pick its ` +
-        `folder.`
-      : `${count} deployments have no folder set, so there is nothing to ` +
-        `reprocess for them. Open them on the Deployments page and pick ` +
-        `their folders.`,
+    t("reprocess.skipped.noFolder", {
+      count,
+      defaultValue_one:
+        "{{count}} deployment has no folder set, so there is nothing to reprocess for it. Open it on the Deployments page and pick its folder.",
+      defaultValue_other:
+        "{{count}} deployments have no folder set, so there is nothing to reprocess for them. Open them on the Deployments page and pick their folders.",
+    }),
 };
 
 /**
@@ -200,9 +201,11 @@ export function warnIfDeploymentsSkipped(
   // happens to hover the pile.
   if (paragraphs.length) {
     toast.warning(
-      total === 1
-        ? "Settings not applied to 1 folder"
-        : `Settings not applied to ${total} folders`,
+      t("reprocess.skipped.title", {
+        count: total,
+        defaultValue_one: "Settings not applied to {{count}} folder",
+        defaultValue_other: "Settings not applied to {{count}} folders",
+      }),
       {
         description: paragraphs.join("\n\n"),
         duration: Infinity,

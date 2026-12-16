@@ -17,6 +17,7 @@
  * caught error to that root option and never to window.onerror.
  */
 
+import { t } from "i18next";
 import { Component, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 
@@ -51,15 +52,13 @@ class Boundary extends Component<BoundaryProps, BoundaryState> {
     if (this.state.error === null) return this.props.children;
     return (
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <Callout variant="error" title="This page could not be shown">
+        <Callout variant="error" title={t("pageError.title", "This page could not be shown")}>
           <p>
-            Something went wrong while drawing this page. Open another page,
-            or restart AddaxAI. If it keeps happening, send a diagnostic report
-            from the Help menu.
+            {t("pageError.help", "Something went wrong while drawing this page. Open another page, or restart AddaxAI. If it keeps happening, send a diagnostic report from the Help menu.")}
           </p>
           <p className="mt-2 font-mono text-xs">{String(this.state.error)}</p>
           <Link to="/" className="mt-3 inline-block font-medium underline">
-            Go to home
+            {t("pageError.home", "Go to home")}
           </Link>
         </Callout>
       </div>

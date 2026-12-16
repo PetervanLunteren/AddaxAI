@@ -23,6 +23,7 @@ from app.core.job_cancellation import (
     track_subprocess,
 )
 from app.core.logging_config import get_logger
+from app.core.progress_text import progress_text
 from app.core.subprocess_group import popen_group
 from app.ml.environment_manager import EnvironmentManager
 from app.ml.gpu_guard import cuda_guard_overrides
@@ -369,7 +370,9 @@ class MegaDetectorV1000(DetectionModel):
         )
 
         if progress_callback:
-            progress_callback("Preparing MegaDetector...", 0.0)
+            progress_callback(
+                progress_text("detect.prepare", "Preparing MegaDetector..."), 0.0
+            )
 
         try:
             # Determine output file location
@@ -433,15 +436,27 @@ class MegaDetectorV1000(DetectionModel):
                     if progress_callback:
                         try:
                             progress_callback(
-                                f"Continuing where detection stopped: "
-                                f"{images_done:,} of {total_images:,} images already done",
+                                progress_text(
+                                    "detect.resume",
+                                    "Continuing where detection stopped: "
+                                    "{done:,} of {total:,} images already done",
+                                    done=images_done,
+                                    total=total_images,
+                                ),
                                 0.1 + 0.8 * images_done / max(total_images, 1),
                                 {"current": images_done, "total": total_images},
                             )
                         except TypeError:
                             pass
                 elif progress_callback:
-                    progress_callback(f"Running detection on {len(image_paths)} images...", 0.1)
+                    progress_callback(
+                        progress_text(
+                            "detect.run",
+                            "Running detection on {images} images...",
+                            images=len(image_paths),
+                        ),
+                        0.1,
+                    )
 
                 # Execute MegaDetector with streaming output in its own
                 # process group so cancel can take the whole tree down.
@@ -477,7 +492,9 @@ class MegaDetectorV1000(DetectionModel):
                                 if progress_callback:
                                     try:
                                         progress_callback(
-                                            "Initializing detector...",
+                                            progress_text(
+                                                "detect.load", "Initializing detector..."
+                                            ),
                                             0.0,
                                             {"compute_device": device_name},
                                         )
@@ -598,7 +615,9 @@ class MegaDetectorV1000(DetectionModel):
                 logger.info(f"Detection complete: Results saved to {output_file}")
 
                 if progress_callback:
-                    progress_callback("Detection complete", 1.0)
+                    progress_callback(
+                        progress_text("detect.done", "Detection complete"), 1.0
+                    )
 
                 return output_file
 

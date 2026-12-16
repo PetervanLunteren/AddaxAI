@@ -26,6 +26,7 @@
  * the run and carries over untouched.
  */
 
+import { t } from "i18next";
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -106,7 +107,7 @@ export function PromoteDialog({
     },
     onError: (err) => {
       setError(
-        err instanceof Error ? err.message : "Could not promote the run",
+        err instanceof Error ? err.message : t("folderRun.promote.failed", "Could not promote the run"),
       );
     },
   });
@@ -117,17 +118,15 @@ export function PromoteDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Turn this run into a project</DialogTitle>
+          <DialogTitle>{t("folderRun.promote.title", "Turn this run into a project")}</DialogTitle>
           <DialogDescription>
-            Keep this folder run as a full project with species counts,
-            verification history, dashboards, maps, and exports. The
-            analysis you already ran carries over, nothing is re-run.
+            {t("folderRun.promote.help", "Keep this folder run as a full project with species counts, verification history, dashboards, maps, and exports. The analysis you already ran carries over, nothing is re-run.")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
           <div className="space-y-2">
-            <Label htmlFor="promote-name">Project name</Label>
+            <Label htmlFor="promote-name">{t("folderRun.promote.name", "Project name")}</Label>
             <Input
               id="promote-name"
               value={name}
@@ -137,10 +136,10 @@ export function PromoteDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="promote-description">Description</Label>
+            <Label htmlFor="promote-description">{t("folderRun.promote.description", "Description")}</Label>
             <Textarea
               id="promote-description"
-              placeholder="Notes about purpose, location, team members, etc."
+              placeholder={t("folderRun.promote.placeholder", "Notes about purpose, location, team members, etc.")}
               className="resize-y"
               rows={2}
               maxLength={500}
@@ -171,13 +170,13 @@ export function PromoteDialog({
             onClick={() => onOpenChange(false)}
             disabled={promote.isPending}
           >
-            Cancel
+            {t("common.cancel", "Cancel")}
           </Button>
           <Button
             onClick={() => promote.mutate()}
             disabled={!canSubmit}
           >
-            {promote.isPending ? "Creating..." : "Create project"}
+            {promote.isPending ? t("folderRun.promote.creating", "Creating...") : t("folderRun.promote.create", "Create project")}
           </Button>
         </DialogFooter>
       </DialogContent>

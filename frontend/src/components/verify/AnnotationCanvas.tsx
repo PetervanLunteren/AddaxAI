@@ -15,6 +15,7 @@
  * would be saved with the new frame's number.
  */
 
+import { t } from "i18next";
 import { toast } from "sonner";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Stage, Layer, Rect, Text, Image as KonvaImage, Transformer, Shape, Group } from "react-konva";
@@ -309,6 +310,7 @@ export function AnnotationCanvas({
 
     const stage = stageRef.current;
     if (selectedDetectionId) {
+      // eslint-disable-next-line i18next/no-literal-string -- a Konva selector
       const node = stage.findOne(`#det-${selectedDetectionId}`);
       if (node) {
         transformerRef.current.nodes([node]);
@@ -323,6 +325,7 @@ export function AnnotationCanvas({
   // Pulse selected detection bbox on selection change
   useEffect(() => {
     if (!selectedDetectionId || !stageRef.current) return;
+    // eslint-disable-next-line i18next/no-literal-string -- a Konva selector
     const node = stageRef.current.findOne(`#det-${selectedDetectionId}`);
     if (!node) return;
     node.to({ opacity: 1, duration: 0.15, onFinish: () => {
@@ -374,6 +377,7 @@ export function AnnotationCanvas({
       const fileName =
         basename(file.file_path).replace(/\.[^.]+$/, "") || "image";
       const link = document.createElement("a");
+      // eslint-disable-next-line i18next/no-literal-string -- a file name
       link.download = `${fileName}_annotated.png`;
       link.href = dataUrl;
       document.body.appendChild(link);
@@ -457,7 +461,7 @@ export function AnnotationCanvas({
     },
     // A box that could not be saved vanishes from the canvas, so say why
     // (a video frame missing, a detector the catalog gives no class to).
-    onError: (err: Error) => toast.error("Could not save the box", { description: err.message }),
+    onError: (err: Error) => toast.error(t("viewer.box.saveFailed", "Could not save the box"), { description: err.message }),
   });
 
   // Update detection mutation (for move/resize)
@@ -716,11 +720,11 @@ export function AnnotationCanvas({
             nothing and so asks for nothing: the button is the retry. */}
         <p className="text-sm text-neutral-500 dark:text-neutral-400">
           {file.file_type === "video" && frameNumber != null
-            ? "This frame could not be read from the clip."
-            : "This picture can't be found on disk"}
+            ? t("viewer.image.frameUnreadable", "This frame could not be read from the clip.")
+            : t("viewer.image.missing", "This picture can't be found on disk")}
         </p>
         <Button variant="outline" size="sm" onClick={() => setAttempt((n) => n + 1)}>
-          Try again
+          {t("common.tryAgain", "Try again")}
         </Button>
       </div>
     );
@@ -748,7 +752,7 @@ export function AnnotationCanvas({
           broken. FrameWait's chip, so the two read as one family. */}
       {showAllBoxes && !loading && storedOnlyBoxes.length === 0 && (
         <div className="pointer-events-none absolute left-2 top-2 z-10 rounded bg-black/60 px-2 py-1 text-xs text-white">
-          No other boxes on this frame
+          {t("viewer.boxes.noneStored", "No other boxes on this frame")}
         </div>
       )}
       {/* The frame gate's look (header): while the picture asked for

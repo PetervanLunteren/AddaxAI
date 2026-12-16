@@ -11,6 +11,7 @@
  * value.
  */
 
+import { t } from "i18next";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -36,6 +37,13 @@ interface LabelFilterFieldProps {
    *  the page shows with that label ticked alone. */
   scope?: LabelTreeScope;
 }
+
+const labelCount = (count: number) =>
+  t("common.labelCount", {
+    count,
+    defaultValue_one: "{{count}} label",
+    defaultValue_other: "{{count}} labels",
+  });
 
 export function LabelFilterField({
   projectId,
@@ -95,10 +103,10 @@ export function LabelFilterField({
         }))}
         value={value ?? []}
         onChange={(v) => onChange(v.length ? v : undefined)}
-        placeholder="All labels"
-        searchPlaceholder="Search labels..."
-        emptyMessage="No labels found."
-        summary={(n) => `${n} label${n > 1 ? "s" : ""}`}
+        placeholder={t("verifyFilter.labels.all", "All labels")}
+        searchPlaceholder={t("verifyFilter.labels.search", "Search labels...")}
+        emptyMessage={t("verifyFilter.labels.none", "No labels found.")}
+        summary={labelCount}
         capitalize
       />
     );
@@ -107,17 +115,17 @@ export function LabelFilterField({
   const picked = value ?? [];
   const text =
     picked.length === 0
-      ? "All labels"
+      ? t("verifyFilter.labels.all", "All labels")
       : picked.length === 1
-        ? (names[picked[0]] ?? "1 label")
-        : `${picked.length} labels`;
+        ? (names[picked[0]] ?? labelCount(1))
+        : labelCount(picked.length);
 
   return (
     <>
       <Button
         variant="outline"
         size="sm"
-        className="h-9 w-full justify-start text-sm font-normal"
+        className="min-h-9 w-full justify-start text-sm font-normal"
         disabled={!hasTree}
         onClick={() => setOpen(true)}
       >

@@ -8,6 +8,7 @@
  * distance job of the project by itself.
  */
 
+import { t } from "i18next";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -54,9 +55,7 @@ type Outcome =
   | { kind: "failed"; message: string }
   | { kind: "cancelled" };
 
-const ROWS = [{ label: "Distance", phase: "distance" as const }];
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const ROWS = [{ label: t("distance.run.row", "Distance"), phase: "distance" as const }];
 
 export function DistanceRunModal({ projectId }: { projectId: string }) {
   const queryClient = useQueryClient();
@@ -106,21 +105,21 @@ export function DistanceRunModal({ projectId }: { projectId: string }) {
   });
   const folderOf = (id: string) => {
     const path = deployments?.find((d) => d.id === id)?.folder_path;
-    return path ? basename(path) : "A deployment";
+    return path ? basename(path) : t("distance.run.deployment", "A deployment");
   };
 
   if (!jobId) return null;
 
   const title =
     outcome?.kind === "completed"
-      ? "Distances estimated"
+      ? t("distance.run.done", "Distances estimated")
       : outcome?.kind === "cancelled"
-        ? "Distance estimation cancelled"
+        ? t("distance.run.cancelled", "Distance estimation cancelled")
         : outcome?.kind === "failed"
-          ? "Distance estimation failed"
+          ? t("distance.run.failed", "Distance estimation failed")
           : isCancelling
-            ? "Cancelling..."
-            : "Estimating distances";
+            ? t("distance.run.cancelling", "Cancelling...")
+            : t("distance.run.title", "Estimating distances");
 
   return (
     <Dialog open onOpenChange={outcome ? (o) => !o && close() : undefined}>
@@ -129,12 +128,23 @@ export function DistanceRunModal({ projectId }: { projectId: string }) {
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
             {outcome?.kind === "completed"
-              ? `${plural(outcome.result.files, "file")} measured in ${plural(outcome.result.deployments, "deployment")}.`
+              ? t("distance.run.measured", "{{files}} measured in {{deployments}}.", {
+                  files: t("distance.run.fileCount", {
+                    count: outcome.result.files,
+                    defaultValue_one: "{{count}} file",
+                    defaultValue_other: "{{count}} files",
+                  }),
+                  deployments: t("common.deploymentCount", {
+                    count: outcome.result.deployments,
+                    defaultValue_one: "{{count}} deployment",
+                    defaultValue_other: "{{count}} deployments",
+                  }),
+                })
               : outcome?.kind === "cancelled"
-                ? "The distances measured so far are kept. Estimate again to do the rest."
+                ? t("distance.run.cancelledHelp", "The distances measured so far are kept. Estimate again to do the rest.")
                 : outcome?.kind === "failed"
                   ? outcome.message
-                  : "AddaxAI is measuring how far each detection is from the camera."}
+                  : t("distance.run.help", "AddaxAI is measuring how far each detection is from the camera.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -144,16 +154,18 @@ export function DistanceRunModal({ projectId }: { projectId: string }) {
               progress={progress}
               isWaiting={false}
               isCancelling={isCancelling}
-              runName="distance estimation"
-              stoppingText="Stopping the distance estimation..."
+              runName="distances"
+              stoppingText={t("distance.run.stopping", "Stopping the distance estimation...")}
               rows={ROWS}
             />
           )}
           {outcome?.kind === "completed" && outcome.result.failed_files > 0 && (
             <Callout variant="warning">
-              {plural(outcome.result.failed_files, "file")} could not be measured and{" "}
-              {outcome.result.failed_files === 1 ? "keeps" : "keep"} no distance. The next run
-              tries again.
+              {t("distance.run.failedFiles", {
+                count: outcome.result.failed_files,
+                defaultValue_one: "{{count}} file could not be measured and keeps no distance. The next run tries again.",
+                defaultValue_other: "{{count}} files could not be measured and keep no distance. The next run tries again.",
+              })}
               <ul className="mt-2 space-y-0.5">
                 {outcome.result.unread_files.map((f) => (
                   // Only the path may break anywhere: the reason is words.
@@ -163,7 +175,9 @@ export function DistanceRunModal({ projectId }: { projectId: string }) {
                 ))}
                 {outcome.result.failed_files > outcome.result.unread_files.length && (
                   <li>
-                    and {outcome.result.failed_files - outcome.result.unread_files.length} more
+                    {t("distance.run.moreFiles", "and {{number}} more", {
+                      number: outcome.result.failed_files - outcome.result.unread_files.length,
+                    })}
                   </li>
                 )}
               </ul>
@@ -180,7 +194,7 @@ export function DistanceRunModal({ projectId }: { projectId: string }) {
         {outcome ? (
           <DialogFooter>
             <Button variant="outline" onClick={close}>
-              Close
+              {t("common.close", "Close")}
             </Button>
           </DialogFooter>
         ) : !isCancelling ? (
@@ -192,7 +206,7 @@ export function DistanceRunModal({ projectId }: { projectId: string }) {
                 progress.cancel();
               }}
             >
-              Cancel
+              {t("common.cancel", "Cancel")}
             </Button>
           </DialogFooter>
         ) : null}

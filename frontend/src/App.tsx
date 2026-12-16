@@ -6,7 +6,9 @@
  * - Type hints everywhere
  */
 
+import { t } from "i18next";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Trans } from "react-i18next";
 import { QueryClientProvider, keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   BrowserRouter,
@@ -183,7 +185,11 @@ function ModelUpdateToast() {
           {hasNew && (
             <div>
               <div className="font-semibold text-sm mb-2">
-                New {newModels.length === 1 ? "model" : "models"} available
+                {t("updates.newModels", {
+                  count: newModels.length,
+                  defaultValue_one: "New model available",
+                  defaultValue_other: "New models available",
+                })}
               </div>
               <ul className="text-sm text-muted-foreground space-y-1">
                 {newModels.slice(0, 3).map((model) => (
@@ -192,7 +198,7 @@ function ModelUpdateToast() {
                   </li>
                 ))}
                 {newModels.length > 3 && (
-                  <li className="italic">+ {newModels.length - 3} more</li>
+                  <li className="italic">{t("common.plusMore", "+ {{number}} more", { number: newModels.length - 3 })}</li>
                 )}
               </ul>
             </div>
@@ -201,7 +207,11 @@ function ModelUpdateToast() {
           {driftedModels.length > 0 && (
             <div>
               <div className="font-semibold text-sm mb-2">
-                Update{driftedModels.length === 1 ? "" : "s"} available
+                {t("updates.models", {
+                  count: driftedModels.length,
+                  defaultValue_one: "Update available",
+                  defaultValue_other: "Updates available",
+                })}
               </div>
               <ul className="text-sm text-muted-foreground space-y-1.5">
                 {driftedModels.map((model) => {
@@ -215,25 +225,25 @@ function ModelUpdateToast() {
                         {state?.phase === "done" ? (
                           <span className="flex shrink-0 items-center gap-1 text-xs text-primary">
                             <Check className="h-3.5 w-3.5" />
-                            Updated
+                            {t("updates.state.updated", "Updated")}
                           </span>
                         ) : (
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 shrink-0 px-2 text-xs"
+                            className="min-h-7 shrink-0 px-2 py-0.5 text-xs"
                             disabled={state?.phase === "updating"}
                             onClick={() => handleUpdate(model)}
                           >
                             {state?.phase === "updating" ? (
                               <>
                                 <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                                Updating
+                                {t("updates.state.updating", "Updating")}
                               </>
                             ) : state?.phase === "error" ? (
-                              "Try again"
+                              t("common.tryAgain", "Try again")
                             ) : (
-                              "Update"
+                              t("common.update", "Update")
                             )}
                           </Button>
                         )}
@@ -253,13 +263,14 @@ function ModelUpdateToast() {
           {driftedEnvs.length > 0 && (
             <div>
               <div className="font-semibold text-sm mb-2">
-                Environment update{driftedEnvs.length === 1 ? "" : "s"}{" "}
-                available
+                {t("updates.environments", {
+                  count: driftedEnvs.length,
+                  defaultValue_one: "Environment update available",
+                  defaultValue_other: "Environment updates available",
+                })}
               </div>
               <p className="text-sm text-muted-foreground mb-2">
-                The analysis environment ships a newer version than the
-                one installed on this machine. Rebuild it to match this
-                app version.
+                {t("updates.environmentHelp", "The analysis environment ships a newer version than the one installed on this machine. Rebuild it to match this app version.")}
               </p>
               <ul className="text-xs text-muted-foreground space-y-0.5 mb-2">
                 {driftedEnvs.map((env) => (
@@ -277,9 +288,9 @@ function ModelUpdateToast() {
         </div>
         <Button
           variant="ghost"
-          size="sm"
+          size="icon"
           onClick={() => setDismissed(true)}
-          className="h-6 w-6 p-0 shrink-0"
+          className="h-6 w-6 shrink-0"
         >
           <X className="h-4 w-4" />
         </Button>
@@ -300,18 +311,20 @@ function BackendDownScreen({ onRetry }: { onRetry: () => void }) {
     <div className="min-h-screen flex items-center justify-center px-4">
       <div className="max-w-md text-center space-y-4">
         <h1 className="text-2xl font-bold tracking-tight">
-          Backend not responding
+          {t("backendDown.title", "Backend not responding")}
         </h1>
         <p className="text-sm text-muted-foreground">
-          AddaxAI's backend stopped responding. This usually means it
-          crashed during startup or hit a database migration error.
-          Check <code className="text-xs">logs/backend.log</code> inside
-          the app's data folder (by default{" "}
-          <code className="text-xs">~/AddaxAI</code>, or{" "}
-          <code className="text-xs">%USERPROFILE%\AddaxAI</code> on
-          Windows) and report the issue if it persists.
+          <Trans
+            i18nKey="backendDown.help"
+            defaults="AddaxAI's backend stopped responding. This usually means it crashed during startup or hit a database migration error. Check <log/> inside the app's data folder (by default <folder/>, or <windowsFolder/> on Windows) and report the issue if it persists."
+            components={{
+              log: <code className="text-xs">logs/backend.log</code>,
+              folder: <code className="text-xs">~/AddaxAI</code>,
+              windowsFolder: <code className="text-xs">%USERPROFILE%\AddaxAI</code>,
+            }}
+          />
         </p>
-        <Button onClick={onRetry}>Retry now</Button>
+        <Button onClick={onRetry}>{t("backendDown.retry", "Retry now")}</Button>
       </div>
     </div>
   );
@@ -428,12 +441,12 @@ function DownloadCompleteToasts() {
     if (!api?.onDownloadComplete) return;
     return api.onDownloadComplete(({ filename, path, success }) => {
       if (!success) {
-        toast.error(`Could not save ${filename}`);
+        toast.error(t("download.failed", "Could not save {{filename}}", { filename }));
         return;
       }
-      toast.success(`Saved ${filename} to Downloads`, {
+      toast.success(t("download.saved", "Saved {{filename}} to Downloads", { filename }), {
         action: {
-          label: "Show in folder",
+          label: t("download.show", "Show in folder"),
           onClick: () => void api.showItemInFolder(path),
         },
       });

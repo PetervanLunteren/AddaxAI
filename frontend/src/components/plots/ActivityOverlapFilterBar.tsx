@@ -7,6 +7,7 @@
  * and bands-visible flags).
  */
 
+import { t } from "i18next";
 import type { FilterChip } from "../../lib/filter-chips";
 import { Clock, Sun } from "lucide-react";
 
@@ -51,12 +52,12 @@ export function ActivityOverlapFilterBar({
 
   return (
     <ControlBar chips={chips} onClearAll={onClearAll}>
-      <ControlField label="Label A">
+      <ControlField label={t("overlap.filter.labelA", "Label A")}>
         <SpeciesPicker
           projectId={projectId}
           value={filters.speciesA}
           onChange={(value) => update({ speciesA: value })}
-          placeholder="Pick a label"
+          placeholder={t("overlap.filter.pick", "Pick a label")}
           siteIds={filters.siteIds}
           dateFrom={filters.dateFrom ?? undefined}
           dateTo={filters.dateTo ?? undefined}
@@ -65,12 +66,12 @@ export function ActivityOverlapFilterBar({
         />
       </ControlField>
 
-      <ControlField label="Label B">
+      <ControlField label={t("overlap.filter.labelB", "Label B")}>
         <SpeciesPicker
           projectId={projectId}
           value={filters.speciesB}
           onChange={(value) => update({ speciesB: value })}
-          placeholder="Pick a second label"
+          placeholder={t("overlap.filter.pickSecond", "Pick a second label")}
           siteIds={filters.siteIds}
           dateFrom={filters.dateFrom ?? undefined}
           dateTo={filters.dateTo ?? undefined}
@@ -85,7 +86,7 @@ export function ActivityOverlapFilterBar({
         onChange={(siteIds) => update({ siteIds })}
       />
 
-      <ControlField label="Date range">
+      <ControlField label={t("common.dateRange", "Date range")}>
         <DateRangePicker
           from={filters.dateFrom}
           to={filters.dateTo}
@@ -95,11 +96,11 @@ export function ActivityOverlapFilterBar({
         />
       </ControlField>
 
-      <ControlField label="Time axis">
+      <ControlField label={t("overlap.filter.timeAxis", "Time axis")}>
         <SegmentedControl
           options={[
-            { value: "clock", title: "Clock time", icon: <Clock className="h-4 w-4" /> },
-            { value: "sun", title: "Sun time", icon: <Sun className="h-4 w-4" /> },
+            { value: "clock", title: t("overlap.filter.clockTime", "Clock time"), icon: <Clock className="h-4 w-4" /> },
+            { value: "sun", title: t("overlap.filter.sunTime", "Sun time"), icon: <Sun className="h-4 w-4" /> },
           ]}
           value={filters.timeAxis}
           onChange={(v) => update({ timeAxis: v as TimeAxis })}

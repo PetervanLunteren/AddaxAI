@@ -20,6 +20,7 @@
  * is open) comes straight back, so trying a country costs nothing.
  */
 
+import { t } from "i18next";
 import { useState, useMemo, useCallback, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Check, ChevronsUpDown, Loader2, SlidersHorizontal } from "lucide-react";
@@ -48,16 +49,16 @@ import { ALL_LABELS_CODE, mappedLabels } from "../../lib/speciesSelection";
 import { SpeciesSelectionModal } from "./SpeciesSelectionModal";
 
 /** First entry in the country dropdown: run with every label. */
-const ALL_LABELS_LABEL = "All labels";
+const ALL_LABELS_LABEL = t("taxonomy.field.allLabels", "All labels");
 
 /** Second entry: use a custom taxa list instead of a country. */
-const TAXA_LIST_LABEL = "Custom taxa list (.csv)";
+const TAXA_LIST_LABEL = t("taxonomy.field.taxaListOption", "Custom taxa list (.csv)");
 
 /** How to make a taxa list, on docs.addaxai.com. */
 const TAXA_LIST_GUIDE_URL = "https://docs.addaxai.com/docs/guides/make-a-taxa-list/";
 
 /** Button prompt while no choice has been made yet. */
-const CHOOSE_PROMPT = "Select a country";
+const CHOOSE_PROMPT = t("taxonomy.field.selectCountry", "Select a country");
 
 /**
  * Model-aware helper text for the label-selection control. Geofence models
@@ -75,8 +76,8 @@ export function useLabelSelectionCaption(modelId: string): string {
     staleTime: Infinity,
   });
   return geofence?.has_geofence && geofence.countries
-    ? "Filter species by country, or with your own taxa list."
-    : "Pick which species the AI can identify, to cut false positives.";
+    ? t("taxonomy.field.captionCountry", "Filter species by country, or with your own taxa list.")
+    : t("taxonomy.field.captionSpecies", "Pick which species the AI can identify, to cut false positives.");
 }
 
 interface LabelSelectionFieldProps {
@@ -172,8 +173,10 @@ export function LabelSelectionField({
         options.push({ key: "USA", label: name, searchValue: name, country: "USA", state: null });
         // Each state as "United States (California)" etc.
         for (const [stateName, stateCode] of Object.entries(geofence.us_states)) {
+          // eslint-disable-next-line i18next/no-literal-string -- country names come from the backend, in English
           const stateLabel = `${usaDisplayName ?? "United States"} (${stateName})`;
           options.push({
+            // eslint-disable-next-line i18next/no-literal-string -- an id
             key: `USA:${stateCode}`,
             label: stateLabel,
             searchValue: `${name} ${stateName}`,
@@ -206,7 +209,7 @@ export function LabelSelectionField({
   const displayLabel = taxaMapping
     ? taxaMapping.file_name
     : listPicked
-      ? "Custom taxa list"
+      ? t("taxonomy.field.taxaList", "Custom taxa list")
       : allLabelsChosen
         ? ALL_LABELS_LABEL
         : (selectedLocationLabel ?? CHOOSE_PROMPT);
@@ -234,7 +237,7 @@ export function LabelSelectionField({
         onLocationChange(country, state);
         onExclusionChange(res.excluded_labels ?? []);
       } catch {
-        toast.error("Could not load the species list for that country");
+        toast.error(t("taxonomy.field.countryFailed", "Could not load the species list for that country"));
       } finally {
         setApplying(false);
       }
@@ -288,7 +291,7 @@ export function LabelSelectionField({
           : [];
       setRefused({
         fileName: file.name,
-        problems: problems.length > 0 ? problems : ["The file could not be read."],
+        problems: problems.length > 0 ? problems : [t("taxonomy.field.unreadable", "The file could not be read.")],
       });
     } finally {
       setApplying(false);
@@ -311,15 +314,15 @@ export function LabelSelectionField({
   // included / total count.
   const statusText =
     excludedInModel === 0
-      ? "All species included"
-      : `${includedCount} of ${totalSpeciesCount} included`;
+      ? t("taxonomy.field.allIncluded", "All species included")
+      : t("taxonomy.field.included", "{{included}} of {{total}} included", { included: includedCount, total: totalSpeciesCount });
 
   // Geofence caption: the shared status plus an "Edit species" link that opens
   // the species tree (the country button above does not open it). With a
   // taxa list there is no tree to edit: the file is the selection, so the
   // caption counts its labels and offers to change or remove it. Both list
   // states end with the guide, since nobody has such a file by default.
-  const linkClass = "text-primary font-medium hover:underline";
+  const linkClass = cn("text-primary font-medium hover:underline");
   const guideLink = (
     <a
       href={TAXA_LIST_GUIDE_URL}
@@ -327,25 +330,29 @@ export function LabelSelectionField({
       rel="noopener noreferrer"
       className={linkClass}
     >
-      · How to make one
+      · {t("taxonomy.field.howTo", "How to make one")}
     </a>
   );
   const labelCount = taxaMapping ? mappedLabels(taxaMapping).length : 0;
   const summary = taxaMapping ? (
     <p className="pl-3 text-xs text-muted-foreground">
-      {labelCount} {labelCount === 1 ? "label" : "labels"}{" "}
+      {t("common.labelCount", {
+        count: labelCount,
+        defaultValue_one: "{{count}} label",
+        defaultValue_other: "{{count}} labels",
+      })}{" "}
       <button type="button" onClick={openTaxaListPicker} className={linkClass}>
-        · Change
+        · {t("taxonomy.field.change", "Change")}
       </button>{" "}
       <button
         type="button"
         onClick={() => downloadTaxaList(taxaMapping)}
         className={linkClass}
       >
-        · Download
+        · {t("taxonomy.field.download", "Download")}
       </button>{" "}
       <button type="button" onClick={removeTaxaList} className={linkClass}>
-        · Remove
+        · {t("taxonomy.field.remove", "Remove")}
       </button>{" "}
       {guideLink}
     </p>
@@ -355,10 +362,10 @@ export function LabelSelectionField({
         type="button"
         variant="outline"
         size="sm"
-        className="h-7 text-xs"
+        className="min-h-7 py-0.5 text-xs"
         onClick={openTaxaListPicker}
       >
-        Choose .csv file
+        {t("taxonomy.field.chooseFile", "Choose .csv file")}
       </Button>
       {guideLink}
     </div>
@@ -370,7 +377,7 @@ export function LabelSelectionField({
         onClick={() => setModalOpen(true)}
         className={linkClass}
       >
-        · Edit species
+        · {t("taxonomy.field.editSpecies", "Edit species")}
       </button>
     </p>
   );
@@ -387,7 +394,7 @@ export function LabelSelectionField({
                 variant="outline"
                 role="combobox"
                 size="sm"
-                className="h-9 w-full justify-between"
+                className="min-h-9 w-full justify-between"
               >
                 {applying && (
                   <Loader2 className="h-3.5 w-3.5 shrink-0 mr-1.5 animate-spin" />
@@ -406,13 +413,13 @@ export function LabelSelectionField({
             </PopoverTrigger>
             <PopoverContent className="w-[400px] p-0">
               <Command>
-                <CommandInput placeholder="Search countries or states..." />
+                <CommandInput placeholder={t("taxonomy.field.searchPlaceholder", "Search countries or states...")} />
                 <CommandList className="max-h-[300px] overflow-y-auto">
-                  <CommandEmpty>No location found.</CommandEmpty>
+                  <CommandEmpty>{t("taxonomy.field.noLocation", "No location found.")}</CommandEmpty>
                   <CommandGroup>
                     <CommandItem
                       key="__all__"
-                      value="Do not filter show all labels"
+                      value={t("taxonomy.field.searchAllLabels", "Do not filter show all labels")}
                       onSelect={() => applyLocation(ALL_LABELS_CODE, null)}
                     >
                       <Check
@@ -425,7 +432,7 @@ export function LabelSelectionField({
                     </CommandItem>
                     <CommandItem
                       key="__taxa_list__"
-                      value={`Custom taxa list csv file ${rememberedList?.file_name ?? ""}`}
+                      value={t("taxonomy.field.searchTaxaList", "Custom taxa list csv file {{file}}", { file: rememberedList?.file_name ?? "" })}
                       onSelect={pickTaxaList}
                     >
                       <Check
@@ -435,7 +442,7 @@ export function LabelSelectionField({
                         )}
                       />
                       {rememberedList
-                        ? `Taxa list: ${rememberedList.file_name}`
+                        ? t("taxonomy.field.namedTaxaList", "Taxa list: {{file}}", { file: rememberedList.file_name })
                         : TAXA_LIST_LABEL}
                     </CommandItem>
                     {locationOptions.map((option) => (
@@ -477,7 +484,7 @@ export function LabelSelectionField({
               recompute anyway. */}
           {!isPrompt && summary}
           {refused && (
-            <Callout variant="error" size="compact" title={`Could not use ${refused.fileName}`}>
+            <Callout variant="error" size="compact" title={t("taxonomy.field.refused", "Could not use {{file}}", { file: refused.fileName })}>
               <ul className="max-h-40 overflow-y-auto">
                 {refused.problems.map((p) => (
                   <li key={p}>{p}</li>
@@ -500,10 +507,10 @@ export function LabelSelectionField({
               type="button"
               variant="outline"
               size="sm"
-              className="h-9 w-full justify-between"
+              className="min-h-9 w-full justify-between"
               onClick={() => setModalOpen(true)}
             >
-              <span className="truncate flex-1 text-left">Select species</span>
+              <span className="truncate flex-1 text-left">{t("taxonomy.field.selectSpecies", "Select species")}</span>
               <SlidersHorizontal className="ml-1.5 h-3.5 w-3.5 shrink-0 opacity-50" />
             </Button>
             <p className="pl-3 text-xs text-muted-foreground">{statusText}</p>

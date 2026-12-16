@@ -9,6 +9,7 @@
  * on a ramp.
  */
 
+import { t } from "i18next";
 import type { AttributeCount } from "../api/statistics";
 import type { AttributeOption } from "./observation-attributes";
 
@@ -62,7 +63,7 @@ export function toSegments(
   }));
   if (otherCount > 0) {
     segments.push({
-      label: "Other",
+      label: t("common.other", "Other"),
       count: otherCount,
       share: otherCount / total,
       color: SEGMENT_COLORS[MAX_NAMED],
@@ -70,7 +71,7 @@ export function toSegments(
   }
   if (unknown > 0) {
     segments.push({
-      label: "Unknown",
+      label: t("common.unknown", "Unknown"),
       count: unknown,
       share: unknown / total,
       color: null,

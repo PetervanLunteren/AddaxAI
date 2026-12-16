@@ -14,7 +14,9 @@
  * `useExploreFilters`.
  */
 
+import { t } from "i18next";
 import { useMemo } from "react";
+import { formatLocale } from "../../lib/locale";
 import { useQuery } from "@tanstack/react-query";
 
 import { sequencesApi } from "../../api/sequences";
@@ -78,7 +80,7 @@ export function ExploreFilterBar({
       }
     }
     return [...pairs]
-      .sort((a, b) => a.localeCompare(b))
+      .sort((a, b) => a.localeCompare(b, formatLocale()))
       .map((pair) => ({ value: pair, label: pair.replace(":", ": ") }));
   }, [sites]);
 
@@ -89,7 +91,7 @@ export function ExploreFilterBar({
     ),
     ...(filters.tagPairs ?? []).map((pair) => ({
       key: `tag-${pair}`,
-      label: `Tag: ${pair.replace(":", ": ")}`,
+      label: t("dashboard.filter.tagChip", "Tag: {{tag}}", { tag: pair.replace(":", ": ") }),
       onRemove: () =>
         update({ tagPairs: filters.tagPairs!.filter((p) => p !== pair) }),
     })),
@@ -102,15 +104,21 @@ export function ExploreFilterBar({
   ];
 
   const siteTags = (
-    <ControlField label="Site tags">
+    <ControlField label={t("dashboard.filter.siteTags", "Site tags")}>
       <MultiSelect
         options={tagOptions}
         value={filters.tagPairs ?? []}
         onChange={(tagPairs) => update({ tagPairs })}
-        placeholder="Any tags"
-        searchPlaceholder="Search tags..."
-        emptyMessage="No site tags."
-        summary={(n) => `${n} tag${n > 1 ? "s" : ""}`}
+        placeholder={t("dashboard.filter.anyTags", "Any tags")}
+        searchPlaceholder={t("dashboard.filter.searchTags", "Search tags...")}
+        emptyMessage={t("dashboard.filter.noTags", "No site tags.")}
+        summary={(n) =>
+          t("sites.filter.tagCount", {
+            count: n,
+            defaultValue_one: "{{count}} tag",
+            defaultValue_other: "{{count}} tags",
+          })
+        }
       />
     </ControlField>
   );
@@ -134,7 +142,7 @@ export function ExploreFilterBar({
       more={more}
       moreActiveCount={tagsUnderMore && filters.tagPairs?.length ? 1 : 0}
     >
-      <ControlField label="Labels">
+      <ControlField label={t("common.labels", "Labels")}>
         <LabelFilterField
           projectId={projectId}
           value={filters.labels}
@@ -152,7 +160,7 @@ export function ExploreFilterBar({
         onChange={(siteIds) => update({ siteIds })}
       />
       {!tagsUnderMore && siteTags}
-      <ControlField label="Date range">
+      <ControlField label={t("common.dateRange", "Date range")}>
         <DateRangePicker
           from={filters.dateFrom}
           to={filters.dateTo}

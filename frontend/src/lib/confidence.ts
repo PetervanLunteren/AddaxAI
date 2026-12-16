@@ -25,13 +25,16 @@
  * ConfidenceSlider component.
  */
 
+import { t } from "i18next";
+import { formatPercent } from "./numbers";
+
 /**
  * Render a 0-1 confidence as a whole-percent string for display
  * (sliders, captions). Mirrors the backend format_confidence_pct. Data
  * (URL params, API payloads, exports) keeps the raw 0-1 value.
  */
 export function formatConfidencePct(value: number): string {
-  return `${Math.round(value * 100)}%`;
+  return formatPercent(value);
 }
 
 export const MD_OUTPUT_CONFIDENCE_THRESHOLD = 0.01;
@@ -49,6 +52,5 @@ export const DEFAULT_COUNTING_THRESHOLD = 0.5;
 export const DETECTION_CONFIDENCE_ADVICE = {
   value: DEFAULT_COUNTING_THRESHOLD,
   message:
-    "The lower the detection confidence, the more false positives to " +
-    "expect. Review with care.",
+    t("confidence.lowAdvice", "The lower the detection confidence, the more false positives to expect. Review with care."),
 } as const;

@@ -6,7 +6,9 @@
  * Supports prev/next navigation and verify-and-advance (Enter) for rapid review.
  */
 
+import { t } from "i18next";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Trans } from "react-i18next";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -30,6 +32,8 @@ import { sequencesApi } from "../../api/sequences";
 import { projectQueryOptions } from "../../api/projects";
 import { API_BASE_URL } from "../../lib/api-client";
 import { formatCameraTime } from "../../lib/datetime";
+import { formatLocale } from "../../lib/locale";
+import { formatDecimals } from "../../lib/numbers";
 import { frameImageUrl } from "../../lib/clip-frames";
 import type { LabelScope } from "../../lib/label-scope";
 import { frameBoxes, samplingStep, trackGaps, trackPath } from "../../lib/track-utils";
@@ -398,11 +402,12 @@ export function DetectionDetailModal({
     if (!detection) return;
     try {
       const resp = await fetch(`${API_BASE_URL}${detection.crop_url}`);
-      if (!resp.ok) throw new Error(`Could not fetch the crop (${resp.status})`);
+      if (!resp.ok) throw new Error(t("viewer.download.cropFailed", "Could not fetch the crop ({{status}})", { status: resp.status }));
       const stem = basename(fileData?.file_path ?? "detection").replace(
         /\.[^.]+$/,
         "",
       );
+      // eslint-disable-next-line i18next/no-literal-string -- a file name
       downloadBlob(await resp.blob(), `${stem}_crop.jpg`);
     } catch (err) {
       toast.error((err as Error).message);
@@ -463,6 +468,7 @@ export function DetectionDetailModal({
 
   const markFalseMutation = useMutation({
     mutationFn: () =>
+      // eslint-disable-next-line i18next/no-literal-string -- a stored label
       detectionsApi.bulkRelabel([detection!.detection_id], "false detection", undefined, expandTracks),
     onSuccess: (r) => {
       undo.push(r.before);
@@ -656,12 +662,19 @@ export function DetectionDetailModal({
     fileData && fullDetection ? stillFrameFor(fileData, fullDetection) : undefined;
   const stillSrc = frameImageUrl(detection.file_id, stillFrame);
   const stillLoading = loadedSrc !== stillSrc;
+  const quotedName = (
+    <TruncateStart title={getDetectionDisplayName(detection)}>
+      &ldquo;{getDetectionDisplayName(detection)}&rdquo;
+    </TruncateStart>
+  );
 
   return (
     <VerifyDetailShell
       open={open}
       onOpenChange={onOpenChange}
-      title={`${getDetectionDisplayName(detection)} detection detail`}
+      title={t("viewer.detection.title", "{{name}} detection detail", {
+        name: getDetectionDisplayName(detection),
+      })}
       width={modalStyle.width}
       height={modalStyle.height}
       position={position}
@@ -675,7 +688,7 @@ export function DetectionDetailModal({
           onToggleBoxes={() => setBoxesHidden((v) => !v)}
           file={fileData}
           triage={triage}
-          downloadLabel="Download crop"
+          downloadLabel={t("viewer.download.crop", "Download crop")}
           onDownload={downloadCrop}
         />
       }
@@ -750,7 +763,7 @@ export function DetectionDetailModal({
                 <div className="flex flex-col items-center justify-center gap-3 px-16 py-24">
                   <ImageOff className="h-10 w-10 text-neutral-400" />
                   <p className="text-sm text-neutral-400">
-                    This picture can't be found on disk
+                    {t("viewer.image.missing", "This picture can't be found on disk")}
                   </p>
                 </div>
               ) : !fileData ? (
@@ -759,11 +772,11 @@ export function DetectionDetailModal({
                 // loaded. Drawing early showed the best frame, without any
                 // box, and then swapped to the right frame: the wrong
                 // picture for as long as a big video takes to arrive.
-                <div className="px-16 py-24 text-white/50">Loading...</div>
+                <div className="px-16 py-24 text-white/50">{t("common.loading", "Loading...")}</div>
               ) : (
                 <img
                   src={stillSrc}
-                  alt="Source image"
+                  alt={t("viewer.image.alt", "Source image")}
                   draggable={false}
                   className="max-w-full max-h-full object-contain"
                   style={imageFilter ? { filter: imageFilter } : undefined}
@@ -794,6 +807,7 @@ export function DetectionDetailModal({
                   { width: imgW, height: imgH },
                 );
                 const spotlightPath =
+                  // eslint-disable-next-line i18next/no-literal-string -- an SVG path
                   `M0,0H${imgW}V${imgH}H0Z` +
                   svgRoundedRectPath(bx, by, bw, bh, BBOX_CORNER_RADIUS * s);
                 // The file's other visible boxes. A photo must never
@@ -908,7 +922,7 @@ export function DetectionDetailModal({
                     {/* Where in the clip this animal was: a span, not a
                         frame number squeezed onto the name's line. */}
                     {fullDetection?.track_id && (() => {
-                      const track = fileData.tracks.find((t) => t.id === fullDetection.track_id);
+                      const track = fileData.tracks.find((candidate) => candidate.id === fullDetection.track_id);
                       if (!track) return null;
                       // The bar's holes, as the timeline draws them.
                       const tracked = fileData.detections.filter((d) => d.track_id);
@@ -930,11 +944,23 @@ export function DetectionDetailModal({
                       );
                     })()}
                     {detection.similarity != null && (
-                      <div>Similarity: {(detection.similarity * 100).toFixed(1)}%</div>
+                      <div>
+                        {t("viewer.detection.similarity", "Similarity: {{percent}}", {
+                          percent: detection.similarity.toLocaleString(formatLocale(), {
+                            style: "percent",
+                            minimumFractionDigits: 1,
+                            maximumFractionDigits: 1,
+                          }),
+                        })}
+                      </div>
                     )}
                     {detection.distance_to_centroid != null &&
                       detection.distance_to_centroid !== Infinity && (
-                        <div>Distance to centroid: {detection.distance_to_centroid.toFixed(3)}</div>
+                        <div>
+                          {t("viewer.detection.centroid", "Distance to centroid: {{distance}}", {
+                            distance: formatDecimals(detection.distance_to_centroid, 3),
+                          })}
+                        </div>
                       )}
                 </PictureCard>
               )}
@@ -944,18 +970,22 @@ export function DetectionDetailModal({
                   viewers feel the same. The scope line says what differs:
                   here the buttons act on the highlighted box only; the
                   Files viewer acts on every box of the file. */}
-              <DetailCard title="Actions">
+              <DetailCard title={t("viewer.action.title", "Actions")}>
                 <p className="mb-2 text-xs text-muted-foreground" data-testid="action-scope">
-                  Acting on the highlighted box only. Open the file in{" "}
-                  <button
-                    type="button"
-                    onClick={openInFiles}
-                    title="See the whole file with every box, and verify the file itself"
-                    className="underline underline-offset-2 hover:no-underline"
-                  >
-                    files view
-                  </button>{" "}
-                  to act on every box.
+                  <Trans
+                    i18nKey="viewer.detection.scope"
+                    defaults="Acting on the highlighted box only. Open the file in <files>files view</files> to act on every box."
+                    components={{
+                      files: (
+                        <button
+                          type="button"
+                          onClick={openInFiles}
+                          title={t("viewer.detection.openFile", "See the whole file with every box, and verify the file itself")}
+                          className="underline underline-offset-2 hover:no-underline"
+                        />
+                      ),
+                    }}
+                  />
                 </p>
                 <div className="space-y-1.5">
                   {/* The one action about the photo rather than this box:
@@ -968,10 +998,10 @@ export function DetectionDetailModal({
                     className="w-full justify-center"
                     onClick={() => setDrawMode((v) => !v)}
                     disabled={!fileData}
-                    title="Drag a box around an animal the AI missed, then name it (D)"
+                    title={t("viewer.draw.titleMissed", "Drag a box around an animal the AI missed, then name it (D)")}
                   >
                     <SquareDashed className="h-4 w-4 mr-1" />
-                    {drawMode ? "Stop drawing" : "Draw a box"}
+                    {drawMode ? t("viewer.draw.stop", "Stop drawing") : t("viewer.draw.start", "Draw a box")}
                     <Kbd>
                       D
                     </Kbd>
@@ -985,10 +1015,10 @@ export function DetectionDetailModal({
                       size="sm"
                       className="w-full justify-center"
                       onClick={() => onFindSimilar(detection)}
-                      title="Show the crops that look most like this one, to check them together"
+                      title={t("viewer.similar.title", "Show the crops that look most like this one, to check them together")}
                     >
                       <ScanSearch className="h-4 w-4 mr-1" />
-                      Find similar
+                      {t("viewer.similar.button", "Find similar")}
                     </Button>
                   )}
 
@@ -1007,10 +1037,11 @@ export function DetectionDetailModal({
                         }
                       >
                         <Tag className="h-4 w-4 mr-1" />
-                        Accept &ldquo;
-                        {detection.neighbor_top_scientific_name ||
-                          detection.neighbor_top_label}
-                        &rdquo;
+                        {t("viewer.action.accept", "Accept “{{name}}”", {
+                          name:
+                            detection.neighbor_top_scientific_name ||
+                            detection.neighbor_top_label,
+                        })}
                         <Kbd>
                           A
                         </Kbd>
@@ -1024,7 +1055,7 @@ export function DetectionDetailModal({
                     onClick={openCropPicker}
                   >
                     <Tag className="h-4 w-4 mr-1" />
-                    Relabel
+                    {t("viewer.action.relabel", "Relabel")}
                     <Kbd>
                       R
                     </Kbd>
@@ -1074,7 +1105,9 @@ export function DetectionDetailModal({
                     projectId={projectId}
                     labelOptions={labelOptions}
                     labelOptionsLoading={labelOptionsLoading}
-                    scope="this detection"
+                    applyTitle={(label) =>
+                      t("viewer.relabelTo.detection", "Relabel this detection to {{label}} and verify", { label })
+                    }
                     disabled={relabelMutation.isPending}
                     onApply={(option) =>
                       relabelMutation.mutate({ label: option.label, category: option.category })
@@ -1089,7 +1122,7 @@ export function DetectionDetailModal({
                     disabled={markFalseMutation.isPending}
                   >
                     <Ban className="h-4 w-4 mr-1" />
-                    Mark false
+                    {t("viewer.action.markFalse", "Mark false")}
                     <Kbd>
                       X
                     </Kbd>
@@ -1101,10 +1134,10 @@ export function DetectionDetailModal({
                     className="w-full justify-center"
                     onClick={() => markUnknownMutation.mutate()}
                     disabled={markUnknownMutation.isPending}
-                    title="Mark as an unidentifiable animal and verify"
+                    title={t("viewer.detection.unknownTitle", "Mark as an unidentifiable animal and verify")}
                   >
                     <CircleHelp className="h-4 w-4 mr-1" />
-                    Unknown
+                    {t("viewer.detection.unknown", "Unknown")}
                     <Kbd>
                       U
                     </Kbd>
@@ -1118,11 +1151,16 @@ export function DetectionDetailModal({
                   crop being verified. */}
               {sequenceFiles.length > 1 && (
                 <ContextCard
-                  title="Sequence context"
-                  caption="Other frames in this sequence"
+                  title={t("viewer.context.sequence", "Sequence context")}
+                  caption={t("viewer.context.sequenceCaption", "Other frames in this sequence")}
                   columns={4}
                   items={sequenceFiles.map((file) => {
                     const isCurrent = file.id === detection.file_id;
+                    const time = formatCameraTime(file.captured_at_local, {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      second: "2-digit",
+                    });
                     return {
                       key: file.id,
                       borderClassName: isCurrent
@@ -1154,12 +1192,9 @@ export function DetectionDetailModal({
                             />
                           </div>
                           <p className="mt-1.5 px-0.5 text-[11px] text-muted-foreground">
-                            {formatCameraTime(
-                              file.captured_at_local,
-                              { hour: "2-digit", minute: "2-digit", second: "2-digit" },
-                              "en-GB",
-                            )}
-                            {isCurrent && " · the crop you're verifying"}
+                            {isCurrent
+                              ? t("viewer.context.current", "{{time}} · the crop you're verifying", { time })
+                              : time}
                           </p>
                         </>
                       ),
@@ -1187,15 +1222,26 @@ export function DetectionDetailModal({
                       <div style={{ width: `${pct}%`, backgroundColor: "var(--primary-ink)" }} className="h-full transition-all duration-500 ease-out" />
                     </div>
                     <p className="text-xs text-muted-foreground text-center">
-                      {count} of 10 similar crops share this label
+                      {t("viewer.context.agreement", {
+                        count,
+                        defaultValue_one: "{{count}} of 10 similar crops share this label",
+                        defaultValue_other: "{{count}} of 10 similar crops share this label",
+                      })}
                     </p>
                     {hasSuggestion && (
                       <p className="text-sm text-muted-foreground">
-                        Most look like:{" "}
-                        <span className="font-semibold capitalize text-foreground">
-                          {detection.neighbor_top_scientific_name ||
-                            detection.neighbor_top_label}
-                        </span>
+                        <Trans
+                          i18nKey="viewer.context.suggestion"
+                          defaults="Most look like: <name/>"
+                          components={{
+                            name: (
+                              <span className="font-semibold capitalize text-foreground">
+                                {detection.neighbor_top_scientific_name ||
+                                  detection.neighbor_top_label}
+                              </span>
+                            ),
+                          }}
+                        />
                       </p>
                     )}
                   </>
@@ -1241,8 +1287,8 @@ export function DetectionDetailModal({
                   });
                 return (
                   <ContextCard
-                    title="Similarity context"
-                    caption="Similar-looking crops"
+                    title={t("viewer.context.similarity", "Similarity context")}
+                    caption={t("viewer.context.similarityCaption", "Similar-looking crops")}
                     columns={5}
                     header={header}
                     items={items}
@@ -1271,13 +1317,22 @@ export function DetectionDetailModal({
                 ) : (
                   <Check className="h-4 w-4 mr-1 shrink-0" />
                 )}
-                <span className="flex min-w-0">
-                  <span className="shrink-0">
-                    {detection.verified ? "Unverify" : "Verify"}&nbsp;
-                  </span>
-                  <TruncateStart title={getDetectionDisplayName(detection)}>
-                    &ldquo;{getDetectionDisplayName(detection)}&rdquo;
-                  </TruncateStart>
+                {/* `whitespace-pre`: a flex box drops the space between
+                    the verb and the name otherwise. */}
+                <span className="flex min-w-0 whitespace-pre">
+                  {detection.verified ? (
+                    <Trans
+                      i18nKey="viewer.detection.unverify"
+                      defaults="Unverify <name/>"
+                      components={{ name: quotedName }}
+                    />
+                  ) : (
+                    <Trans
+                      i18nKey="viewer.detection.verify"
+                      defaults="Verify <name/>"
+                      components={{ name: quotedName }}
+                    />
+                  )}
                 </span>
                 {!detection.verified && (
                   <Kbd onPrimary>

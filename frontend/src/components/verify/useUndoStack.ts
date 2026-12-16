@@ -13,6 +13,7 @@
  * memory: a tab switch unmounts it, like before.
  */
 
+import { t } from "i18next";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { undoApi } from "../../api/undo";
@@ -70,13 +71,13 @@ export function useUndoStack(onRestored: (result: UndoResult) => void): UndoStac
       stackRef.current.pop();
       setCanUndo(stackRef.current.length > 0);
       if (detections.length < snapshot.detections.length) {
-        toast.info("Some of those boxes no longer exist. The rest were put back.");
+        toast.info(t("labels.undo.partly", "Some of those boxes no longer exist. The rest were put back."));
       }
       const result = { snapshot, detections };
       onRestoredRef.current(result);
       return result;
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Undo failed");
+      toast.error(err instanceof Error ? err.message : t("labels.undo.failed", "Undo failed"));
       return null;
     } finally {
       busyRef.current = false;

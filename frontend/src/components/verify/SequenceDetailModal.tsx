@@ -11,6 +11,7 @@
  * Per-detection label cleanup at scale lives on the Labels page.
  */
 
+import { t } from "i18next";
 import {
   useCallback,
   useEffect,
@@ -239,9 +240,9 @@ export function SequenceDetailModal({
       const timeOpts = { hour: "2-digit", minute: "2-digit" } as const;
       const start = sequence.sequence_start_local;
       const end = sequence.sequence_end_local || start;
-      const startDate = formatCameraDate(start, dateOpts, "en-GB");
-      const startTime = formatCameraTime(start, timeOpts, "en-GB");
-      const endTime = formatCameraTime(end, timeOpts, "en-GB");
+      const startDate = formatCameraDate(start, dateOpts);
+      const startTime = formatCameraTime(start, timeOpts);
+      const endTime = formatCameraTime(end, timeOpts);
       const sameDay = start.slice(0, 10) === end.slice(0, 10);
       if (sameDay) {
         when =
@@ -249,7 +250,7 @@ export function SequenceDetailModal({
             ? `${startDate}, ${startTime}`
             : `${startDate}, ${startTime} – ${endTime}`;
       } else {
-        const endDate = formatCameraDate(end, dateOpts, "en-GB");
+        const endDate = formatCameraDate(end, dateOpts);
         when = `${startDate} ${startTime} – ${endDate} ${endTime}`;
       }
     }
@@ -502,7 +503,7 @@ export function SequenceDetailModal({
   const selectTrack = useCallback(
     (trackId: string) => {
       setSelectedTrackId(trackId);
-      const track = currentFile?.tracks.find((t) => t.id === trackId);
+      const track = currentFile?.tracks.find((candidate) => candidate.id === trackId);
       if (track && currentFile) {
         setStill({ fileId: currentFile.id, frame: track.representative_frame_number });
       }
@@ -778,7 +779,7 @@ export function SequenceDetailModal({
         }}
         aria-describedby={undefined}
       >
-        <DialogTitle className="sr-only">Sequence viewer</DialogTitle>
+        <DialogTitle className="sr-only">{t("sequence.modal.title", "Sequence viewer")}</DialogTitle>
 
         {/* Main content */}
         <div className="flex flex-1 min-h-0 overflow-hidden">
@@ -795,8 +796,8 @@ export function SequenceDetailModal({
                 triage={triage}
                 downloadLabel={
                   isPlayableVideo(currentFile)
-                    ? "Download video"
-                    : "Download image"
+                    ? t("viewer.download.video", "Download video")
+                    : t("viewer.download.image", "Download image")
                 }
                 onDownload={handleDownload}
                 peek={{ ...peek, disabled: playing }}
@@ -811,7 +812,7 @@ export function SequenceDetailModal({
                     size="icon"
                     className="h-8 w-8"
                     onClick={toggleAutoPlay}
-                    title={autoPlay ? "Stop (Space)" : "Loop sequence (Space)"}
+                    title={autoPlay ? t("sequence.loop.stop", "Stop (Space)") : t("sequence.loop.start", "Loop sequence (Space)")}
                   >
                     {autoPlay ? (
                       <Pause className="h-4 w-4" />
@@ -916,7 +917,7 @@ export function SequenceDetailModal({
                     <button
                       type="button"
                       onClick={playFocusedVideo}
-                      title="Watch this video (P)"
+                      title={t("viewer.video.watch", "Watch this video (P)")}
                       className="pointer-events-auto flex h-16 w-16 items-center justify-center rounded-full bg-black/55 ring-1 ring-white/40 transition hover:scale-105 hover:bg-black/75"
                     >
                       <Play className="h-7 w-7 translate-x-0.5 fill-white text-white" />
@@ -925,7 +926,7 @@ export function SequenceDetailModal({
                 ) : (
                   <div className="pointer-events-none absolute inset-x-0 bottom-12 z-10 flex justify-center">
                     <span className="rounded-md bg-black/60 px-2.5 py-1 text-xs text-white/80">
-                      Video format not supported for playback
+                      {t("viewer.video.unsupported", "Video format not supported for playback")}
                     </span>
                   </div>
                 ))}
@@ -957,7 +958,7 @@ export function SequenceDetailModal({
                 )}
                 </div>
               ) : (
-                <div className="text-white/50">Loading...</div>
+                <div className="text-white/50">{t("common.loading", "Loading...")}</div>
               )}
 
             </div>
@@ -1000,7 +1001,7 @@ export function SequenceDetailModal({
                 from it (every BRUV drop is one clip). */}
             {files.length > 1 && (
               <>
-                <ResizeHandle onMouseDown={startDividerDrag} title="Drag to resize the filmstrip" />
+                <ResizeHandle onMouseDown={startDividerDrag} title={t("sequence.filmstrip.resize", "Drag to resize the filmstrip")} />
                 <div style={{ height: filmstripHeight }} className="shrink-0 min-h-0">
                   <SequenceFilmstrip
                     files={files}
@@ -1027,7 +1028,7 @@ export function SequenceDetailModal({
                   className="h-7 w-7"
                   disabled={prevDisabled}
                   onClick={() => navigateSequence(adjacent?.previous_id)}
-                  title="Previous sequence (←)"
+                  title={t("sequence.nav.previous", "Previous sequence (←)")}
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
@@ -1037,7 +1038,7 @@ export function SequenceDetailModal({
                   className="h-7 w-7"
                   disabled={nextDisabled}
                   onClick={() => navigateSequence(adjacent?.next_id)}
-                  title="Next sequence (→)"
+                  title={t("sequence.nav.next", "Next sequence (→)")}
                 >
                   <ChevronRight className="h-4 w-4" />
                 </Button>
@@ -1047,7 +1048,7 @@ export function SequenceDetailModal({
                   className="h-7 w-7"
                   disabled={nextUnconfirmedDisabled}
                   onClick={handleNextUnconfirmed}
-                  title="Next unconfirmed sequence"
+                  title={t("sequence.nav.nextUnconfirmed", "Next unconfirmed sequence")}
                 >
                   <ChevronsRight className="h-4 w-4" />
                 </Button>
@@ -1073,8 +1074,11 @@ export function SequenceDetailModal({
                 {sequence.site_name && <div>{sequence.site_name}</div>}
                 {currentFile && (
                   <div className="truncate pt-0.5 text-[11px] text-muted-foreground/70">
-                    Viewing {basename(currentFile.file_path)} (
-                    {selectedFileIndex + 1} of {files.length})
+                    {t("sequence.modal.viewing", "Viewing {{file}} ({{number}} of {{total}})", {
+                      file: basename(currentFile.file_path),
+                      number: selectedFileIndex + 1,
+                      total: files.length,
+                    })}
                   </div>
                 )}
               </div>
@@ -1103,31 +1107,33 @@ export function SequenceDetailModal({
                 <>
                 <div className="fixed inset-0 z-40" onClick={() => setShowShortcuts(false)} />
                 <div className="absolute bottom-10 right-6 mb-2 rounded-lg border bg-background shadow-lg px-4 py-3 z-50 whitespace-nowrap">
-                  <div className="text-[11px] font-semibold text-muted-foreground mb-1">Shortcuts</div>
+                  <div className="text-[11px] font-semibold text-muted-foreground mb-1">{t("sequence.shortcuts.title", "Shortcuts")}</div>
                   {[
-                    ["Enter", "Confirm + next sequence"],
-                    ["↑ / ↓", "Select species row"],
-                    ["0-9", "Set count (type fast for 12, 130…)"],
-                    ["+ / −", "Adjust count by 1"],
-                    ["A / S / J", "Life stage: adult / subadult / juvenile"],
-                    ["M / F", "Sex: male / female"],
-                    ["C", "Same as last confirmed"],
-                    ["N", "Add species"],
-                    ["R", "Change species"],
-                    ["← / →", "Previous / next sequence"],
-                    ["Shift + ← / →", "Previous / next frame"],
-                    ["Space", "Loop sequence"],
-                    ["Shift + scroll", "Previous / next frame"],
-                    ["Scroll", "Zoom the picture"],
-                    ["Click", "Focus a thumbnail"],
-                    ["P", "Watch focused video"],
-                    ["T", "Flag / unflag"],
-                    ["B", "Show / hide AI boxes"],
-                    ["Hold I", "Show all stored boxes"],
-                    ["Esc", "Close"],
-                  ].map(([key, action]) => (
-                    <div key={key} className="flex items-center text-xs gap-3 h-7">
-                      <ShortcutKey keys={key} />
+                    [t("sequence.key.enter", "Enter"), t("sequence.shortcuts.confirm", "Confirm + next sequence")],
+                    ["↑ / ↓", t("sequence.shortcuts.selectRow", "Select species row")],
+                    ["0-9", t("sequence.shortcuts.setCount", "Set count (type fast for 12, 130…)")],
+                    ["+ / −", t("sequence.shortcuts.adjustCount", "Adjust count by 1")],
+                    // eslint-disable-next-line i18next/no-literal-string -- names of keys
+                    ["A / S / J", t("sequence.shortcuts.lifeStage", "Life stage: adult / subadult / juvenile")],
+                    // eslint-disable-next-line i18next/no-literal-string -- names of keys
+                    ["M / F", t("sequence.shortcuts.sex", "Sex: male / female")],
+                    ["C", t("sequence.shortcuts.sameAsLast", "Same as last confirmed")],
+                    ["N", t("sequence.shortcuts.addSpecies", "Add species")],
+                    ["R", t("sequence.shortcuts.changeSpecies", "Change species")],
+                    ["← / →", t("sequence.shortcuts.stepSequence", "Previous / next sequence")],
+                    [t("sequence.key.shiftArrows", "Shift + ← / →"), t("sequence.shortcuts.stepFrame", "Previous / next frame")],
+                    [t("sequence.key.space", "Space"), t("sequence.shortcuts.loop", "Loop sequence")],
+                    [t("sequence.key.shiftScroll", "Shift + scroll"), t("sequence.shortcuts.stepFrame", "Previous / next frame")],
+                    [t("sequence.key.scroll", "Scroll"), t("sequence.shortcuts.zoom", "Zoom the picture")],
+                    [t("sequence.key.click", "Click"), t("sequence.shortcuts.focus", "Focus a thumbnail")],
+                    ["P", t("sequence.shortcuts.watch", "Watch focused video")],
+                    ["T", t("sequence.shortcuts.flag", "Flag / unflag")],
+                    ["B", t("sequence.shortcuts.boxes", "Show / hide AI boxes")],
+                    [t("sequence.key.holdI", "Hold I"), t("sequence.shortcuts.storedBoxes", "Show all stored boxes")],
+                    [t("sequence.key.escape", "Esc"), t("sequence.shortcuts.close", "Close")],
+                  ].map(([keys, action], i) => (
+                    <div key={i} className="flex items-center text-xs gap-3 h-7">
+                      <ShortcutKey keys={keys} />
                       <span>{action}</span>
                     </div>
                   ))}
@@ -1138,7 +1144,9 @@ export function SequenceDetailModal({
                 onClick={() => setShowShortcuts((s) => !s)}
                 className="w-full py-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
-                {showShortcuts ? "Hide" : "Show"} keyboard shortcuts
+                {showShortcuts
+                  ? t("sequence.shortcuts.hide", "Hide keyboard shortcuts")
+                  : t("sequence.shortcuts.show", "Show keyboard shortcuts")}
               </button>
             </div>
           </div>

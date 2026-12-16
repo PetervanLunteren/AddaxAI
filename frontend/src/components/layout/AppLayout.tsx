@@ -38,10 +38,11 @@ export function AppLayout() {
       <Sidebar collapsed={collapsed} onToggleCollapsed={toggleCollapsed} />
       {/* Margins track the rail widths in Sidebar.tsx. 72px, not 64px,
           so the collapsed rail's icons keep the same centre as the
-          expanded one's. */}
+          expanded one's. min-w-0 lets the page be narrower than its
+          widest table, which then scrolls in its own box. */}
       <main
         className={cn(
-          "flex-1 bg-gradient-to-br from-background to-muted transition-[margin] duration-200",
+          "min-w-0 flex-1 bg-gradient-to-br from-background to-muted transition-[margin] duration-200",
           collapsed ? "ml-[72px]" : "ml-64",
         )}
       >

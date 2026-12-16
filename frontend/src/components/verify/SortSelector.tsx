@@ -9,6 +9,7 @@
  * lives in URL state and the Shuffle button regenerates it.
  */
 
+import { t } from "i18next";
 import { Shuffle } from "lucide-react";
 
 import { Button } from "../ui/button";
@@ -24,12 +25,12 @@ import type { VerifySort } from "../../api/types";
 const RANDOM_SEED_MAX = 2 ** 31;
 
 const SORT_LABELS: Record<VerifySort, string> = {
-  similarity: "Sort by similarity",
-  newest: "Sort by newest first",
-  oldest: "Sort by oldest first",
-  random: "Sort in random order",
-  sequences: "Sort by sequence",
-  path: "Sort by folder",
+  similarity: t("labels.sort.similarity", "Sort by similarity"),
+  newest: t("labels.sort.newest", "Sort by newest first"),
+  oldest: t("labels.sort.oldest", "Sort by oldest first"),
+  random: t("labels.sort.random", "Sort in random order"),
+  sequences: t("labels.sort.sequences", "Sort by sequence"),
+  path: t("labels.sort.path", "Sort by folder"),
 };
 
 function newSeed(): number {
@@ -61,7 +62,7 @@ export function SortSelector({
   return (
     <div className="flex items-center gap-1.5">
       <Select value={sort} onValueChange={(v) => handleSortChange(v as VerifySort)}>
-        <SelectTrigger className="h-8 min-h-8 w-52 text-sm">
+        <SelectTrigger className="min-h-8 w-auto min-w-52 py-1 text-sm">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -77,7 +78,7 @@ export function SortSelector({
           variant="outline"
           size="icon"
           className="h-8 w-8 shrink-0"
-          title="Shuffle again"
+          title={t("labels.sort.shuffle", "Shuffle again")}
           onClick={() => onChange("random", newSeed())}
         >
           <Shuffle className="h-3.5 w-3.5" />

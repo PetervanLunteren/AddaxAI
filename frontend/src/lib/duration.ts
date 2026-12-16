@@ -7,6 +7,9 @@
  * about how precise the estimate really is.
  */
 
+import { t } from "i18next";
+import { formatDecimals } from "./numbers";
+
 /** Parse a tqdm time string ("MM:SS" / "H:MM:SS") into seconds, or
  * null if it doesn't look like one. */
 function tqdmTimeToSeconds(raw: string): number | null {
@@ -24,12 +27,14 @@ function tqdmTimeToSeconds(raw: string): number | null {
  * never overstates. Used for the exact elapsed time and, after
  * bucketing, the remaining estimate. */
 export function humanizeDuration(seconds: number): string {
-  if (seconds < 60) return `${Math.floor(seconds)} sec`;
+  if (seconds < 60) return t("duration.seconds", "{{seconds}} sec", { seconds: Math.floor(seconds) });
   const mins = Math.floor(seconds / 60);
-  if (mins < 60) return `${mins} min`;
+  if (mins < 60) return t("duration.minutes", "{{minutes}} min", { minutes: mins });
   const h = Math.floor(mins / 60);
   const m = mins % 60;
-  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+  return m === 0
+    ? t("duration.hours", "{{hours}} h", { hours: h })
+    : t("duration.hoursMinutes", "{{hours}} h {{minutes}} min", { hours: h, minutes: m });
 }
 
 /** Snap an estimate (>= 1 min) to a stable bucket so a jittery ETA stops
@@ -53,6 +58,71 @@ function bucketEstimate(seconds: number): number {
   return Math.round(mins / step) * step * 60;
 }
 
+/** The progress lines that name what is being processed. `unit` is the
+ * worker's own word ("video", "crop"), sometimes with an "s". */
+export function unitTexts(unit: string): {
+  processing: string;
+  perSecond: string;
+  timePer: string;
+} {
+  switch (unit.replace(/s$/, "")) {
+    case "animal":
+      return {
+        processing: t("progressUnit.animal.processing", "Processing animal:"),
+        perSecond: t("progressUnit.animal.perSecond", "Animal per second"),
+        timePer: t("progressUnit.animal.timePer", "Time per animal"),
+      };
+    case "crop":
+      return {
+        processing: t("progressUnit.crop.processing", "Processing crop:"),
+        perSecond: t("progressUnit.crop.perSecond", "Crop per second"),
+        timePer: t("progressUnit.crop.timePer", "Time per crop"),
+      };
+    case "deployment":
+      return {
+        processing: t("progressUnit.deployment.processing", "Processing deployment:"),
+        perSecond: t("progressUnit.deployment.perSecond", "Deployment per second"),
+        timePer: t("progressUnit.deployment.timePer", "Time per deployment"),
+      };
+    case "file":
+      return {
+        processing: t("progressUnit.file.processing", "Processing file:"),
+        perSecond: t("progressUnit.file.perSecond", "File per second"),
+        timePer: t("progressUnit.file.timePer", "Time per file"),
+      };
+    case "frame":
+      return {
+        processing: t("progressUnit.frame.processing", "Processing frame:"),
+        perSecond: t("progressUnit.frame.perSecond", "Frame per second"),
+        timePer: t("progressUnit.frame.timePer", "Time per frame"),
+      };
+    case "image":
+      return {
+        processing: t("progressUnit.image.processing", "Processing image:"),
+        perSecond: t("progressUnit.image.perSecond", "Image per second"),
+        timePer: t("progressUnit.image.timePer", "Time per image"),
+      };
+    case "picture":
+      return {
+        processing: t("progressUnit.picture.processing", "Processing picture:"),
+        perSecond: t("progressUnit.picture.perSecond", "Picture per second"),
+        timePer: t("progressUnit.picture.timePer", "Time per picture"),
+      };
+    case "video":
+      return {
+        processing: t("progressUnit.video.processing", "Processing video:"),
+        perSecond: t("progressUnit.video.perSecond", "Video per second"),
+        timePer: t("progressUnit.video.timePer", "Time per video"),
+      };
+    default:
+      return {
+        processing: t("progressUnit.item.processing", "Processing items:"),
+        perSecond: t("progressUnit.item.perSecond", "Items per second"),
+        timePer: t("progressUnit.item.timePer", "Time per item"),
+      };
+  }
+}
+
 /** Format a processing speed for the progress info card.
  *
  * The backend normalises tqdm speeds to items per second, so slow work
@@ -64,16 +134,14 @@ export function formatRate(
   rate: number,
   unit: string,
 ): { label: string; value: string } {
-  const capitalized = unit.charAt(0).toUpperCase() + unit.slice(1);
-  if (rate >= 1) {
-    return { label: `${capitalized} per second`, value: rate.toFixed(1) };
-  }
+  const texts = unitTexts(unit);
+  if (rate >= 1) return { label: texts.perSecond, value: formatDecimals(rate, 1) };
   const secondsPer = 1 / rate;
   const value =
     secondsPer < 10
-      ? `${secondsPer.toFixed(1)} sec`
+      ? t("duration.seconds", "{{seconds}} sec", { seconds: formatDecimals(secondsPer, 1) })
       : humanizeDuration(secondsPer);
-  return { label: `Time per ${unit}`, value };
+  return { label: texts.timePer, value };
 }
 
 /** One-word form of {@link formatRate}, for the collapsed summary line
@@ -84,7 +152,9 @@ export function formatRate(
  * per second, "34 sec each" below it. */
 export function formatRateShort(rate: number, unit: string): string {
   const { value } = formatRate(rate, unit);
-  return rate >= 1 ? `${value}/sec` : `${value} each`;
+  return rate >= 1
+    ? t("duration.perSecond", "{{rate}}/sec", { rate: value })
+    : t("duration.each", "{{time}} each", { time: value });
 }
 
 /** Reformat a tqdm time string for display.
@@ -100,8 +170,8 @@ export function humanizeTqdmTime(raw: string, estimate = false): string {
   if (sec === null) return raw;
   if (estimate) {
     return sec < 60
-      ? "less than a minute"
-      : `about ${humanizeDuration(bucketEstimate(sec))}`;
+      ? t("duration.lessThanMinute", "less than a minute")
+      : t("duration.about", "about {{time}}", { time: humanizeDuration(bucketEstimate(sec)) });
   }
   return humanizeDuration(sec);
 }

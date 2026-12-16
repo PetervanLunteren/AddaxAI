@@ -7,6 +7,7 @@
  * deleted on Close.
  */
 
+import { t } from "i18next";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -57,12 +58,12 @@ interface LogRow {
 // one-line change. Backend emits the `type` key; frontend maps to a
 // human label.
 const TYPE_LABELS: Record<string, string> = {
-  missing_timestamp: "No capture timestamp",
-  video_processing_failure: "Could not be read",
-  video_frames_failed: "Some frames not analysed",
-  skipped_by_media_filter: "Skipped by 'Media to analyse'",
-  smoothing_failed: "Smoothing did not run",
-  job_failed: "Deployment failed",
+  missing_timestamp: t("queue.issue.noTimestamp", "No capture timestamp"),
+  video_processing_failure: t("queue.issue.unreadable", "Could not be read"),
+  video_frames_failed: t("queue.issue.framesFailed", "Some frames not analysed"),
+  skipped_by_media_filter: t("queue.issue.mediaFilter", "Skipped by 'Media to analyse'"),
+  smoothing_failed: t("queue.issue.smoothingFailed", "Smoothing did not run"),
+  job_failed: t("queue.issue.jobFailed", "Deployment failed"),
 };
 
 // Warnings about the run rather than about a file. Everything else in
@@ -167,13 +168,13 @@ function severityBadge(severity: Severity) {
   if (severity === "error") {
     return (
       <span className="inline-flex items-center rounded-md bg-destructive-subtle text-destructive-ink px-1.5 py-0.5 text-[11px] font-medium">
-        Error
+        {t("queue.log.errorBadge", "Error")}
       </span>
     );
   }
   return (
     <span className="inline-flex items-center rounded-md bg-warning-subtle text-warning-ink px-1.5 py-0.5 text-[11px] font-medium">
-      Warning
+      {t("queue.log.warningBadge", "Warning")}
     </span>
   );
 }
@@ -190,17 +191,29 @@ function LogTable({ rows }: LogTableProps) {
     <div className="rounded-lg border border-border bg-card">
       <div className="flex items-center justify-between gap-3 px-3 py-2 border-b border-border">
         <p className="text-sm font-medium text-foreground">
-          {rows.length} issue{rows.length === 1 ? "" : "s"}
+          {t("queue.log.issues", {
+            count: rows.length,
+            defaultValue_one: "{{count}} issue",
+            defaultValue_other: "{{count}} issues",
+          })}
           <span className="text-xs font-normal text-muted-foreground ml-2">
             {warningCount > 0 && (
               <span className="text-warning-ink">
-                {warningCount} warning{warningCount === 1 ? "" : "s"}
+                {t("queue.log.warnings", {
+                  count: warningCount,
+                  defaultValue_one: "{{count}} warning",
+                  defaultValue_other: "{{count}} warnings",
+                })}
               </span>
             )}
             {warningCount > 0 && errorCount > 0 && <span> · </span>}
             {errorCount > 0 && (
               <span className="text-destructive-ink">
-                {errorCount} error{errorCount === 1 ? "" : "s"}
+                {t("queue.log.errors", {
+                  count: errorCount,
+                  defaultValue_one: "{{count}} error",
+                  defaultValue_other: "{{count}} errors",
+                })}
               </span>
             )}
           </span>
@@ -211,7 +224,7 @@ function LogTable({ rows }: LogTableProps) {
             carries the verb, so the label is just the object. */}
         <Button variant="outline" onClick={handleDownload}>
           <Download className="h-4 w-4 mr-2" />
-          Logs
+          {t("queue.log.download", "Logs")}
         </Button>
       </div>
 
@@ -219,10 +232,10 @@ function LogTable({ rows }: LogTableProps) {
         <table className="w-full table-fixed text-left text-xs">
           <thead className="bg-muted text-[11px] uppercase tracking-wide text-muted-foreground sticky top-0">
             <tr>
-              <th className="w-[92px] px-3 py-2 font-medium">Severity</th>
-              <th className="w-[150px] px-3 py-2 font-medium">Type</th>
-              <th className="w-[130px] px-3 py-2 font-medium">Deployment</th>
-              <th className="px-3 py-2 font-medium">Detail</th>
+              <th className="w-[92px] px-3 py-2 font-medium">{t("queue.log.severity", "Severity")}</th>
+              <th className="w-[150px] px-3 py-2 font-medium">{t("queue.log.type", "Type")}</th>
+              <th className="w-[130px] px-3 py-2 font-medium">{t("queue.log.deployment", "Deployment")}</th>
+              <th className="px-3 py-2 font-medium">{t("queue.log.detail", "Detail")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
@@ -393,7 +406,7 @@ export function RunQueueModal({
       type: "job_failed",
       typeLabel: labelForType("job_failed"),
       deployment: "",
-      detail: errorMessage || "Unknown error",
+      detail: errorMessage || t("queue.log.unknownError", "Unknown error"),
     });
   }
 
@@ -454,14 +467,14 @@ export function RunQueueModal({
         <DialogHeader>
           <DialogTitle>
             {isComplete
-              ? "Analysis complete"
+              ? t("queue.title.complete", "Analysis complete")
               : hasCancelled
-                ? "Analysis cancelled"
+                ? t("queue.title.cancelled", "Analysis cancelled")
                 : hasError
-                  ? "Analysis failed"
+                  ? t("queue.title.failed", "Analysis failed")
                   : isCancelling
-                    ? "Cancelling..."
-                    : "Analyzing"}
+                    ? t("queue.title.cancelling", "Cancelling...")
+                    : t("queue.title.running", "Analyzing")}
           </DialogTitle>
           <DialogDescription>
             {/* Wording stays true whether or not a classification model
@@ -469,23 +482,23 @@ export function RunQueueModal({
                 sentence promising one is wrong for those users. */}
             {isComplete
               ? mode === "folder-run"
-                ? "Your folder has been analysed. You can review the labels and the counts, or go straight to saving."
-                : "AddaxAI filled in what it found. You can accept the results as they are, but the AI makes mistakes, so a quick review is recommended."
+                ? t("queue.about.completeFolder", "Your folder has been analysed. You can review the labels and the counts, or go straight to saving.")
+                : t("queue.about.complete", "AddaxAI filled in what it found. You can accept the results as they are, but the AI makes mistakes, so a quick review is recommended.")
               : hasCancelled
                 ? mode === "folder-run"
-                  ? "The run was stopped before finishing. Any finished detection work is kept for the next run of this folder."
-                  : "Review what finished before the run was stopped. Any finished detection work is kept for the next run of that folder."
+                  ? t("queue.about.cancelledFolder", "The run was stopped before finishing. Any finished detection work is kept for the next run of this folder.")
+                  : t("queue.about.cancelled", "Review what finished before the run was stopped. Any finished detection work is kept for the next run of that folder.")
                 : hasError
-                  ? "The run stopped before finishing. Review the details below."
+                  ? t("queue.about.failed", "The run stopped before finishing. Review the details below.")
                   : isCancelling
                     ? mode === "folder-run"
-                      ? "Stopping the analysis..."
-                      : "Stopping the current deployment..."
+                      ? t("queue.about.stoppingFolder", "Stopping the analysis...")
+                      : t("queue.about.stopping", "Stopping the current deployment...")
                     : isWaitingForJob
                       ? mode === "folder-run"
-                        ? "Preparing the analysis..."
-                        : "Preparing the deployment queue..."
-                      : "AddaxAI is analysing your files..."}
+                        ? t("queue.about.preparingFolder", "Preparing the analysis...")
+                        : t("queue.about.preparing", "Preparing the deployment queue...")
+                      : t("queue.about.running", "AddaxAI is analysing your files...")}
           </DialogDescription>
         </DialogHeader>
 
@@ -499,15 +512,29 @@ export function RunQueueModal({
             const mediaParts: string[] = [];
             if (savedImageCount > 0) {
               mediaParts.push(
-                `${savedImageCount} image${savedImageCount === 1 ? '' : 's'}`,
+                t("queue.done.images", {
+                  count: savedImageCount,
+                  defaultValue_one: "{{count}} image",
+                  defaultValue_other: "{{count}} images",
+                }),
               );
             }
             if (savedVideoCount > 0) {
               mediaParts.push(
-                `${savedVideoCount} video${savedVideoCount === 1 ? '' : 's'}`,
+                t("queue.done.videos", {
+                  count: savedVideoCount,
+                  defaultValue_one: "{{count}} video",
+                  defaultValue_other: "{{count}} videos",
+                }),
               );
             }
-            const mediaText = mediaParts.join(' and ');
+            const mediaText =
+              mediaParts.length === 2
+                ? t("common.listAnd", "{{items}} and {{last}}", {
+                    items: mediaParts[0],
+                    last: mediaParts[1],
+                  })
+                : (mediaParts[0] ?? "");
 
             const hasIssues = !stillLoading && (warningCount > 0 || failureCount > 0);
 
@@ -516,38 +543,73 @@ export function RunQueueModal({
             // counts as the headline number.
             let mainText: string;
             if (mode === "folder-run") {
-              const prefix = hasIssues ? "Processed" : "Successfully processed";
-              mainText = mediaText
-                ? `${prefix} ${mediaText}.`
-                : `${prefix} the folder.`;
+              if (mediaText) {
+                mainText = hasIssues
+                  ? t("queue.done.processed", "Processed {{items}}.", { items: mediaText })
+                  : t("queue.done.success", "Successfully processed {{items}}.", { items: mediaText });
+              } else {
+                mainText = hasIssues
+                  ? t("queue.done.processedFolder", "Processed the folder.")
+                  : t("queue.done.successFolder", "Successfully processed the folder.");
+              }
             } else {
-              const deploymentN = stillLoading ? queueCount : successCount;
               const deploymentsText =
                 failureCount > 0
-                  ? `${successCount} of ${totalAttempted} deployments`
-                  : `${deploymentN} deployment${deploymentN === 1 ? '' : 's'}`;
-              const withMedia = mediaText ? ` with ${mediaText}` : '';
-              const prefix = hasIssues ? "Processed" : "Successfully processed";
-              mainText = `${prefix} ${deploymentsText}${withMedia}.`;
+                  ? t("queue.done.someDeployments", {
+                      done: successCount,
+                      count: totalAttempted,
+                      defaultValue_one: "{{done}} of {{count}} deployments",
+                      defaultValue_other: "{{done}} of {{count}} deployments",
+                    })
+                  : t("common.deploymentCount", {
+                      count: stillLoading ? queueCount : successCount,
+                      defaultValue_one: "{{count}} deployment",
+                      defaultValue_other: "{{count}} deployments",
+                    });
+              if (mediaText) {
+                const values = { deployments: deploymentsText, media: mediaText };
+                mainText = hasIssues
+                  ? t("queue.done.processedMedia", "Processed {{deployments}} with {{media}}.", values)
+                  : t("queue.done.successMedia", "Successfully processed {{deployments}} with {{media}}.", values);
+              } else {
+                mainText = hasIssues
+                  ? t("queue.done.processed", "Processed {{items}}.", { items: deploymentsText })
+                  : t("queue.done.success", "Successfully processed {{items}}.", { items: deploymentsText });
+              }
             }
 
             // Hint at the log table so users know where the details are.
             const issueBits: string[] = [];
             if (warningCount > 0) {
-              issueBits.push(`${warningCount} file${warningCount === 1 ? '' : 's'} skipped`);
+              issueBits.push(t("queue.done.skipped", {
+                count: warningCount,
+                defaultValue_one: "{{count}} file skipped",
+                defaultValue_other: "{{count}} files skipped",
+              }));
             }
             if (failureCount > 0) {
               if (mode === "folder-run") {
                 issueBits.push(
-                  `${failureCount} error${failureCount === 1 ? '' : 's'}`,
+                  t("queue.log.errors", {
+                    count: failureCount,
+                    defaultValue_one: "{{count}} error",
+                    defaultValue_other: "{{count}} errors",
+                  }),
                 );
               } else {
                 issueBits.push(
-                  `${failureCount} deployment${failureCount === 1 ? '' : 's'} failed`,
+                  t("queue.done.deploymentsFailed", {
+                    count: failureCount,
+                    defaultValue_one: "{{count}} deployment failed",
+                    defaultValue_other: "{{count}} deployments failed",
+                  }),
                 );
               }
             }
-            const issueText = issueBits.length > 0 ? ` See details below: ${issueBits.join(', ')}.` : '';
+            const issueText =
+              issueBits.length > 0
+                ? t("queue.done.issues", "See details below: {{issues}}.", { issues: issueBits.join(", ") })
+                : "";
 
             const iconColor = failureCount > 0
               ? '#882000'
@@ -562,7 +624,7 @@ export function RunQueueModal({
                   style={{ color: iconColor }}
                 />
                 <div className="text-sm font-medium" style={{ color: iconColor }}>
-                  {mainText}{issueText}
+                  {mainText} {issueText}
                 </div>
               </div>
             );
@@ -588,19 +650,32 @@ export function RunQueueModal({
             if (mode === "folder-run") {
               parts.push(
                 completedCount > 0
-                  ? "The folder was partly processed before the run was stopped."
-                  : "The run was stopped before the folder finished processing.",
+                  ? t("queue.cancelled.partly", "The folder was partly processed before the run was stopped.")
+                  : t("queue.cancelled.before", "The run was stopped before the folder finished processing."),
               );
             } else {
               parts.push(
-                `${completedCount} of ${totalInRun} deployment${totalInRun === 1 ? '' : 's'} completed`,
+                t("queue.cancelled.completed", {
+                  done: completedCount,
+                  count: totalInRun,
+                  defaultValue_one: "{{done}} of {{count}} deployment completed.",
+                  defaultValue_other: "{{done}} of {{count}} deployments completed.",
+                }),
               );
               if (failedCount > 0) {
-                parts.push(`${failedCount} failed`);
+                parts.push(t("queue.cancelled.failed", {
+                  count: failedCount,
+                  defaultValue_one: "{{count}} failed.",
+                  defaultValue_other: "{{count}} failed.",
+                }));
               }
               if (pendingCount > 0) {
                 parts.push(
-                  `${pendingCount} returned to the queue`,
+                  t("queue.cancelled.returned", {
+                    count: pendingCount,
+                    defaultValue_one: "{{count}} returned to the queue.",
+                    defaultValue_other: "{{count}} returned to the queue.",
+                  }),
                 );
               }
             }
@@ -608,7 +683,7 @@ export function RunQueueModal({
               <div className="flex items-start gap-3 rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-amber-900 dark:text-warning-ink">
                 <Ban className="h-5 w-5 shrink-0 mt-0.5" />
                 <div className="text-sm font-medium">
-                  {parts.join('. ')}{parts[parts.length - 1]?.endsWith('.') ? '' : '.'}
+                  {parts.join(" ")}
                 </div>
               </div>
             );
@@ -632,7 +707,7 @@ export function RunQueueModal({
             logRows.some((r) => r.severity === "error") && (
               <Callout
                 variant="error"
-                title="Something went wrong during analysis"
+                title={t("queue.failed.title", "Something went wrong during analysis")}
                 action={
                   <Button
                     variant="outline"
@@ -641,14 +716,11 @@ export function RunQueueModal({
                     onClick={() => void exportDiagnosticReport()}
                   >
                     <LifeBuoy className="h-4 w-4" />
-                    Export diagnostic report
+                    {t("queue.exportReport", "Export diagnostic report")}
                   </Button>
                 }
               >
-                If the message above mentions a drive, a folder or a
-                permission, reconnect the drive and run again. Otherwise
-                the diagnostic report bundles the logs needed to work out
-                why, and saves them to your Downloads folder.
+                {t("queue.failed.help", "If the message above mentions a drive, a folder or a permission, reconnect the drive and run again. Otherwise the diagnostic report bundles the logs needed to work out why, and saves them to your Downloads folder.")}
               </Callout>
             )}
 
@@ -656,9 +728,11 @@ export function RunQueueModal({
             <div className="flex items-start gap-2 rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
               <Info className="h-4 w-4 shrink-0 mt-0.5" />
               <span>
-                {datelessCount} file{datelessCount === 1 ? "" : "s"} had no
-                capture date. They were still analysed and are in
-                your data, just left out of time-based stats and charts.
+                {t("queue.dateless", {
+                  count: datelessCount,
+                  defaultValue_one: "{{count}} file had no capture date. They were still analysed and are in your data, just left out of time-based stats and charts.",
+                  defaultValue_other: "{{count}} files had no capture date. They were still analysed and are in your data, just left out of time-based stats and charts.",
+                })}
               </span>
             </div>
           )}
@@ -668,12 +742,12 @@ export function RunQueueModal({
           {isComplete && mode !== "folder-run" && successCount > 0 && (
             <div className="space-y-2 pt-1">
               <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                What next?
+                {t("queue.next.title", "What next?")}
               </p>
               <NextStepRow
                 icon={Tag}
-                title="Check the labels"
-                description="Check and correct the label on each detection."
+                title={t("queue.next.labels", "Check the labels")}
+                description={t("queue.next.labelsHelp", "Check and correct the label on each detection.")}
                 disabled={isClosing}
                 onClick={async () => {
                   await handleClose();
@@ -682,8 +756,8 @@ export function RunQueueModal({
               />
               <NextStepRow
                 icon={Tally5}
-                title="Confirm the counts"
-                description="Check how many individuals the AI counted per observation."
+                title={t("queue.next.counts", "Confirm the counts")}
+                description={t("queue.next.countsHelp", "Check how many individuals the AI counted per observation.")}
                 disabled={isClosing}
                 onClick={async () => {
                   await handleClose();
@@ -692,8 +766,8 @@ export function RunQueueModal({
               />
               <NextStepRow
                 icon={LayoutDashboard}
-                title="Open the dashboard"
-                description="See an overview of what was found."
+                title={t("queue.next.dashboard", "Open the dashboard")}
+                description={t("queue.next.dashboardHelp", "See an overview of what was found.")}
                 disabled={isClosing}
                 onClick={async () => {
                   await handleClose();
@@ -717,7 +791,7 @@ export function RunQueueModal({
             renderTerminalNextSteps && (
               <div className="space-y-2 pt-1">
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  What next?
+                  {t("queue.next.title", "What next?")}
                 </p>
                 {renderTerminalNextSteps({
                   kind: "completed",
@@ -735,8 +809,8 @@ export function RunQueueModal({
               runName="analysis"
               stoppingText={
                 mode === "folder-run"
-                  ? "Stopping the analysis..."
-                  : "Stopping the current deployment..."
+                  ? t("queue.about.stoppingFolder", "Stopping the analysis...")
+                  : t("queue.about.stopping", "Stopping the current deployment...")
               }
             />
           )}
@@ -763,12 +837,12 @@ export function RunQueueModal({
                 {isClosing ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Closing...
+                    {t("queue.button.closing", "Closing...")}
                   </>
                 ) : isComplete ? (
-                  "Analyse more data"
+                  t("queue.button.more", "Analyse more data")
                 ) : (
-                  "Close"
+                  t("common.close", "Close")
                 )}
               </Button>
             )}
@@ -782,7 +856,7 @@ export function RunQueueModal({
                 cancel();
               }}
             >
-              Cancel
+              {t("common.cancel", "Cancel")}
             </Button>
           </DialogFooter>
         ) : null}

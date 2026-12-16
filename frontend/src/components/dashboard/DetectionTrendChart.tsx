@@ -11,7 +11,9 @@
  * (`crud/rate_trend.py`).
  */
 
+import { t } from "i18next";
 import { useState } from "react";
+import { formatNumber } from "../../lib/numbers";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
@@ -32,9 +34,9 @@ import { WideSpanNotice } from "./WideSpanNotice";
  * comparable across granularities.
  */
 const SMOOTHING: Record<TrendGranularity, { size: number; label: string }> = {
-  day: { size: 7, label: "7-day average" },
-  week: { size: 4, label: "4-week average" },
-  month: { size: 12, label: "12-month average" },
+  day: { size: 7, label: t("dashboard.trend.average7", "7-day average") },
+  week: { size: 4, label: t("dashboard.trend.average4", "4-week average") },
+  month: { size: 12, label: t("dashboard.trend.average12", "12-month average") },
 };
 
 /**
@@ -84,36 +86,32 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
   return (
     <Card className="group">
       <DashboardCardHeader
-        title="Observation trend"
-        caption="Observations over time"
+        title={t("dashboard.trend.title", "Observation trend")}
+        caption={t("dashboard.trend.caption", "Observations over time")}
         marker={<MissingDatesIcon projectId={projectId} />}
         info={
           <>
             <p>
-              Observations per day, week or month (each event's confirmed
-              count, or the AI's count where not yet confirmed), not
-              detections, of the labels, sites and dates chosen above.
+              {t("dashboard.trend.info", "Observations per day, week or month (each event's confirmed count, or the AI's count where not yet confirmed), not detections, of the labels, sites and dates chosen above.")}
             </p>
             <p>
-              A count, not a rate: it rises when more cameras run. For the
-              rate against trap nights, with its uncertainty, use Open
-              trend. It opens Trend with the same labels, sites and dates.
+              {t("dashboard.trend.infoRate", "A count, not a rate: it rises when more cameras run. For the rate against trap nights, with its uncertainty, use Open trend. It opens Trend with the same labels, sites and dates.")}
             </p>
           </>
         }
         actions={
           <>
             <Link to={trendHref} className={CARD_HOVER_PILL}>
-              Open trend
+              {t("dashboard.trend.open", "Open trend")}
             </Link>
             <Select value={granularity} onValueChange={(v) => setPicked(v as TrendGranularity)}>
-              <SelectTrigger className="w-28 h-9 text-sm">
+              <SelectTrigger className="w-auto min-w-28 min-h-9 text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="day">Daily</SelectItem>
-                <SelectItem value="week">Weekly</SelectItem>
-                <SelectItem value="month">Monthly</SelectItem>
+                <SelectItem value="day">{t("trend.period.daily", "Daily")}</SelectItem>
+                <SelectItem value="week">{t("trend.period.weekly", "Weekly")}</SelectItem>
+                <SelectItem value="month">{t("trend.period.monthly", "Monthly")}</SelectItem>
               </SelectContent>
             </Select>
           </>
@@ -123,7 +121,7 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
         <div className="h-80">
           {isLoading ? (
             <div className="flex items-center justify-center h-full">
-              <p className="text-muted-foreground">Loading...</p>
+              <p className="text-muted-foreground">{t("common.loading", "Loading...")}</p>
             </div>
           ) : tooWide ? (
             <div className="flex items-center justify-center h-full">
@@ -133,16 +131,16 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
             <TrendLineChart
               labels={points.map((p) => p.period)}
               spans={points}
-              lines={[{ label: "Observations", values: counts }]}
+              lines={[{ label: t("common.observations", "Observations"), values: counts }]}
               dashed={{ label: smoothing.label, values: trailingMean(counts, smoothing.size) }}
-              yTitle="Observations"
+              yTitle={t("common.observations", "Observations")}
               tooltip={(series, _index, value) =>
-                `${series === "line" ? "Observations" : smoothing.label}: ${value.toLocaleString()}`
+                `${series === "line" ? t("common.observations", "Observations") : smoothing.label}: ${formatNumber(value)}`
               }
             />
           ) : (
             <div className="flex items-center justify-center h-full">
-              <p className="text-muted-foreground">No observation data available</p>
+              <p className="text-muted-foreground">{t("dashboard.trend.none", "No observation data available")}</p>
             </div>
           )}
         </div>

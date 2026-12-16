@@ -1,3 +1,4 @@
+import { t } from "i18next";
 import { Callout } from "@/components/ui/callout";
 import type { ModelInfo } from "@/api/types";
 
@@ -12,8 +13,9 @@ import type { ModelInfo } from "@/api/types";
 export function NoDetectorNotice({ model }: { model: ModelInfo }) {
   return (
     <Callout variant="info" size="compact">
-      {model.friendly_name} does not use a detection model, so there is
-      nothing to choose here.
+      {t("models.noDetector", "{{model}} does not use a detection model, so there is nothing to choose here.", {
+        model: model.friendly_name,
+      })}
     </Callout>
   );
 }

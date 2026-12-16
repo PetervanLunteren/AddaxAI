@@ -10,6 +10,7 @@
  */
 
 import { useQueryClient } from "@tanstack/react-query";
+import { t } from "i18next";
 
 import { deploymentQueueApi } from "@/api/deployment-queue";
 import type { DeploymentImportRow } from "@/api/types";
@@ -27,25 +28,25 @@ const COLUMNS: CsvColumnHelp[] = [
     // as "point at everything that camera ever recorded". Both path styles
     // named, matching the wording of the not-a-full-path error, so a Windows
     // user is not left guessing from a macOS example.
-    help: "Full path to the folder with one camera period's images or videos, for example /Volumes/Data/CAM01/deployment_001 or D:\\Data\\CAM01\\deployment_001. Subfolders are included.",
+    help: t("deploymentsImport.columns.folder", "Full path to the folder with one camera period's images or videos, for example /Volumes/Data/CAM01/deployment_001 or D:\\Data\\CAM01\\deployment_001. Subfolders are included."),
   },
   {
     name: "site",
     optional: true,
-    help: "The name of a site that already exists in this project. Leave it empty to set it later.",
+    help: t("deploymentsImport.columns.site", "The name of a site that already exists in this project. Leave it empty to set it later."),
   },
-  { name: "notes", optional: true, help: "Free text for your own records." },
+  { name: "notes", optional: true, help: t("csvImport.columns.notes", "Free text for your own records.") },
   {
     name: "paired_cameras",
     optional: true,
-    help: "true when the folder holds one subfolder per camera and the cameras are dependent, triggering on the same animals. Their files form one sequence and the trap nights count once. Leave it empty for false.",
+    help: t("deploymentsImport.columns.paired", "true when the folder holds one subfolder per camera and the cameras are dependent, triggering on the same animals. Their files form one sequence and the trap nights count once. Leave it empty for false."),
   },
   {
     // A pattern, not a literal column: any column whose name starts with
     // tag: is a tag. See ImportSitesDialog for the same entry.
     name: "tag:<name>",
     optional: true,
-    help: "One column per tag. The part after tag: is the tag name and the cell is its value, for example a column tag:camera with the value Reconyx. Leave the cell empty for no tag on that row. Tags show up on the deployment and in the exports.",
+    help: t("deploymentsImport.columns.tags", "One column per tag. The part after tag: is the tag name and the cell is its value, for example a column tag:camera with the value Reconyx. Leave the cell empty for no tag on that row. Tags show up on the deployment and in the exports."),
   },
 ];
 
@@ -67,6 +68,7 @@ const COLUMNS: CsvColumnHelp[] = [
 //
 // The site names match the site example, so a user who runs both imports in
 // order sees the link between the two files work.
+// eslint-disable-next-line no-restricted-syntax -- file contents, the same in every language
 const EXAMPLE_CSV = `folder,site,notes,paired_cameras,tag:camera,tag:season
 /Volumes/Field data/Kifaru Plains north/deployment_001,Kifaru Plains north,,,Reconyx HP2X,dry
 /Volumes/Field data/River crossing/deployment_001,River crossing,SD card was nearly full,,Browning,dry
@@ -93,9 +95,29 @@ export function ImportDeploymentsDialog({
     <CsvImportDialog<DeploymentImportRow>
       open={open}
       onOpenChange={onOpenChange}
-      title="Import deployments from CSV"
-      description="Add many folders to the queue at once from a spreadsheet. Save your sheet as a CSV file and choose it here. You will see what will be added before anything is saved, and nothing is analysed until you run the queue."
-      noun={{ one: "deployment", many: "deployments" }}
+      title={t("deploymentsImport.title", "Import deployments from CSV")}
+      description={t("deploymentsImport.description", "Add many folders to the queue at once from a spreadsheet. Save your sheet as a CSV file and choose it here. You will see what will be added before anything is saved, and nothing is analysed until you run the queue.")}
+      texts={{
+        imported: (count) =>
+          t("deploymentsImport.imported", {
+            count,
+            defaultValue_one: "Imported {{count}} deployment",
+            defaultValue_other: "Imported {{count}} deployments",
+          }),
+        willBeImported: (count) =>
+          t("deploymentsImport.preview", {
+            count,
+            defaultValue_one: "{{count}} deployment will be imported:",
+            defaultValue_other: "{{count}} deployments will be imported:",
+          }),
+        importCount: (count) =>
+          t("deploymentsImport.buttonCount", {
+            count,
+            defaultValue_one: "Import {{count}} deployment",
+            defaultValue_other: "Import {{count}} deployments",
+          }),
+        importAny: t("deploymentsImport.button", "Import deployments"),
+      }}
       columns={COLUMNS}
       exampleFilename="example-deployments.csv"
       exampleCsv={EXAMPLE_CSV}
@@ -123,6 +145,7 @@ export function ImportDeploymentsDialog({
       // drop the link.
       problemLink={{
         column: "site",
+        // eslint-disable-next-line i18next/no-literal-string -- matches the backend's message, which is English
         phrase: "Import your sites first",
         to: `/projects/${projectId}/sites`,
       }}
@@ -137,13 +160,16 @@ export function ImportDeploymentsDialog({
             className="w-28 shrink-0 truncate text-muted-foreground"
             title={row.site ?? ""}
           >
-            {row.site ?? "No site"}
+            {row.site ?? t("deploymentsImport.row.noSite", "No site")}
           </span>
           <span className="w-24 shrink-0 text-right tabular-nums text-muted-foreground">
-            {row.image_count} img, {row.video_count} vid
+            {t("deploymentsImport.row.files", "{{images}} img, {{videos}} vid", {
+              images: row.image_count,
+              videos: row.video_count,
+            })}
           </span>
           <span className="w-16 shrink-0 text-muted-foreground">
-            {row.paired_cameras ? "Paired" : ""}
+            {row.paired_cameras ? t("deploymentsImport.row.paired", "Paired") : ""}
           </span>
           <span
             className="w-28 shrink-0 truncate text-muted-foreground"

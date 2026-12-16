@@ -8,6 +8,7 @@
  * the defaults.
  */
 
+import { t } from "i18next";
 import { Fragment, useState, type ComponentType } from "react";
 import { useParams } from "react-router-dom";
 import { Download } from "lucide-react";
@@ -34,43 +35,44 @@ interface ExportKind {
 const EXPORTS: ExportKind[] = [
   {
     id: "spreadsheet",
-    title: "Spreadsheet",
+    title: t("export.spreadsheet.title", "Spreadsheet"),
     description:
-      "Summary, counts, detections, files and deployments, including species labels and your corrections.",
+      t("export.spreadsheet.help", "Summary, counts, detections, files and deployments, including species labels and your corrections."),
     Dialog: SpreadsheetExportDialog,
   },
   {
     id: "spatial",
-    title: "Spatial",
-    description: "Geographic point layers for GIS tools (QGIS, ArcGIS).",
+    title: t("export.spatial.title", "Spatial"),
+    description: t("export.page.spatial", "Geographic point layers for GIS tools (QGIS, ArcGIS)."),
     Dialog: SpatialExportDialog,
   },
   {
     id: "camtrap-dp",
+    // eslint-disable-next-line no-restricted-syntax -- the name of the standard
     title: "Camtrap DP",
     description:
-      "A standardised, community-developed exchange format for sharing and archiving camera trap data.",
+      t("export.camtrap.help", "A standardised, community-developed exchange format for sharing and archiving camera trap data."),
     Dialog: CamtrapDPExportDialog,
   },
   {
     id: "recognition",
-    title: "Recognition file",
+    title: t("export.recognition.title", "Recognition file"),
     description:
-      "The file Timelapse reads, with your labels and corrections, written into each deployment folder.",
+      t("export.page.recognition", "The file Timelapse reads, with your labels and corrections, written into each deployment folder."),
     Dialog: RecognitionJsonExportDialog,
   },
   {
     id: "image-copies",
-    title: "Image copies",
+    title: t("export.copies.title", "Image copies"),
     description:
-      "Copies of your images in species folders, with your labels in the image metadata. Optional boxes and blur.",
+      t("export.page.copies", "Copies of your images in species folders, with your labels in the image metadata. Optional boxes and blur."),
     Dialog: ImageCopiesDialog,
   },
   {
     id: "package",
-    title: "AddaxAI bundle",
+    title: t("export.bundle.title", "AddaxAI bundle"),
     description:
-      "Your labels and corrections for the selected deployments or the whole project, to open in another AddaxAI: to continue on another computer, or to let a team member check them and send them back.",
+      t("export.bundle.help", "Your labels and corrections for the selected deployments or the whole project, to open in another AddaxAI: to continue on another computer, or to let a team member check them and send them back."),
     Dialog: ProjectPackageDialog,
   },
 ];
@@ -84,9 +86,9 @@ export default function ExportPage() {
     <div className="min-h-screen">
       <header className="border-b bg-card/80 backdrop-blur-sm">
         <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-          <h1 className="text-2xl font-bold tracking-tight">Export</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{t("export.page.title", "Export")}</h1>
           <p className="text-sm text-muted-foreground">
-            Export project data in standardised formats
+            {t("export.page.help", "Export project data in standardised formats")}
           </p>
         </div>
       </header>
@@ -110,7 +112,7 @@ export default function ExportPage() {
                     onClick={() => setOpenId(kind.id)}
                   >
                     <Download className="h-4 w-4" />
-                    Export…
+                    {t("export.page.export", "Export…")}
                   </Button>
                 </div>
               </Fragment>

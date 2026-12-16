@@ -20,7 +20,8 @@ import type {
 } from "../api/statistics";
 import { toCsv, type CsvCell } from "./csv";
 import { downloadBlob } from "./download";
-import { RANK_OPTIONS, type TaxonomicRank } from "./taxonomic-rank";
+import { NO_SITE_SENTINEL } from "./filter-url";
+import type { TaxonomicRank } from "./taxonomic-rank";
 import { RATE_UNITS, getRateUnit, rateFromPer100, type RateUnit } from "./trap-night-rate";
 
 // ---------------------------------------------------------------------------
@@ -39,9 +40,14 @@ export function viewCsv(headers: string[], rows: CsvCell[][], filters: CsvFilter
   );
 }
 
-/** Names for a filter column, or "all" without a filter. */
+/** Names for a filter column, or "all" without a filter. A file is the same
+ *  in every language, so the words of the app in it are English. */
 export function namesOrAll(ids: string[] | undefined, names: Record<string, string>): string {
-  return ids?.length ? ids.map((id) => names[id] ?? id).join("; ") : "all";
+  if (!ids?.length) return "all";
+  return ids
+    // eslint-disable-next-line i18next/no-literal-string -- a value in the CSV, the same in every language
+    .map((id) => (id === NO_SITE_SENTINEL ? "(no site)" : (names[id] ?? id)))
+    .join("; ");
 }
 
 /** The dates a download covers, for its file name. */
@@ -66,7 +72,7 @@ export function downloadFileName(
 
 /** A label as part of a file name: "V. vulpes" becomes "v-vulpes". */
 export function fileSlug(text: string): string {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 }
 
 export function saveCsv(name: string, csv: string, dates?: FileDates): void {
@@ -209,10 +215,10 @@ export function performanceFilters(filters: {
   taxonomicRank: TaxonomicRank;
   topN: string;
 }): CsvFilters {
-  const rank = RANK_OPTIONS.find((o) => o.value === filters.taxonomicRank)?.label;
   return [
     ["sites", namesOrAll(filters.siteIds, filters.siteNames)],
-    ["taxonomic_rank", (rank ?? filters.taxonomicRank).toLowerCase()],
+    // eslint-disable-next-line i18next/no-literal-string -- a value in the CSV, the same in every language
+    ["taxonomic_rank", filters.taxonomicRank === "all" ? "most specific" : filters.taxonomicRank],
     ["top_n", filters.topN],
   ];
 }
@@ -255,8 +261,10 @@ export function classPerformanceCsv(data: PerformanceResponse, filters: CsvFilte
           "class", c.class_name, c.common_name, c.scientific_name,
           c.support, metric(c.precision), metric(c.recall), metric(c.f1),
         ]),
-      average("macro average", data.macro_precision, data.macro_recall, data.macro_f1),
-      average("weighted average", data.weighted_precision, data.weighted_recall, data.weighted_f1),
+      // eslint-disable-next-line i18next/no-literal-string -- a value in the CSV, the same in every language
+    average("macro average", data.macro_precision, data.macro_recall, data.macro_f1),
+      // eslint-disable-next-line i18next/no-literal-string -- a value in the CSV, the same in every language
+    average("weighted average", data.weighted_precision, data.weighted_recall, data.weighted_f1),
     ],
     filters,
   );

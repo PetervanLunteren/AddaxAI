@@ -5,6 +5,7 @@
  * Pure: `VerifyFilterBar` hands the list to `ControlBar`, which draws it.
  */
 
+import { t } from "i18next";
 import type { EmptyFilter, SequenceFilterParams } from "../../api/types";
 import {
   dateChips,
@@ -12,6 +13,7 @@ import {
   siteChips,
   type FilterChip,
 } from "../../lib/filter-chips";
+import { formatPercent } from "../../lib/numbers";
 
 /** True when any user filter is set on these params. Shared by every
  *  verify tab so the chip row and "no results" copy stay in sync with
@@ -64,28 +66,28 @@ interface VerifyChipOptions extends VerifyFilterView {
 }
 
 const VERIFICATION_LABELS: Record<string, string> = {
-  verified: "Verified",
-  unverified: "Unverified",
+  verified: t("common.verified", "Verified"),
+  unverified: t("verifyFilter.option.unverified", "Unverified"),
   // Only ever a chip on the Labels page, where "unverified" is the
   // default and showing everything is the explicit deviation.
-  all: "All",
+  all: t("verifyFilter.option.all", "All"),
 };
 
 const FLAGGED_LABELS: Record<string, string> = {
-  flagged: "Flagged",
-  not_flagged: "Not flagged",
+  flagged: t("verifyFilter.option.flagged", "Flagged"),
+  not_flagged: t("verifyFilter.option.notFlagged", "Not flagged"),
 };
 
 const FAVORITED_LABELS: Record<string, string> = {
-  favorited: "Liked",
-  not_favorited: "Not liked",
+  favorited: t("verifyFilter.option.liked", "Liked"),
+  not_favorited: t("verifyFilter.option.notLiked", "Not liked"),
 };
 
 const EMPTY_LABELS: Record<string, string> = {
-  show_only: "Empty only",
-  all: "Including empty",
+  show_only: t("verifyFilter.chip.emptyOnly", "Empty only"),
+  all: t("verifyFilter.chip.withEmpty", "Including empty"),
   // Only ever a chip on the Files tab, where "all" is the default.
-  hide: "Hiding empty",
+  hide: t("verifyFilter.chip.withoutEmpty", "Hiding empty"),
 };
 
 export function verifyChips(
@@ -171,10 +173,10 @@ export function verifyChips(
     // floor, and on Detections an untouched high handle is no ceiling).
     const label =
       detMax === undefined
-        ? `Det: ≥ ${lo}%`
+        ? t("verifyFilter.chip.detectionFrom", "Det: ≥ {{percent}}", { percent: formatPercent(lo / 100) })
         : detMin === undefined
-          ? `Det: ≤ ${hi}%`
-          : `Det: ${lo} – ${hi}%`;
+          ? t("verifyFilter.chip.detectionTo", "Det: ≤ {{percent}}", { percent: formatPercent(hi / 100) })
+          : t("verifyFilter.chip.detectionRange", "Det: {{from}} – {{to}}", { from: lo, to: formatPercent(hi / 100) });
     chips.push({
       key: "det-confidence",
       label,
@@ -195,10 +197,10 @@ export function verifyChips(
     const hi = Math.round((clsMax ?? 1) * 100);
     const label =
       clsMax === undefined
-        ? `Cls: ≥ ${lo}%`
+        ? t("verifyFilter.chip.classificationFrom", "Cls: ≥ {{percent}}", { percent: formatPercent(lo / 100) })
         : clsMin === undefined
-          ? `Cls: ≤ ${hi}%`
-          : `Cls: ${lo} – ${hi}%`;
+          ? t("verifyFilter.chip.classificationTo", "Cls: ≤ {{percent}}", { percent: formatPercent(hi / 100) })
+          : t("verifyFilter.chip.classificationRange", "Cls: {{from}} – {{to}}", { from: lo, to: formatPercent(hi / 100) });
     chips.push({
       key: "cls-confidence",
       label,

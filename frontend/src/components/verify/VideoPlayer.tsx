@@ -20,6 +20,7 @@
  * here.
  */
 
+import { t } from "i18next";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { API_BASE_URL } from "../../lib/api-client";
 import { splitPath } from "../../lib/path-utils";
@@ -47,6 +48,7 @@ import { SpotlightDim } from "./SpotlightDim";
 import { useImageFilter } from "./viewer-tools";
 import type { FileWithDetections, DetectionResponse } from "../../api/types";
 import { useSpeciesColorsVersion } from "../../utils/species-colors";
+import { formatPercent } from "../../lib/numbers";
 import { clipDurationFrames } from "../../lib/track-utils";
 import { FrameWait } from "./FrameWait";
 import { ClipTimeline, type TimelineMarker, type TimelineSurface } from "./TrackTimeline";
@@ -379,7 +381,7 @@ export function VideoPlayer({
 
   const handleSelectTrack = useCallback(
     (trackId: string) => {
-      const track = file.tracks?.find((t) => t.id === trackId);
+      const track = file.tracks?.find((candidate) => candidate.id === trackId);
       if (track) seekTo(track.representative_frame_number);
       onSelectTrack?.(trackId);
     },
@@ -467,6 +469,7 @@ export function VideoPlayer({
           : (parts[parts.length - 1]?.replace(/\.[^.]+$/, "") || "video");
       const a = document.createElement("a");
       a.href = url;
+      // eslint-disable-next-line i18next/no-literal-string -- a file name
       a.download = `${fileName}_annotated.mp4`;
       document.body.appendChild(a);
       a.click();
@@ -597,7 +600,7 @@ export function VideoPlayer({
           onEnded={handleEnded}
         />
 
-        {seeking && <FrameWait label="Seeking…" testId="video-seeking" />}
+        {seeking && <FrameWait label={t("viewer.video.seeking", "Seeking…")} testId="video-seeking" />}
 
         {/* Recording indicator — centered over the focus while the
             annotated video records. Progress and time-left are exact since
@@ -608,7 +611,7 @@ export function VideoPlayer({
             <div className="flex flex-col items-center gap-3 rounded-lg bg-black/70 px-6 py-5 text-white">
               <div className="flex items-center gap-2 text-base font-medium">
                 <span className="h-3 w-3 rounded-full bg-red-500 animate-pulse" />
-                Recording…
+                {t("viewer.video.recording", "Recording…")}
               </div>
               <div className="h-2 w-56 overflow-hidden rounded-full bg-white/20">
                 <div
@@ -617,8 +620,10 @@ export function VideoPlayer({
                 />
               </div>
               <div className="text-xs text-white/80 tabular-nums">
-                {Math.round(exportProgress * 100)}% ·{" "}
-                {Math.ceil(exportRemaining)}s left
+                {t("viewer.video.recordingLeft", "{{percent}} · {{seconds}}s left", {
+                  percent: formatPercent(exportProgress),
+                  seconds: Math.ceil(exportRemaining),
+                })}
               </div>
             </div>
           </div>

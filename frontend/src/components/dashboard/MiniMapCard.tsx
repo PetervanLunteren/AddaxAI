@@ -9,6 +9,7 @@
  * sites and dates.
  */
 
+import { t } from "i18next";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { latLngBounds } from "leaflet";
@@ -58,14 +59,14 @@ export function MiniMapCard({
   return (
     <Card className={cn("group relative flex flex-col", className)}>
       <DashboardCardHeader
-        title="Where"
-        caption="Darker sites have a higher observation rate"
+        title={t("dashboard.map.title", "Where")}
+        caption={t("dashboard.map.caption", "Darker sites have a higher observation rate")}
         // Top right, where the other cards name where they lead. Not a
         // second link: the whole card is one, below.
         actions={
           bounds !== null && (
             <span aria-hidden className={CARD_HOVER_PILL}>
-              Open map
+              {t("dashboard.map.open", "Open map")}
             </span>
           )
         }
@@ -75,7 +76,7 @@ export function MiniMapCard({
           <div className="min-h-56 flex-1 animate-pulse rounded-md bg-muted" />
         ) : bounds === null ? (
           <p className="py-8 text-center text-sm text-muted-foreground">
-            No sites with a location in this selection
+            {t("dashboard.map.empty", "No sites with a location in this selection")}
           </p>
         ) : (
           <div className="min-h-56 flex-1 overflow-hidden rounded-md border">
@@ -120,16 +121,18 @@ export function MiniMapCard({
             rather than let the two disagree silently. */}
         {!isLoading && (data?.deployments_without_site ?? 0) > 0 && (
           <p className="mt-2 text-xs text-muted-foreground">
-            {data!.deployments_without_site === 1
-              ? "1 deployment has no site and is not on the map."
-              : `${data!.deployments_without_site} deployments have no site and are not on the map.`}
+            {t("dashboard.map.withoutSite", {
+              count: data!.deployments_without_site,
+              defaultValue_one: "{{count}} deployment has no site and is not on the map.",
+              defaultValue_other: "{{count}} deployments have no site and are not on the map.",
+            })}
           </p>
         )}
       </CardContent>
       {bounds !== null && (
         <Link
           to={mapHref}
-          aria-label="Open map"
+          aria-label={t("dashboard.map.open", "Open map")}
           className="absolute inset-0 z-[500] rounded-lg"
         />
       )}

@@ -30,6 +30,7 @@ from app.api.schemas.distance import DistanceReference
 from app.api.schemas.job import JobUpdate
 from app.core.job_cancellation import JobCancelledError, clear_cancel
 from app.core.logging_config import get_logger
+from app.core.progress_text import progress_text
 from app.core.websocket_manager import ws_manager
 from app.db.base import get_db, get_session_factory
 from app.ml.inference import distance_model
@@ -125,7 +126,7 @@ async def _estimate_deployment(
         room = LISTED_FILES - len(result["unread_files"])
         result["unread_files"] += [unread_file(line, folder) for line in failed[:room]]
 
-    report("Loading the depth model...", 0.0, {})
+    report(progress_text("distance.load", "Loading the depth model..."), 0.0, {})
     script, files, folder = await asyncio.to_thread(build_job, deployment_id)
     if files:
         await loop.run_in_executor(
@@ -172,12 +173,17 @@ async def process_distance_job(job_id: str) -> None:
             return
         job_crud.update_job(db, job_id, JobUpdate(status="completed", result=result))
         await ws_manager.send_complete(
-            job_id, success=True, message="Distances estimated", data=result
+            job_id,
+            success=True,
+            message=progress_text("distance.done", "Distances estimated"),
+            data=result,
         )
     except JobCancelledError:
         logger.info(f"Distance job {job_id} cancelled")
         job_crud.update_job_status(db, job_id, "cancelled")
-        await ws_manager.send_cancelled(job_id, "Distance estimation cancelled")
+        await ws_manager.send_cancelled(
+            job_id, progress_text("distance.cancelled", "Distance estimation cancelled")
+        )
     except Exception as e:
         logger.error(f"Distance job {job_id} failed: {e}", exc_info=True)
         job_crud.fail_job(db, job_id, str(e))

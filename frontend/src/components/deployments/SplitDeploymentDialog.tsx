@@ -8,6 +8,7 @@
  * original row.
  */
 
+import { t } from "i18next";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -76,7 +77,13 @@ export function SplitDeploymentDialog({
         queryKey: ["sites-with-stats", projectId],
       });
       queryClient.invalidateQueries({ queryKey: ["split-preview"] });
-      toast.success(data.message);
+      toast.success(
+        t("split.done", {
+          count: data.created_deployment_ids.length,
+          defaultValue_one: "Split into {{count}} deployment",
+          defaultValue_other: "Split into {{count}} deployments",
+        }),
+      );
       handleOpenChange(false);
     },
     onError: (error: unknown) => {
@@ -85,7 +92,7 @@ export function SplitDeploymentDialog({
           ? String(error.message)
           : error instanceof Error
             ? error.message
-            : "Split failed";
+            : t("split.toast.failed", "Split failed");
       toast.error(msg);
     },
   });
@@ -106,29 +113,24 @@ export function SplitDeploymentDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Split deployment</DialogTitle>
+          <DialogTitle>{t("split.dialog.title", "Split deployment")}</DialogTitle>
           <DialogDescription>
-            A deployment is one camera at one location recording continuously,
-            basically what you collect on one SD card pickup. If your folder
-            mixes several of those, split it along the folder hierarchy so
-            each child is a clean single deployment. The original images and
-            videos stay where they are on disk. Reference points and
-            distances for distance estimation are not kept.
+            {t("split.dialog.description", "A deployment is one camera at one location recording continuously, basically what you collect on one SD card pickup. If your folder mixes several of those, split it along the folder hierarchy so each child is a clean single deployment. The original images and videos stay where they are on disk. Reference points and distances for distance estimation are not kept.")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="text-sm">
-            <p className="text-muted-foreground">Original folder</p>
+            <p className="text-muted-foreground">{t("split.dialog.original", "Original folder")}</p>
             <StartTruncatedPath
               className="font-mono"
               path={folderPath}
-              emptyLabel="No folder path set"
+              emptyLabel={t("deployments.folder.notSet", "No folder path set")}
             />
           </div>
 
           <div className="flex items-center gap-3">
-            <p className="text-sm text-muted-foreground">Split depth</p>
+            <p className="text-sm text-muted-foreground">{t("split.depth.label", "Split depth")}</p>
             <div className="flex items-center gap-1">
               <Button
                 type="button"
@@ -137,7 +139,7 @@ export function SplitDeploymentDialog({
                 className="h-8 w-8"
                 disabled={!canDecrease}
                 onClick={() => setDepth((d) => Math.max(1, d - 1))}
-                aria-label="Decrease depth"
+                aria-label={t("split.depth.decrease", "Decrease depth")}
               >
                 <ChevronLeft className="h-4 w-4" />
               </Button>
@@ -151,7 +153,7 @@ export function SplitDeploymentDialog({
                 className="h-8 w-8"
                 disabled={!canIncrease}
                 onClick={() => setDepth((d) => d + 1)}
-                aria-label="Increase depth"
+                aria-label={t("split.depth.increase", "Increase depth")}
               >
                 <ChevronRight className="h-4 w-4" />
               </Button>
@@ -165,12 +167,12 @@ export function SplitDeploymentDialog({
           )}
 
           {previewQuery.isLoading && (
-            <p className="text-sm text-muted-foreground">Loading preview...</p>
+            <p className="text-sm text-muted-foreground">{t("split.preview.loading", "Loading preview...")}</p>
           )}
 
           {preview && !blocked && preview.targets.length === 0 && (
             <p className="text-sm text-muted-foreground">
-              No subfolders with media at this depth.
+              {t("split.preview.none", "No subfolders with media at this depth.")}
             </p>
           )}
 
@@ -179,30 +181,34 @@ export function SplitDeploymentDialog({
             preview.targets.length === 1 &&
             !canIncrease && (
               <p className="text-sm text-muted-foreground">
-                Only one folder holds files here, so there is nothing to
-                split. Splitting needs at least two subfolders that each hold
-                files.
+                {t("split.preview.onlyOne", "Only one folder holds files here, so there is nothing to split. Splitting needs at least two subfolders that each hold files.")}
               </p>
             )}
 
           {preview && !blocked && preview.targets.length > 0 && (
             <div>
               <p className="text-sm mb-2">
-                Will create {preview.targets.length}{" "}
-                {preview.targets.length === 1 ? "deployment" : "deployments"}:
+                {t("split.preview.willCreate", {
+                  count: preview.targets.length,
+                  defaultValue_one: "Will create {{count}} deployment:",
+                  defaultValue_other: "Will create {{count}} deployments:",
+                })}
               </p>
               <ul className="scroll-shade max-h-[50vh] overflow-y-auto rounded-lg border divide-y text-sm">
-                {preview.targets.map((t) => (
+                {preview.targets.map((target) => (
                   <li
-                    key={t.folder_path}
+                    key={target.folder_path}
                     className="flex items-baseline gap-4 px-3 py-2"
                   >
                     <StartTruncatedPath
                       className="font-mono flex-1"
-                      path={t.folder_path}
+                      path={target.folder_path}
                     />
                     <span className="tabular-nums text-muted-foreground shrink-0">
-                      {t.image_count} img, {t.video_count} vid
+                      {t("split.target.counts", "{{images}} img, {{videos}} vid", {
+                        images: target.image_count,
+                        videos: target.video_count,
+                      })}
                     </span>
                   </li>
                 ))}
@@ -217,14 +223,14 @@ export function SplitDeploymentDialog({
             variant="outline"
             onClick={() => handleOpenChange(false)}
           >
-            Cancel
+            {t("common.cancel", "Cancel")}
           </Button>
           <Button
             type="button"
             onClick={() => splitMutation.mutate()}
             disabled={okDisabled}
           >
-            {splitMutation.isPending ? "Splitting..." : "OK"}
+            {splitMutation.isPending ? t("split.button.busy", "Splitting...") : t("split.button.ok", "OK")}
           </Button>
         </DialogFooter>
       </DialogContent>

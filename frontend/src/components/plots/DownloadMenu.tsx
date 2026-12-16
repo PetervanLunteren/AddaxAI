@@ -10,6 +10,7 @@
  * FRONTEND_CONVENTIONS.md.
  */
 
+import { t } from "i18next";
 import { Download } from "lucide-react";
 
 import { Button } from "../ui/button";
@@ -21,10 +22,11 @@ import {
 } from "../ui/dropdown-menu";
 
 /** The two things a page can offer, worded in one place. */
-export const DATA_CSV = "Data (CSV)";
-export const IMAGE_PNG = "Image (PNG)";
+export const DATA_CSV = { id: "csv", label: t("plots.download.csv", "Data (CSV)") };
+export const IMAGE_PNG = { id: "png", label: t("plots.download.png", "Image (PNG)") };
 
 export interface DownloadItem {
+  id: string;
   label: string;
   onSelect: () => void;
 }
@@ -39,8 +41,8 @@ export function DownloadMenu({ items }: { items: DownloadItem[] }) {
           variant="ghost"
           size="icon"
           className="h-8 w-8"
-          aria-label="Download"
-          title="Download"
+          aria-label={t("plots.download.button", "Download")}
+          title={t("plots.download.button", "Download")}
           disabled={items.length === 0}
         >
           <Download className="h-4 w-4" />
@@ -48,7 +50,7 @@ export function DownloadMenu({ items }: { items: DownloadItem[] }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {items.map((item) => (
-          <DropdownMenuItem key={item.label} onClick={item.onSelect}>
+          <DropdownMenuItem key={item.id} onClick={item.onSelect}>
             {item.label}
           </DropdownMenuItem>
         ))}

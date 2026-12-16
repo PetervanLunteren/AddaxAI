@@ -22,6 +22,7 @@
  * only about closing the toast the user is looking at.
  */
 
+import { t } from "i18next";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, Check, RefreshCw } from "lucide-react";
@@ -36,6 +37,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../ui/dialog";
+import { progressText } from "../../lib/progress-text";
 
 type Phase = "idle" | "confirm" | "rebuilding" | "done" | "error";
 
@@ -100,7 +102,7 @@ export function EnvRebuildButton({ envNames, onDone }: EnvRebuildButtonProps) {
       await setupApi.rebuildEnvs(envNames, dataType);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not start the rebuild",
+        err instanceof Error ? err.message : t("envRebuild.startFailed", "Could not start the rebuild"),
       );
       setPhase("error");
     }
@@ -114,10 +116,10 @@ export function EnvRebuildButton({ envNames, onDone }: EnvRebuildButtonProps) {
       <Button
         size="sm"
         variant="outline"
-        className="h-7 w-full px-2 text-xs"
+        className="min-h-7 py-0.5 w-full px-2 text-xs"
         onClick={() => setPhase("confirm")}
       >
-        Update now
+        {t("envRebuild.updateNow", "Update now")}
       </Button>
 
       <Dialog open={modalOpen}>
@@ -127,15 +129,10 @@ export function EnvRebuildButton({ envNames, onDone }: EnvRebuildButtonProps) {
               {phase === "rebuilding" && (
                 <RefreshCw className="h-4 w-4 animate-spin" />
               )}
-              Updating analysis environment
+              {t("envRebuild.title", "Updating analysis environment")}
             </DialogTitle>
             <DialogDescription>
-              The environment is wiped and rebuilt to match this app
-              version. This can take 10 to 30 minutes depending on your
-              machine and internet connection. Keep the app open so it can
-              finish, but quitting is safe: your projects and data are
-              untouched, and the rebuild simply starts over the next time
-              you open AddaxAI.
+              {t("envRebuild.help", "The environment is wiped and rebuilt to match this app version. This can take 10 to 30 minutes depending on your machine and internet connection. Keep the app open so it can finish, but quitting is safe: your projects and data are untouched, and the rebuild simply starts over the next time you open AddaxAI.")}
             </DialogDescription>
           </DialogHeader>
 
@@ -157,7 +154,7 @@ export function EnvRebuildButton({ envNames, onDone }: EnvRebuildButtonProps) {
               </div>
               <div className="bg-muted/50 rounded-md px-3 py-2 min-w-0">
                 <p className="text-[11px] leading-none text-muted-foreground font-mono truncate">
-                  {status?.message || "Starting rebuild..."}
+                  {(status && progressText(status.message, status.step)) || t("envRebuild.starting", "Starting rebuild...")}
                 </p>
               </div>
             </div>
@@ -166,7 +163,7 @@ export function EnvRebuildButton({ envNames, onDone }: EnvRebuildButtonProps) {
           {phase === "done" && (
             <div className="flex items-center gap-2 text-sm text-primary">
               <Check className="h-4 w-4 shrink-0" />
-              <span>Environment updated.</span>
+              <span>{t("envRebuild.done", "Environment updated.")}</span>
             </div>
           )}
 
@@ -179,7 +176,7 @@ export function EnvRebuildButton({ envNames, onDone }: EnvRebuildButtonProps) {
                   long paths and hashes in pip output push it 350px past
                   the dialog edge instead of wrapping. */}
               <span className="min-w-0 break-words whitespace-pre-line">
-                {error || "Rebuild failed."}
+                {error || t("envRebuild.failed", "Rebuild failed.")}
               </span>
             </div>
           )}
@@ -187,8 +184,7 @@ export function EnvRebuildButton({ envNames, onDone }: EnvRebuildButtonProps) {
           {phase === "confirm" && (
             <>
               <p className="text-sm text-muted-foreground">
-                Not a good moment? Cancel and update later, the notice
-                comes back the next time you open the app.
+                {t("envRebuild.later", "Not a good moment? Cancel and update later, the notice comes back the next time you open the app.")}
               </p>
               <div className="flex justify-end gap-2">
                 <Button
@@ -196,10 +192,10 @@ export function EnvRebuildButton({ envNames, onDone }: EnvRebuildButtonProps) {
                   size="sm"
                   onClick={() => setPhase("idle")}
                 >
-                  Cancel
+                  {t("common.cancel", "Cancel")}
                 </Button>
                 <Button size="sm" onClick={start}>
-                  Update now
+                  {t("envRebuild.updateNow", "Update now")}
                 </Button>
               </div>
             </>
@@ -209,7 +205,7 @@ export function EnvRebuildButton({ envNames, onDone }: EnvRebuildButtonProps) {
             <div className="flex justify-end gap-2">
               {phase === "error" && (
                 <Button variant="outline" size="sm" onClick={start}>
-                  Try again
+                  {t("common.tryAgain", "Try again")}
                 </Button>
               )}
               <Button
@@ -221,7 +217,7 @@ export function EnvRebuildButton({ envNames, onDone }: EnvRebuildButtonProps) {
                   setPhase("idle");
                 }}
               >
-                Close
+                {t("common.close", "Close")}
               </Button>
             </div>
           )}

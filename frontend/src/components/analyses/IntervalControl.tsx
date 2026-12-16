@@ -19,6 +19,7 @@
  * FolderRunModelStep (one-shot run setting).
  */
 
+import { t } from "i18next";
 import { useEffect, useState } from "react";
 
 import { minutesToIntervalSeconds } from "../../lib/independence-interval";
@@ -31,15 +32,22 @@ import {
   SelectValue,
 } from "../ui/select";
 
+const presetLabel = (minutes: number): string =>
+  t("analyses.interval.minutes", {
+    count: minutes,
+    defaultValue_one: "{{count}} minute",
+    defaultValue_other: "{{count}} minutes",
+  });
+
 // Preset intervals in seconds. "Custom" is appended in the UI. Nothing
 // below two minutes: it would do the same as Disabled
 // (lib/independence-interval.ts).
 const PRESETS: { value: number; label: string }[] = [
-  { value: 0, label: "Disabled" },
-  { value: 300, label: "5 minutes" },
-  { value: 900, label: "15 minutes" },
-  { value: 1800, label: "30 minutes" },
-  { value: 3600, label: "60 minutes" },
+  { value: 0, label: t("analyses.interval.disabled", "Disabled") },
+  { value: 300, label: presetLabel(5) },
+  { value: 900, label: presetLabel(15) },
+  { value: 1800, label: presetLabel(30) },
+  { value: 3600, label: presetLabel(60) },
 ];
 const PRESET_SECONDS = new Set(PRESETS.map((p) => p.value));
 const CUSTOM = "custom";
@@ -94,7 +102,7 @@ export function IntervalControl({ value, onChange }: IntervalControlProps) {
           }
         }}
       >
-        <SelectTrigger className={mode === "custom" ? "w-[150px] shrink-0" : ""}>
+        <SelectTrigger className={mode === "custom" ? "w-auto min-w-[150px] shrink-0" : ""}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -103,7 +111,7 @@ export function IntervalControl({ value, onChange }: IntervalControlProps) {
               {p.label}
             </SelectItem>
           ))}
-          <SelectItem value={CUSTOM}>Custom</SelectItem>
+          <SelectItem value={CUSTOM}>{t("analyses.setting.custom", "Custom")}</SelectItem>
         </SelectContent>
       </Select>
       {mode === "custom" && (
@@ -127,7 +135,7 @@ export function IntervalControl({ value, onChange }: IntervalControlProps) {
               setMinutesText(secondsToMinutes(seconds));
             }}
           />
-          <span className="text-sm text-muted-foreground">minutes</span>
+          <span className="text-sm text-muted-foreground">{t("analyses.interval.unit", "minutes")}</span>
         </div>
       )}
     </div>

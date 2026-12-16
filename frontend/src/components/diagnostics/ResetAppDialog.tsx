@@ -7,6 +7,7 @@
  * wizard and rebuilds everything from scratch.
  */
 
+import { t } from "i18next";
 import { useEffect, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { diagnosticsApi } from "../../api/diagnostics";
@@ -47,11 +48,11 @@ export function ResetAppDialog({ open, onOpenChange }: ResetAppDialogProps) {
     <TypeToConfirmDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Reset application"
-      description="Wipes installed environments, models, logs, and other AddaxAI files. The app closes after the wipe; relaunch to start fresh."
+      title={t("diagnostics.reset.title", "Reset application")}
+      description={t("diagnostics.reset.help", "Wipes installed environments, models, logs, and other AddaxAI files. The app closes after the wipe; relaunch to start fresh.")}
       confirmWord="RESET"
-      confirmLabel="Reset and quit"
-      pendingLabel="Resetting..."
+      confirmLabel={t("diagnostics.reset.submit", "Reset and quit")}
+      pendingLabel={t("diagnostics.reset.busy", "Resetting...")}
       onConfirm={() => reset.mutate()}
       isPending={reset.isPending}
       error={reset.error?.message ?? null}
@@ -59,20 +60,19 @@ export function ResetAppDialog({ open, onOpenChange }: ResetAppDialogProps) {
     >
       <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
         <p className="text-sm font-medium text-destructive mb-2">
-          Warning - This will permanently delete
+          {t("common.deleteWarning", "Warning - This will permanently delete")}
         </p>
         <ul className="text-sm text-destructive/90 list-disc list-outside pl-5 space-y-1">
-          <li>Installed analysis environments</li>
-          <li>Installed model weights</li>
-          <li>All log files and crash dumps</li>
-          <li>Cached thumbnails and the bundled micromamba binary</li>
+          <li>{t("diagnostics.reset.environments", "Installed analysis environments")}</li>
+          <li>{t("diagnostics.reset.models", "Installed model weights")}</li>
+          <li>{t("diagnostics.reset.logs", "All log files and crash dumps")}</li>
+          <li>{t("diagnostics.reset.cache", "Cached thumbnails and the bundled micromamba binary")}</li>
         </ul>
       </div>
 
       <Callout variant="info">
-        <strong>Your original images and videos are never touched.</strong>{" "}
-        AddaxAI only writes to its own data directory; your files on disk
-        are read-only as far as this app is concerned.
+        <strong>{t("diagnostics.reset.untouched", "Your original images and videos are never touched.")}</strong>{" "}
+        {t("diagnostics.reset.readOnly", "AddaxAI only writes to its own data directory; your files on disk are read-only as far as this app is concerned.")}
       </Callout>
 
       <div className="flex items-start gap-2">
@@ -87,13 +87,10 @@ export function ResetAppDialog({ open, onOpenChange }: ResetAppDialogProps) {
             onClick={() => setWipeDatabase(!wipeDatabase)}
             className="cursor-pointer"
           >
-            Also remove the project database (irreversible)
+            {t("diagnostics.reset.database", "Also remove the project database (irreversible)")}
           </Label>
           <p className="text-xs text-muted-foreground mt-1">
-            Deletes addaxai.db. All projects, sites, deployments, and
-            detection records are permanently lost. Only check this if
-            the database itself is corrupted or you want to start
-            completely fresh.
+            {t("diagnostics.reset.databaseHelp", "Deletes addaxai.db. All projects, sites, deployments, and detection records are permanently lost. Only check this if the database itself is corrupted or you want to start completely fresh.")}
           </p>
         </div>
       </div>

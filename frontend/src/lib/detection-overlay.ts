@@ -6,6 +6,7 @@
  */
 
 import { formatConfidencePct } from "./confidence";
+import { className } from "./class-name";
 import { getDetectionColor } from "./detection-utils";
 import { formatBoxDistance } from "./distance-reference";
 import { resolveSpeciesName } from "./species-name-mode";
@@ -27,6 +28,7 @@ export const FONT = 12; // both pill lines share one size
  * `detection-overlay.test.ts`.
  */
 export const OVERLAY_FONT_FAMILY =
+  // eslint-disable-next-line no-restricted-syntax -- font names
   'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 export const TEXT_START_X = PILL_PAD_X; // no dot, text starts at the pad
 
@@ -116,7 +118,7 @@ export function lineY(i: number): number {
 }
 
 export function computePillLayout(detection: DetectionResponse): PillLayout {
-  const lines = [`${capitalize(detection.category)} ${formatConfidencePct(detection.confidence)}`];
+  const lines = [`${className(detection.category)} ${formatConfidencePct(detection.confidence)}`];
   if (detection.label) {
     const name = resolveSpeciesName(detection) || detection.label;
     lines.push(

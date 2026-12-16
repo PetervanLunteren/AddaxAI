@@ -9,6 +9,7 @@
  * (`RunQueueModal`, `DistanceRunModal`).
  */
 
+import { t } from "i18next";
 import { Loader2 } from "lucide-react";
 import { Callout } from "@/components/ui/callout";
 import type { useTaskProgress } from "@/hooks/useTaskProgress";
@@ -30,8 +31,8 @@ interface RunProgressProps {
   /** No job yet: the run is still being prepared. */
   isWaiting: boolean;
   isCancelling: boolean;
-  /** Fills "This window stays open until the {runName} finishes". */
-  runName: string;
+  /** Which run this is, an id: it picks the text of the "stays open" note. */
+  runName: "analysis" | "distances";
   /** Shown while a cancel is under way. */
   stoppingText: string;
   /** Phase rows to show instead of the analysis's own. */
@@ -54,18 +55,16 @@ export function RunProgress({
     <>
       {isRunning && (
         <Callout variant="info">
-          This window stays open until the {runName} finishes, so the
-          rest of AddaxAI is on pause for now. It is resource
-          intensive, so avoid other heavy tasks while it runs. Perfect
-          moment to step outside and do some birding. Press Cancel to
-          stop processing and return to AddaxAI.
+          {runName === "distances"
+            ? t("analyses.run.pausedDistance", "This window stays open until the distance estimation finishes, so the rest of AddaxAI is on pause for now. It is resource intensive, so avoid other heavy tasks while it runs. Perfect moment to step outside and do some birding. Press Cancel to stop processing and return to AddaxAI.")
+            : t("analyses.run.pausedAnalysis", "This window stays open until the analysis finishes, so the rest of AddaxAI is on pause for now. It is resource intensive, so avoid other heavy tasks while it runs. Perfect moment to step outside and do some birding. Press Cancel to stop processing and return to AddaxAI.")}
         </Callout>
       )}
 
       {isWaiting && (
         <div className="flex items-center gap-3">
           <Loader2 className="h-5 w-5 animate-spin text-primary-ink" />
-          <span className="text-sm font-medium">{message || "Initializing..."}</span>
+          <span className="text-sm font-medium">{message || t("analyses.run.initializing", "Initializing...")}</span>
         </div>
       )}
 
@@ -91,7 +90,7 @@ export function RunProgress({
       {isRunning && !isConnected && (
         <div className="bg-warning-subtle border border-warning-border rounded-lg p-3">
           <p className="text-xs text-warning-ink">
-            <strong>Connecting to progress updates...</strong>
+            <strong>{t("analyses.run.connecting", "Connecting to progress updates...")}</strong>
           </p>
         </div>
       )}

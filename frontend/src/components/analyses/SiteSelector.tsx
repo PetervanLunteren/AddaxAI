@@ -7,6 +7,7 @@
  * - Inline validation
  */
 
+import { t } from "i18next";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, Plus } from "lucide-react";
@@ -20,6 +21,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { FieldHeader } from "@/components/ui/field-header";
 import { sitesApi } from "@/api/sites";
+import { formatDecimals } from "@/lib/numbers";
 
 // Reserved option value that maps to `null` in the parent's state.
 // shadcn's Select refuses empty-string item values, so we pick an
@@ -101,9 +103,9 @@ export function SiteSelector({
 
   const formatDistance = (km: number): string => {
     if (km < 1) {
-      return `${Math.round(km * 1000)}m`;
+      return t("analyses.site.meters", "{{distance}}m", { distance: Math.round(km * 1000) });
     }
-    return `${km.toFixed(1)}km`;
+    return t("analyses.site.kilometers", "{{distance}}km", { distance: formatDecimals(km, 1) });
   };
 
   return (
@@ -116,11 +118,11 @@ export function SiteSelector({
       <FieldHeader
         label={
           <label className="text-sm font-medium">
-            Camera site
-            <span className="ml-1 font-normal text-muted-foreground">optional</span>
+            {t("analyses.site.label", "Camera site")}
+            <span className="ml-1 font-normal text-muted-foreground">{t("csvImport.columns.optional", "optional")}</span>
           </label>
         }
-        caption="Puts this camera on the map and in site comparisons."
+        caption={t("analyses.site.caption", "Puts this camera on the map and in site comparisons.")}
       />
 
       {/* Select + Add button */}
@@ -132,7 +134,7 @@ export function SiteSelector({
         >
           <SelectTrigger className="flex-1">
             <SelectValue
-              placeholder={isLoading ? "Loading sites..." : "Optionally select a site"}
+              placeholder={isLoading ? t("sites.page.loading", "Loading sites...") : t("analyses.site.select", "Optionally select a site")}
             />
           </SelectTrigger>
           <SelectContent>
@@ -143,7 +145,7 @@ export function SiteSelector({
             {sites && sites.length > 0 && (
               <SelectItem key={NO_SITE_OPTION} value={NO_SITE_OPTION}>
                 <div className="flex items-center gap-2">
-                  <span className="text-muted-foreground">(no site)</span>
+                  <span className="text-muted-foreground">{t("common.noSite", "(no site)")}</span>
                 </div>
               </SelectItem>
             )}
@@ -181,7 +183,7 @@ export function SiteSelector({
               })
             ) : (
               <div className="p-2 text-sm text-muted-foreground text-center">
-                No sites yet, click + to add one
+                {t("analyses.site.none", "No sites yet, click + to add one")}
               </div>
             )}
           </SelectContent>
@@ -192,7 +194,7 @@ export function SiteSelector({
           variant="outline"
           size="icon"
           onClick={onAddNew}
-          title="Add new site"
+          title={t("addSite.title.add", "Add new site")}
           className="shrink-0"
         >
           <Plus className="h-4 w-4" />

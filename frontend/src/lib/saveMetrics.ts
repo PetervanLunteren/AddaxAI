@@ -5,6 +5,7 @@
  * shared with the hook without breaking fast-refresh.
  */
 
+import { t } from "i18next";
 import type {
   LabelCount,
   SaveResults,
@@ -21,12 +22,12 @@ export const METRIC_FIELD: Record<SaveMetric, keyof SaveResults> = {
 
 export const METRIC_META: Record<SaveMetric, { title: string; subtitle: string }> = {
   labels: {
-    title: "Labels",
-    subtitle: "Detections grouped by species label.",
+    title: t("common.labels", "Labels"),
+    subtitle: t("saveResults.labelsHelp", "Detections grouped by species label."),
   },
   counts: {
-    title: "Counts",
-    subtitle: "Individuals counted per species.",
+    title: t("common.counts", "Counts"),
+    subtitle: t("saveResults.countsHelp", "Individuals counted per species."),
   },
 };
 
@@ -62,7 +63,12 @@ export function hasChanges(results: SaveResults, metrics: SaveMetric[]): boolean
   });
 }
 
-/** "labels and counts", for the link that opens the summary. */
-export function metricsPhrase(metrics: SaveMetric[]): string {
-  return metrics.map((m) => METRIC_META[m].title.toLowerCase()).join(" and ");
+/** The link that opens the summary. */
+export function seeEffectText(metrics: SaveMetric[]): string {
+  const labels = metrics.includes("labels");
+  const counts = metrics.includes("counts");
+  if (labels && counts) return t("saveResults.seeBoth", "See the effect on labels and counts");
+  return labels
+    ? t("saveResults.seeLabels", "See the effect on labels")
+    : t("saveResults.seeCounts", "See the effect on counts");
 }

@@ -7,6 +7,7 @@
  * `metrics` prop (folder-run refine shows Labels only).
  */
 
+import { t } from "i18next";
 import {
   Dialog,
   DialogContent,
@@ -21,6 +22,8 @@ import {
   METRIC_META,
   type SaveMetric,
 } from "../../lib/saveMetrics";
+import { className } from "../../lib/class-name";
+import { formatPercent } from "../../lib/numbers";
 
 // --- Types ---
 
@@ -63,7 +66,7 @@ interface SaveResultsModalProps {
 // --- Helpers ---
 
 function normalizeLabel(s: string): string {
-  return s.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+  return className(s.replace(/_/g, " "));
 }
 
 function formatDelta(before: number, after: number): string {
@@ -105,7 +108,7 @@ function StatCard({
         <p className="text-xs text-muted-foreground">{subtitle}</p>
 
         {diff.length === 0 ? (
-          <p className="text-xs text-muted-foreground italic mt-2">No change.</p>
+          <p className="text-xs text-muted-foreground italic mt-2">{t("saveResults.noChange", "No change.")}</p>
         ) : (
           <div className="scroll-shade mt-2 space-y-1 max-h-48 overflow-y-auto">
             {diff.map(({ label, before: b, after: a }) => (
@@ -124,8 +127,11 @@ function StatCard({
             ))}
             {unchangedCount > 0 && (
               <p className="text-xs text-muted-foreground italic pt-1">
-                {unchangedCount} other label
-                {unchangedCount === 1 ? "" : "s"} unchanged
+                {t("saveResults.unchanged", {
+                  count: unchangedCount,
+                  defaultValue_one: "{{count}} other label unchanged",
+                  defaultValue_other: "{{count}} other labels unchanged",
+                })}
               </p>
             )}
           </div>
@@ -137,8 +143,8 @@ function StatCard({
 
 // --- Component ---
 
-function pct(part: number, total: number): number {
-  return total > 0 ? Math.round((part / total) * 100) : 0;
+function pct(part: number, total: number): string {
+  return formatPercent(total > 0 ? part / total : 0);
 }
 
 export function SaveResultsModal({
@@ -157,7 +163,7 @@ export function SaveResultsModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg max-h-[85vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle>Effect on statistics</DialogTitle>
+          <DialogTitle>{t("saveResults.title", "Effect on statistics")}</DialogTitle>
         </DialogHeader>
 
         <div className="scroll-shade space-y-3 overflow-y-auto min-h-0">
@@ -179,14 +185,16 @@ export function SaveResultsModal({
           <div className="border-t pt-3 mt-1 space-y-0.5 text-xs text-muted-foreground">
             {showLabelsProtection && (
               <p>
-                {pct(protection.verifiedLabels, protection.totalLabels)}% of
-                labels are verified and were left unchanged.
+                {t("saveResults.labelsKept", "{{percent}} of labels are verified and were left unchanged.", {
+                  percent: pct(protection.verifiedLabels, protection.totalLabels),
+                })}
               </p>
             )}
             {showCountsProtection && (
               <p>
-                {pct(protection.confirmedCounts, protection.totalCounts)}% of
-                counts are confirmed and were left unchanged.
+                {t("saveResults.countsKept", "{{percent}} of counts are confirmed and were left unchanged.", {
+                  percent: pct(protection.confirmedCounts, protection.totalCounts),
+                })}
               </p>
             )}
           </div>

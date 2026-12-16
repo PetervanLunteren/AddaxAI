@@ -15,6 +15,7 @@
  * an old AddaxAI is found, and so also fires in the browser dev server.
  */
 
+import { t } from "i18next";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -25,6 +26,8 @@ import { backupApi } from "../../api/backup";
 import { useLatestRelease } from "../../hooks/useLatestRelease";
 import { formatVersion, parseVersion } from "../../lib/version";
 import { exportDiagnosticReport } from "../../lib/diagnostic-export";
+import { currentLanguage, switchLanguage } from "../../lib/i18n";
+import { LANGUAGES } from "../../lib/languages";
 import { getSpeciesNameMode, setSpeciesNameMode } from "../../lib/species-name-mode";
 import { getRateUnit, isRateUnit, setRateUnit } from "../../lib/trap-night-rate";
 import { useTheme } from "../../lib/theme";
@@ -76,14 +79,15 @@ export function MenuCommands() {
     window.electronAPI
       ?.getVersion?.()
       .then(setVersion)
-      .catch(() => setVersion("(unknown)"));
+      .catch(() => setVersion(t("menu.versionUnknown", "(unknown)")));
   }, []);
 
   // Dev-only: these dialogs are normally opened from the Electron native
   // menu, which doesn't exist in the browser dev server. Open one straight
   // from the URL hash so it can be previewed on localhost, e.g.
   // http://localhost:5173/#restore (also #backup, #reset, #updates,
-  // #legacy, and #theme-system / #theme-light / #theme-dark).
+  // #legacy, #theme-system / #theme-light / #theme-dark, and #language-nl
+  // for any language).
   // Tree-shaken out of production builds (import.meta.env.DEV is false).
   useEffect(() => {
     if (!import.meta.env.DEV) return;
@@ -100,6 +104,11 @@ export function MenuCommands() {
       }
       if (h === "theme-system" || h === "theme-light" || h === "theme-dark") {
         setTheme(h.replace("theme-", "") as "system" | "light" | "dark");
+      }
+      const language = h.replace("language-", "");
+      // Not the current one: a switch reloads, and the hash is still there.
+      if (h !== language && language in LANGUAGES && language !== currentLanguage()) {
+        switchLanguage(language);
       }
     };
     openFromHash();
@@ -161,13 +170,13 @@ export function MenuCommands() {
     const remember = () =>
       localStorage.setItem(UPDATE_TOAST_DISMISSED_VERSION, latest);
 
-    toast.info(`AddaxAI ${formatVersion(latest)} is available`, {
+    toast.info(t("updates.app.available", "AddaxAI {{version}} is available", { version: formatVersion(latest) }), {
       id: UPDATE_TOAST_ID,
-      description: `You are running ${formatVersion(version)}.`,
+      description: t("updates.app.running", "You are running {{version}}.", { version: formatVersion(version) }),
       duration: Infinity,
       onDismiss: remember,
       action: {
-        label: "Details",
+        label: t("common.details", "Details"),
         onClick: () => {
           remember();
           toast.dismiss(UPDATE_TOAST_ID);
@@ -177,9 +186,11 @@ export function MenuCommands() {
     });
   }, [updateAvailable, latest, version]);
 
-  // Reflect the stored species-name mode in the menu radio. Sent on mount;
+  // The language goes first: a new one rebuilds the menu, which resets the
+  // states below. Then the stored species-name mode for its radio. Sent on mount;
   // a change reloads the page, so the next mount re-syncs the checkmark.
   useEffect(() => {
+    window.electronAPI?.setMenuLanguage?.(currentLanguage());
     window.electronAPI?.setSpeciesNameMenuMode?.(getSpeciesNameMode());
     window.electronAPI?.setRateUnitMenuMode?.(getRateUnit());
   }, []);
@@ -205,24 +216,32 @@ export function MenuCommands() {
 
     const openUserDataFolder = async () => {
       if (!setupStatus?.user_data_dir) {
-        toast.error("User data path is unknown.");
+        toast.error(t("menu.userDataUnknown", "User data path is unknown."));
         return;
       }
       const err = await api.openPath(setupStatus.user_data_dir);
-      if (err) toast.error(`Could not open folder: ${err}`);
+      if (err) toast.error(t("common.openFolderFailed", "Could not open folder: {{reason}}", { reason: err }));
     };
 
     const openBackupsFolder = async () => {
       try {
         const { path } = await backupApi.getDir();
         const err = await api.openPath(path);
-        if (err) toast.error(`Could not open folder: ${err}`);
+        if (err) toast.error(t("common.openFolderFailed", "Could not open folder: {{reason}}", { reason: err }));
       } catch (err) {
-        toast.error(`Could not locate backups folder: ${(err as Error).message}`);
+        toast.error(t("menu.backupsFailed", "Could not locate backups folder: {{reason}}", {
+            reason: (err as Error).message,
+          }));
       }
     };
 
     return api.onMenuCommand((id) => {
+      // View -> Language: one id per language, "language-<code>". Reloads.
+      const language = id.replace(/^language-/, "");
+      if (id !== language && language in LANGUAGES) {
+        switchLanguage(language);
+        return;
+      }
       // View -> Rate unit: one id per unit, "rate-unit-<unit>". Reloads,
       // like species names.
       const unit = id.replace(/^rate-unit-/, "");

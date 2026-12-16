@@ -9,6 +9,7 @@
  * endpoint without any additional wiring.
  */
 
+import { t } from "i18next";
 import { NO_SITE_SENTINEL } from "./filter-url";
 
 interface SiteLike {
@@ -22,7 +23,7 @@ export interface SiteFilterOption {
 }
 
 /** What the reserved "deployments without a site" option is called. */
-export const NO_SITE_LABEL = "(no site)";
+export const NO_SITE_LABEL = t("common.noSite", "(no site)");
 
 export function buildSiteOptions(
   sites: SiteLike[] | undefined,

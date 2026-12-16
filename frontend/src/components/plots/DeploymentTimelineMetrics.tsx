@@ -5,6 +5,7 @@
  * left, tinted icon box on the right) so the two views feel coherent.
  */
 
+import { t } from "i18next";
 import {
   CalendarDays,
   Camera,
@@ -12,6 +13,8 @@ import {
   Hourglass,
   MapPin,
 } from "lucide-react";
+import { formatNumber } from "../../lib/numbers";
+import { formatLocale } from "../../lib/locale";
 import type { LucideIcon } from "lucide-react";
 
 import type { TimelineMetrics } from "../../api/timeline";
@@ -25,18 +28,21 @@ interface DeploymentTimelineMetricsProps {
 const CARD_COLOR = "#0f6064";
 
 function compact(n: number): string {
-  if (n >= 1_000_000) return `${+(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 10_000) return `${+(n / 1_000).toFixed(1)}K`;
-  return n.toLocaleString();
+  if (n < 10_000) return formatNumber(n);
+  return n.toLocaleString(formatLocale(), {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  });
 }
 
 function formatMedian(value: number | null): string {
   if (value === null) return "–";
   const rounded = Math.round(value * 10) / 10;
-  return `${rounded.toLocaleString()} d`;
+  return t("timeline.metrics.days", "{{number}} d", { number: formatNumber(rounded) });
 }
 
 interface SummaryCard {
+  id: string;
   title: string;
   fullTitle?: string;
   value: string;
@@ -49,23 +55,27 @@ export function DeploymentTimelineMetrics({
 }: DeploymentTimelineMetricsProps) {
   const cards: SummaryCard[] = [
     {
-      title: "Sites",
+      id: "sites",
+      title: t("common.sites", "Sites"),
       value: loading && !metrics ? "..." : compact(metrics?.site_count ?? 0),
       icon: MapPin,
     },
     {
-      title: "Deployments",
+      id: "deployments",
+      title: t("common.deployments", "Deployments"),
       value: loading && !metrics ? "..." : compact(metrics?.deployment_count ?? 0),
       icon: FolderOpen,
     },
     {
-      title: "Trap nights",
+      id: "trap-nights",
+      title: t("common.trapNights", "Trap nights"),
       value: loading && !metrics ? "..." : compact(metrics?.total_trap_nights ?? 0),
       icon: CalendarDays,
     },
     {
-      title: "Median length",
-      fullTitle: "Median deployment length",
+      id: "median-length",
+      title: t("timeline.metrics.median", "Median length"),
+      fullTitle: t("timeline.metrics.medianFull", "Median deployment length"),
       value:
         loading && !metrics
           ? "..."
@@ -73,8 +83,9 @@ export function DeploymentTimelineMetrics({
       icon: Hourglass,
     },
     {
-      title: "Max cameras",
-      fullTitle: "Max concurrent cameras",
+      id: "max-cameras",
+      title: t("timeline.metrics.max", "Max cameras"),
+      fullTitle: t("timeline.metrics.maxFull", "Max concurrent cameras"),
       value:
         loading && !metrics
           ? "..."
@@ -86,7 +97,7 @@ export function DeploymentTimelineMetrics({
   return (
     <div className="grid gap-4 grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
       {cards.map((card) => (
-        <Card key={card.title}>
+        <Card key={card.id}>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>

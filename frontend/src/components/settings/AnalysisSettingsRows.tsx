@@ -11,6 +11,7 @@
  * adds retroactivity notes).
  */
 
+import { t } from "i18next";
 import { IntervalControl } from "../analyses/IntervalControl";
 import { CaptionedSelect } from "../ui/captioned-select";
 import { Switch } from "../ui/switch";
@@ -78,7 +79,7 @@ export function AnalysisSettingsRows({
     <>
       {showClassifierFields && (
         <SettingsRow
-          label="Smoothing"
+          label={t("settings.smoothing.label", "Smoothing")}
           caption={withNote(SETTING_CAPTIONS.smoothing, smoothingNote)}
         >
           <CaptionedSelect
@@ -95,7 +96,7 @@ export function AnalysisSettingsRows({
       )}
 
       <SettingsRow
-        label="Independence interval"
+        label={t("settings.interval.label", "Independence interval")}
         caption={withNote(SETTING_CAPTIONS.independenceInterval, intervalNote)}
       >
         <IntervalControl
@@ -106,7 +107,7 @@ export function AnalysisSettingsRows({
 
       {showClassifierFields && (
         <SettingsRow
-          label="Taxonomic rollup"
+          label={t("settings.rollup.label", "Taxonomic rollup")}
           caption={withNote(SETTING_CAPTIONS.taxonomicRollup, rollupNote)}
         >
           <Switch

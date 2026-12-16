@@ -36,6 +36,7 @@
  * The rules and the texts of the steps are in `lib/distance-reference.ts`.
  */
 
+import { t } from "i18next";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Image as ImageIcon, Loader2, Scissors, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -146,10 +147,10 @@ const MARKER_PX = 22;
 const noop = () => {};
 /** What the main button of each step says: its own action, not "Next". */
 const MAIN_ACTION: Record<ReferenceStep, string> = {
-  camera: "One camera, one position",
-  reference: "Use this picture",
-  points: "Check the points",
-  check: "Save",
+  camera: t("distance.action.oneCamera", "One camera, one position"),
+  reference: t("distance.action.usePicture", "Use this picture"),
+  points: t("distance.action.checkPoints", "Check the points"),
+  check: t("distance.action.save", "Save"),
 };
 
 /** The draft as one string, to tell whether closing would lose work. */
@@ -311,9 +312,12 @@ function ReferenceEditor({
   // so step 4 always has points to check.
   const notCheckable =
     points.length < MIN_POINTS
-      ? `Add at least ${MIN_POINTS} points first`
+      ? t("distance.points.addMore", "Add at least {{min}} points first", { min: MIN_POINTS })
       : !input
-        ? `Give every point a distance between ${MIN_M} and ${MAX_M} m`
+        ? t("distance.points.giveDistance", "Give every point a distance between {{min}} and {{max}} m", {
+            min: MIN_M,
+            max: MAX_M,
+          })
         : null;
   const current = checked && input && sameReference(checked.input, input) ? checked : null;
   const fit = current?.fit ?? null;
@@ -371,14 +375,14 @@ function ReferenceEditor({
     mutationFn: () => distanceApi.save(deploymentId, { ...input!, fit: fit! }),
     onSuccess: (_, next) => {
       invalidateAfterReferenceChange(queryClient, deploymentId);
-      toast.success("Reference points saved", {
+      toast.success(t("distance.save.done", "Reference points saved"), {
         description: next
           ? undefined
-          : "To estimate the distances, select the deployment in the table.",
+          : t("distance.save.next", "To estimate the distances, select the deployment in the table."),
       });
       onClose({ next });
     },
-    onError: (err) => toast.error("Could not save the reference points", {
+    onError: (err) => toast.error(t("distance.save.failed", "Could not save the reference points"), {
       description: err instanceof Error ? err.message : String(err),
     }),
   });
@@ -480,7 +484,14 @@ function ReferenceEditor({
             86_400_000,
         ) + 1
       : null;
-  const period = days === null ? "No capture time" : `${days} ${days === 1 ? "day" : "days"}`;
+  const period =
+    days === null
+      ? t("distance.picture.noTime", "No capture time")
+      : t("distance.deployment.days", {
+          count: days,
+          defaultValue_one: "{{count}} day",
+          defaultValue_other: "{{count}} days",
+        });
 
   // The step's one message: the first of these that holds.
   // On step 2 the picture on screen is the one that becomes the reference.
@@ -488,8 +499,8 @@ function ReferenceEditor({
   const notEmpty =
     candidate && !candidate.empty
       ? anyEmpty
-        ? "The reference image shows an animal, a person or a vehicle. Pick an empty picture if you can."
-        : "This deployment has no empty picture. Pick the one with the least in front of the scene."
+        ? t("distance.reference.notEmpty", "The reference image shows an animal, a person or a vehicle. Pick an empty picture if you can.")
+        : t("distance.reference.noneEmpty", "This deployment has no empty picture. Pick the one with the least in front of the scene.")
       : null;
   const message = ((): Message | null => {
     const warning = (text: string | null | undefined): Message | null =>
@@ -497,7 +508,13 @@ function ReferenceEditor({
     if (step === "reference") return warning(notEmpty);
     if (step === "points") {
       if (points.some((p, i) => p.text !== "" && parsed[i] === null)) {
-        return { variant: "error", text: `A distance has to be between ${MIN_M} and ${MAX_M} m.` };
+        return {
+          variant: "error",
+          text: t("distance.points.outOfRange", "A distance has to be between {{min}} and {{max}} m.", {
+            min: MIN_M,
+            max: MAX_M,
+          }),
+        };
       }
       // What is still missing is on the main button, which is off until
       // then, and the advice on good points is in the Tips card.
@@ -509,7 +526,7 @@ function ReferenceEditor({
       }
       if (!fit || !input) return null;
       if (saved && !sameReference(saved, input)) {
-        return warning("Saving these points removes the distances estimated with the old ones.");
+        return warning(t("distance.save.removesOld", "Saving these points removes the distances estimated with the old ones."));
       }
       // How good the fit is shows in the error table, not as a warning.
       return warning(notEmpty);
@@ -570,7 +587,7 @@ function ReferenceEditor({
           <FrameThumbnail fileId={f.id} file={undefined} detectionThreshold={1} fit="cover"
             className="h-full w-full" />
           <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 py-0.5 text-xs text-white">
-            {formatCameraDateTime(f.captured_at_local) || "No capture time"}
+            {formatCameraDateTime(f.captured_at_local) || t("distance.picture.noTime", "No capture time")}
           </span>
         </div>
       ))}
@@ -610,18 +627,18 @@ function ReferenceEditor({
       </div>
       <div className="flex shrink-0 items-center gap-3 text-sm">
         <div className="flex gap-1">
-          <Button variant="ghost" size="icon" className="h-7 w-7" title="Previous (←)"
+          <Button variant="ghost" size="icon" className="h-7 w-7" title={t("distance.viewer.previous", "Previous (←)")}
             onClick={() => go(index - 1)} disabled={!canBrowse || index <= 0}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-7 w-7" title="Next (→)"
+          <Button variant="ghost" size="icon" className="h-7 w-7" title={t("distance.viewer.next", "Next (→)")}
             onClick={() => go(index + 1)} disabled={!canBrowse || index >= list.length - 1}>
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
         <Slider
           className="flex-1"
-          aria-label="Picture"
+          aria-label={t("distance.viewer.picture", "Picture")}
           min={0}
           max={Math.max(1, list.length - 1)}
           disabled={!canBrowse || list.length < 2}
@@ -634,18 +651,26 @@ function ReferenceEditor({
         />
         {/* The position only: the picture card says when it was taken. */}
         <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-          {(dragged ?? index) + 1} of {list.length}
-          {shownFrame !== null && `, frame ${shownFrame}`}
+          {shownFrame === null
+            ? t("distance.viewer.position", "{{number}} of {{total}}", {
+                number: (dragged ?? index) + 1,
+                total: list.length,
+              })
+            : t("distance.viewer.positionFrame", "{{number}} of {{total}}, frame {{frame}}", {
+                number: (dragged ?? index) + 1,
+                total: list.length,
+                frame: shownFrame,
+              })}
         </span>
         {file?.file_type === "video" && (
           <div className="flex gap-1">
-            <Button variant="outline" size="sm" className="h-7" title="Shift + ←"
+            <Button variant="outline" size="sm" className="min-h-7 py-0.5" title={t("distance.viewer.frameBackKey", "Shift + ←")}
               disabled={!canBrowse} onClick={() => stepFrame(-1)}>
-              Frame back
+              {t("distance.viewer.frameBack", "Frame back")}
             </Button>
-            <Button variant="outline" size="sm" className="h-7" title="Shift + →"
+            <Button variant="outline" size="sm" className="min-h-7 py-0.5" title={t("distance.viewer.frameOnKey", "Shift + →")}
               disabled={!canBrowse} onClick={() => stepFrame(1)}>
-              Frame on
+              {t("distance.viewer.frameOn", "Frame on")}
             </Button>
           </div>
         )}
@@ -694,7 +719,7 @@ function ReferenceEditor({
               for a point on the picture on screen: a button some rows have
               and others lack reads as noise. */}
           <div className="flex items-center">
-            <Button variant="ghost" size="icon" className="h-7 w-7" title="Go to its picture"
+            <Button variant="ghost" size="icon" className="h-7 w-7" title={t("distance.points.goTo", "Go to its picture")}
               onClick={() => {
                 setStep("points");
                 setShownPicture(p);
@@ -702,7 +727,7 @@ function ReferenceEditor({
               <ImageIcon className="h-4 w-4" />
             </Button>
             {editable && (
-              <Button variant="ghost" size="icon" className="h-7 w-7" title="Remove this point"
+              <Button variant="ghost" size="icon" className="h-7 w-7" title={t("distance.points.remove", "Remove this point")}
                 onClick={() => setPoints((prev) => prev.filter((_, j) => j !== i))}>
                 <Trash2 className="h-4 w-4" />
               </Button>
@@ -727,33 +752,33 @@ function ReferenceEditor({
   // does not jump.
   const cards: Record<ReferenceStep, ReactNode> = {
     camera: (
-      <DetailCard title="Deployment">
+      <DetailCard title={t("distance.deployment.title", "Deployment")}>
         <dl className="space-y-1.5">
-          <Fact label="Folder">
-            {deployment.folderPath ? <StartTruncatedPath path={deployment.folderPath} /> : "None"}
+          <Fact label={t("deployments.column.folder", "Folder")}>
+            {deployment.folderPath ? <StartTruncatedPath path={deployment.folderPath} /> : t("distance.deployment.noFolder", "None")}
           </Fact>
-          <Fact label="Site">{deployment.siteName}</Fact>
-          <Fact label="Pictures">{files.length}</Fact>
-          <Fact label="First">
-            {formatCameraDateTime(dated[0]?.captured_at_local ?? null) || "No capture time"}
+          <Fact label={t("deployments.column.site", "Site")}>{deployment.siteName}</Fact>
+          <Fact label={t("distance.deployment.pictures", "Pictures")}>{files.length}</Fact>
+          <Fact label={t("distance.deployment.first", "First")}>
+            {formatCameraDateTime(dated[0]?.captured_at_local ?? null) || t("distance.picture.noTime", "No capture time")}
           </Fact>
-          <Fact label="Last">
+          <Fact label={t("distance.deployment.last", "Last")}>
             {formatCameraDateTime(dated[dated.length - 1]?.captured_at_local ?? null) ||
-              "No capture time"}
+              t("distance.picture.noTime", "No capture time")}
           </Fact>
-          <Fact label="Period">{period}</Fact>
+          <Fact label={t("deployments.column.period", "Period")}>{period}</Fact>
         </dl>
       </DetailCard>
     ),
 
     reference: (
       <>
-        {pictureCard(item && <div>{item.empty ? "Empty" : "Not empty"}</div>)}
-        <DetailCard title="Browse">
+        {pictureCard(item && <div>{item.empty ? t("distance.picture.empty", "Empty") : t("distance.picture.notEmpty", "Not empty")}</div>)}
+        <DetailCard title={t("distance.reference.browse", "Browse")}>
           <label className="flex items-center gap-2 text-xs">
             <Switch checked={onlyCandidates && anyCandidate} disabled={!anyCandidate}
               onCheckedChange={setOnlyCandidates} />
-            Show only empties around midday
+            {t("distance.reference.onlyEmpty", "Show only empties around midday")}
           </label>
         </DetailCard>
       </>
@@ -762,16 +787,16 @@ function ReferenceEditor({
     points: (
       <>
         {pictureCard()}
-        <DetailCard title="Tips">
+        <DetailCard title={t("distance.points.tips", "Tips")}>
           <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
-            {POINT_ADVICE.map((line) => (
-              <li key={line}>{line}</li>
+            {POINT_ADVICE.map((line, i) => (
+              <li key={i}>{line}</li>
             ))}
           </ul>
         </DetailCard>
-        <DetailCard title="Points">
+        <DetailCard title={t("distance.step.points", "Points")}>
           {points.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No points yet.</p>
+            <p className="text-sm text-muted-foreground">{t("distance.points.none", "No points yet.")}</p>
           ) : (
             <div className="space-y-2 text-sm">{pointRows(true)}</div>
           )}
@@ -782,11 +807,11 @@ function ReferenceEditor({
     check: (
       <>
         {pictureCard()}
-        <DetailCard title="Fit">
+        <DetailCard title={t("distance.fit.title", "Fit")}>
           <dl className="space-y-1.5">
-            <Fact label="Average error"
-              title="The average size of the errors below, without their sign">
-              {fit ? formatMetres(fit.expected_error_m) : "Not checked"}
+            <Fact label={t("distance.fit.average", "Average error")}
+              title={t("distance.fit.averageHelp", "The average size of the errors below, without their sign")}>
+              {fit ? formatMetres(fit.expected_error_m) : t("distance.fit.notChecked", "Not checked")}
             </Fact>
           </dl>
           {fit && (
@@ -796,20 +821,20 @@ function ReferenceEditor({
                   fixed widths, right-aligned like the numbers. */}
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span style={{ width: MARKER_PX }} />
-                <span className="w-16 text-right">Distance</span>
+                <span className="w-16 text-right">{t("distance.fit.distance", "Distance")}</span>
                 <span className="w-16 text-right"
-                  title="How far the fit misses this point when it is left out">
-                  Error
+                  title={t("distance.fit.errorHelp", "How far the fit misses this point when it is left out")}>
+                  {t("distance.fit.error", "Error")}
                 </span>
               </div>
               {pointRows(false)}
             </div>
           )}
         </DetailCard>
-        <DetailCard title="Depth map">
+        <DetailCard title={t("distance.depthMap.title", "Depth map")}>
           <label className="flex items-center gap-2 text-xs">
             <Switch checked={showDepthMap} disabled={!pictures} onCheckedChange={setShowDepthMap} />
-            Show the depth map
+            {t("distance.depthMap.show", "Show the depth map")}
           </label>
         </DetailCard>
       </>
@@ -841,7 +866,7 @@ function ReferenceEditor({
           <div className="-mx-6 grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 border-b px-6 pb-4 pr-14">
 
             <DialogTitle className="truncate">
-              Reference points
+              {t("distance.info.points", "Reference points")}
               <span className="ml-2 text-sm font-normal text-muted-foreground">{deployment.name}</span>
             </DialogTitle>
             <div className="w-[36rem] max-w-full">
@@ -866,7 +891,7 @@ function ReferenceEditor({
             </div>
           ) : files.length === 0 ? (
             <p className="flex-1 text-sm text-muted-foreground">
-              This deployment has no photos or videos.
+              {t("distance.deployment.noFiles", "This deployment has no photos or videos.")}
             </p>
           ) : (
             <div className="relative flex min-h-0 flex-1 gap-1">
@@ -882,7 +907,7 @@ function ReferenceEditor({
                     <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                     <p className="text-sm font-medium">{checkProgressText(progress)}</p>
                     <p className="text-xs text-muted-foreground">
-                      The model runs on the reference image and on every picture with a point.
+                      {t("distance.check.help", "The model runs on the reference image and on every picture with a point.")}
                     </p>
                   </div>
                 </div>
@@ -903,9 +928,9 @@ function ReferenceEditor({
                   <div className="shrink-0 px-3 pt-3">
                     <Callout variant={message.variant} size="compact"
                       action={message.onRetry && (
-                        <Button variant="outline" size="sm" className="h-7"
+                        <Button variant="outline" size="sm" className="min-h-7 py-0.5"
                           onClick={message.onRetry}>
-                          Try again
+                          {t("common.tryAgain", "Try again")}
                         </Button>
                       )}>
                       {message.text}
@@ -919,23 +944,23 @@ function ReferenceEditor({
           {/* 7. Back on the left, the one main action on the right, under the
               same hairline as the header, from edge to edge. */}
           <TooltipProvider delayDuration={100}>
-          <div className="-mx-6 flex shrink-0 items-center gap-2 border-t px-6 pt-4">
+          <div className="-mx-6 flex shrink-0 flex-wrap items-center gap-2 border-t px-6 pt-4">
             <Button variant="outline" disabled={stepIndex === 0}
               onClick={() => goToStep(STEP_IDS[stepIndex - 1])}>
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Back
+              {t("distance.action.back", "Back")}
             </Button>
             <span className="flex-1" />
             {step === "check" ? (
               <>
-                <WhyOff reason={hasNext ? null : "This is the last deployment in the table"}>
+                <WhyOff reason={hasNext ? null : t("distance.save.last", "This is the last deployment in the table")}>
                   <Button variant="outline" disabled={!canSave || !hasNext}
                     onClick={() => save.mutate(true)}>
-                    Save and next deployment
+                    {t("distance.save.andNext", "Save and next deployment")}
                   </Button>
                 </WhyOff>
                 <Button disabled={!canSave} onClick={mainAction}>
-                  {save.isPending ? "Saving..." : MAIN_ACTION.check}
+                  {save.isPending ? t("distance.save.busy", "Saving...") : MAIN_ACTION.check}
                   <Kbd onPrimary>⏎</Kbd>
                 </Button>
               </>
@@ -944,10 +969,10 @@ function ReferenceEditor({
                 {/* Step 1 is a question, so its buttons are the two answers:
                     split, or go on. */}
                 {step === "camera" && (
-                  <WhyOff reason={onSplit ? null : "This deployment has no subfolders to split by"}>
+                  <WhyOff reason={onSplit ? null : t("distance.camera.noSubfolders", "This deployment has no subfolders to split by")}>
                     <Button variant="outline" disabled={!onSplit} onClick={onSplit}>
                       <Scissors className="mr-2 h-4 w-4" />
-                      Split this deployment
+                      {t("distance.camera.split", "Split this deployment")}
                     </Button>
                   </WhyOff>
                 )}
@@ -968,15 +993,17 @@ function ReferenceEditor({
       <AlertDialog open={confirmClose} onOpenChange={setConfirmClose}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Close without saving?</AlertDialogTitle>
+            <AlertDialogTitle>{t("distance.close.title", "Close without saving?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              The changes to the reference points of {deployment.name} are not saved.
+              {t("distance.close.help", "The changes to the reference points of {{name}} are not saved.", {
+                name: deployment.name,
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep editing</AlertDialogCancel>
+            <AlertDialogCancel>{t("distance.close.keep", "Keep editing")}</AlertDialogCancel>
             <AlertDialogAction onClick={() => onClose({ next: false })}>
-              Close without saving
+              {t("distance.close.confirm", "Close without saving")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -987,7 +1014,7 @@ function ReferenceEditor({
         onClose={(ready) => {
           setSetup(null);
           if (ready && input) runCheck(input);
-          else setCheckError("The points can only be checked with the depth model.");
+          else setCheckError(t("distance.check.needsModel", "The points can only be checked with the depth model."));
         }}
       />
     </>

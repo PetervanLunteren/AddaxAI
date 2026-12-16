@@ -72,6 +72,11 @@ export interface ElectronAPI {
    */
   onMenuCommand: (callback: (id: string) => void) => () => void;
   /**
+   * Report the language the page is shown in, so the menu and the native
+   * dialogs follow it. Send it before the other menu states.
+   */
+  setMenuLanguage?: (language: string) => void;
+  /**
    * Report the active species-name mode so the View → Species names radio
    * shows the correct checkmark. One-way; localStorage remains the source
    * of truth.

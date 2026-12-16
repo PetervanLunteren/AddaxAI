@@ -21,6 +21,7 @@
  * without budgeting for the resolver typing first.
  */
 
+import { t } from "i18next";
 import { z } from "zod";
 
 /**
@@ -40,6 +41,6 @@ import { z } from "zod";
  */
 export const projectDescriptionField = z
   .string()
-  .max(500, "Description too long")
+  .max(500, t("projectForm.description.tooLong", "Description too long"))
   .optional()
   .transform((val) => val?.trim() || null);

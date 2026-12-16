@@ -12,6 +12,7 @@
  * immediately see which deployments triggered the banner.
  */
 
+import { t } from "i18next";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../ui/button";
 import { Callout } from "../ui/callout";
@@ -56,7 +57,12 @@ export function NoSiteBanner({
     label = message;
   } else {
     if ((count ?? 0) <= 0) return null;
-    label = `${count} deployment${count === 1 ? " has" : "s have"} no camera site. ${reason ?? ""}`.trim();
+    const noSite = t("deployments.noSite.count", {
+      count,
+      defaultValue_one: "{{count}} deployment has no camera site.",
+      defaultValue_other: "{{count}} deployments have no camera site.",
+    });
+    label = `${noSite} ${reason ?? ""}`.trim();
   }
 
   return (
@@ -74,7 +80,7 @@ export function NoSiteBanner({
             )
           }
         >
-          View deployments
+          {t("deployments.noSite.view", "View deployments")}
         </Button>
       }
     >

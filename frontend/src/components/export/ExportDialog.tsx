@@ -12,6 +12,7 @@
  * starts from the defaults, in the folder the last export went to.
  */
 
+import { t } from "i18next";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, FolderOpen } from "lucide-react";
@@ -19,6 +20,7 @@ import { CheckCircle2, FolderOpen } from "lucide-react";
 import { deploymentsApi } from "../../api/deployments";
 import type { ExportScope } from "../../api/export";
 import { loadLastExportFolder, saveLastExportFolder } from "../../lib/export-prefs";
+import { cn } from "../../lib/utils";
 import { useTaskProgress } from "../../hooks/useTaskProgress";
 import { FolderSelector } from "../analyses/FolderSelector";
 import { Button } from "../ui/button";
@@ -38,7 +40,7 @@ import { JobMetricsProgress } from "./JobMetricsProgress";
 /** The two columns of a wide body: the form, and a side panel such as
  * the image copies preview. The shell puts Save in under the left column
  * with the same grid, so it lines up with the form. */
-export const WIDE_COLUMNS = "grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start";
+export const WIDE_COLUMNS = cn("grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start");
 
 /** One part of an export dialog: a heading, an optional caption, the
  * control. Deployments, the export's choices and Save in all use it, so
@@ -150,7 +152,7 @@ export function ExportDialog({
     taskId: jobId,
     onComplete: (data) => finish(data),
     onError: (message) => fail(message),
-    onCancelled: () => fail("Export cancelled. Nothing was kept."),
+    onCancelled: () => fail(t("export.dialog.cancelled", "Export cancelled. Nothing was kept.")),
   });
 
   const running = phase.kind === "running";
@@ -174,7 +176,7 @@ export function ExportDialog({
       if ("jobId" in started) setPhase({ kind: "running", jobId: started.jobId });
       else finish(started.result);
     } catch (err) {
-      fail(err instanceof Error ? err.message : "Export failed");
+      fail(err instanceof Error ? err.message : t("export.dialog.failed", "Export failed"));
     }
   };
 
@@ -201,7 +203,7 @@ export function ExportDialog({
             </DialogHeader>
             {phase.view.folder && (
               <div className="rounded-md border bg-muted/30 p-3 text-xs">
-                <p className="mb-1 text-muted-foreground">Saved in</p>
+                <p className="mb-1 text-muted-foreground">{t("export.dialog.savedIn", "Saved in")}</p>
                 <code
                   className="block truncate text-left font-mono [direction:rtl]"
                   title={phase.view.folder}
@@ -214,14 +216,14 @@ export function ExportDialog({
             {openFolder && (
               <NextStepRow
                 icon={FolderOpen}
-                title="Open folder"
-                description="Show what was written in your file manager."
+                title={t("export.dialog.openFolder", "Open folder")}
+                description={t("export.dialog.openFolderHelp", "Show what was written in your file manager.")}
                 onClick={() => void window.electronAPI?.openPath(openFolder)}
               />
             )}
             <DialogFooter>
               <Button type="button" onClick={onClose}>
-                Close
+                {t("common.close", "Close")}
               </Button>
             </DialogFooter>
           </>
@@ -234,7 +236,7 @@ export function ExportDialog({
 
             {running && (
               <JobMetricsProgress
-                message={progress.message || "Writing..."}
+                message={progress.message || t("export.dialog.writing", "Writing...")}
                 metrics={progress.metrics}
                 phaseProgress={progress.progress}
               />
@@ -244,7 +246,7 @@ export function ExportDialog({
                 back the form exactly as the user left it. */}
             <div className={running ? "hidden" : "space-y-5"}>
               {showPicker && onScopeChange && (
-                <ExportSection title="Deployments">
+                <ExportSection title={t("common.deployments", "Deployments")}>
                   <ExportScopeSelect
                     projectId={projectId}
                     onChange={onScopeChange}
@@ -255,7 +257,7 @@ export function ExportDialog({
               {typeof children === "function" ? children(outputDir) : children}
               {needsFolder && (
                 <div className={wide ? WIDE_COLUMNS : undefined}>
-                  <ExportSection title="Save in" caption={folderCaption}>
+                  <ExportSection title={t("export.dialog.saveIn", "Save in")} caption={folderCaption}>
                     <FolderSelector
                       variant="destination"
                       value={outputDir || null}
@@ -267,7 +269,7 @@ export function ExportDialog({
                       hideLabel
                       hideScanResult
                       noScan
-                      pickerTitle="Save in"
+                      pickerTitle={t("export.dialog.saveIn", "Save in")}
                     />
                   </ExportSection>
                 </div>
@@ -292,16 +294,16 @@ export function ExportDialog({
                       progress.cancel();
                     }}
                   >
-                    {cancelling ? "Cancelling..." : "Cancel"}
+                    {cancelling ? t("export.dialog.cancelling", "Cancelling...") : t("common.cancel", "Cancel")}
                   </Button>
                 )
               ) : (
                 <>
                   <Button type="button" variant="outline" onClick={onClose}>
-                    Cancel
+                    {t("common.cancel", "Cancel")}
                   </Button>
                   <Button type="button" onClick={() => void onStart()} disabled={!ready}>
-                    Start
+                    {t("export.dialog.start", "Start")}
                   </Button>
                 </>
               )}

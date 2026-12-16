@@ -9,6 +9,7 @@
  * comes from the page as one `scope` (taxon, sites, dates).
  */
 
+import { t } from "i18next";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -110,7 +111,7 @@ function ActivityClock({ hours, normalized, sunBands }: ActivityClockProps) {
       viewBox="0 0 200 200"
       className="w-full h-full"
       role="img"
-      aria-label="Hourly activity clock"
+      aria-label={t("dashboard.activity.clock", "Hourly activity clock")}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setHoveredHour(null)}
     >
@@ -215,7 +216,11 @@ function ActivityClock({ hours, normalized, sunBands }: ActivityClockProps) {
           >
             {normalized
               ? `${formatRate(hoveredEntry.count)} ${RATE_UNITS[getRateUnit()].short}`
-              : `${hoveredEntry.count} observation${hoveredEntry.count === 1 ? "" : "s"}`}
+              : t("dashboard.activity.observationCount", {
+                  count: hoveredEntry.count,
+                  defaultValue_one: "{{count}} observation",
+                  defaultValue_other: "{{count}} observations",
+                })}
           </text>
         </g>
       )}
@@ -266,29 +271,24 @@ export const ActivityPatternChart: React.FC<ActivityPatternChartProps> = ({
   return (
     <Card className="group">
       <DashboardCardHeader
-        title="Activity pattern"
-        caption="Observations by hour of day"
+        title={t("dashboard.activity.title", "Activity pattern")}
+        caption={t("dashboard.activity.caption", "Observations by hour of day")}
         marker={<MissingDatesIcon projectId={projectId} />}
         actions={
           <Link to={compareHref} className={CARD_HOVER_PILL}>
-            Compare species
+            {t("dashboard.activity.compare", "Compare species")}
           </Link>
         }
         info={
           <>
             <p>
-              Observations by hour of day (each event's confirmed
-              count, or the AI's count where not yet confirmed) of
-              the labels, sites and dates chosen above.
+              {t("dashboard.activity.info", "Observations by hour of day (each event's confirmed count, or the AI's count where not yet confirmed) of the labels, sites and dates chosen above.")}
             </p>
             <p>
-              The bands show night, twilight, and day from the site
-              coordinates and timezone. They are hidden when no site
-              has coordinates.
+              {t("dashboard.activity.infoBands", "The bands show night, twilight, and day from the site coordinates and timezone. They are hidden when no site has coordinates.")}
             </p>
             <p>
-              To set species side by side, use Compare species. It opens
-              Activity overlap with the same sites and dates.
+              {t("dashboard.activity.infoCompare", "To set species side by side, use Compare species. It opens Activity overlap with the same sites and dates.")}
             </p>
           </>
         }
@@ -297,7 +297,7 @@ export const ActivityPatternChart: React.FC<ActivityPatternChartProps> = ({
         <div className="aspect-square w-full max-h-80 mx-auto">
           {isLoading ? (
             <div className="flex items-center justify-center h-full">
-              <p className="text-muted-foreground">Loading...</p>
+              <p className="text-muted-foreground">{t("common.loading", "Loading...")}</p>
             </div>
           ) : hasActivity ? (
             <ActivityClock
@@ -307,32 +307,32 @@ export const ActivityPatternChart: React.FC<ActivityPatternChartProps> = ({
             />
           ) : (
             <div className="flex items-center justify-center h-full">
-              <p className="text-muted-foreground">No activity data available</p>
+              <p className="text-muted-foreground">{t("dashboard.activity.none", "No activity data available")}</p>
             </div>
           )}
         </div>
         {sunBands && hasActivity && (
-          <div className="flex items-center justify-center gap-6 mt-4 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 mt-4 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <span
                 className="inline-block h-3 w-3 rounded-full"
                 style={{ backgroundColor: NIGHT_COLOR }}
               />
-              Night
+              {t("dashboard.activity.night", "Night")}
             </span>
             <span className="flex items-center gap-1.5">
               <span
                 className="inline-block h-3 w-3 rounded-full"
                 style={{ backgroundColor: TWILIGHT_COLOR }}
               />
-              Dawn / Dusk
+              {t("dashboard.activity.twilight", "Dawn / Dusk")}
             </span>
             <span className="flex items-center gap-1.5">
               <span
                 className="inline-block h-3 w-3 rounded-full"
                 style={{ backgroundColor: DAY_COLOR }}
               />
-              Day
+              {t("dashboard.activity.day", "Day")}
             </span>
           </div>
         )}

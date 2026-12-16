@@ -65,6 +65,7 @@ export function ClusterLayer({ sites, maxRate, ramp }: ClusterLayerProps) {
     const textShadow = onLight ? "none" : "0 0 2px rgba(0,0,0,0.5)";
 
     return L.divIcon({
+      // eslint-disable-next-line i18next/no-literal-string -- HTML around a number
       html: `<div style="
         background-color: ${background};
         width: 40px;

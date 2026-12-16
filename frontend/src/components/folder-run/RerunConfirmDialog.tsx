@@ -22,6 +22,7 @@
  * detection always run again; only detection itself is picked up.
  */
 
+import { t } from "i18next";
 import { Button } from "../ui/button";
 import { Callout } from "../ui/callout";
 import {
@@ -32,6 +33,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../ui/dialog";
+import { formatLocale } from "../../lib/locale";
+import { formatNumber, formatPercent } from "../../lib/numbers";
 import type { DetectionResume, FolderRunLookup } from "../../api/folder-runs";
 
 interface RerunConfirmDialogProps {
@@ -81,17 +84,17 @@ export function RerunConfirmDialog({
         <DialogHeader>
           <DialogTitle>
             {resume
-              ? "Continue the analysis?"
+              ? t("folderRun.rerun.continueTitle", "Continue the analysis?")
               : failed
-                ? "Run the analysis again?"
-                : "Re-run analysis?"}
+                ? t("folderRun.rerun.failedTitle", "Run the analysis again?")
+                : t("folderRun.rerun.title", "Re-run analysis?")}
           </DialogTitle>
           <DialogDescription>
             {resume
               ? formatResume(resume)
               : failed
-                ? "The previous run was interrupted. Its results cannot be recovered, so the analysis starts from the beginning."
-                : "Re-running deletes the existing analysis output and starts fresh."}
+                ? t("folderRun.rerun.failedHelp", "The previous run was interrupted. Its results cannot be recovered, so the analysis starts from the beginning.")
+                : t("folderRun.rerun.help", "Re-running deletes the existing analysis output and starts fresh.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -119,18 +122,17 @@ export function RerunConfirmDialog({
         {hasProgress && (
           <>
             <Callout variant="warning">
-              Your verification and count progress will be lost.
+              {t("folderRun.rerun.progressLost", "Your verification and count progress will be lost.")}
             </Callout>
             <Callout variant="info">
-              A database snapshot from earlier today is in your backups
-              folder if you change your mind.
+              {t("folderRun.rerun.backup", "A database snapshot from earlier today is in your backups folder if you change your mind.")}
             </Callout>
           </>
         )}
 
         <DialogFooter>
           <Button variant="outline" onClick={onCancel} disabled={isBusy}>
-            Cancel
+            {t("common.cancel", "Cancel")}
           </Button>
           {resume && (
             <Button
@@ -138,17 +140,17 @@ export function RerunConfirmDialog({
               onClick={() => onConfirm(false)}
               disabled={isBusy}
             >
-              Start over
+              {t("folderRun.rerun.startOver", "Start over")}
             </Button>
           )}
           <Button onClick={() => onConfirm(!!resume)} disabled={isBusy}>
             {isBusy
-              ? "Clearing previous results…"
+              ? t("folderRun.rerun.clearing", "Clearing previous results…")
               : resume
-                ? "Continue"
+                ? t("folderRun.rerun.continue", "Continue")
                 : failed
-                  ? "Run analysis"
-                  : "Re-run analysis"}
+                  ? t("folderRun.rerun.run", "Run analysis")
+                  : t("folderRun.rerun.button", "Re-run analysis")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -157,11 +159,22 @@ export function RerunConfirmDialog({
 }
 
 function formatResume(resume: DetectionResume): string {
-  const total = resume.images_total.toLocaleString();
+  const total = formatNumber(resume.images_total);
   if (resume.images_done >= resume.images_total) {
-    return `Detection finished for all ${total} images before the run was interrupted. Continue skips detection. The steps after detection run again.`;
+    return t("folderRun.rerun.detectionDone", {
+      count: resume.images_total,
+      total,
+      defaultValue_one: "Detection finished for all {{total}} images before the run was interrupted. Continue skips detection. The steps after detection run again.",
+      defaultValue_other: "Detection finished for all {{total}} images before the run was interrupted. Continue skips detection. The steps after detection run again.",
+    });
   }
-  return `Detection got to ${resume.images_done.toLocaleString()} of ${total} images before the run was interrupted. Continue picks up there. The steps after detection run again.`;
+  return t("folderRun.rerun.detectionPartial", {
+    count: resume.images_total,
+    done: formatNumber(resume.images_done),
+    total,
+    defaultValue_one: "Detection got to {{done}} of {{total}} images before the run was interrupted. Continue picks up there. The steps after detection run again.",
+    defaultValue_other: "Detection got to {{done}} of {{total}} images before the run was interrupted. Continue picks up there. The steps after detection run again.",
+  });
 }
 
 function formatRunSummary(run: FolderRunLookup): string {
@@ -172,17 +185,26 @@ function formatRunSummary(run: FolderRunLookup): string {
   ]
     .filter(Boolean)
     .join(" + ");
-  return models ? `Analysed ${date} · ${models}` : `Analysed ${date}`;
+  const analysed = t("folderRun.rerun.analysed", "Analysed {{date}}", { date });
+  return models ? `${analysed} · ${models}` : analysed;
 }
 
 function formatRunCounts(run: FolderRunLookup): string {
   const parts: string[] = [
-    `${run.file_count.toLocaleString()} file${
-      run.file_count === 1 ? "" : "s"
-    }`,
+    t("folderRun.rerun.files", {
+      count: run.file_count,
+      number: formatNumber(run.file_count),
+      defaultValue_one: "{{number}} file",
+      defaultValue_other: "{{number}} files",
+    }),
   ];
   if (run.species_count > 0) {
-    parts.push(`${run.species_count.toLocaleString()} species`);
+    parts.push(t("folderRun.rerun.species", {
+      count: run.species_count,
+      number: formatNumber(run.species_count),
+      defaultValue_one: "{{number}} species",
+      defaultValue_other: "{{number}} species",
+    }));
   }
   return parts.join(" · ");
 }
@@ -198,10 +220,21 @@ function formatLabelsVerified(run: FolderRunLookup): string | null {
   if (total === 0) return null;
   const verified = run.verified_label_count;
   if (verified === total) {
-    return `All ${total.toLocaleString()} labels verified`;
+    return t("folderRun.rerun.allLabelsVerified", {
+      count: total,
+      number: formatNumber(total),
+      defaultValue_one: "All {{number}} labels verified",
+      defaultValue_other: "All {{number}} labels verified",
+    });
   }
-  const pct = Math.round((verified / total) * 100);
-  return `${verified.toLocaleString()} of ${total.toLocaleString()} labels verified (${pct}%)`;
+  return t("folderRun.rerun.someLabelsVerified", {
+    count: total,
+    done: formatNumber(verified),
+    number: formatNumber(total),
+    percent: formatPercent(verified / total),
+    defaultValue_one: "{{done}} of {{number}} labels verified ({{percent}})",
+    defaultValue_other: "{{done}} of {{number}} labels verified ({{percent}})",
+  });
 }
 
 function formatCountsConfirmed(run: FolderRunLookup): string | null {
@@ -209,15 +242,26 @@ function formatCountsConfirmed(run: FolderRunLookup): string | null {
   if (total === 0) return null;
   const confirmed = run.confirmed_sequence_count;
   if (confirmed === total) {
-    return `All ${total.toLocaleString()} counts confirmed`;
+    return t("folderRun.rerun.allCountsConfirmed", {
+      count: total,
+      number: formatNumber(total),
+      defaultValue_one: "All {{number}} counts confirmed",
+      defaultValue_other: "All {{number}} counts confirmed",
+    });
   }
-  const pct = Math.round((confirmed / total) * 100);
-  return `${confirmed.toLocaleString()} of ${total.toLocaleString()} counts confirmed (${pct}%)`;
+  return t("folderRun.rerun.someCountsConfirmed", {
+    count: total,
+    done: formatNumber(confirmed),
+    number: formatNumber(total),
+    percent: formatPercent(confirmed / total),
+    defaultValue_one: "{{done}} of {{number}} counts confirmed ({{percent}})",
+    defaultValue_other: "{{done}} of {{number}} counts confirmed ({{percent}})",
+  });
 }
 
 function formatDate(iso: string): string {
   try {
-    return new Date(iso).toLocaleDateString(undefined, {
+    return new Date(iso).toLocaleDateString(formatLocale(), {
       day: "numeric",
       month: "short",
       year: "numeric",

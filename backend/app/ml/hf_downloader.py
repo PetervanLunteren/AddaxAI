@@ -35,6 +35,7 @@ from huggingface_hub.utils import (
 from app.core.config import get_settings
 from app.core.job_cancellation import JobCancelledError
 from app.core.logging_config import get_logger
+from app.core.progress_text import progress_text
 
 logger = get_logger(__name__)
 
@@ -624,7 +625,12 @@ class HuggingFaceRepoDownloader:
             logger.info(f"Starting download of {repo_id} (revision: {revision})")
 
             if progress_callback:
-                progress_callback(f"Fetching repository info for {repo_id}...", 0.0)
+                progress_callback(
+                    progress_text(
+                        "download.info", "Fetching repository info for {repo}...", repo=repo_id
+                    ),
+                    0.0,
+                )
 
             # Get repository info and total size
             total_size, files_info = self.get_repo_info(repo_id, revision, include)
@@ -637,7 +643,13 @@ class HuggingFaceRepoDownloader:
 
             if progress_callback:
                 progress_callback(
-                    f"Downloading {len(files_info)} files ({size_gb:.2f} GB)...", 0.05
+                    progress_text(
+                        "download.files",
+                        "Downloading {files} files ({size} GB)...",
+                        files=len(files_info),
+                        size=round(size_gb, 2),
+                    ),
+                    0.05,
                 )
 
             # Create local directory
@@ -660,7 +672,9 @@ class HuggingFaceRepoDownloader:
 
                 # Send initial progress right after submitting tasks
                 if progress_callback and total_size > 0:
-                    progress_callback("Starting download...", 0.05)
+                    progress_callback(
+                        progress_text("download.start", "Starting download..."), 0.05
+                    )
 
                 # Process completed downloads
                 completed = 0
@@ -730,7 +744,11 @@ class HuggingFaceRepoDownloader:
                                 f"Sending progress: {overall_progress:.1%}, {speed_mbps:.2f} MB/s"
                             )
                             progress_callback(
-                                f"Downloading model at {speed_mbps:.2f} MB/s",
+                                progress_text(
+                                    "download.speed",
+                                    "Downloading model at {speed} MB/s",
+                                    speed=round(speed_mbps, 2),
+                                ),
                                 overall_progress,
                             )
 
@@ -746,7 +764,7 @@ class HuggingFaceRepoDownloader:
             )
 
             if progress_callback:
-                progress_callback("Download complete", 1.0)
+                progress_callback(progress_text("download.done", "Download complete"), 1.0)
 
             return failed_downloads == 0
 
@@ -760,10 +778,16 @@ class HuggingFaceRepoDownloader:
             # become False like the rest.
             logger.error(f"Download of {repo_id} blocked by the network: {e}")
             if progress_callback:
-                progress_callback(f"Download failed: {e}", 0.0)
+                progress_callback(
+                    progress_text("download.failed", "Download failed: {reason}", reason=str(e)),
+                    0.0,
+                )
             raise
         except Exception as e:
             logger.error(f"Download failed: {e}", exc_info=True)
             if progress_callback:
-                progress_callback(f"Download failed: {e}", 0.0)
+                progress_callback(
+                    progress_text("download.failed", "Download failed: {reason}", reason=str(e)),
+                    0.0,
+                )
             return False

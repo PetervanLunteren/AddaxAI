@@ -13,6 +13,7 @@
  * dialog wrapping, or counter text — those are left to wrappers.
  */
 
+import { t } from "i18next";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { CheckCheck, X, ChevronDown, ChevronRight, Search } from "lucide-react";
@@ -39,7 +40,7 @@ interface TreeSelectorProps {
   fillHeight?: boolean;
   /** Shown when tree is empty. */
   emptyMessage?: string;
-  /** Count unit label, e.g. "event". Omit for settings tree (no item counts). */
+  /** What is counted, an id: "file", "detection" or "sequence". Omit for settings tree (no item counts). */
   countUnit?: string;
   /** The counts are still on their way: the tree can be used already,
    *  and each leaf says "counting…" where its number goes. */
@@ -140,10 +141,28 @@ function sumAllLeafCounts(nodes: TaxonomyNode[]): number {
   return total;
 }
 
-function pluralize(unit: string, n: number): string {
-  if (n === 1) return unit;
-  if (unit.endsWith("y")) return unit.slice(0, -1) + "ies";
-  return unit + "s";
+/** "12 files", for the unit the caller counts in. */
+function countText(unit: string, count: number): string {
+  switch (unit) {
+    case "file":
+      return t("taxonomy.count.files", { count, defaultValue_one: "{{count}} file", defaultValue_other: "{{count}} files" });
+    case "detection":
+      return t("taxonomy.count.detections", { count, defaultValue_one: "{{count}} detection", defaultValue_other: "{{count}} detections" });
+    default:
+      return t("taxonomy.count.sequences", { count, defaultValue_one: "{{count}} sequence", defaultValue_other: "{{count}} sequences" });
+  }
+}
+
+/** "3 of 12 files": the part of the total that is ticked. */
+function countOfText(unit: string, selected: number, count: number): string {
+  switch (unit) {
+    case "file":
+      return t("taxonomy.countOf.files", { selected, count, defaultValue_one: "{{selected}} of {{count}} file", defaultValue_other: "{{selected}} of {{count}} files" });
+    case "detection":
+      return t("taxonomy.countOf.detections", { selected, count, defaultValue_one: "{{selected}} of {{count}} detection", defaultValue_other: "{{selected}} of {{count}} detections" });
+    default:
+      return t("taxonomy.countOf.sequences", { selected, count, defaultValue_one: "{{selected}} of {{count}} sequence", defaultValue_other: "{{selected}} of {{count}} sequences" });
+  }
 }
 
 /** Compute checkbox state for a node (recursive for parents).
@@ -200,7 +219,7 @@ export function TreeSelector({
   onSelectionChange,
   height = "300px",
   fillHeight = false,
-  emptyMessage = "No labels available",
+  emptyMessage = t("taxonomy.tree.empty", "No labels available"),
   countUnit,
   countsLoading = false,
 }: TreeSelectorProps) {
@@ -328,23 +347,36 @@ export function TreeSelector({
       // LabelSelectionField's "X of Y included" caption.
       const excludedHere = [...selectedIds].filter((id) => allLeafIds.has(id)).length;
       const includedCount = totalCategories - excludedHere;
-      const suffix = excludedHere > 0 ? ` (${excludedHere} excluded)` : "";
-      return `Currently included ${includedCount} of ${totalCategories}${suffix}`;
+      return excludedHere > 0
+        ? t("taxonomy.tree.includedExcluded", "Currently included {{included}} of {{total}} ({{excluded}} excluded)", {
+            included: includedCount,
+            total: totalCategories,
+            excluded: excludedHere,
+          })
+        : t("taxonomy.tree.included", "Currently included {{included}} of {{total}}", {
+            included: includedCount,
+            total: totalCategories,
+          });
     }
     // Only leaves that can be ticked count: a selection carried over from
     // another filter may hold a dead leaf, which is not a chosen category.
     const selectedCount = [...selectedIds].filter((id) => allLeafIds.has(id)).length;
-    let text = `${selectedCount} of ${totalCategories} ${pluralize("category", totalCategories)} selected`;
+    const text = t("taxonomy.tree.selected", {
+      selected: selectedCount,
+      count: totalCategories,
+      defaultValue_one: "{{selected}} of {{count}} category selected",
+      defaultValue_other: "{{selected}} of {{count}} categories selected",
+    });
     if (countUnit && !countsLoading) {
       const selectedItemCount = sumLeafCounts(tree, selectedIds);
       const totalItemCount = sumAllLeafCounts(tree);
-      text += ` (${selectedItemCount} of ${totalItemCount} ${pluralize(countUnit, totalItemCount)})`;
+      return `${text} (${countOfText(countUnit, selectedItemCount, totalItemCount)})`;
     }
     return text;
   }, [allLeafIds, selectedIds, mode, countUnit, countsLoading, tree]);
 
-  const selectLabel = mode === "exclusion" ? "Include all" : "Select all";
-  const clearLabel = mode === "exclusion" ? "Exclude all" : "Clear all";
+  const selectLabel = mode === "exclusion" ? t("taxonomy.tree.includeAll", "Include all") : t("common.selectAll", "Select all");
+  const clearLabel = mode === "exclusion" ? t("taxonomy.tree.excludeAll", "Exclude all") : t("common.clearAll", "Clear all");
   const excludedMode = mode === "exclusion";
 
   return (
@@ -354,7 +386,7 @@ export function TreeSelector({
         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <input
           type="text"
-          placeholder="Search labels..."
+          placeholder={t("taxonomy.tree.search", "Search labels...")}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="flex h-9 w-full rounded-md border border-input bg-background pl-9 pr-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -391,7 +423,7 @@ export function TreeSelector({
           className="flex-1 min-w-[100px]"
         >
           <ChevronDown className="h-4 w-4 mr-1.5" />
-          Expand all
+          {t("taxonomy.tree.expandAll", "Expand all")}
         </Button>
         <Button
           type="button"
@@ -401,7 +433,7 @@ export function TreeSelector({
           className="flex-1 min-w-[100px]"
         >
           <ChevronRight className="h-4 w-4 mr-1.5" />
-          Collapse all
+          {t("taxonomy.tree.collapseAll", "Collapse all")}
         </Button>
       </div>
 
@@ -525,12 +557,12 @@ export function TreeSelector({
                       )}
                       {isLeaf && countUnit && countsLoading && (
                         <span className="ml-1 text-muted-foreground text-xs">
-                          (counting…)
+                          ({t("taxonomy.tree.counting", "counting…")})
                         </span>
                       )}
                       {isLeaf && node.count != null && countUnit && !countsLoading && (
                         <span className="ml-1 text-muted-foreground text-xs">
-                          ({node.count} {pluralize(countUnit, node.count)})
+                          ({countText(countUnit, node.count)})
                         </span>
                       )}
                     </span>
@@ -542,7 +574,7 @@ export function TreeSelector({
         </div>
       ) : (
         <div className="text-sm text-muted-foreground py-4">
-          {searchQuery ? "No matching labels" : emptyMessage}
+          {searchQuery ? t("taxonomy.tree.noMatch", "No matching labels") : emptyMessage}
         </div>
       )}
     </div>

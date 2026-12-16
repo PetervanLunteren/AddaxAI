@@ -16,8 +16,10 @@
  * and shown again on the card in the restore picker.
  */
 
+import { t } from "i18next";
 import { useEffect, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { Trans } from "react-i18next";
 import { Database, FolderOpen, HardDrive } from "lucide-react";
 import { toast } from "sonner";
 import { backupApi } from "../../api/backup";
@@ -77,15 +79,15 @@ export function BackupNowDialog({ open, onOpenChange }: BackupNowDialogProps) {
     onMutate: () => setBusy("ring"),
     onSettled: () => setBusy(null),
     onSuccess: (data) => {
-      toast.success("Backup saved", {
+      toast.success(t("backup.save.saved", "Backup saved"), {
         description: data.path,
         action: window.electronAPI?.showItemInFolder
-          ? { label: "Reveal", onClick: () => revealAfterSave(data.path) }
+          ? { label: t("backup.save.reveal", "Reveal"), onClick: () => revealAfterSave(data.path) }
           : undefined,
       });
       onOpenChange(false);
     },
-    onError: (err: Error) => toast.error(`Backup failed: ${err.message}`),
+    onError: (err: Error) => toast.error(t("backup.save.failed", "Backup failed: {{reason}}", { reason: err.message })),
   });
 
   const folderMut = useMutation({
@@ -101,15 +103,15 @@ export function BackupNowDialog({ open, onOpenChange }: BackupNowDialogProps) {
     onSettled: () => setBusy(null),
     onSuccess: (data) => {
       if (!data) return; // user cancelled the folder picker
-      toast.success("Backup saved", {
+      toast.success(t("backup.save.saved", "Backup saved"), {
         description: data.path,
         action: window.electronAPI?.showItemInFolder
-          ? { label: "Reveal", onClick: () => revealAfterSave(data.path) }
+          ? { label: t("backup.save.reveal", "Reveal"), onClick: () => revealAfterSave(data.path) }
           : undefined,
       });
       onOpenChange(false);
     },
-    onError: (err: Error) => toast.error(`Backup failed: ${err.message}`),
+    onError: (err: Error) => toast.error(t("backup.save.failed", "Backup failed: {{reason}}", { reason: err.message })),
   });
 
   return (
@@ -118,19 +120,21 @@ export function BackupNowDialog({ open, onOpenChange }: BackupNowDialogProps) {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Database className="h-5 w-5" />
-            Back up database
+            {t("backup.save.title", "Back up database")}
           </DialogTitle>
           <DialogDescription>
-            Take a snapshot of the project database. Backups are
-            consolidated <code className="text-xs">.db</code> files; your
-            original images and videos are not touched.
+            <Trans
+              i18nKey="backup.save.help"
+              defaults="Take a snapshot of the project database. Backups are consolidated <extension/> files; your original images and videos are not touched."
+              components={{ extension: <code className="text-xs">.db</code> }}
+            />
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-2">
           <FieldHeader
-            label={<Label htmlFor="backup-note">Note</Label>}
-            caption="Optional. Becomes part of the file name so you can recognise this backup when restoring."
+            label={<Label htmlFor="backup-note">{t("backup.save.note", "Note")}</Label>}
+            caption={t("backup.save.noteHelp", "Optional. Becomes part of the file name so you can recognise this backup when restoring.")}
           />
           <Input
             id="backup-note"
@@ -154,7 +158,7 @@ export function BackupNowDialog({ open, onOpenChange }: BackupNowDialogProps) {
               el.value = next;
               el.setSelectionRange(caret, caret);
             }}
-            placeholder="e.g. before the big run"
+            placeholder={t("backup.save.notePlaceholder", "e.g. before the big run")}
             disabled={busy !== null}
           />
         </div>
@@ -168,16 +172,17 @@ export function BackupNowDialog({ open, onOpenChange }: BackupNowDialogProps) {
           >
             <HardDrive className="h-5 w-5 mt-0.5" />
             <div className="flex-1">
-              <div className="font-medium">Save to backups folder</div>
+              <div className="font-medium">{t("backup.ring.title", "Save to backups folder")}</div>
               <p className="text-sm text-muted-foreground mt-0.5">
-                Adds a snapshot to the{" "}
-                <code className="text-xs">backups</code> folder inside the
-                app's data folder. The folder keeps the five most recent
-                daily snapshots automatically.
+                <Trans
+                  i18nKey="backup.ring.help"
+                  defaults="Adds a snapshot to the <folder/> folder inside the app's data folder. The folder keeps the five most recent daily snapshots automatically."
+                  components={{ folder: <code className="text-xs">backups</code> }}
+                />
               </p>
             </div>
             {busy === "ring" && (
-              <span className="text-xs text-muted-foreground">Working…</span>
+              <span className="text-xs text-muted-foreground">{t("backup.save.working", "Working…")}</span>
             )}
           </button>
 
@@ -189,19 +194,18 @@ export function BackupNowDialog({ open, onOpenChange }: BackupNowDialogProps) {
           >
             <FolderOpen className="h-5 w-5 mt-0.5" />
             <div className="flex-1">
-              <div className="font-medium">Save to chosen folder…</div>
+              <div className="font-medium">{t("backup.folder.title", "Save to chosen folder…")}</div>
               <p className="text-sm text-muted-foreground mt-0.5">
-                Pick any folder. Useful if you want to keep a copy on an
-                external drive or alongside your image archive.
+                {t("backup.folder.help", "Pick any folder. Useful if you want to keep a copy on an external drive or alongside your image archive.")}
               </p>
               {!window.electronAPI?.selectFolder && (
                 <p className="text-xs text-muted-foreground mt-1 italic">
-                  Only available in the desktop app.
+                  {t("backup.folder.desktopOnly", "Only available in the desktop app.")}
                 </p>
               )}
             </div>
             {busy === "folder" && (
-              <span className="text-xs text-muted-foreground">Working…</span>
+              <span className="text-xs text-muted-foreground">{t("backup.save.working", "Working…")}</span>
             )}
           </button>
         </div>
@@ -213,7 +217,7 @@ export function BackupNowDialog({ open, onOpenChange }: BackupNowDialogProps) {
             onClick={() => onOpenChange(false)}
             disabled={busy !== null}
           >
-            Close
+            {t("common.close", "Close")}
           </Button>
         </DialogFooter>
       </DialogContent>

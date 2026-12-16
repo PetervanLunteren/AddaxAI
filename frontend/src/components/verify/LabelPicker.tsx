@@ -7,7 +7,9 @@
  * slideout for creating a new custom label with optional GBIF lookup.
  */
 
+import { t } from "i18next";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { className } from "../../lib/class-name";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronsUpDown, Pencil, Plus, Trash2, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -39,7 +41,7 @@ function getLabelDotColor(opt: LabelOption): string {
 /** Clean up a label for display: replace underscores, capitalize first letter. */
 function formatLabel(name: string): string {
   const cleaned = name.replace(/[_-]+/g, " ").trim();
-  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+  return className(cleaned);
 }
 
 function TaxonomyCaption({
@@ -52,7 +54,7 @@ function TaxonomyCaption({
   const parts: string[] = [];
   if (commonName) parts.push(formatLabel(commonName));
   if (caption) parts.push(caption);
-  const text = parts.length > 0 ? parts.join(" · ") : "no taxonomy";
+  const text = parts.length > 0 ? parts.join(" · ") : t("labelPicker.list.noTaxonomy", "no taxonomy");
   return (
     <span className="text-[10px] text-muted-foreground truncate">
       {text}
@@ -282,7 +284,7 @@ export function LabelPicker({
         const pending = pendingOptionRef.current;
         if (pending) {
           onSelect(pending);
-          toast.success(`Label "${pending.value}" created and applied`);
+          toast.success(t("labelPicker.add.applied", 'Label "{{name}}" created and applied', { name: pending.value }));
           pendingOptionRef.current = null;
         }
         onOpenChange?.(false);
@@ -293,7 +295,7 @@ export function LabelPicker({
 
   // Trigger button
   const currentOption = options.find((o) => o.value === value);
-  const displayLabel = displayName ? formatLabel(displayName) : value ? formatLabel(value) : "Select label...";
+  const displayLabel = displayName ? formatLabel(displayName) : value ? formatLabel(value) : t("labelPicker.trigger.placeholder", "Select label...");
   const dotColor = currentOption
     ? getLabelDotColor(currentOption)
     : value
@@ -306,7 +308,7 @@ export function LabelPicker({
         <Button
           variant="ghost"
           size="sm"
-          className="h-6 px-1.5 gap-1 text-xs font-medium justify-start"
+          className="min-h-6 py-0.5 px-1.5 gap-1 text-xs font-medium justify-start"
           title={triggerTitle ?? displayLabel}
           onClick={(e) => {
             e.stopPropagation();
@@ -343,17 +345,17 @@ export function LabelPicker({
             }
           }}
         >
-          <DialogTitle className="sr-only">Select label</DialogTitle>
+          <DialogTitle className="sr-only">{t("labelPicker.list.title", "Select label")}</DialogTitle>
           <Command shouldFilter={false}>
             <CommandInput
-              placeholder="Search labels..."
+              placeholder={t("labelPicker.list.search", "Search labels...")}
               value={search}
               onValueChange={setSearch}
             />
             <CommandList onWheel={(e) => e.stopPropagation()}>
               {/* Quick labels (pinned) */}
               {filteredPinned && filteredPinned.length > 0 && (
-                <CommandGroup heading="Quick labels">
+                <CommandGroup heading={t("labelPicker.group.quick", "Quick labels")}>
                   {filteredPinned.map(({ key, option: opt }) => (
                     <CommandItem
                       key={`pinned-${key}`}
@@ -387,7 +389,7 @@ export function LabelPicker({
 
               {/* Recent labels */}
               {filteredRecent.length > 0 && (
-                <CommandGroup heading="Recent">
+                <CommandGroup heading={t("labelPicker.group.recent", "Recent")}>
                   {filteredRecent.map((opt) => (
                     <CommandItem
                       key={`recent-${opt.value}`}
@@ -418,7 +420,7 @@ export function LabelPicker({
 
               {/* General options */}
               {filteredGeneral.length > 0 && (
-                <CommandGroup heading="General">
+                <CommandGroup heading={t("labelPicker.group.general", "General")}>
                   {filteredGeneral.map((opt) => (
                     <CommandItem
                       key={opt.value}
@@ -449,7 +451,7 @@ export function LabelPicker({
 
               {/* Model labels */}
               {filteredModelLabels.length > 0 && (
-                <CommandGroup heading="Model labels">
+                <CommandGroup heading={t("labelPicker.group.model", "Model labels")}>
                   {filteredModelLabels.map((opt) => (
                     <CommandItem
                       key={opt.value}
@@ -477,7 +479,9 @@ export function LabelPicker({
                   ))}
                   {hasMoreModelLabels && (
                     <div className="px-2 py-2 text-center text-[11px] text-muted-foreground">
-                      Showing 50 of {allFilteredModelLabels.length} labels. Type to search.
+                      {t("labelPicker.list.capped", "Showing 50 of {{number}} labels. Type to search.", {
+                        number: allFilteredModelLabels.length,
+                      })}
                     </div>
                   )}
                 </CommandGroup>
@@ -485,7 +489,7 @@ export function LabelPicker({
 
               {/* Custom labels */}
               {filteredCustomLabels.length > 0 && (
-                <CommandGroup heading="Custom labels">
+                <CommandGroup heading={t("labelPicker.group.custom", "Custom labels")}>
                   {filteredCustomLabels.map((opt) => (
                     <CommandItem
                       key={opt.value}
@@ -507,7 +511,7 @@ export function LabelPicker({
                         <button
                           type="button"
                           className="p-0.5 rounded hover:bg-accent opacity-0 group-hover:opacity-100 transition-opacity"
-                          title="Edit label"
+                          title={t("labelPicker.edit.title", "Edit label")}
                           onClick={(e) => {
                             e.stopPropagation();
                             const cl = customLabelsMap.get(opt.customId!);
@@ -522,7 +526,7 @@ export function LabelPicker({
                         <button
                           type="button"
                           className="p-0.5 rounded hover:bg-accent opacity-0 group-hover:opacity-100 transition-opacity"
-                          title="Delete label (removed everywhere)"
+                          title={t("labelPicker.delete.help", "Delete label (removed everywhere)")}
                           onClick={(e) => {
                             e.stopPropagation();
                             const cl = customLabelsMap.get(opt.customId!);
@@ -549,8 +553,8 @@ export function LabelPicker({
                   <CommandItem onSelect={handleAddNew}>
                     <Plus className="h-4 w-4 mr-1.5 text-muted-foreground" />
                     {search.trim()
-                      ? <>Add new label for &ldquo;{search.trim()}&rdquo;</>
-                      : "Add new label"}
+                      ? t("labelPicker.add.named", "Add new label for “{{name}}”", { name: search.trim() })
+                      : t("labelPicker.add.new", "Add new label")}
                   </CommandItem>
                 </CommandGroup>
               )}
@@ -563,7 +567,7 @@ export function LabelPicker({
                 filteredCustomLabels.length === 0 &&
                 (!filteredPinned || filteredPinned.length === 0) && (
                   <div className="py-6 text-center text-sm text-muted-foreground">
-                    {isLoading ? "Loading..." : "No label found."}
+                    {isLoading ? t("common.loading", "Loading...") : t("labelPicker.list.empty", "No label found.")}
                   </div>
                 )}
             </CommandList>

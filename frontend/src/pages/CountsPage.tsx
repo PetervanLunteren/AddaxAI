@@ -9,6 +9,7 @@
  * which owns the sequence gallery, state, queries, and the sequence detail modal.
  */
 
+import { t } from "i18next";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { sequencesApi } from "../api/sequences";
@@ -46,11 +47,11 @@ export default function CountsPage() {
       <header className="border-b bg-card/80 backdrop-blur-sm">
         <div className={shell("py-4")}>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Counts</h1>
+            <h1 className="text-2xl font-bold tracking-tight">{t("common.counts", "Counts")}</h1>
             <p className="text-sm text-muted-foreground">
               {totalSequences > 0
-                ? "Check the AI's counts, adjust any that are wrong (optional)"
-                : "Run a deployment analysis to get started"}
+                ? t("counts.page.check", "Check the AI's counts, adjust any that are wrong (optional)")
+                : t("counts.page.empty", "Run a deployment analysis to get started")}
             </p>
           </div>
         </div>

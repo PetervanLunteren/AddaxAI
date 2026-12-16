@@ -20,9 +20,12 @@
  * have to carry both and can stay calm.
  */
 
+import { t } from "i18next";
 import { Check, Layers } from "lucide-react";
+import { formatNumber } from "../../lib/numbers";
 
 import { Button } from "../ui/button";
+import type { LabelsViewMode } from "./ViewModeToggle";
 
 interface GridEmptyStateProps {
   /** Unverified labels in this tab, within the site and date scope.
@@ -41,12 +44,56 @@ interface GridEmptyStateProps {
   viewCount: number;
   /** True when this tab holds nothing of its kind at all. */
   tabHasNothing: boolean;
-  /** "labels" / "empty files", for this tab and the other one. */
-  noun: string;
-  otherNoun: string;
-  otherTabName: string;
+  /** Which tab this is: what it counts, and which tab is the other one. */
+  kind: LabelsViewMode;
   onClearFilters: () => void;
   onSwitchTab?: () => void;
+}
+
+/** The sentences of the detections tab, which points at the files. */
+function cropsTexts(viewCount: number, thisTabLeft: number, otherTabLeft: number) {
+  return {
+    none: t("labels.empty.none", "There are no detections in this view."),
+    finished: t(
+      "labels.empty.finished",
+      "You've verified all {{number}} detections in this view.",
+      { count: viewCount, number: formatNumber(viewCount) },
+    ),
+    outsideFilters: t(
+      "labels.empty.outsideFilters",
+      "{{number}} more detections are outside your filters.",
+      { count: thisTabLeft, number: formatNumber(thisTabLeft) },
+    ),
+    otherTab: t(
+      "labels.empty.otherTab",
+      "There are also {{number}} files in Files, if you want a look.",
+      { count: otherTabLeft, number: formatNumber(otherTabLeft) },
+    ),
+    goToOtherTab: t("labels.empty.goToFiles", "Go to Files"),
+  };
+}
+
+/** The same for the files tab, which points at the detections. */
+function filesTexts(viewCount: number, thisTabLeft: number, otherTabLeft: number) {
+  return {
+    none: t("files.empty.none", "There are no files in this view."),
+    finished: t(
+      "files.empty.finished",
+      "You've verified all {{number}} files in this view.",
+      { count: viewCount, number: formatNumber(viewCount) },
+    ),
+    outsideFilters: t(
+      "files.empty.outsideFilters",
+      "{{number}} more files are outside your filters.",
+      { count: thisTabLeft, number: formatNumber(thisTabLeft) },
+    ),
+    otherTab: t(
+      "files.empty.otherTab",
+      "There are also {{number}} detections in Detections, if you want a look.",
+      { count: otherTabLeft, number: formatNumber(otherTabLeft) },
+    ),
+    goToOtherTab: t("files.empty.goToDetections", "Go to Detections"),
+  };
 }
 
 export function GridEmptyState({
@@ -56,9 +103,7 @@ export function GridEmptyState({
   viewFinished,
   viewCount,
   tabHasNothing,
-  noun,
-  otherNoun,
-  otherTabName,
+  kind,
   onClearFilters,
   onSwitchTab,
 }: GridEmptyStateProps) {
@@ -68,10 +113,16 @@ export function GridEmptyState({
   if (allDone) {
     return (
       <Wrapper icon="check">
-        <p className="text-sm font-medium">All done. Every label is verified.</p>
+        <p className="text-sm font-medium">{t("labels.empty.allDone", "All done. Every label is verified.")}</p>
       </Wrapper>
     );
   }
+
+  const texts = (kind === "files" ? filesTexts : cropsTexts)(
+    viewCount,
+    thisTabLeft,
+    otherTabLeft,
+  );
 
   // The fallback has to be true whether the filters matched nothing or
   // matched only things already verified. On a fresh load the server
@@ -81,10 +132,10 @@ export function GridEmptyState({
   // sort result is still in memory, so it sharpens the wording when that
   // is free rather than earning a request of its own.
   const headline = tabHasNothing
-    ? `There are no ${noun} in this view.`
+    ? texts.none
     : viewFinished
-      ? `You've verified all ${viewCount.toLocaleString()} ${noun} in this view.`
-      : "Nothing left to verify in this view.";
+      ? texts.finished
+      : t("labels.empty.nothingLeft", "Nothing left to verify in this view.");
 
   return (
     <Wrapper icon={viewFinished ? "check" : "layers"}>
@@ -93,8 +144,7 @@ export function GridEmptyState({
       {thisTabLeft > 0 ? (
         <>
           <p className="mt-1 text-sm text-muted-foreground">
-            {thisTabLeft.toLocaleString()} more {noun} are outside your
-            filters.
+            {texts.outsideFilters}
           </p>
           <Button
             variant="outline"
@@ -102,14 +152,13 @@ export function GridEmptyState({
             className="mt-4"
             onClick={onClearFilters}
           >
-            Clear filters
+            {t("labels.empty.clearFilters", "Clear filters")}
           </Button>
         </>
       ) : otherTabLeft > 0 && onSwitchTab ? (
         <>
           <p className="mt-1 text-sm text-muted-foreground">
-            There are also {otherTabLeft.toLocaleString()} {otherNoun} in{" "}
-            {otherTabName}, if you want a look.
+            {texts.otherTab}
           </p>
           <Button
             variant="outline"
@@ -117,7 +166,7 @@ export function GridEmptyState({
             className="mt-4"
             onClick={onSwitchTab}
           >
-            Go to {otherTabName}
+            {texts.goToOtherTab}
           </Button>
         </>
       ) : null}

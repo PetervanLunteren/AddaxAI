@@ -15,12 +15,14 @@
  *   (`emptyDefault`).
  */
 
+import { t } from "i18next";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { sequencesApi, type LabelCountUnit } from "../../api/sequences";
 import { projectQueryOptions } from "../../api/projects";
 import { sitesApi } from "../../api/sites";
+import { formatConfidencePct } from "../../lib/confidence";
 import { buildSiteNameMap } from "../../lib/filter-chips";
 import { speciesLabelMap } from "../../lib/species-name-mode";
 import { reconcileEmptyFilter } from "../../lib/empty-filter";
@@ -49,22 +51,22 @@ export interface VerificationOption {
 }
 
 const DEFAULT_VERIFICATION_OPTIONS: VerificationOption[] = [
-  { value: "all", label: "All" },
-  { value: "unverified", label: "Unverified" },
-  { value: "verified", label: "Verified" },
+  { value: "all", label: t("verifyFilter.option.all", "All") },
+  { value: "unverified", label: t("verifyFilter.option.unverified", "Unverified") },
+  { value: "verified", label: t("common.verified", "Verified") },
 ];
 
 // The Counts page (countBy="sequence") filters on Sequence.confirmed, so it
 // reads "Confirmed" / "Unconfirmed". The shared `verification` param value
 // stays verified/unverified; only the display wording changes.
 const EVENT_VERIFICATION_OPTIONS: VerificationOption[] = [
-  { value: "all", label: "All" },
-  { value: "unverified", label: "Unconfirmed" },
-  { value: "verified", label: "Confirmed" },
+  { value: "all", label: t("verifyFilter.option.all", "All") },
+  { value: "unverified", label: t("verifyFilter.option.unconfirmed", "Unconfirmed") },
+  { value: "verified", label: t("verifyFilter.option.confirmed", "Confirmed") },
 ];
 const EVENT_VERIFICATION_LABELS: Record<string, string> = {
-  verified: "Confirmed",
-  unverified: "Unconfirmed",
+  verified: t("verifyFilter.option.confirmed", "Confirmed"),
+  unverified: t("verifyFilter.option.unconfirmed", "Unconfirmed"),
 };
 
 interface VerifyFilterBarProps {
@@ -177,9 +179,14 @@ export function VerifyFilterBar({
           minLabelConfidence={filterOptions?.min_label_confidence}
           clampReason={
             clampReason ??
-            `Counting starts at your "Count detections above" setting ` +
-              `(${Math.round(detectionFloor * 100)}%). ` +
-              `Adjust it in the project settings.`
+            t(
+              "verifyFilter.confidence.countingFloor",
+              "Counting starts at your \"{{setting}}\" setting ({{percent}}). Adjust it in the project settings.",
+              {
+                setting: t("settings.analysis.threshold", "Count detections above"),
+                percent: formatConfidencePct(detectionFloor),
+              },
+            )
           }
           showClassification={!!classificationModelId}
           showLikedFlaggedEmpty={showLikedFlaggedEmpty}
@@ -203,7 +210,7 @@ export function VerifyFilterBar({
         />
       )}
 
-      <ControlField label="Date range">
+      <ControlField label={t("common.dateRange", "Date range")}>
         <DateRangePicker
           from={filters.date_from}
           to={filters.date_to}
@@ -216,7 +223,7 @@ export function VerifyFilterBar({
       </ControlField>
 
       {showLabels && (
-        <ControlField label="Labels">
+        <ControlField label={t("common.labels", "Labels")}>
           <LabelFilterField
             projectId={projectId}
             value={filters.labels}
@@ -247,7 +254,7 @@ export function VerifyFilterBar({
         </ControlField>
       )}
 
-      <ControlField label={isSequenceScope ? "Confirmed" : "Verified"}>
+      <ControlField label={isSequenceScope ? t("verifyFilter.option.confirmed", "Confirmed") : t("common.verified", "Verified")}>
         <Select
           value={filters.verification ?? verificationDefault}
           onValueChange={(v) =>

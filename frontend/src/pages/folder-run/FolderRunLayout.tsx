@@ -20,6 +20,7 @@
  * persisted step) but day-to-day stepper navigation is URL-driven.
  */
 
+import { t } from "i18next";
 import { createContext, useContext } from "react";
 import { Navigate, Outlet, useNavigate, useParams } from "react-router-dom";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
@@ -141,10 +142,10 @@ export function FolderRunLayout() {
                 />
                 <div>
                   <h1 className="text-2xl font-bold tracking-tight">
-                    Analyse a folder
+                    {t("folderRun.layout.title", "Analyse a folder")}
                   </h1>
                   <p className="text-sm text-muted-foreground">
-                    Run a quick, one-off analysis on a folder
+                    {t("folderRun.layout.help", "Run a quick, one-off analysis on a folder")}
                   </p>
                 </div>
               </div>
@@ -174,7 +175,7 @@ export function FolderRunLayout() {
 
         <ApplySettingsModal
           open={recounting && recountTakesLong}
-          message="Updating counts..."
+          message={t("folderRun.layout.updatingCounts", "Updating counts...")}
           progress={0}
         />
       </div>

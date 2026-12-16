@@ -23,6 +23,7 @@
  * already in the browser, revealing it in pages would buy nothing but clicks.
  */
 
+import { t } from "i18next";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -30,6 +31,7 @@ import { FolderOpen, Trash2 } from "lucide-react";
 
 import { folderRunsApi, type FolderRunSummary } from "../../api/folder-runs";
 import { formatAuditWhen } from "../../lib/auditTime";
+import { formatNumber } from "../../lib/numbers";
 import { cn } from "../../lib/utils";
 import { DeleteRunDialog } from "./DeleteRunDialog";
 import {
@@ -59,10 +61,16 @@ function formatRunFacts(run: FolderRunSummary, when: string): string {
   // Date first: it is the one fact every row has, so the column reads down
   // cleanly whether or not a run has been analysed.
   if (run.queue_status === "failed") {
-    return `${when} · previous run did not finish`;
+    return `${when} · ${t("folderRun.recent.failed", "previous run did not finish")}`;
   }
-  if (run.file_count === 0) return `${when} · not analysed yet`;
-  return `${when} · ${run.file_count.toLocaleString()} files`;
+  if (run.file_count === 0) return `${when} · ${t("folderRun.recent.notAnalysed", "not analysed yet")}`;
+  const files = t("folderRun.recent.files", {
+    count: run.file_count,
+    number: formatNumber(run.file_count),
+    defaultValue_one: "{{number}} files",
+    defaultValue_other: "{{number}} files",
+  });
+  return `${when} · ${files}`;
 }
 
 /** Rows shown before "Show all". The rest are one click away, not gone. */
@@ -100,21 +108,20 @@ export function RecentRunsDialog({ open, onOpenChange }: RecentRunsDialogProps) 
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Recent runs</DialogTitle>
+            <DialogTitle>{t("folderRun.recent.title", "Recent runs")}</DialogTitle>
             <DialogDescription>
-              Pick up where you left off. Opening a run takes you back to the
-              step it was left on.
+              {t("folderRun.recent.help", "Pick up where you left off. Opening a run takes you back to the step it was left on.")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="scroll-shade max-h-96 space-y-1.5 overflow-y-auto rounded-lg border bg-muted/30 p-2">
             {isLoading ? (
               <p className="py-6 text-center text-sm text-muted-foreground">
-                Loading recent runs…
+                {t("folderRun.recent.loading", "Loading recent runs…")}
               </p>
             ) : runs.length === 0 ? (
               <p className="py-6 text-center text-sm text-muted-foreground">
-                No previous runs yet.
+                {t("folderRun.recent.none", "No previous runs yet.")}
               </p>
             ) : (
               visibleRuns.map((run) => {
@@ -154,14 +161,14 @@ export function RecentRunsDialog({ open, onOpenChange }: RecentRunsDialogProps) 
                         <span className="block truncate text-xs text-muted-foreground">
                           {run.folder_exists
                             ? formatRunFacts(run, when.rel)
-                            : "Folder not found: it moved, was deleted, or its drive isn't connected"}
+                            : t("folderRun.recent.folderGone", "Folder not found: it moved, was deleted, or its drive isn't connected")}
                         </span>
                       </span>
                     </button>
                     <button
                       type="button"
-                      title="Delete this run"
-                      aria-label={`Delete the run for ${run.folder_path}`}
+                      title={t("folderRun.recent.delete", "Delete this run")}
+                      aria-label={t("folderRun.recent.deleteFor", "Delete the run for {{folder}}", { folder: run.folder_path })}
                       onClick={() => setPendingDelete(run)}
                       className="shrink-0 rounded p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                     >
@@ -178,14 +185,19 @@ export function RecentRunsDialog({ open, onOpenChange }: RecentRunsDialogProps) 
           {hiddenCount > 0 && (
             <div className="flex items-center justify-between px-1 text-xs text-muted-foreground">
               <span>
-                Showing {visibleRuns.length} of {runs.length} runs
+                {t("folderRun.recent.showing", {
+                  count: runs.length,
+                  shown: visibleRuns.length,
+                  defaultValue_one: "Showing {{shown}} of {{count}} run",
+                  defaultValue_other: "Showing {{shown}} of {{count}} runs",
+                })}
               </span>
               <button
                 type="button"
                 onClick={() => setShowAll(true)}
                 className="font-medium text-primary hover:underline"
               >
-                Show all
+                {t("folderRun.recent.showAll", "Show all")}
               </button>
             </div>
           )}

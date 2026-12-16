@@ -7,9 +7,11 @@
  * `VerifyProgressPill`.
  */
 
+import { t } from "i18next";
 import type { ComponentType, ReactNode, SVGProps } from "react";
 import { CircleHelp } from "lucide-react";
 
+import { formatPercent } from "../../lib/numbers";
 import { cn } from "../../lib/utils";
 
 const GUIDE_URLS = {
@@ -39,10 +41,11 @@ export function VerifyToolbar({ children, className }: VerifyToolbarProps) {
  * the icons sit on the same visual line as the labeled buttons and
  * dropdowns in the row. Also used by the popover triggers (keyboard
  * shortcuts, view options) so every icon in the row matches. */
-export const VERIFY_TOOLBAR_ICON_CLASS =
-  "inline-flex h-8 w-8 items-center justify-center rounded-md " +
-  "text-muted-foreground transition-colors hover:bg-muted " +
-  "hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed";
+export const VERIFY_TOOLBAR_ICON_CLASS = cn(
+  "inline-flex h-8 w-8 items-center justify-center rounded-md",
+  "text-muted-foreground transition-colors hover:bg-muted",
+  "hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed",
+);
 
 /** The (?) icon: opens the step's guide on docs.addaxai.com, where the
  * workflow explanation and the video tutorial live. Same chrome as the
@@ -54,8 +57,8 @@ export function VerifyGuideLink({ step }: { step: keyof typeof GUIDE_URLS }) {
       href={GUIDE_URLS[step]}
       target="_blank"
       rel="noopener noreferrer"
-      title="Open the guide"
-      aria-label="Open the guide"
+      title={t("viewer.toolbar.guide", "Open the guide")}
+      aria-label={t("viewer.toolbar.guide", "Open the guide")}
       className={VERIFY_TOOLBAR_ICON_CLASS}
     >
       <CircleHelp className="h-4 w-4" />
@@ -103,8 +106,8 @@ interface VerifyProgressPillProps {
   /** 0 to 100. Bar width and the percentage label render from this.
    *  Null while the count is still out: an empty bar and "counting…". */
   pct: number | null;
-  /** Trailing text, e.g. "confirmed" / "files verified". */
-  label: string;
+  /** What the percentage counts. An id, the pill writes the text itself. */
+  label: "confirmed" | "verified";
   /** Optional native tooltip explaining what population the % covers. */
   title?: string;
 }
@@ -115,6 +118,7 @@ export function VerifyProgressPill({
   title,
 }: VerifyProgressPillProps) {
   const clamped = pct === null ? 0 : Math.max(0, Math.min(100, pct));
+  const percent = formatPercent(clamped / 100);
   return (
     <div
       title={title}
@@ -126,7 +130,11 @@ export function VerifyProgressPill({
           style={{ width: `${clamped}%`, backgroundColor: "var(--primary-ink)" }}
         />
       </div>
-      {pct === null ? "counting…" : `${Math.round(clamped)}% ${label}`}
+      {pct === null
+        ? t("viewer.progress.counting", "counting…")
+        : label === "confirmed"
+          ? t("viewer.progress.confirmed", "{{percent}} confirmed", { percent })
+          : t("viewer.progress.verified", "{{percent}} verified", { percent })}
     </div>
   );
 }

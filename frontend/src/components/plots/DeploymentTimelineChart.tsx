@@ -24,7 +24,10 @@
  * `Date.UTC(...)` to stay tz-agnostic (same reasoning as frontend/src/lib/datetime.ts).
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { t } from "i18next";
+import { useCallback, useMemo, useState } from "react";
+import { formatNumber } from "../../lib/numbers";
+import { formatLocale } from "../../lib/locale";
 import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 
@@ -43,6 +46,7 @@ import {
 } from "../../lib/heat-color-scale";
 
 const BAR_FILL = "var(--primary-ink)";
+// eslint-disable-next-line no-restricted-syntax -- a CSS colour
 const CONCURRENT_FILL = "color-mix(in srgb, var(--primary-ink) 18%, transparent)";
 const CONCURRENT_STROKE = "var(--primary-ink)";
 const GRID_STROKE = "var(--chart-grid)";
@@ -54,6 +58,7 @@ type ViewMode = "bars" | "heatmap";
 /** Faint band behind the heatmap cells marking the configured deployment
  *  period, so a stretch with no cells reads as "deployed, captured
  *  nothing" rather than "no camera here". */
+// eslint-disable-next-line no-restricted-syntax -- a CSS colour
 const HEATMAP_WINDOW_FILL = "color-mix(in srgb, var(--primary-ink) 8%, transparent)";
 
 /** Cell bin sizes in days, smallest first. */
@@ -134,14 +139,14 @@ function formatYMD(ms: number): string {
 }
 
 function formatDateLabel(s: string): string {
-  // s is "YYYY-MM-DD". Render in the browser's locale with
+  // s is "YYYY-MM-DD". Render in the app's locale with
   // day-short-month-year ordering, UTC-anchored so the date doesn't
   // shift by the viewer's timezone. Example outputs:
   //   en-GB  → "4 Apr 2024"
   //   en-US  → "Apr 4, 2024"
   //   nl-NL  → "4 apr. 2024"
   const [y, m, d] = s.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(undefined, {
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(formatLocale(), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -164,14 +169,14 @@ function generateMonthTicks(xMinMs: number, xMaxMs: number): MonthTick[] {
   while (true) {
     const tickMs = Date.UTC(y, m, 1);
     if (tickMs > xMaxMs) break;
-    const monthName = new Date(tickMs).toLocaleString("en", {
-      month: "short",
-      timeZone: "UTC",
-    });
     const major = m === 0;
     ticks.push({
       ms: tickMs,
-      label: major ? `${monthName} ${y}` : monthName,
+      label: new Date(tickMs).toLocaleDateString(formatLocale(), {
+        month: "short",
+        year: major ? "numeric" : undefined,
+        timeZone: "UTC",
+      }),
       major,
     });
     m += 1;
@@ -189,7 +194,7 @@ function generateMonthTicks(xMinMs: number, xMaxMs: number): MonthTick[] {
 }
 
 function formatShortDate(ms: number): string {
-  return new Date(ms).toLocaleDateString("en", {
+  return new Date(ms).toLocaleDateString(formatLocale(), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -218,10 +223,10 @@ function assignTracks(
   for (const i of sortedIdx) {
     const iv = intervals[i];
     let placed = -1;
-    for (let t = 0; t < lastEnds.length; t++) {
-      if (lastEnds[t] < iv.start) {
-        lastEnds[t] = iv.end;
-        placed = t;
+    for (let track = 0; track < lastEnds.length; track++) {
+      if (lastEnds[track] < iv.start) {
+        lastEnds[track] = iv.end;
+        placed = track;
         break;
       }
     }
@@ -346,11 +351,15 @@ function HoverLabel({
   );
 }
 
-/** What one cell covers, for the legend caption. */
-function binUnitLabel(binDays: number): string {
-  if (binDays === 1) return "day";
-  if (binDays === 7) return "week";
-  return `${binDays} days`;
+/** The legend caption, which says what one cell covers. */
+function legendCaption(binDays: number): string {
+  if (binDays === 1) return t("timeline.legend.perDay", "Files per day");
+  if (binDays === 7) return t("timeline.legend.perWeek", "Files per week");
+  return t("timeline.legend.perDays", {
+    count: binDays,
+    defaultValue_one: "Files per {{count}} days",
+    defaultValue_other: "Files per {{count}} days",
+  });
 }
 
 /**
@@ -395,8 +404,8 @@ function thinLabels(ticks: MonthTick[], plotWidth: number): Set<number> {
   while (spacingPx * step < MIN_PX) step += 1;
   for (let i = 0; i < ticks.length; i += step) keep.add(i);
   // Always keep majors (January) if we can.
-  ticks.forEach((t, i) => {
-    if (t.major) keep.add(i);
+  ticks.forEach((tick, i) => {
+    if (tick.major) keep.add(i);
   });
   return keep;
 }
@@ -430,7 +439,6 @@ export function DeploymentTimelineChart({
 }: DeploymentTimelineChartProps) {
   const densityConfig = DENSITY[density];
   const navigate = useNavigate();
-  const containerRef = useRef<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(960);
   const [hover, setHover] = useState<{
     x: number;
@@ -448,16 +456,14 @@ export function DeploymentTimelineChart({
     text: string;
   } | null>(null);
 
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const w = Math.max(320, Math.floor(entry.contentRect.width));
-        setWidth(w);
-      }
-    });
-    observer.observe(el);
+  // The chart is as wide as its box. A ref callback and not an effect: the
+  // box is not there while the data loads, so an effect on mount found
+  // nothing to measure and the chart kept its starting width.
+  const measureBox = useCallback((box: HTMLDivElement) => {
+    const observer = new ResizeObserver(([entry]) =>
+      setWidth(Math.max(320, Math.floor(entry.contentRect.width))),
+    );
+    observer.observe(box);
     return () => observer.disconnect();
   }, []);
 
@@ -564,7 +570,7 @@ export function DeploymentTimelineChart({
       <div className="flex items-center justify-center rounded-lg border bg-card p-16">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         <span className="ml-2 text-sm text-muted-foreground">
-          Computing timeline...
+          {t("timeline.chart.loading", "Computing timeline...")}
         </span>
       </div>
     );
@@ -574,11 +580,10 @@ export function DeploymentTimelineChart({
     return (
       <div className="rounded-lg border bg-card p-8 text-center space-y-2">
         <div className="text-sm font-medium text-foreground">
-          No deployments to show
+          {t("timeline.chart.empty", "No deployments to show")}
         </div>
         <div className="text-sm text-muted-foreground max-w-xl mx-auto">
-          Analyse a folder on the Analyses page to populate the timeline.
-          Deployments appear here once their files have been processed.
+          {t("timeline.chart.emptyHelp", "Analyse a folder on the Process page to populate the timeline. Deployments appear here once their files have been processed.")}
         </div>
       </div>
     );
@@ -587,7 +592,7 @@ export function DeploymentTimelineChart({
   if (!geometry) {
     return (
       <div className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground">
-        Cannot render the timeline: deployments have no date range yet.
+        {t("timeline.chart.noDates", "Cannot render the timeline: deployments have no date range yet.")}
       </div>
     );
   }
@@ -632,7 +637,7 @@ export function DeploymentTimelineChart({
   };
 
   return (
-    <div ref={containerRef} className="w-full">
+    <div ref={measureBox} className="w-full">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pb-3 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <span
@@ -640,14 +645,14 @@ export function DeploymentTimelineChart({
             className="inline-block h-3 w-4 rounded-sm"
             style={{ backgroundColor: BAR_FILL }}
           />
-          Trap nights
+          {t("common.trapNights", "Trap nights")}
         </span>
       </div>
       <svg
         width={width}
         height={geometry.totalHeight}
         role="img"
-        aria-label="Deployment timeline"
+        aria-label={t("nav.timeline", "Deployment timeline")}
       >
         {/* Month gridlines across both Gantt and concurrent regions */}
         {geometry.monthTicks.map((tick, i) => {
@@ -824,6 +829,8 @@ export function DeploymentTimelineChart({
         {/* Gantt rows */}
         {data.sites.map((site, rowIdx) => {
           const siteGeom = geometry.siteGeoms[rowIdx];
+          const siteName =
+            site.site_id === null ? t("common.noSite", "(no site)") : site.site_name;
           const { rowTop, rowHeight, depTracks } = siteGeom;
           const rowCenterY = rowTop + rowHeight / 2;
           // Per-deployment local-track → y coordinate: position tracks
@@ -846,10 +853,11 @@ export function DeploymentTimelineChart({
                     onClick={() => handleSiteClick(site)}
                   >
                     <title>
-                      {site.site_name}: click to open Deployments filtered to
-                      this site
+                      {t("timeline.chart.openSite", "{{site}}: click to open Deployments filtered to this site", {
+                        site: siteName,
+                      })}
                     </title>
-                    {site.site_name}
+                    {siteName}
                   </text>
                 </>
               )}
@@ -882,8 +890,8 @@ export function DeploymentTimelineChart({
                 return (
                   <g key={`conn-${dep.deployment_id}`}>
                     {dep.intervals.map((iv, j) => {
-                      const t = depInfo.trackByIndex[j];
-                      const y = depTrackCenterY(depInfo.trackCount, t);
+                      const track = depInfo.trackByIndex[j];
+                      const y = depTrackCenterY(depInfo.trackCount, track);
                       if (y === rowCenterY) return null;
                       const barStart = geometry.yMsToX(parseDate(iv.start));
                       const barEnd = geometry.yMsToX(
@@ -944,15 +952,12 @@ export function DeploymentTimelineChart({
                   interval deployments stay on rowCenterY (spine). */}
               {viewMode === "bars" && site.deployments.map((dep) => {
                 const depInfo = depTracks.get(dep.deployment_id);
-                const cameraLine = dep.camera_model
-                  ? `\nCamera: ${dep.camera_model}`
-                  : "";
                 return (
                   <g key={dep.deployment_id}>
                     {dep.intervals.map((iv, j) => {
-                      const t = depInfo ? depInfo.trackByIndex[j] : 0;
+                      const track = depInfo ? depInfo.trackByIndex[j] : 0;
                       const depTrackCount = depInfo ? depInfo.trackCount : 1;
-                      const trackY = depTrackCenterY(depTrackCount, t);
+                      const trackY = depTrackCenterY(depTrackCount, track);
                       const barY = trackY - densityConfig.barHeight / 2;
                       const ivStart = geometry.yMsToX(parseDate(iv.start));
                       const ivEnd = geometry.yMsToX(
@@ -973,13 +978,25 @@ export function DeploymentTimelineChart({
                           onClick={() => handleDeploymentClick(dep)}
                         >
                           <title>
-                            {site.site_name}, {dep.deployment_label}
-                            {cameraLine}
-                            {"\n"}Period:{" "}
-                            {formatDateLabel(iv.start)} →{" "}
-                            {formatDateLabel(iv.end)}
-                            {"\n"}Trap-nights: {iv.trap_nights}
-                            {"\n"}Files: {dep.file_count.toLocaleString()}
+                            {[
+                              `${siteName}, ${dep.deployment_label}`,
+                              dep.camera_model &&
+                                t("timeline.bar.camera", "Camera: {{model}}", {
+                                  model: dep.camera_model,
+                                }),
+                              t("timeline.bar.period", "Period: {{from}} → {{to}}", {
+                                from: formatDateLabel(iv.start),
+                                to: formatDateLabel(iv.end),
+                              }),
+                              t("timeline.bar.trapNights", "Trap-nights: {{number}}", {
+                                number: iv.trap_nights,
+                              }),
+                              t("timeline.bar.files", "Files: {{number}}", {
+                                number: formatNumber(dep.file_count),
+                              }),
+                            ]
+                              .filter(Boolean)
+                              .join("\n")}
                           </title>
                         </rect>
                       );
@@ -1048,7 +1065,16 @@ export function DeploymentTimelineChart({
                         setCellHover({
                           x: x + w / 2,
                           y: cellY,
-                          text: `${site.site_name} · ${when} · ${count.toLocaleString()} file${count === 1 ? "" : "s"}`,
+                          text: [
+                            siteName,
+                            when,
+                            t("timeline.chart.fileCount", {
+                              count,
+                              number: formatNumber(count),
+                              defaultValue_one: "{{number}} file",
+                              defaultValue_other: "{{number}} files",
+                            }),
+                          ].join(" · "),
                         })
                       }
                       onMouseLeave={() => setCellHover(null)}
@@ -1138,7 +1164,12 @@ export function DeploymentTimelineChart({
         />
         {hover && (() => {
           const y = concurrentY(hover.count);
-          const label = `${formatDateLabel(formatYMD(hover.dateMs))}, ${hover.count} camera${hover.count === 1 ? "" : "s"}`;
+          const label = t("timeline.chart.camerasOn", {
+            date: formatDateLabel(formatYMD(hover.dateMs)),
+            count: hover.count,
+            defaultValue_one: "{{date}}, {{count}} camera",
+            defaultValue_other: "{{date}}, {{count}} cameras",
+          });
           const labelY = y - 8 - HOVER_LABEL_HEIGHT < geometry.concurrentTop
             ? y + 8
             : y - 8 - HOVER_LABEL_HEIGHT;
@@ -1178,7 +1209,7 @@ export function DeploymentTimelineChart({
             fill="hsl(var(--muted-foreground))"
             textAnchor="end"
           >
-            Concurrent cameras
+            {t("timeline.chart.concurrent", "Concurrent cameras")}
           </text>
         )}
 
@@ -1206,7 +1237,7 @@ export function DeploymentTimelineChart({
           data-dependent: it is recomputed from the visible cells. */}
       {viewMode === "heatmap" && heatmap && heatmap.domain.max > 0 && (
         <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-          <span>Files per {binUnitLabel(binDays)}</span>
+          <span>{legendCaption(binDays)}</span>
           {heatmap.domain.cap <= 1 ? (
             // Every cell holds the same count, so there is no scale to
             // show. A gradient reading "1 … 1+" looks broken.
@@ -1225,7 +1256,7 @@ export function DeploymentTimelineChart({
                 style={{ background: legendGradient(heatmap.domain.cap) }}
               />
               <span>
-                {heatmap.domain.cap.toLocaleString()}
+                {formatNumber(heatmap.domain.cap)}
                 {heatmap.domain.max > heatmap.domain.cap && "+"}
               </span>
             </>

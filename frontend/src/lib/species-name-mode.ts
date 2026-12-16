@@ -10,6 +10,8 @@
  * simplest way to guarantee every rendered name flips consistently.
  */
 
+import { className } from "./class-name";
+
 export type SpeciesNameMode = "common" | "scientific";
 
 const STORAGE_KEY = "addaxai:species-name-mode";
@@ -65,9 +67,8 @@ export function speciesLabelMap(
   },
   mode: SpeciesNameMode = current,
 ): Record<string, string> {
-  return (
-    (mode === "scientific" ? obj.scientific_labels : obj.common_labels) ?? {}
-  );
+  const names = (mode === "scientific" ? obj.scientific_labels : obj.common_labels) ?? {};
+  return Object.fromEntries(Object.entries(names).map(([id, name]) => [id, className(name)]));
 }
 
 /**
@@ -94,6 +95,7 @@ export function resolveSpeciesName(
   // first letter. Idempotent on the already-formatted common / scientific
   // names; fixes raw lowercase values that arrive unformatted, e.g. the
   // dashboard's taxon-rank keys ("felidae" -> "Felidae") and detector
-  // categories ("person" -> "Person").
-  return picked.replace(/_/g, " ").replace(/\b\w/, (c) => c.toUpperCase());
+  // categories ("person" -> "Person"). A detector class is a word of the
+  // app, so it follows the language; a species name never does.
+  return className(picked.replace(/_/g, " "));
 }

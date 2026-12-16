@@ -11,6 +11,7 @@
  */
 
 import { useMemo, useRef, useState } from "react";
+import { t } from "i18next";
 import { Link } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { Download, Upload } from "lucide-react";
@@ -48,13 +49,24 @@ export interface CsvColumnHelp {
   help: string;
 }
 
+export interface CsvImportTexts {
+  /** "Imported 3 sites" */
+  imported: (count: number) => string;
+  /** "3 sites will be imported:" */
+  willBeImported: (count: number) => string;
+  /** The button once the file is fine, "Import 3 sites" */
+  importCount: (count: number) => string;
+  /** The button before that, "Import sites" */
+  importAny: string;
+}
+
 interface CsvImportDialogProps<TRow> {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   description: string;
-  /** Singular and plural of the thing being imported, for counts and labels. */
-  noun: { one: string; many: string };
+  /** The sentences that name the thing being imported. */
+  texts: CsvImportTexts;
   columns: CsvColumnHelp[];
   exampleFilename: string;
   exampleCsv: string;
@@ -94,7 +106,7 @@ export function CsvImportDialog<TRow extends { row: number }>({
   onOpenChange,
   title,
   description,
-  noun,
+  texts,
   columns,
   exampleFilename,
   exampleCsv,
@@ -115,9 +127,7 @@ export function CsvImportDialog<TRow extends { row: number }>({
     // how this reported "Imported 0 sites" over a failed import.
     onSuccess: (result) => {
       if (result.imported === 0) return;
-      toast.success(
-        `Imported ${result.imported} ${result.imported === 1 ? noun.one : noun.many}`
-      );
+      toast.success(texts.imported(result.imported));
       close();
     },
   });
@@ -188,7 +198,7 @@ export function CsvImportDialog<TRow extends { row: number }>({
                     {column.name}
                     {column.optional && (
                       <span className="ml-1 font-sans text-muted-foreground">
-                        optional
+                        {t("csvImport.columns.optional", "optional")}
                       </span>
                     )}
                   </span>
@@ -197,10 +207,7 @@ export function CsvImportDialog<TRow extends { row: number }>({
               ))}
             </ul>
             <p className="mt-2 text-xs text-muted-foreground">
-              The first row must hold these column names. Column order does not
-              matter, and you can add as many tag: columns as you like. If a
-              value contains a comma, put it in double quotes. Spreadsheet apps
-              do this for you.
+              {t("csvImport.columns.help", "The first row must hold these column names. Column order does not matter, and you can add as many tag: columns as you like. If a value contains a comma, put it in double quotes. Spreadsheet apps do this for you.")}
             </p>
           </div>
 
@@ -211,7 +218,7 @@ export function CsvImportDialog<TRow extends { row: number }>({
               onClick={() => downloadTextFile(exampleFilename, exampleCsv)}
             >
               <Download className="mr-2 h-4 w-4" />
-              Download example
+              {t("csvImport.file.example", "Download example")}
             </Button>
             <Button
               type="button"
@@ -219,7 +226,7 @@ export function CsvImportDialog<TRow extends { row: number }>({
               onClick={() => inputRef.current?.click()}
             >
               <Upload className="mr-2 h-4 w-4" />
-              {file ? "Choose another file" : "Choose file"}
+              {file ? t("csvImport.file.chooseOther", "Choose another file") : t("common.chooseFile", "Choose file")}
             </Button>
             <input
               ref={inputRef}
@@ -236,11 +243,11 @@ export function CsvImportDialog<TRow extends { row: number }>({
           </div>
 
           {previewMutation.isPending && (
-            <p className="text-sm text-muted-foreground">Checking file...</p>
+            <p className="text-sm text-muted-foreground">{t("csvImport.file.checking", "Checking file...")}</p>
           )}
 
           {previewMutation.isError && (
-            <Callout variant="error" title="Could not read that file">
+            <Callout variant="error" title={t("csvImport.problem.unreadable", "Could not read that file")}>
               {errorMessage(previewMutation.error)}
             </Callout>
           )}
@@ -252,8 +259,13 @@ export function CsvImportDialog<TRow extends { row: number }>({
               // numbers, and "0 of 0 rows" would be a nonsense headline.
               title={
                 badRows > 0
-                  ? `${badRows} of ${totalRows} rows have a problem`
-                  : "This file cannot be imported"
+                  ? t("csvImport.problem.rows", {
+                      count: totalRows,
+                      bad: badRows,
+                      defaultValue_one: "{{bad}} of {{count}} rows have a problem",
+                      defaultValue_other: "{{bad}} of {{count}} rows have a problem",
+                    })
+                  : t("csvImport.problem.file", "This file cannot be imported")
               }
             >
               <ProblemList groups={problemGroups} link={problemLink} />
@@ -267,12 +279,12 @@ export function CsvImportDialog<TRow extends { row: number }>({
             <div>
               <p className="mb-2 text-sm">
                 {canImport
-                  ? `${preview.rows.length} ${
-                      preview.rows.length === 1 ? noun.one : noun.many
-                    } will be imported:`
-                  : `${preview.rows.length} row${
-                      preview.rows.length === 1 ? "" : "s"
-                    } look${preview.rows.length === 1 ? "s" : ""} fine:`}
+                  ? texts.willBeImported(preview.rows.length)
+                  : t("csvImport.preview.fine", {
+                      count: preview.rows.length,
+                      defaultValue_one: "{{count}} row looks fine:",
+                      defaultValue_other: "{{count}} rows look fine:",
+                    })}
               </p>
               <ul className="scroll-shade max-h-[40vh] overflow-y-auto rounded-lg border divide-y text-sm">
                 {/* flex-wrap so a renderRow can push a wide, optional part
@@ -297,7 +309,7 @@ export function CsvImportDialog<TRow extends { row: number }>({
           {(importMutation.isError || importProblemGroups.length > 0) && (
             <Callout
               variant="error"
-              title="Nothing was imported"
+              title={t("csvImport.problem.nothing", "Nothing was imported")}
             >
               {importMutation.isError ? (
                 errorMessage(importMutation.error)
@@ -310,7 +322,7 @@ export function CsvImportDialog<TRow extends { row: number }>({
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={close}>
-            Cancel
+            {t("common.cancel", "Cancel")}
           </Button>
           <Button
             type="button"
@@ -318,14 +330,12 @@ export function CsvImportDialog<TRow extends { row: number }>({
             onClick={() => file && importMutation.mutate(file)}
           >
             {importMutation.isPending
-              ? "Importing..."
+              ? t("csvImport.button.importing", "Importing...")
               : previewMutation.isPending
-                ? "Checking file..."
+                ? t("csvImport.file.checking", "Checking file...")
                 : canImport
-                  ? `Import ${preview.rows.length} ${
-                      preview.rows.length === 1 ? noun.one : noun.many
-                    }`
-                  : `Import ${noun.many}`}
+                  ? texts.importCount(preview.rows.length)
+                  : texts.importAny}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -368,8 +378,7 @@ function ProblemList({
         ))}
       </ul>
       <p className="mt-2">
-        Nothing is imported while there is a problem. Fix the file and choose
-        it again.
+        {t("csvImport.problem.help", "Nothing is imported while there is a problem. Fix the file and choose it again.")}
       </p>
     </>
   );
@@ -442,13 +451,19 @@ function describeRows(group: ProblemGroup): string {
   const sorted = [...group.rows].sort((a, b) => a - b);
   const shown = sorted.slice(0, MAX_LISTED_ROWS).join(", ");
   const rest = sorted.length - MAX_LISTED_ROWS;
-  const rows = rest > 0 ? `${shown} and ${rest} more` : shown;
+  const rows =
+    rest > 0 ? t("csvImport.rows.more", "{{rows}} and {{rest}} more", { rows: shown, rest }) : shown;
 
   const values = group.values.slice(0, MAX_LISTED_VALUES).map(shorten).join(", ");
   const more = group.values.length > MAX_LISTED_VALUES ? ", ..." : "";
   const suffix = values ? ` (${values}${more})` : "";
 
-  return `${sorted.length} row${sorted.length === 1 ? "" : "s"}: ${rows}${suffix}`;
+  return t("csvImport.rows.list", {
+    count: sorted.length,
+    rows: rows + suffix,
+    defaultValue_one: "{{count}} row: {{rows}}",
+    defaultValue_other: "{{count}} rows: {{rows}}",
+  });
 }
 
 /**

@@ -21,6 +21,7 @@
  * that has a `number | null` field at the bound name.
  */
 
+import { t } from "i18next";
 import type {
   Control,
   FieldPath,
@@ -101,14 +102,14 @@ export function ImageSizeRow<T extends FieldValues>({
                 >
                   <FormControl>
                     <SelectTrigger
-                      className={isCustom ? "w-[130px] shrink-0" : ""}
+                      className={isCustom ? "w-auto min-w-[130px] shrink-0" : ""}
                     >
                       <SelectValue />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="default">Model default</SelectItem>
-                    <SelectItem value="custom">Custom</SelectItem>
+                    <SelectItem value="default">{t("analyses.setting.modelDefault", "Model default")}</SelectItem>
+                    <SelectItem value="custom">{t("analyses.setting.custom", "Custom")}</SelectItem>
                   </SelectContent>
                 </Select>
                 {isCustom && (

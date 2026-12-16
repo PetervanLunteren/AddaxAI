@@ -14,6 +14,7 @@ import { spawn, execSync, ChildProcess } from 'child_process';
 import * as os from 'os';
 import * as path from 'path';
 import * as fs from 'fs';
+import { currentLanguage, ENGLISH, LANGUAGES, setLanguage, t } from './language';
 
 // Mirror of the renderer's theme preference (its localStorage stays the
 // source of truth). The mirror exists so the window can be created with
@@ -21,7 +22,13 @@ import * as fs from 'fs';
 // it, a dark launch flashes white between the splash and the SPA.
 // Updated on every 'menu:theme-mode' message.
 type ThemePref = 'system' | 'light' | 'dark';
-const prefsStore = new Store<{ themePref: ThemePref }>({ name: 'prefs' });
+const prefsStore = new Store<{ themePref: ThemePref; language: string }>({ name: 'prefs' });
+
+// The same kind of mirror for the language: the page picks it and reports
+// it ('menu:language'), and the splash and the startup error page show
+// before there is a page. Only the very first launch has no value yet.
+const storedLanguage = prefsStore.get('language');
+setLanguage(storedLanguage in LANGUAGES ? storedLanguage : ENGLISH);
 
 function storedThemePref(): ThemePref {
   const pref = prefsStore.get('themePref');
@@ -655,9 +662,11 @@ async function ensureBackend(): Promise<void> {
     // diagnosis, because quitting the other application is not an
     // option when it is a service that restarts on every boot.
     throw new Error(
-      `Port ${BACKEND_PORT} is in use by another application. Quit ` +
-        `whatever is using it and relaunch AddaxAI, or set ` +
-        `ADDAXAI_BACKEND_PORT to a free port.`,
+      t(
+        'startup.error.port',
+        'Port {{port}} is in use by another application. Quit whatever is using it and relaunch AddaxAI, or set ADDAXAI_BACKEND_PORT to a free port.',
+        { port: BACKEND_PORT },
+      ),
     );
   }
 
@@ -670,9 +679,11 @@ async function ensureBackend(): Promise<void> {
   const expected = app.getVersion();
   if (health?.version && health.version !== expected) {
     throw new Error(
-      `A different AddaxAI backend (version ${health.version}) is running ` +
-        `on port ${BACKEND_PORT} and could not be replaced. Fully quit any ` +
-        `other AddaxAI window and relaunch.`,
+      t(
+        'startup.error.otherBackend',
+        'A different AddaxAI backend (version {{version}}) is running on port {{port}} and could not be replaced. Fully quit any other AddaxAI window and relaunch.',
+        { version: health.version, port: BACKEND_PORT },
+      ),
     );
   }
   console.log('[Electron] Backend is ready');
@@ -711,8 +722,11 @@ async function waitForBackend(): Promise<void> {
           ? `exit code ${lastBackendExit.code}`
           : 'unknown reason';
       throw new Error(
-        `The backend stopped while starting up (${detail}). See the logs ` +
-          `for details.`,
+        t(
+          'startup.error.stopped',
+          'The backend stopped while starting up ({{detail}}). See the logs for details.',
+          { detail },
+        ),
       );
     }
     const health = await probeHealth(2000);
@@ -903,10 +917,10 @@ function splashHtml(): string {
   // is seconds, and telling those users to expect a minute reads as the
   // app being stuck.
   const msg = isFirstLaunch
-    ? 'First launch can take a minute while it sets things up.'
-    : 'This usually takes a few seconds.';
+    ? t('startup.splash.first', 'First launch can take a minute while it sets things up.')
+    : t('startup.splash.later', 'This usually takes a few seconds.');
   return shellPage(
-    `<div class="spinner"></div><h1>Starting AddaxAI…</h1>` +
+    `<div class="spinner"></div><h1>${t('startup.splash.title', 'Starting AddaxAI…')}</h1>` +
       `<p class="msg">${msg}</p>`,
   );
 }
@@ -926,14 +940,15 @@ function splashHtml(): string {
 function stillWorkingHtml(): string {
   const logsArg = JSON.stringify(LOGS_DIR).replace(/"/g, '&quot;');
   return shellPage(
-    `<div class="spinner"></div><h1>Still working…</h1>` +
-      `<p class="msg">AddaxAI is taking longer than usual to start. If you ` +
-      `have a large library, upgrading the database can take several ` +
-      `minutes.</p>` +
-      `<p class="msg">You can leave this running.</p>` +
+    `<div class="spinner"></div><h1>${t('startup.slow.title', 'Still working…')}</h1>` +
+      `<p class="msg">${t(
+        'startup.slow.help',
+        'AddaxAI is taking longer than usual to start. If you have a large library, upgrading the database can take several minutes.',
+      )}</p>` +
+      `<p class="msg">${t('startup.slow.leave', 'You can leave this running.')}</p>` +
       `<div class="actions">` +
-      `<button onclick="window.electronAPI.openPath(${logsArg})">Open logs folder</button>` +
-      `<button onclick="window.electronAPI.quitApp()">Quit</button>` +
+      `<button onclick="window.electronAPI.openPath(${logsArg})">${t('startup.button.logs', 'Open logs folder')}</button>` +
+      `<button onclick="window.electronAPI.quitApp()">${t('startup.button.quit', 'Quit')}</button>` +
       `</div>`,
   );
 }
@@ -960,17 +975,17 @@ function errorHtml(message: string, recoverable: boolean): string {
   const logsArg = JSON.stringify(LOGS_DIR).replace(/"/g, '&quot;');
   const pathText = LOGS_DIR.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const recovery = recoverable
-    ? `<button onclick="window.electronAPI.restoreDatabase()">Restore from backup…</button>` +
-      `<button onclick="window.electronAPI.resetDatabase()">Delete database and start fresh…</button>`
+    ? `<button onclick="window.electronAPI.restoreDatabase()">${t('startup.button.restore', 'Restore from backup…')}</button>` +
+      `<button onclick="window.electronAPI.resetDatabase()">${t('startup.button.reset', 'Delete database and start fresh…')}</button>`
     : '';
   return shellPage(
-    `<h1>AddaxAI could not start</h1>` +
+    `<h1>${t('startup.error.title', 'AddaxAI could not start')}</h1>` +
       `<p class="msg reason">${safe}</p>` +
       `<p class="path">${pathText}</p>` +
       `<div class="actions">${recovery}` +
-      `<button onclick="window.electronAPI.openPath(${logsArg})">Open logs folder</button>` +
-      `<button onclick="window.electronAPI.retryBackend()">Retry</button>` +
-      `<button onclick="window.electronAPI.quitApp()">Quit</button>` +
+      `<button onclick="window.electronAPI.openPath(${logsArg})">${t('startup.button.logs', 'Open logs folder')}</button>` +
+      `<button onclick="window.electronAPI.retryBackend()">${t('common.retry', 'Retry')}</button>` +
+      `<button onclick="window.electronAPI.quitApp()">${t('startup.button.quit', 'Quit')}</button>` +
       `</div>`,
   );
 }
@@ -1185,12 +1200,12 @@ function preflightUserDataDir(): string | null {
     return null;
   } catch (e) {
     const detail = e instanceof Error ? e.message : String(e);
-    return (
-      `AddaxAI cannot write to its data folder at ${USER_DATA_DIR}. ` +
-      `The folder must exist (or be creatable) and be writable by your user account. ` +
-      `If the ADDAXAI_USER_DATA_DIR environment variable is set, check that it points to a ` +
-      `folder you have permission to write to, then click Retry.\n\n(${detail})`
+    const problem = t(
+      'startup.error.dataFolder',
+      'AddaxAI cannot write to its data folder at {{folder}}. The folder must exist (or be creatable) and be writable by your user account. If the ADDAXAI_USER_DATA_DIR environment variable is set, check that it points to a folder you have permission to write to, then click Retry.',
+      { folder: USER_DATA_DIR },
     );
+    return `${problem}\n\n(${detail})`;
   }
 }
 
@@ -1260,30 +1275,43 @@ function sendMenuCommand(id: string): void {
 
 /** View → Rate unit, in menu order: the renderer's RateUnit value and
  *  its menu label. */
-const RATE_UNIT_ITEMS = [
-  ['night', 'Per trap night'],
-  ['week', 'Per week (7 trap nights)'],
-  ['month', 'Per month (30 trap nights)'],
-  ['hundred', 'Per 100 trap nights'],
-] as const;
+const rateUnitItems = () => [
+  ['night', t('menu.rateUnit.night', 'Per trap night')],
+  ['week', t('menu.rateUnit.week', 'Per week (7 trap nights)')],
+  ['month', t('menu.rateUnit.month', 'Per month (30 trap nights)')],
+  ['hundred', t('menu.rateUnit.hundred', 'Per 100 trap nights')],
+];
+
+/** The page that says how to help with the translations. */
+const LANGUAGES_DOCS_URL = 'https://docs.addaxai.com/docs/reference/languages';
 
 /**
  * Build the application menu template. macOS gets the conventional app menu
  * as the first submenu (About / Quit live there); Windows and Linux fold
  * those entries into File and Help instead. Standard editing, reload, zoom
  * and window behaviour use built-in Electron roles so we don't reimplement
- * them.
+ * them. Electron names those in English only, so each gets a label here.
  */
 function buildMenuTemplate(): Electron.MenuItemConstructorOptions[] {
   const isMac = process.platform === 'darwin';
 
   const aboutItem: Electron.MenuItemConstructorOptions = {
-    label: 'About AddaxAI',
+    label: t('menu.app.about', 'About AddaxAI'),
     click: () => sendMenuCommand('about'),
   };
   const checkForUpdatesItem: Electron.MenuItemConstructorOptions = {
-    label: 'Check for updates…',
+    label: t('menu.app.updates', 'Check for updates…'),
     click: () => sendMenuCommand('check-updates'),
+  };
+
+  const quitItem: Electron.MenuItemConstructorOptions = {
+    role: 'quit',
+    label:
+      process.platform === 'win32'
+        ? t('menu.app.exit', 'Exit')
+        : isMac
+          ? t('menu.app.quitMac', 'Quit AddaxAI')
+          : t('menu.app.quit', 'Quit'),
   };
 
   const template: Electron.MenuItemConstructorOptions[] = [];
@@ -1295,31 +1323,31 @@ function buildMenuTemplate(): Electron.MenuItemConstructorOptions[] {
         aboutItem,
         checkForUpdatesItem,
         { type: 'separator' },
-        { role: 'services' },
+        { role: 'services', label: t('menu.app.services', 'Services') },
         { type: 'separator' },
-        { role: 'hide' },
-        { role: 'hideOthers' },
-        { role: 'unhide' },
+        { role: 'hide', label: t('menu.app.hide', 'Hide AddaxAI') },
+        { role: 'hideOthers', label: t('menu.app.hideOthers', 'Hide Others') },
+        { role: 'unhide', label: t('menu.app.showAll', 'Show All') },
         { type: 'separator' },
-        { role: 'quit' },
+        quitItem,
       ],
     });
   }
 
   template.push({
-    label: 'File',
+    label: t('menu.file.title', 'File'),
     submenu: [
-      { id: 'new-project', label: 'New project…', click: () => sendMenuCommand('new-project') },
-      { id: 'import-package', label: 'Import bundle…', click: () => sendMenuCommand('import-package') },
-      { id: 'new-folder-run', label: 'Analyse a folder…', click: () => sendMenuCommand('new-folder-run') },
+      { id: 'new-project', label: t('menu.file.newProject', 'New project…'), click: () => sendMenuCommand('new-project') },
+      { id: 'import-package', label: t('menu.file.importBundle', 'Import bundle…'), click: () => sendMenuCommand('import-package') },
+      { id: 'new-folder-run', label: t('menu.file.analyse', 'Analyse a folder…'), click: () => sendMenuCommand('new-folder-run') },
       { type: 'separator' },
-      { id: 'nav-home', label: 'Home', click: () => sendMenuCommand('nav-home') },
+      { id: 'nav-home', label: t('menu.file.home', 'Home'), click: () => sendMenuCommand('nav-home') },
       { type: 'separator' },
-      { label: 'Open user data folder', click: () => sendMenuCommand('open-user-data') },
-      { id: 'open-backups', label: 'Open backups folder', click: () => sendMenuCommand('open-backups') },
+      { label: t('menu.file.userData', 'Open user data folder'), click: () => sendMenuCommand('open-user-data') },
+      { id: 'open-backups', label: t('menu.file.backups', 'Open backups folder'), click: () => sendMenuCommand('open-backups') },
       { type: 'separator' },
-      { id: 'backup', label: 'Back up database…', click: () => sendMenuCommand('backup') },
-      { id: 'restore', label: 'Restore from backup…', click: () => sendMenuCommand('restore') },
+      { id: 'backup', label: t('menu.file.backup', 'Back up database…'), click: () => sendMenuCommand('backup') },
+      { id: 'restore', label: t('menu.file.restore', 'Restore from backup…'), click: () => sendMenuCommand('restore') },
       // Windows / Linux have no app menu, so Check for updates and Quit
       // live here instead.
       ...(isMac
@@ -1328,33 +1356,47 @@ function buildMenuTemplate(): Electron.MenuItemConstructorOptions[] {
             { type: 'separator' },
             checkForUpdatesItem,
             { type: 'separator' },
-            { role: 'quit' },
+            quitItem,
           ] as Electron.MenuItemConstructorOptions[])),
     ],
   });
 
-  template.push({ role: 'editMenu' });
+  template.push({
+    role: 'editMenu',
+    label: t('menu.edit.title', 'Edit'),
+    submenu: [
+      { role: 'undo', label: t('menu.edit.undo', 'Undo') },
+      { role: 'redo', label: t('menu.edit.redo', 'Redo') },
+      { type: 'separator' },
+      { role: 'cut', label: t('menu.edit.cut', 'Cut') },
+      { role: 'copy', label: t('menu.edit.copy', 'Copy') },
+      { role: 'paste', label: t('menu.edit.paste', 'Paste') },
+      { role: 'delete', label: t('menu.edit.delete', 'Delete') },
+      { type: 'separator' },
+      { role: 'selectAll', label: t('menu.edit.selectAll', 'Select All') },
+    ],
+  });
 
   template.push({
-    label: 'View',
+    label: t('menu.view.title', 'View'),
     submenu: [
-      { role: 'reload' },
-      { role: 'forceReload' },
+      { role: 'reload', label: t('menu.view.reload', 'Reload') },
+      { role: 'forceReload', label: t('menu.view.forceReload', 'Force Reload') },
       { type: 'separator' },
       {
         id: 'species-names',
-        label: 'Species names',
+        label: t('menu.view.speciesNames', 'Species names'),
         submenu: [
           {
             id: 'species-common',
-            label: 'Common',
+            label: t('menu.view.common', 'Common'),
             type: 'radio',
             checked: true,
             click: () => sendMenuCommand('species-common'),
           },
           {
             id: 'species-scientific',
-            label: 'Scientific',
+            label: t('menu.view.scientific', 'Scientific'),
             type: 'radio',
             checked: false,
             click: () => sendMenuCommand('species-scientific'),
@@ -1365,8 +1407,8 @@ function buildMenuTemplate(): Electron.MenuItemConstructorOptions[] {
         // The ids' suffixes are the renderer's RateUnit values
         // (frontend/src/lib/trap-night-rate.ts).
         id: 'rate-unit',
-        label: 'Rate unit',
-        submenu: RATE_UNIT_ITEMS.map(([unit, label]) => ({
+        label: t('menu.view.rateUnit', 'Rate unit'),
+        submenu: rateUnitItems().map(([unit, label]) => ({
           id: `rate-unit-${unit}`,
           label,
           type: 'radio' as const,
@@ -1376,10 +1418,16 @@ function buildMenuTemplate(): Electron.MenuItemConstructorOptions[] {
       },
       {
         id: 'theme',
-        label: 'Theme',
-        submenu: (['system', 'light', 'dark'] as const).map((mode) => ({
+        label: t('menu.view.theme', 'Theme'),
+        submenu: (
+          [
+            ['system', t('menu.view.system', 'System')],
+            ['light', t('menu.view.light', 'Light')],
+            ['dark', t('menu.view.dark', 'Dark')],
+          ] as const
+        ).map(([mode, label]) => ({
           id: `theme-${mode}`,
-          label: mode.charAt(0).toUpperCase() + mode.slice(1),
+          label,
           type: 'radio' as const,
           checked: storedThemePref() === mode,
           click: () => sendMenuCommand(`theme-${mode}`),
@@ -1387,66 +1435,93 @@ function buildMenuTemplate(): Electron.MenuItemConstructorOptions[] {
       },
       {
         id: 'data-type',
-        label: 'Data type',
+        label: t('menu.view.dataType', 'Data type'),
         submenu: [
           {
             id: 'data-type-camera-trap',
-            label: 'Camera trap',
+            label: t('menu.view.cameraTrap', 'Camera trap'),
             type: 'radio',
             checked: true,
             click: () => sendMenuCommand('data-type-camera-trap'),
           },
           {
             id: 'data-type-underwater',
-            label: 'Underwater',
+            label: t('menu.view.underwater', 'Underwater'),
             type: 'radio',
             checked: false,
             click: () => sendMenuCommand('data-type-underwater'),
           },
         ],
       },
-      { label: 'Language (coming soon)', enabled: false },
+      {
+        id: 'language',
+        label: t('menu.view.language', 'Language'),
+        submenu: [
+          // Each in its own name, so people find theirs in any language.
+          ...Object.entries(LANGUAGES).map(([code, name]) => ({
+            id: `language-${code}`,
+            label: name,
+            type: 'radio' as const,
+            checked: currentLanguage() === code,
+            click: () => sendMenuCommand(`language-${code}`),
+          })),
+          { type: 'separator' },
+          {
+            label: t('menu.view.helpTranslate', 'Help improve the translations'),
+            click: () => shell.openExternal(LANGUAGES_DOCS_URL),
+          },
+        ],
+      },
       { type: 'separator' },
-      { role: 'togglefullscreen' },
-      { role: 'toggleDevTools' },
+      { role: 'togglefullscreen', label: t('menu.view.fullScreen', 'Toggle Full Screen') },
+      { role: 'toggleDevTools', label: t('menu.view.devTools', 'Toggle Developer Tools') },
       { type: 'separator' },
-      { role: 'resetZoom' },
-      { role: 'zoomIn' },
-      { role: 'zoomOut' },
+      { role: 'resetZoom', label: t('menu.view.resetZoom', 'Actual Size') },
+      { role: 'zoomIn', label: t('menu.view.zoomIn', 'Zoom In') },
+      { role: 'zoomOut', label: t('menu.view.zoomOut', 'Zoom Out') },
     ],
   });
 
   if (isMac) {
-    template.push({ role: 'windowMenu' });
+    template.push({
+      role: 'windowMenu',
+      label: t('menu.window.title', 'Window'),
+      submenu: [
+        { role: 'minimize', label: t('menu.window.minimize', 'Minimize') },
+        { role: 'zoom', label: t('menu.window.zoom', 'Zoom') },
+        { type: 'separator' },
+        { role: 'front', label: t('menu.window.front', 'Bring All to Front') },
+      ],
+    });
   }
 
   template.push({
     role: 'help',
-    label: 'Help',
+    label: t('menu.help.title', 'Help'),
     submenu: [
       {
-        label: 'Documentation',
+        label: t('menu.help.documentation', 'Documentation'),
         click: () => shell.openExternal('https://docs.addaxai.com'),
       },
       {
-        label: 'Video tutorials',
+        label: t('menu.help.videos', 'Video tutorials'),
         click: () =>
           shell.openExternal('https://docs.addaxai.com/docs/category/guides/'),
       },
       { type: 'separator' },
       {
-        label: 'Troubleshooting',
+        label: t('menu.help.troubleshooting', 'Troubleshooting'),
         click: () =>
           shell.openExternal(
             'https://docs.addaxai.com/docs/help/troubleshooting',
           ),
       },
-      { label: 'Export diagnostic report', click: () => sendMenuCommand('export-diagnostic') },
+      { label: t('menu.help.diagnostics', 'Export diagnostic report'), click: () => sendMenuCommand('export-diagnostic') },
       { type: 'separator' },
       // Not setup-gated: an old AddaxAI can be cleared out at any point,
       // and this is the way back for anyone who skipped the prompt.
-      { label: 'Remove old AddaxAI…', click: () => sendMenuCommand('remove-legacy') },
-      { label: 'Reset application…', click: () => sendMenuCommand('reset') },
+      { label: t('menu.help.removeOld', 'Remove old AddaxAI…'), click: () => sendMenuCommand('remove-legacy') },
+      { label: t('menu.help.reset', 'Reset application…'), click: () => sendMenuCommand('reset') },
       // About lives in the app menu on macOS; fold it into Help elsewhere.
       ...(isMac ? [] : ([{ type: 'separator' }, aboutItem] as Electron.MenuItemConstructorOptions[])),
     ],
@@ -1490,7 +1565,9 @@ function setMenuSetupReady(ready: boolean): void {
 }
 
 /**
- * Build and install the application menu. Called once on startup. The
+ * Build and install the application menu. Called on startup and when the
+ * page reports another language, which resets every radio and the
+ * setup-gated items: the page reports those right after. The
  * renderer keeps the View → Species names radio in sync via the
  * 'menu:species-mode' channel, and gates the setup-only items via
  * 'menu:setup-state'.
@@ -1519,7 +1596,7 @@ ipcMain.handle(
   const win = BrowserWindow.fromWebContents(event.sender);
   const options: Electron.OpenDialogOptions = {
     properties: ['openDirectory'],
-    title: opts?.title ?? 'Select folder with camera trap images',
+    title: opts?.title ?? t('dialog.folder', 'Select folder with camera trap images'),
     defaultPath: opts?.defaultPath,
   };
   const result = win
@@ -1551,7 +1628,7 @@ ipcMain.handle(
     const win = BrowserWindow.fromWebContents(event.sender);
     const options: Electron.OpenDialogOptions = {
       properties: ['openFile'],
-      title: opts?.title ?? 'Select file',
+      title: opts?.title ?? t('dialog.file', 'Select file'),
       filters: opts?.filters,
       defaultPath: opts?.defaultPath,
     };
@@ -1575,7 +1652,7 @@ ipcMain.handle('shell:showItemInFolder', async (_event, filePath: string) => {
 // on success.
 ipcMain.handle('shell:openPath', async (_event, targetPath: string) => {
   const stats = await fs.promises.stat(targetPath).catch(() => null);
-  if (!stats?.isDirectory()) return 'This folder cannot be found.';
+  if (!stats?.isDirectory()) return t('dialog.folderMissing', 'This folder cannot be found.');
   return await shell.openPath(targetPath);
 });
 
@@ -1621,11 +1698,11 @@ ipcMain.handle('db:restore', async (event) => {
   const win = BrowserWindow.fromWebContents(event.sender);
   const options: Electron.OpenDialogOptions = {
     properties: ['openFile'],
-    title: 'Choose a backup to restore',
+    title: t('dialog.restore.title', 'Choose a backup to restore'),
     // The app's own snapshots live here and are the files most likely
     // to work, so start the picker where they are.
     defaultPath: BACKUPS_DIR,
-    filters: [{ name: 'AddaxAI database', extensions: ['db'] }],
+    filters: [{ name: t('dialog.restore.fileType', 'AddaxAI database'), extensions: ['db'] }],
   };
   const result = win
     ? await dialog.showOpenDialog(win, options)
@@ -1646,16 +1723,15 @@ ipcMain.handle('db:reset', async (event) => {
   const win = BrowserWindow.fromWebContents(event.sender);
   const options: Electron.MessageBoxOptions = {
     type: 'warning',
-    buttons: ['Cancel', 'Delete database'],
+    buttons: [t('common.cancel', 'Cancel'), t('dialog.reset.confirm', 'Delete database')],
     defaultId: 0,
     cancelId: 0,
-    title: 'Delete database and start fresh',
-    message: 'Delete the AddaxAI database?',
-    detail:
-      'Your projects, deployments and verifications are stored in this ' +
-      'database and will be gone. Images and videos on disk are not ' +
-      'touched.\n\nA copy is saved to the backups folder first, so this ' +
-      'can still be undone.',
+    title: t('dialog.reset.title', 'Delete database and start fresh'),
+    message: t('dialog.reset.question', 'Delete the AddaxAI database?'),
+    detail: t(
+      'dialog.reset.help',
+      'Your projects, deployments and verifications are stored in this database and will be gone. Images and videos on disk are not touched.\n\nA copy is saved to the backups folder first, so this can still be undone.',
+    ),
   };
   const { response } = win
     ? await dialog.showMessageBox(win, options)
@@ -1700,6 +1776,16 @@ ipcMain.on('menu:theme-mode', (_event, mode: string) => {
   if (item) item.checked = true;
   nativeTheme.themeSource = pref;
   prefsStore.set('themePref', pref);
+});
+
+// The language the page is shown in. Sent first on every mount, because a
+// new one rebuilds the whole menu. Deliberately not setup-gated either.
+ipcMain.on('menu:language', (_event, language: string) => {
+  if (!(language in LANGUAGES)) return;
+  prefsStore.set('language', language);
+  if (language === currentLanguage()) return;
+  setLanguage(language);
+  setupApplicationMenu();
 });
 
 // Same for View → Data type: which footage the user works on, which
@@ -1843,14 +1929,15 @@ async function confirmQuit(): Promise<boolean> {
   await logToBackend('Quit asked while the backend is working; asking the user');
   const options: Electron.MessageBoxOptions = {
     type: 'warning',
-    buttons: ['Keep running', 'Quit'],
+    buttons: [t('dialog.quit.keep', 'Keep running'), t('dialog.quit.quit', 'Quit')],
     defaultId: 0,
     cancelId: 0,
-    title: 'AddaxAI is still working',
-    message: 'AddaxAI is still working',
-    detail:
-      'Quitting now stops the work that is running, such as an ' +
-      'analysis, an export or a download.',
+    title: t('dialog.quit.title', 'AddaxAI is still working'),
+    message: t('dialog.quit.title', 'AddaxAI is still working'),
+    detail: t(
+      'dialog.quit.help',
+      'Quitting now stops the work that is running, such as an analysis, an export or a download.',
+    ),
   };
   const { response } = mainWindow
     ? await dialog.showMessageBox(mainWindow, options)

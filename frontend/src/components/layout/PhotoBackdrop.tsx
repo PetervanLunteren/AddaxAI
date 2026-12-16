@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-syntax -- CSS, no text */
 /**
  * The photo backdrop of the two full-screen pages, home and setup.
  *

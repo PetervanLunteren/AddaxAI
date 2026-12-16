@@ -1,0 +1,140 @@
+term,explanation,nl,es,fr,de,ja,zh-Hans,pt-BR,ca
+(form of address),"How the app speaks to the user, informal or formal.","je, jij, jouw (informal)","tú, tu, ti (informal)","vous, votre, vos (formal)","du, dich, dir, dein (informal)","です・ます, never あなた: leave the reader out, ask with 〜してください (formal)","您, never 你: leave it out where the sentence works without it (formal)","você, seu, sua (informal); never tu, never o senhor","vós: vosaltres forms as in voleu, podeu, el vostre (formal); adjectives in the singular; never tu, never vostè"
+(buttons),The form of a button or menu item.,"infinitive, as in Opslaan and Verwijderen","infinitive, as in Guardar and Eliminar","infinitive, as in Enregistrer and Supprimer","infinitive, as in Speichern and Löschen","noun without する, as in 保存 and 削除; with an object 〜を + noun, as in 写真を追加","verb without 请, as in 保存 and 删除; with an object verb + noun, as in 添加照片","infinitive, as in Salvar and Excluir","imperative of tu, said to the app, as in Desa and Suprimeix; an instruction to the reader takes vós, as in Trieu una carpeta"
+(writing rules),"What a writer of the language does without thinking: punctuation, quotes, capitals, gender, loan words.","No title case. Words the field keeps in English stay English (heatmap, recall, dashboard).","Neutral Spanish for Spain and Latin America: no vosotros, no voseo, no local words. Capital only on the first word of a title or button. Open questions and exclamations with ¿ and ¡. Quotes are « ». No slashes or @ for gender, reword instead (personas, quien). No English words where the field has a Spanish one; tag stays English, because etiqueta is the label.","Neutral French for France, Belgium, Switzerland, Canada and Africa: e-mail, no local words. Non-breaking space before : ; ! ? and % and inside the quotes « ». Curly apostrophe ’. Accents also on capitals (État, Événement). Capital only on the first word of a title or button. No middle dot for gender (utilisateur·rice): reword where it is easy (personne, équipe), otherwise the masculine form. No English words where the field has a French one; tag stays English, because étiquette is the label.","Neutral German for Germany, Austria and Switzerland: no local words, ß where the standard spelling has it. Nouns with a capital, otherwise a capital only on the first word of a title or button. du and dein in lower case inside a sentence. Compounds in one word, with a hyphen when a part is a name, an abbreviation or an English word (SD-Karte, Server-Admin), never with a space. Quotes are „ “. Non-breaking space before %. No asterisk, colon or capital I for gender: reword where it is easy (Person, Team, wer), otherwise the masculine form. Words the field keeps in English stay English (Heatmap, Precision, Recall, Occupancy, Dashboard). tag is Schlagwort, because Tag means day.","Sentences in です・ます with 。 at the end. Titles, labels, buttons and table headers are short noun phrases without 。. Full-width 、 。 「 」 （ ） ？, no ！. Half-width digits, Latin letters and %. No space between Japanese and Latin letters, digits or a filled-in value (GPS座標, {{count}}台). A count gets its counter word: 台 for cameras, 枚 for photos, 地点 for sites, 人 for people, 日 for days, 件 for the rest. The name of a person gets さん ({{name}}さん), an email address does not. Long vowel mark on loan words (ユーザー, サーバー, フォルダー). Compound katakana without space or ・. ください and できます in hiragana. No plural and no gender.","Simplified characters and the words of mainland China. Full-width ， 。 、 ： ； ？ （ ） with no space around them, no ！. Half-width digits, Latin letters and %. One space between Chinese and Latin letters or digits (SD 卡, 3 台相机), also around a filled-in number or name ({{count}} 张照片), but not next to full-width punctuation and not before %. Quotes are “ ”. Sentences end with 。, but titles, labels, buttons and table headers do not. A count gets its measure word: 台 for cameras, 张 for photos, 个 for sites, projects, trap-days and most other things, 种 for species, 只 for animals, 次 for deployments, detections and events, 天 for days, 条 for rules and messages, 份 for reports, 位 for users. No plural (no 们) and no gender: leave out 他 and 她. AI stays English. 登录, never 登陆.","Brazilian Portuguese, not the Portuguese of Portugal: arquivo, tela, usuário, celular, salvar, excluir; está carregando, never está a carregar. Spelling of the 2009 reform (ideia, frequência). Capital only on the first word of a title or button; days, months and languages in lower case. Leave você out where the verb already says it. Quotes are “ ”. No space before : ; ! ? or %. Decimal comma. No (a), @, x or -e for gender: reword where it is easy (pessoa, equipe, quem), otherwise the masculine form. câmera is feminine (ativa, inativa). Compounds with dia take the plural on the first word (armadilhas-dia). English words only where Brazil uses them (upload, login, status, e-mail, link, recall); tag is etiqueta, because rótulo is the label.","Standard Catalan of the IEC, no local words of Catalonia, València or the Balearics. Spelling of 2016 (dona, soc, adeu). Capital only on the first word of a title or button; days, months and languages in lower case. Curly apostrophe ’ and always the elision (l’espècie, d’una, l’IA). l·l with the raised dot (cancel·la, intel·ligència). No opening ¿ or ¡. Quotes are « ». No space before : ; ! ? or %. Decimal comma. per a before a noun and before an infinitive of purpose. No infinitive as an order. No slashes, @ or x for gender: reword where it is easy (persona, equip, qui), otherwise the masculine form. foto, càmera, detecció and espècie are feminine (validada, activa). Compounds with càmera take the plural on the first word (dies-càmera). No Spanish words: fitxer, not arxiu; correu electrònic, not email; desa, not guarda. No English words where the field has a Catalan one; tag stays English, because etiqueta is the label."
+site,"A physical place where cameras stand. Has a name, a location and photos.",locatie,sitio,site,Standort,調査地点,相机位点,ponto amostral,punt de mostreig
+camera,"A camera trap, known by its device ID.",camera,cámara,caméra,Kamera,カメラ,相机,câmera,càmera
+camera trap,A camera in the field that takes a photo by itself when something moves.,cameraval,cámara trampa,piège photographique,Fotofalle,自動撮影カメラ,红外相机,armadilha fotográfica,càmera de fototrampeig
+deployment,One camera standing at one site from a first day to a last day.,plaatsing,despliegue,déploiement,Einsatz,設置,布设,implantação,desplegament
+merged sites,Sites that count as one place for the independence interval.,samengevoegde locaties,sitios combinados,sites fusionnés,zusammengeführte Standorte,統合した調査地点,合并的相机位点,pontos amostrais mesclados,punts de mostreig combinats
+unnamed site,A site that still has the name the app gave it.,naamloze locatie,sitio sin nombre,site sans nom,unbenannter Standort,名称未設定の調査地点,未命名的相机位点,ponto amostral sem nome,punt de mostreig sense nom
+photos without a site,Photos of a camera whose place is not known yet.,foto's zonder locatie,fotos sin sitio,photos sans site,Fotos ohne Standort,調査地点のない写真,无相机位点的照片,fotos sem ponto amostral,fotos sense punt de mostreig
+habitat,"The kind of land at a site, typed by the user.",habitat,hábitat,habitat,Habitat,生息環境,生境,habitat,hàbitat
+tag,A free label an admin puts on a site or camera to group them.,tag,tag,tag,Schlagwort,タグ,标签,etiqueta,tag
+coordinates,Latitude and longitude of a place.,coördinaten,coordenadas,coordonnées,Koordinaten,座標,坐标,coordenadas,coordenades
+latitude,North-south position in decimal degrees.,breedtegraad,latitud,latitude,Breitengrad,緯度,纬度,latitude,latitud
+longitude,East-west position in decimal degrees.,lengtegraad,longitud,longitude,Längengrad,経度,经度,longitude,longitud
+photo,One picture a camera took. The app also says image.,foto,foto,photo,Foto,写真,照片,foto,foto
+image,The same as photo. Use one word for both in a language if that reads better.,foto,foto,photo,Foto,写真,照片,foto,foto
+detection,"An animal, person or vehicle the AI found in a photo.",detectie,detección,détection,Detektion,検出,检测,detecção,detecció
+classification,The species the AI gives to a detection.,classificatie,clasificación,classification,Klassifikation,種判別,物种识别,classificação,classificació
+species,The kind of animal.,soort,especie,espèce,Art,種,物种,espécie,espècie
+label,"The name a detection is shown with: a species, person, vehicle or unknown animal.",label,etiqueta,étiquette,Label,ラベル,类别,rótulo,etiqueta
+unknown animal,An animal the AI found but could not name.,onbekend dier,animal desconocido,animal non identifié,unbekanntes Tier,種不明の動物,未识别动物,animal não identificado,animal no identificat
+person,"A human in a photo, found by the AI.",persoon,persona,personne,Mensch,人,人员,pessoa,persona
+vehicle,"A car, bike or other vehicle in a photo, found by the AI.",voertuig,vehículo,véhicule,Fahrzeug,車両,车辆,veículo,vehicle
+empty,A photo in which the AI found nothing.,leeg,en blanco,vide,leer,何も写っていない,空拍,em branco,buida
+bounding box,The rectangle the AI draws around what it found.,kader,cuadro delimitador,cadre,Begrenzungsrahmen,バウンディングボックス,边界框,caixa delimitadora,caixa delimitadora
+confidence,"How sure the AI is, as a percentage.",zekerheid,confianza,confiance,Konfidenz,信頼度,置信度,confiança,confiança
+detection confidence,How sure the AI is that something is there.,detectiezekerheid,confianza de la detección,confiance de la détection,Detektionskonfidenz,検出の信頼度,检测置信度,confiança da detecção,confiança de la detecció
+classification confidence,How sure the AI is of the species.,classificatiezekerheid,confianza de la clasificación,confiance de la classification,Klassifikationskonfidenz,種判別の信頼度,物种识别置信度,confiança da classificação,confiança de la classificació
+threshold,The confidence below which a result is not shown.,drempelwaarde,umbral,seuil,Schwellenwert,しきい値,阈值,limiar,llindar
+species model,The AI model that names the species.,soortmodel,modelo de especies,modèle de classification,Klassifikationsmodell,種判別モデル,物种识别模型,modelo de classificação,model de classificació
+privacy blur,Making people and vehicles unreadable in a photo.,privacyvervaging,difuminado de privacidad,floutage,Unkenntlichmachung,ぼかし処理,模糊处理,desfoque de privacidade,difuminat de privacitat
+verification,A person checks and corrects what the AI said about a photo.,controle,verificación,vérification,Überprüfung,確認,复核,validação,validació
+verified,A photo a person has checked.,gecontroleerd,verificado,vérifié,überprüft,確認済み,已复核,validado,validada
+curation,The page where photos are checked one after another.,controle,revisión,vérification,Überprüfung,確認,复核,validação,validació
+needs review,A photo that a person should look at.,te controleren,por revisar,à vérifier,zu überprüfen,要確認,待复核,a validar,per validar
+count,How many animals of one species are in a photo.,aantal,número,nombre,Anzahl,個体数,数量,quantidade,nombre
+sex,"Male or female, set by a person during verification.",geslacht,sexo,sexe,Geschlecht,性別,性别,sexo,sexe
+age class,"Adult, juvenile and so on, set by a person during verification.",leeftijdsklasse,clase de edad,classe d’âge,Altersklasse,成長段階,年龄组,faixa etária,classe d’edat
+trap night,One camera working for one day of 24 hours. The unit of effort. AddaxAI Connect says trap night.,cameradag,día-trampa,jour-caméra,Fotofallentag,カメラ日,相机日,armadilha-dia,dia-càmera
+effort,"How long the cameras worked, in trap nights.",inspanning,esfuerzo de muestreo,effort d’échantillonnage,Erfassungsaufwand,撮影努力量,调查工作量,esforço amostral,esforç de mostreig
+independence interval,The time after which the same species at the same place counts as a new visit.,onafhankelijkheidsinterval,intervalo de independencia,temps d’indépendance,Unabhängigkeitsintervall,独立間隔,独立事件时间间隔,intervalo de independência,interval d’independència
+independent event,"One visit of a species, after the independence interval is applied.",onafhankelijke gebeurtenis,evento independiente,événement indépendant,unabhängiges Ereignis,独立した撮影,独立事件,registro independente,contacte independent
+detection rate,Detections per 100 trap nights.,detectiegraad,tasa de detección,taux de détection,Detektionsrate,撮影頻度,拍摄率,taxa de detecção,freqüència de detecció
+naive occupancy,"The share of sites where a species was seen, without correcting for missed animals.",naïeve bezetting,ocupación naïve,occupation naïve,naive Occupancy,見かけの占有率,位点占有率,ocupação naïve,ocupació naïve
+activity overlap,How much the daily activity of two species falls at the same hours.,activiteitsoverlap,solapamiento de actividad,recouvrement d’activité,Aktivitätsüberlappung,日周活動の重複,活动节律重叠,sobreposição de atividade,solapament d’activitat
+activity pattern,At which hours of the day a species is seen.,activiteitspatroon,patrón de actividad,rythme d’activité,Aktivitätsmuster,活動パターン,活动节律,padrão de atividade,patró d’activitat
+group size,How many animals of a species are together in one photo.,groepsgrootte,tamaño del grupo,taille du groupe,Gruppengröße,群れサイズ,集群大小,tamanho do grupo,mida del grup
+trend,How the detection rate of a species changes over time.,trend,tendencia,tendance,Trend,推移,变化趋势,tendência,tendència
+timeline,"When each camera stood where, drawn over time.",tijdlijn,línea de tiempo,chronologie,Zeitleiste,タイムライン,时间线,linha do tempo,línia de temps
+heatmap,A map or chart where colour shows how much.,heatmap,mapa de calor,carte de chaleur,Heatmap,ヒートマップ,热力图,mapa de calor,mapa de calor
+confusion matrix,A table of what the AI said against what a person said.,verwarringsmatrix,matriz de confusión,matrice de confusion,Konfusionsmatrix,混同行列,混淆矩阵,matriz de confusão,matriu de confusió
+precision,"Of what the AI called a species, the share that was right.",precisie,precisión,précision,Precision,適合率,精确率,precisão,precisió
+recall,"Of the real animals of a species, the share the AI found.",recall,sensibilidad,rappel,Recall,再現率,召回率,recall,sensibilitat
+battery,The battery level of a camera.,batterij,batería,batterie,Batterie,電池残量,电量,bateria,bateria
+signal,The strength of the mobile network at a camera.,signaal,señal,signal,Signal,電波状況,信号强度,sinal,senyal
+SD card,The memory card in a camera.,SD-kaart,tarjeta SD,carte SD,SD-Karte,SDカード,SD 卡,cartão SD,targeta SD
+SIM card,The card that gives a camera its mobile connection.,simkaart,tarjeta SIM,carte SIM,SIM-Karte,SIMカード,SIM 卡,cartão SIM,targeta SIM
+daily report,"The message a camera sends once a day with its battery, signal and card.",dagrapport,informe diario,rapport quotidien,Tagesbericht,日次レポート,每日报告,relatório diário,informe diari
+camera status,"Whether a camera is active, inactive or never reported.",camerastatus,estado de la cámara,état de la caméra,Kamerastatus,カメラの状態,相机状态,status da câmera,estat de la càmera
+active,A camera that sent something recently.,actief,activa,active,aktiv,稼働中,在线,ativa,activa
+inactive,A camera that has been silent too long.,inactief,inactiva,inactive,inaktiv,非稼働,离线,inativa,inactiva
+camera clock,The time the camera itself writes on a photo.,cameraklok,reloj de la cámara,horloge de la caméra,Kamerauhr,カメラの時計,相机时间,relógio da câmera,rellotge de la càmera
+service,"Work on a camera in the field, such as a battery change.",onderhoud,mantenimiento,maintenance,Wartung,メンテナンス,维护,manutenção,manteniment
+service task,One planned piece of work on a camera.,onderhoudstaak,tarea de mantenimiento,tâche de maintenance,Wartungsaufgabe,メンテナンス作業,维护任务,tarefa de manutenção,tasca de manteniment
+service visit,A trip to a camera in which tasks were done.,onderhoudsbezoek,visita de mantenimiento,visite de maintenance,Wartungsbesuch,見回り,现场维护,visita de manutenção,visita de manteniment
+theft watch,"Alerts when a camera sees a person or goes silent, to catch theft.",diefstalbewaking,vigilancia antirrobo,surveillance antivol,Diebstahlüberwachung,盗難監視,防盗监控,vigilância antifurto,vigilància antirobatori
+bulk upload,Uploading the photos of an SD card in one go.,bulkupload,carga masiva,import en masse,Massenupload,一括アップロード,批量上传,upload em massa,pujada massiva
+rejected file,"A file a camera sent that the app refused, with the reason.",geweigerd bestand,archivo rechazado,fichier rejeté,abgelehnte Datei,拒否されたファイル,被拒绝的文件,arquivo rejeitado,fitxer rebutjat
+live feed,The page that shows new photos as they come in.,livefeed,fotos en vivo,photos en direct,Live-Feed,新着写真,实时照片,fotos ao vivo,fotos en directe
+detection alert,A message when a chosen species is seen.,detectiemelding,alerta de detección,alerte de détection,Detektionsmeldung,検出アラート,检测预警,alerta de detecção,alerta de detecció
+camera alert,"A message when a camera has a low battery, a full card or another problem.",cameramelding,alerta de cámara,alerte caméra,Kamerameldung,カメラアラート,相机预警,alerta de câmera,alerta de càmera
+alert rule,"What a user set up to get an alert: which species, where, when.",meldingsregel,regla de alerta,règle d’alerte,Meldungsregel,アラートルール,预警规则,regra de alerta,regla d’alerta
+cooldown,The time after an alert in which the same alert is not sent again.,wachttijd,tiempo de espera,délai entre deux alertes,Wartezeit,再通知までの待ち時間,冷却时间,intervalo entre alertas,temps d’espera
+scheduled report,"An email with numbers of the last day, week or month.",gepland rapport,informe programado,rapport planifié,geplanter Bericht,定期レポート,定期报告,relatório agendado,informe programat
+reminder,A message an admin plans for a later date.,herinnering,recordatorio,rappel,Erinnerung,リマインダー,提醒,lembrete,recordatori
+needs attention,The list of things in a project that ask for action.,aandacht nodig,requiere atención,à traiter,Handlungsbedarf,要対応,待处理,requer atenção,requereix atenció
+notification,"Any message the app sends: an alert, a report or a reminder.",notificatie,notificación,notification,Benachrichtigung,通知,通知,notificação,notificació
+project,"One study with its own cameras, sites, users and species list.",project,proyecto,projet,Projekt,プロジェクト,项目,projeto,projecte
+server admin,A user who manages the whole server.,serverbeheerder,administrador del servidor,administrateur du serveur,Server-Admin,サーバー管理者,服务器管理员,administrador do servidor,administrador del servidor
+project admin,A user who manages one project.,projectbeheerder,administrador del proyecto,administrateur du projet,Projekt-Admin,プロジェクト管理者,项目管理员,administrador do projeto,administrador del projecte
+project viewer,A user who can only look at one project.,meekijker,visor del proyecto,lecteur du projet,Projektbetrachter,プロジェクト閲覧者,项目查看者,leitor do projeto,visualitzador del projecte
+invitation,The email that lets a new user make an account.,uitnodiging,invitación,invitation,Einladung,招待,邀请,convite,invitació
+two-factor login,Logging in with a password and a code from a phone app.,tweestapsverificatie,verificación en dos pasos,authentification à deux facteurs,Zwei-Faktor-Authentifizierung,2要素認証,双重身份验证,verificação em duas etapas,autenticació de dos factors
+recovery code,A one-time code to log in when the phone is gone.,herstelcode,código de recuperación,code de récupération,Wiederherstellungscode,リカバリーコード,恢复代码,código de recuperação,codi de recuperació
+API key,A secret that lets another system read data from a project.,API-sleutel,clave de API,clé API,API-Schlüssel,APIキー,API 密钥,chave de API,clau d’API
+export,A file with data from a project to download.,export,exportación,export,Export,エクスポート,导出,exportação,exportació
+integration,A link that sends detections to another platform.,koppeling,integración,intégration,Integration,連携,集成,integração,integració
+dashboard,"The first page of a project, with the main numbers.",dashboard,panel,tableau de bord,Dashboard,ダッシュボード,仪表板,painel,tauler
+insights,"The pages with the analyses: occupancy, activity, trend and others.",inzichten,análisis,analyses,Auswertungen,分析,数据分析,análises,anàlisis
+silent,A camera that has sent nothing for some time.,stil,sin contacto,silencieuse,ohne Kontakt,通信なし,未上报数据,sem comunicação,sense comunicació
+beta,A feature that works but is still being tried out.,bèta,beta,bêta,Beta,ベータ版,测试版,beta,beta
+false alarm,An alert that turned out to be nothing.,vals alarm,falsa alarma,fausse alerte,Fehlalarm,誤報,误报,alarme falso,falsa alarma
+individual,"One animal, when animals are counted.",individu,individuo,individu,Individuum,個体,个体,indivíduo,individu
+subject,"One animal, person or vehicle on a photo, in the pages that compare the AI with people.",onderwerp,sujeto,sujet,Objekt,被写体,对象,objeto,subjecte
+occasion,"One time window of an occupancy analysis, such as 7 days.",tijdvak,ocasión de muestreo,occasion d’échantillonnage,Erfassungsdurchgang,調査回,重复调查,ocasião de amostragem,ocasió de mostreig
+system health,The page for server admins that shows whether every part of the server works.,systeemstatus,estado del sistema,état du système,Systemstatus,システムの状態,系统状态,status do sistema,estat del sistema
+worker,"A program on the server that does one job, such as detection or sending emails.",dienst,servicio,service,Dienst,サービス,服务,serviço,servei
+queue,The line of photos or messages that wait for a worker.,wachtrij,cola,file d’attente,Warteschlange,キュー,队列,fila,cua
+cold tier,The remote storage older photos move to.,externe opslag,almacenamiento externo,stockage externe,externer Speicher,外部ストレージ,外部存储,armazenamento externo,emmagatzematge extern
+folder run,"One analysis of one folder, without a project. Also called: analyse a folder.",mapanalyse,análisis de carpeta,analyse de dossier,Ordneranalyse,フォルダー解析,文件夹分析,análise de pasta,anàlisi de carpeta
+sequence,"Photos or videos one camera took shortly after each other, shown as one visit.",reeks,secuencia,séquence,Sequenz,シーケンス,序列,sequência,seqüència
+observation,"One species in one sequence, with its count.",waarneming,observación,observation,Beobachtung,観察記録,观测记录,observação,observació
+paired cameras,"Two or more cameras at one place that see the same animals, so they count as one.",gekoppelde camera's,cámaras emparejadas,caméras jumelées,gekoppelte Kameras,ペア設置のカメラ,成对相机,câmeras pareadas,càmeres emparellades
+trigger,The moment something moves and a camera takes photos or a video.,trigger,activación,déclenchement,Auslösung,トリガー,触发,disparo,activació
+taxa list,"A file that says which labels of a model to use, and what to call them.",taxalijst,lista de taxones,liste de taxons,Taxaliste,分類群リスト,类群列表,lista de táxons,llista de tàxons
+taxonomic rank,"Species, genus, family, order or class.",taxonomische rang,rango taxonómico,rang taxonomique,taxonomischer Rang,分類階級,分类阶元,nível taxonômico,rang taxonòmic
+detector,"The AI model that finds the animals, people and vehicles.",detector,detector,détecteur,Detektor,検出モデル,检测器,detector,detector
+crop,"The part of a photo inside a bounding box, shown as a small picture.",uitsnede,recorte,imagette,Ausschnitt,切り抜き,裁剪图,recorte,retall
+similarity,How much two crops look alike to the AI.,gelijkenis,similitud,similarité,Ähnlichkeit,類似度,相似度,similaridade,similitud
+embedding,"The numbers the AI makes of a crop to compare it with others. Used in ""embedding model"".",embedding,embedding,embedding,Embedding,埋め込み,嵌入,embedding,embedding
+track,One animal followed through the frames of a video.,track,trayectoria,trajectoire,Track,軌跡,轨迹,trajetória,trajectòria
+frame,One still picture from a video.,frame,fotograma,image,Frame,フレーム,帧,quadro,fotograma
+suggestion,"A label the app proposes, because similar crops have it.",suggestie,sugerencia,suggestion,Vorschlag,提案,建议,sugestão,suggeriment
+confirm,"To say that the count of a sequence is right. Verify is for labels, confirm is for counts.",bevestigen,confirmar,confirmer,bestätigen,確定,确认,confirmar,confirmar
+refine results,To change the settings after an analysis and work the results out again.,resultaten verfijnen,refinar resultados,affiner les résultats,Ergebnisse verfeinern,結果を調整,优化结果,refinar resultados,refinar els resultats
+smoothing,Changing one odd label in a sequence to match the rest.,afvlakking,suavizado,lissage,Glättung,平滑化,平滑处理,suavização,suavitzat
+calibration,Finding out how often the AI is right at each confidence.,kalibratie,calibración,calibration,Kalibrierung,キャリブレーション,校准,calibração,calibratge
+distance estimation,Working out how far an animal was from the camera.,afstandsschatting,estimación de distancias,estimation des distances,Entfernungsschätzung,距離推定,距离估算,estimativa de distância,estimació de distàncies
+reference image,The photo in which the user marks points at a known distance.,referentiebeeld,imagen de referencia,image de référence,Referenzbild,基準画像,参考图像,imagem de referência,imatge de referència
+bundle,"One file with a whole project, to move it to another computer.",bundel,paquete,paquet,Paket,バンドル,项目包,pacote,paquet
+annotated copy,A copy of a photo with the boxes and labels drawn on it.,geannoteerde kopie,copia anotada,copie annotée,annotierte Kopie,注釈付きコピー,带标注的副本,cópia anotada,còpia anotada
+reconnect a folder,To tell the app where a folder is after it was moved or renamed.,een map opnieuw koppelen,volver a vincular una carpeta,reconnecter un dossier,einen Ordner neu verknüpfen,フォルダーを再リンク,重新链接文件夹,vincular uma pasta novamente,tornar a vincular una carpeta
+split a deployment,To make two or more deployments out of one.,een plaatsing splitsen,dividir un despliegue,scinder un déploiement,einen Einsatz aufteilen,設置を分割,拆分布设,dividir uma implantação,dividir un desplegament
+analysis environment,"The software the AI models need to run, installed at setup.",analyseomgeving,entorno de análisis,environnement d’analyse,Analyseumgebung,解析環境,分析环境,ambiente de análise,entorn d’anàlisi
+elasmobranch,"A shark, ray or skate.",haai of rog,elasmobranquio,élasmobranche,Hai oder Rochen,サメ・エイ類,板鳃类,elasmobrânquio,elasmobranqui
+underwater,"Videos made under water, the other data type beside camera trap.",onderwater,submarino,sous-marin,Unterwasser,水中,水下,subaquático,submarí
+AddaxAI Connect,"Name, never translated.",,,,,,,,
+MegaDetector,"Name, never translated.",,,,,,,,
+SpeciesNet,"Name, never translated.",,,,,,,,
+DeepFaune,"Name, never translated.",,,,,,,,
+EarthRanger,"Name, never translated.",,,,,,,,
+Sensing Clues,"Name, never translated.",,,,,,,,
+WildlifeNL,"Name, never translated.",,,,,,,,
+Telegram,"Name, never translated.",,,,,,,,
+Camtrap DP,"Name, never translated.",,,,,,,,
+Timelapse,"Name, never translated.",,,,,,,,
+GBIF,"Name, never translated.",,,,,,,,
+DINOv2,"Name, never translated.",,,,,,,,

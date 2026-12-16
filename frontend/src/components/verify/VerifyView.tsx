@@ -16,6 +16,7 @@
  * wiring works on `/projects/<id>/counts` and the folder-run step.
  */
 
+import { t } from "i18next";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -35,6 +36,7 @@ import {
 import { sequencesApi } from "../../api/sequences";
 import { warmFiles } from "./warm-files";
 import { projectQueryOptions } from "../../api/projects";
+import { className } from "../../lib/class-name";
 import { formatCameraDate, formatCameraTime } from "../../lib/datetime";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
@@ -330,7 +332,7 @@ export function VerifyView({ projectId }: VerifyViewProps) {
           <div className="ml-auto flex items-center gap-1">
             <VerifyToolbarIcon
               icon={wide ? Minimize2 : Maximize2}
-              title={wide ? "Exit full width" : "Full width"}
+              title={wide ? t("sequence.list.exitWide", "Exit full width") : t("sequence.list.wide", "Full width")}
               onClick={toggleWide}
               active={wide}
             />
@@ -340,8 +342,8 @@ export function VerifyView({ projectId }: VerifyViewProps) {
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  title="Image (brightness, contrast)"
-                  aria-label="Image (brightness, contrast)"
+                  title={t("viewer.image.title", "Image (brightness, contrast)")}
+                  aria-label={t("viewer.image.title", "Image (brightness, contrast)")}
                   className={VERIFY_TOOLBAR_ICON_CLASS}
                 >
                   <SlidersHorizontal className="h-4 w-4" />
@@ -372,13 +374,13 @@ export function VerifyView({ projectId }: VerifyViewProps) {
             <Layers className="h-12 w-12 text-muted-foreground/50 mb-4" />
             <p className="text-lg font-medium text-muted-foreground">
               {totalSequences === 0
-                ? "No sequences yet"
-                : "No sequences match your filters"}
+                ? t("sequence.empty.none", "No sequences yet")
+                : t("sequence.empty.noMatch", "No sequences match your filters")}
             </p>
             <p className="text-sm text-muted-foreground mt-1 max-w-md">
               {totalSequences === 0
-                ? "Sequences are generated automatically when you run a deployment analysis. They group your camera trap images by time."
-                : "Try adjusting or clearing your filters to see more sequences."}
+                ? t("sequence.empty.noneHelp", "Sequences are generated automatically when you run a deployment analysis. They group your camera trap images by time.")
+                : t("sequence.empty.noMatchHelp", "Try adjusting or clearing your filters to see more sequences.")}
             </p>
             {totalSequences > 0 && (
               <Button
@@ -387,7 +389,7 @@ export function VerifyView({ projectId }: VerifyViewProps) {
                 className="mt-4"
                 onClick={() => setFilters({})}
               >
-                Clear all filters
+                {t("sequence.empty.clear", "Clear all filters")}
               </Button>
             )}
           </CardContent>
@@ -418,21 +420,25 @@ export function VerifyView({ projectId }: VerifyViewProps) {
           </div>
 
           {/* Pagination */}
-          <div className="flex items-center justify-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
             <Button
               variant="outline"
               size="sm"
               disabled={page === 0}
               onClick={() => setPage((p) => p - 1)}
             >
-              Previous
+              {t("sequence.list.previous", "Previous")}
             </Button>
             <span className="text-sm text-muted-foreground">
-              Showing {page * PAGE_SIZE + 1}-
-              {page * PAGE_SIZE + sequences.length}
-              {" of "}
-              {isFiltered ? filteredSequences : totalSequences} sequences
-              {isFetching && " (loading...)"}
+              {/* "of 1 sequences" is what the page has always said. */}
+              {t("sequence.list.showing", {
+                from: page * PAGE_SIZE + 1,
+                to: page * PAGE_SIZE + sequences.length,
+                count: isFiltered ? filteredSequences : totalSequences,
+                defaultValue_one: "Showing {{from}}-{{to}} of {{count}} sequences",
+                defaultValue_other: "Showing {{from}}-{{to}} of {{count}} sequences",
+              })}
+              {isFetching && ` ${t("sequence.list.loading", "(loading...)")}`}
             </span>
             <Button
               variant="outline"
@@ -440,7 +446,7 @@ export function VerifyView({ projectId }: VerifyViewProps) {
               disabled={!hasMore}
               onClick={() => setPage((p) => p + 1)}
             >
-              Next
+              {t("sequence.list.next", "Next")}
             </Button>
           </div>
         </>
@@ -494,11 +500,12 @@ function SequenceCard({
       : `${startDate} ${startTime} – ${endDate} ${endTime}`;
 
   // Drop species chips whose display name duplicates an observation
-  // badge ("Vehicle" / "Person") that's already on this card.
+  // badge ("Vehicle" / "Person") that's already on this card. Both
+  // names come from `className`, so they match in every language.
   const observationBadgeNames = new Set<string>(
-    sequence.observation_types.filter(
-      (t) => t === "person" || t === "vehicle",
-    ),
+    sequence.observation_types
+      .filter((type) => type === "person" || type === "vehicle")
+      .map((type) => className(type).toLowerCase()),
   );
   const speciesLabels = sequence.labels.filter((sp) => {
     const display = (speciesLabelMap(sequence)[sp] || sp).toLowerCase();
@@ -536,12 +543,12 @@ function SequenceCard({
             overrides the Badge default rounded-full. */}
         <div className="flex flex-wrap gap-1 [&>*]:rounded-sm">
           {sequence.observation_types
-            .filter((t) => t === "person" || t === "vehicle")
-            .map((t) => {
-              const badge = getObservationBadge(t);
+            .filter((type) => type === "person" || type === "vehicle")
+            .map((type) => {
+              const badge = getObservationBadge(type);
               return (
                 <Badge
-                  key={t}
+                  key={type}
                   variant="outline"
                   className={`text-[10px] px-1.5 py-0.5 ${badge.className}`}
                   style={badge.style}
@@ -588,7 +595,7 @@ function SequenceCard({
                 variant="outline"
                 className="text-[10px] px-1.5 py-0.5 border-muted-foreground/40 text-muted-foreground"
               >
-                Empty
+                {t("common.empty", "Empty")}
               </Badge>
             )
           )}
@@ -609,20 +616,29 @@ function SequenceCard({
             {sequence.image_count > 0 && sequence.video_count === 0 && (
               <>
                 <ImageIcon className="h-3 w-3" />
-                {sequence.image_count}{" "}
-                {sequence.image_count === 1 ? "image" : "images"}
+                {t("sequence.card.imageCount", {
+                  count: sequence.image_count,
+                  defaultValue_one: "{{count}} image",
+                  defaultValue_other: "{{count}} images",
+                })}
               </>
             )}
             {sequence.video_count > 0 && sequence.image_count === 0 && (
               <>
                 <VideoIcon className="h-3 w-3" />
-                {sequence.video_count}{" "}
-                {sequence.video_count === 1 ? "video" : "videos"}
+                {t("sequence.card.videoCount", {
+                  count: sequence.video_count,
+                  defaultValue_one: "{{count}} video",
+                  defaultValue_other: "{{count}} videos",
+                })}
               </>
             )}
             {sequence.image_count > 0 && sequence.video_count > 0 && (
               <>
-                {sequence.image_count} img + {sequence.video_count} vid
+                {t("sequence.card.mixedCount", "{{images}} img + {{videos}} vid", {
+                  images: sequence.image_count,
+                  videos: sequence.video_count,
+                })}
               </>
             )}
           </span>

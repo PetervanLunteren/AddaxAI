@@ -13,7 +13,9 @@
  * sites would be more indirection than it saves.
  */
 
+import { t } from "i18next";
 import { compactNumber } from "../../lib/compact-number";
+import { formatNumber } from "../../lib/numbers";
 import { cn } from "../../lib/utils";
 
 export type LabelsViewMode = "crops" | "files";
@@ -38,10 +40,26 @@ export function ViewModeToggle({
     value: LabelsViewMode;
     label: string;
     left: number;
-    unit: string;
+    leftTitle: string;
   }[] = [
-    { value: "crops", label: "Detections", left: cropsLeft, unit: "boxes" },
-    { value: "files", label: "Files", left: filesLeft, unit: "files" },
+    {
+      value: "crops",
+      label: t("labels.tab.detections", "Detections"),
+      left: cropsLeft,
+      leftTitle: t("labels.tab.boxesLeft", "{{number}} boxes not verified yet", {
+        count: cropsLeft,
+        number: formatNumber(cropsLeft),
+      }),
+    },
+    {
+      value: "files",
+      label: t("labels.tab.files", "Files"),
+      left: filesLeft,
+      leftTitle: t("labels.tab.filesLeft", "{{number}} files not verified yet", {
+        count: filesLeft,
+        number: formatNumber(filesLeft),
+      }),
+    },
   ];
 
   return (
@@ -66,7 +84,7 @@ export function ViewModeToggle({
             {mode.label}
             {mode.left > 0 && (
               <span
-                title={`${mode.left.toLocaleString()} ${mode.unit} not verified yet`}
+                title={mode.leftTitle}
                 className={cn(
                   "rounded px-1 py-px text-[10px] font-normal tabular-nums",
                   active

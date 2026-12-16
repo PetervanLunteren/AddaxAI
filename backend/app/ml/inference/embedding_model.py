@@ -19,6 +19,7 @@ from app.core.job_cancellation import (
     track_subprocess,
 )
 from app.core.logging_config import get_logger
+from app.core.progress_text import progress_text
 from app.core.subprocess_group import popen_group
 from app.ml.environment_manager import EnvironmentManager
 from app.ml.gpu_guard import cuda_guard_overrides
@@ -129,7 +130,9 @@ class EmbeddingModel:
         logger.info(f"Running embedding: {' '.join(cmd)}")
 
         if progress_callback:
-            progress_callback("Loading embedding model...", 0.0, None)
+            progress_callback(
+                progress_text("embedding.load", "Loading embedding model..."), 0.0, None
+            )
 
 
         env = clean_python_env(**cuda_guard_overrides(self.env_manager))
@@ -172,7 +175,7 @@ class EmbeddingModel:
                     device_type = line.split(":", 1)[1].strip()
                     device_name = format_device_name(device_type)
                     progress_callback(
-                        "Computing embeddings...",
+                        progress_text("embedding.compute", "Computing embeddings..."),
                         0.0,
                         {"compute_device": device_name},
                     )

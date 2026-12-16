@@ -14,6 +14,7 @@
  * that has a `number | null` field at the bound name.
  */
 
+import { t } from "i18next";
 import type {
   Control,
   FieldPath,
@@ -53,7 +54,10 @@ export function BatchSizeRow<T extends FieldValues>({
   defaultGpu,
   defaultCpu,
 }: BatchSizeRowProps<T>) {
-  const defaultLabel = `Default (${defaultGpu} on GPU, ${defaultCpu} on CPU)`;
+  const defaultLabel = t("analyses.setting.batchDefault", "Default ({{gpu}} on GPU, {{cpu}} on CPU)", {
+    gpu: defaultGpu,
+    cpu: defaultCpu,
+  });
   return (
     <FormField
       control={control}
@@ -87,14 +91,14 @@ export function BatchSizeRow<T extends FieldValues>({
                 >
                   <FormControl>
                     <SelectTrigger
-                      className={isCustom ? "w-[130px] shrink-0" : ""}
+                      className={isCustom ? "w-auto min-w-[130px] shrink-0" : ""}
                     >
                       <SelectValue />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
                     <SelectItem value="default">{defaultLabel}</SelectItem>
-                    <SelectItem value="custom">Custom</SelectItem>
+                    <SelectItem value="custom">{t("analyses.setting.custom", "Custom")}</SelectItem>
                   </SelectContent>
                 </Select>
                 {isCustom && (

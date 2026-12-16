@@ -18,6 +18,7 @@ import { Layers } from "lucide-react";
 import { fileQueryOptions } from "../../api/files";
 import { FrameThumbnail } from "./FrameThumbnail";
 import { useImageFilter } from "./viewer-tools";
+import { cn } from "../../lib/utils";
 
 interface SequenceCollageProps {
   /** Up to four file IDs from SequenceSummary.collage_file_ids. Empty
@@ -26,8 +27,9 @@ interface SequenceCollageProps {
   detectionThreshold: number;
 }
 
-const FRAME_CLASSES =
-  "aspect-video bg-muted relative overflow-hidden rounded-t-lg";
+const FRAME_CLASSES = cn(
+  "aspect-video bg-muted relative overflow-hidden rounded-t-lg",
+);
 
 export function SequenceCollage({ fileIds, detectionThreshold }: SequenceCollageProps) {
   if (fileIds.length === 0) {

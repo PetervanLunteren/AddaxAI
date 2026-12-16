@@ -21,7 +21,10 @@
  * date and confidence the user set.
  */
 
+import { t } from "i18next";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { formatNumber } from "../../lib/numbers";
+import { Trans } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { Loader2, Maximize2, Minimize2 } from "lucide-react";
@@ -91,33 +94,57 @@ const PAGE_SIZE = 48;
 // the selected box, or on every box of the picture when none is
 // selected. Viewer-only extras at the end.
 const FILES_SHORTCUTS: readonly Shortcut[] = [
-  ["Click", "Select"],
-  [`${MOD} + Click`, "Toggle select"],
-  ["Shift + Click", "Extend range"],
-  ["Double-click", "Open file"],
-  ["Click outside", "Deselect all"],
-  ["Enter", "Verify"],
-  [`${MOD} + A`, "Select all on this page"],
-  ["E", "Select next sequence to check (sequence sort)"],
-  ["X / Backspace", "Mark false detection"],
-  ["U", "Mark unknown (unidentifiable)"],
-  ["R", "Relabel"],
-  ["M", "Relabel to most common"],
-  ["1 - 9", "Apply a saved label"],
-  [`${MOD} + Z`, "Undo last label action"],
-  ["Esc", "Deselect; in the viewer, stop drawing or close"],
+  [t("shortcuts.keys.click", "Click"), t("shortcuts.action.select", "Select")],
+  [
+    t("shortcuts.keys.modClick", "{{mod}} + Click", { mod: MOD }),
+    t("shortcuts.action.toggleSelect", "Toggle select"),
+  ],
+  [
+    t("shortcuts.keys.shiftClick", "Shift + Click"),
+    t("shortcuts.action.extendRange", "Extend range"),
+  ],
+  [t("shortcuts.keys.doubleClick", "Double-click"), t("shortcuts.action.openFile", "Open file")],
+  [
+    t("shortcuts.keys.clickOutside", "Click outside"),
+    t("shortcuts.action.deselectAll", "Deselect all"),
+  ],
+  [t("shortcuts.keys.enter", "Enter"), t("shortcuts.action.verify", "Verify")],
+  [`${MOD} + A`, t("shortcuts.action.selectPage", "Select all on this page")],
+  ["E", t("shortcuts.action.nextSequence", "Select next sequence to check (sequence sort)")],
+  [
+    t("shortcuts.keys.backspace", "X / Backspace"),
+    t("shortcuts.action.markFalse", "Mark false detection"),
+  ],
+  ["U", t("shortcuts.action.markUnknown", "Mark unknown (unidentifiable)")],
+  ["R", t("shortcuts.action.relabel", "Relabel")],
+  ["M", t("shortcuts.action.matchMajority", "Relabel to most common")],
+  ["1 - 9", t("shortcuts.action.savedLabel", "Apply a saved label")],
+  [`${MOD} + Z`, t("shortcuts.action.undoLabel", "Undo last label action")],
+  [
+    t("shortcuts.keys.esc", "Esc"),
+    t("shortcuts.action.escFiles", "Deselect; in the viewer, stop drawing or close"),
+  ],
   // Viewer only.
-  ["← / →", "Previous / next file"],
-  ["Shift + ← / →", "Previous / next frame"],
-  ["Shift + scroll", "Previous / next frame"],
-  ["Scroll", "Zoom the picture"],
-  ["V", "Mark correct, then the next one"],
-  ["D", "Draw a box"],
-  ["B", "Hide or show the boxes"],
-  ["Hold I", "Show all stored boxes"],
-  ["F", "Flag for review"],
-  ["P", "Play a video / back to its frame"],
-  ["Tab / Shift + Tab", "Select the next / previous box"],
+  ["← / →", t("shortcuts.action.browseFiles", "Previous / next file")],
+  [
+    t("shortcuts.keys.shiftArrows", "Shift + ← / →"),
+    t("shortcuts.action.browseFrames", "Previous / next frame"),
+  ],
+  [
+    t("shortcuts.keys.shiftScroll", "Shift + scroll"),
+    t("shortcuts.action.browseFrames", "Previous / next frame"),
+  ],
+  [t("shortcuts.keys.scroll", "Scroll"), t("shortcuts.action.zoom", "Zoom the picture")],
+  ["V", t("shortcuts.action.markCorrect", "Mark correct, then the next one")],
+  ["D", t("shortcuts.action.drawBox", "Draw a box")],
+  ["B", t("shortcuts.action.hideBoxes", "Hide or show the boxes")],
+  [t("shortcuts.keys.holdI", "Hold I"), t("shortcuts.action.showStored", "Show all stored boxes")],
+  ["F", t("shortcuts.action.flag", "Flag for review")],
+  ["P", t("shortcuts.action.play", "Play a video / back to its frame")],
+  [
+    t("shortcuts.keys.tab", "Tab / Shift + Tab"),
+    t("shortcuts.action.nextBox", "Select the next / previous box"),
+  ],
 ];
 const FILES_SORT_MODES: readonly VerifySort[] = [
   "path",
@@ -673,7 +700,7 @@ export function FilesTab({
       try {
         const boxes = await visibleBoxesOf(fileIds);
         if (boxes.length === 0) {
-          toast.info("No visible boxes in the selection");
+          toast.info(t("files.toast.noBoxes", "No visible boxes in the selection"));
           return;
         }
         const boxIds = boxes.map((b) => b.id);
@@ -720,7 +747,7 @@ export function FilesTab({
     const boxes = await visibleBoxesOf(fileIds);
     const mode = labelMajority(boxes);
     if (!mode) {
-      toast.info("No labels in selection to apply");
+      toast.info(t("labels.toast.noLabels", "No labels in selection to apply"));
       return;
     }
     applyLabelToSelection(mode.label, mode.category);
@@ -770,6 +797,7 @@ export function FilesTab({
         !e.ctrlKey && !e.metaKey && selected.size > 0
       ) {
         e.preventDefault();
+        // eslint-disable-next-line i18next/no-literal-string -- a stored label
         applyLabelToSelection("false detection", undefined);
       } else if (
         (e.key === "u" || e.key === "U") &&
@@ -848,27 +876,49 @@ export function FilesTab({
     shortcutLabels,
   ]);
 
-  const countNoun =
+  // Which files the page shows, with what the Empty filter narrows to.
+  const showing = {
+    from: formatNumber(page * PAGE_SIZE + 1),
+    to: formatNumber(page * PAGE_SIZE + items.length),
+    total: formatNumber(total),
+  };
+  const showingText =
     empty === "show_only"
-      ? " with nothing found"
+      ? t("files.page.showingEmpty", {
+          count: total,
+          ...showing,
+          defaultValue_one: "Showing {{from}}-{{to}} of {{total}} file with nothing found",
+          defaultValue_other: "Showing {{from}}-{{to}} of {{total}} files with nothing found",
+        })
       : empty === "hide"
-        ? " with detections"
-        : "";
+        ? t("files.page.showingDetections", {
+            count: total,
+            ...showing,
+            defaultValue_one: "Showing {{from}}-{{to}} of {{total}} file with detections",
+            defaultValue_other: "Showing {{from}}-{{to}} of {{total}} files with detections",
+          })
+        : t("files.page.showing", {
+            count: total,
+            ...showing,
+            defaultValue_one: "Showing {{from}}-{{to}} of {{total}} file",
+            defaultValue_other: "Showing {{from}}-{{to}} of {{total}} files",
+          });
 
   // The "Count detections above" setting, named as a link when the host
   // can navigate to it (a route in projects mode, a slideout in a
   // folder run). Shared by the empties callout and the slider's clamp
   // caption, so the two can never name it differently.
+  const thresholdSettingName = t("settings.analysis.threshold", "Count detections above");
   const thresholdSettingLink = onEditThreshold ? (
     <button
       type="button"
       onClick={onEditThreshold}
       className="underline underline-offset-2 hover:no-underline"
     >
-      Count detections above
+      {thresholdSettingName}
     </button>
   ) : (
-    "Count detections above"
+    <>{thresholdSettingName}</>
   );
 
   return (
@@ -892,10 +942,12 @@ export function FilesTab({
         emptyDefault="all"
         confidenceFloorMode="clamp"
         clampReason={
-          <>
-            The minimum is your {thresholdSettingLink} setting (
-            {formatConfidencePct(project?.counting_threshold ?? 0)}).
-          </>
+          <Trans
+            i18nKey="files.threshold.minimum"
+            defaults="The minimum is your <setting/> setting ({{confidence}})."
+            values={{ confidence: formatConfidencePct(project?.counting_threshold ?? 0) }}
+            components={{ setting: thresholdSettingLink }}
+          />
         }
         verificationDefault="unverified"
       />
@@ -917,7 +969,7 @@ export function FilesTab({
         <div className="ml-auto flex items-center gap-1">
           <VerifyToolbarIcon
             icon={wide ? Minimize2 : Maximize2}
-            title={wide ? "Exit full width" : "Full width"}
+            title={wide ? t("labels.toolbar.exitFullWidth", "Exit full width") : t("labels.toolbar.fullWidth", "Full width")}
             onClick={toggleWide}
             active={wide}
           />
@@ -955,10 +1007,12 @@ export function FilesTab({
               quoting it made the sentence claim the setting was 1% when
               it was really 20%. The slider is a lens; this sentence is
               about the setting it names. */}
-          A file counts as empty when nothing was found with a detection
-          confidence above{" "}
-          {formatConfidencePct(project?.counting_threshold ?? floor)}, the
-          threshold set with {thresholdSettingLink}.
+          <Trans
+            i18nKey="files.threshold.empty"
+            defaults="A file counts as empty when nothing was found with a detection confidence above {{confidence}}, the threshold set with <setting/>."
+            values={{ confidence: formatConfidencePct(project?.counting_threshold ?? floor) }}
+            components={{ setting: thresholdSettingLink }}
+          />
         </Callout>
       )}
 
@@ -974,9 +1028,7 @@ export function FilesTab({
           viewFinished={viewCountIgnoringChecked > 0}
           viewCount={viewCountIgnoringChecked}
           tabHasNothing={viewCountIgnoringChecked === 0}
-          noun="files"
-          otherNoun="detections"
-          otherTabName="Detections"
+          kind="files"
           onClearFilters={() => setFilters({})}
           onSwitchTab={onSwitchTab}
         />
@@ -1007,22 +1059,18 @@ export function FilesTab({
               number. Always rendered: on a single filtered page,
               "Showing 1-6 of 6 files with nothing found" is the only
               place the filter's exact result appears. */}
-          <div className="flex items-center justify-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Button
               variant="outline"
               size="sm"
               disabled={page === 0}
               onClick={() => setPage((p) => Math.max(0, p - 1))}
             >
-              Previous
+              {t("files.page.previous", "Previous")}
             </Button>
             <span className="text-sm text-muted-foreground">
-              Showing {(page * PAGE_SIZE + 1).toLocaleString()}-
-              {(page * PAGE_SIZE + items.length).toLocaleString()}
-              {" of "}
-              {total.toLocaleString()} file{total === 1 ? "" : "s"}
-              {countNoun}
-              {isFetching && " (loading...)"}
+              {showingText}
+              {isFetching && ` ${t("files.page.loading", "(loading...)")}`}
             </span>
             <Button
               variant="outline"
@@ -1030,7 +1078,7 @@ export function FilesTab({
               disabled={page >= pageCount - 1}
               onClick={() => setPage((p) => p + 1)}
             >
-              Next
+              {t("files.page.next", "Next")}
             </Button>
           </div>
         </>
@@ -1068,6 +1116,7 @@ export function FilesTab({
           } else if (action === "unverify") {
             setChecked.mutate({ ids: [...selected], verified: false });
           } else if (action === "false") {
+            // eslint-disable-next-line i18next/no-literal-string -- a stored label
             return applyLabelToSelection("false detection", undefined);
           } else if (action === "unknown") {
             return applyLabelToSelection("unknown", undefined);

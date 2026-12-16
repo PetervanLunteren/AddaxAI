@@ -18,10 +18,12 @@
  * column was populated).
  */
 
+import { t } from "i18next";
 import { useMemo } from "react";
 import { FileText, Folder } from "lucide-react";
 
 import { Card, CardContent } from "../../../components/ui/card";
+import { formatDecimals, formatNumber } from "../../../lib/numbers";
 import type { OutputPreview } from "../../../api/folder-runs";
 import type { MediaFormHandles } from "./useMediaOptions";
 import type { ExportState } from "./useSaveOutputsForm";
@@ -32,6 +34,8 @@ interface SubFolder {
   name: string;
   /** Optional count to render to the right of the folder name. */
   count?: number;
+  /** A "… 3 more" row: neither a folder nor a file. */
+  isMarker?: boolean;
   /** Children rendered indented under this folder. */
   children?: SubFolder[];
 }
@@ -48,7 +52,7 @@ export function OutputPreviewPanel({
   fallbackName,
   preview,
   isLoading,
-  emptyMessage = "Pick at least one output on the left to see the preview",
+  emptyMessage = t("saveStep.preview.pickOutput", "Pick at least one output on the left to see the preview"),
 }: {
   media: MediaFormHandles;
   /** The folder run's data files. Absent in the project dialog. */
@@ -97,9 +101,9 @@ export function OutputPreviewPanel({
     <Card className="sticky top-6 flex max-h-[calc(100vh-3rem)] flex-col">
       <CardContent className="flex min-h-0 flex-1 flex-col space-y-4 p-6">
         <div>
-          <h3 className="text-sm font-semibold">Output preview</h3>
+          <h3 className="text-sm font-semibold">{t("saveStep.preview.title", "Output preview")}</h3>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            What will be written into your output folder
+            {t("saveStep.preview.help", "What will be written into your output folder")}
           </p>
         </div>
 
@@ -108,9 +112,9 @@ export function OutputPreviewPanel({
         {!anyPicked ? (
           <Placeholder>{emptyMessage}</Placeholder>
         ) : separate.enabled && isLoading && !preview ? (
-          <Placeholder>Loading file counts...</Placeholder>
+          <Placeholder>{t("saveStep.preview.loading", "Loading file counts...")}</Placeholder>
         ) : separate.enabled && !preview ? (
-          <Placeholder tone="error">Could not load the file counts.</Placeholder>
+          <Placeholder tone="error">{t("saveStep.preview.failed", "Could not load the file counts.")}</Placeholder>
         ) : (
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border bg-muted/30">
             <TreeView
@@ -186,7 +190,13 @@ function buildTree({
       for (const name of shown) mediaChildren.push({ name });
       if (rootTotal > shown.length) {
         mediaChildren.push({
-          name: `… ${(rootTotal - shown.length).toLocaleString()} more`,
+          name: t("saveStep.preview.more", {
+            count: rootTotal - shown.length,
+            number: formatNumber(rootTotal - shown.length),
+            defaultValue_one: "… {{number}} more",
+            defaultValue_other: "… {{number}} more",
+          }),
+          isMarker: true,
         });
       }
     }
@@ -306,6 +316,7 @@ function TreeView({
     prefix: string;
     name: string;
     count?: number;
+    isMarker?: boolean;
   }
 
   // Count only on leaf folders — the ones files actually land in. Every
@@ -339,7 +350,7 @@ function TreeView({
 
     for (let i = 0; i < visible.length; i++) {
       if (folderRows >= MAX_TREE_ROWS) {
-        entries.push({ prefix: ancestorPrefix + "└─ ", name: "… more folders" });
+        entries.push({ prefix: ancestorPrefix + "└─ ", name: t("saveStep.preview.moreFolders", "… more folders"), isMarker: true });
         folderTruncated = true;
         return;
       }
@@ -351,6 +362,7 @@ function TreeView({
         prefix: ancestorPrefix + branch,
         name: child.name,
         count: countFor(child),
+        isMarker: child.isMarker,
       });
       folderRows++;
       if (child.children && child.children.length > 0) {
@@ -360,7 +372,7 @@ function TreeView({
     }
 
     if (truncated) {
-      entries.push({ prefix: ancestorPrefix + "└─ ", name: "…" });
+      entries.push({ prefix: ancestorPrefix + "└─ ", name: "…", isMarker: true });
     }
   }
 
@@ -377,7 +389,7 @@ function TreeView({
   folders.forEach((folder, i) => {
     if (folderTruncated) return;
     if (folderRows >= MAX_TREE_ROWS) {
-      entries.push({ prefix: "└─ ", name: "… more folders" });
+      entries.push({ prefix: "└─ ", name: t("saveStep.preview.moreFolders", "… more folders"), isMarker: true });
       folderTruncated = true;
       return;
     }
@@ -404,14 +416,15 @@ function TreeRow({
   prefix,
   name,
   count,
+  isMarker = false,
 }: {
   prefix: string;
   name: string;
   count?: number;
+  /** The "… N more" placeholder is neither a folder nor a file. */
+  isMarker?: boolean;
 }) {
-  const countLabel = count !== undefined ? count.toLocaleString() : "";
-  // The "… N more" placeholder is neither a folder nor a file.
-  const isMarker = name.startsWith("…");
+  const countLabel = count !== undefined ? formatNumber(count) : "";
   const isFolder = name.endsWith("/");
   // The icon conveys folder-ness, so drop the trailing slash from display.
   const display = isFolder ? name.replace(/\/$/, "") : name;
@@ -475,25 +488,53 @@ function SummaryFooter({
   // blur a clip is written as its still, and the label says so.
   const reasons: string[] = [];
   if (videosWritten > 0) {
-    const noun = videosWritten === 1 ? "video" : "videos";
     reasons.push(
-      `${videosWritten.toLocaleString()} ${noun}${
-        anonymise.enabled ? " as stills" : ""
-      }`,
+      anonymise.enabled
+        ? t("saveStep.preview.videosAsStills", {
+            count: videosWritten,
+            number: formatNumber(videosWritten),
+            defaultValue_one: "{{number}} video as stills",
+            defaultValue_other: "{{number}} videos as stills",
+          })
+        : t("saveStep.preview.videos", {
+            count: videosWritten,
+            number: formatNumber(videosWritten),
+            defaultValue_one: "{{number}} video",
+            defaultValue_other: "{{number}} videos",
+          }),
     );
   }
-  if (filtered > 0) reasons.push(`${filtered.toLocaleString()} filtered`);
+  if (filtered > 0) {
+    reasons.push(
+      t("saveStep.preview.filtered", {
+        count: filtered,
+        number: formatNumber(filtered),
+        defaultValue_one: "{{number}} filtered",
+        defaultValue_other: "{{number}} filtered",
+      }),
+    );
+  }
   if (emptySkipped > 0) {
-    reasons.push(`${emptySkipped.toLocaleString()} empty`);
+    reasons.push(
+      t("saveStep.preview.empty", {
+        count: emptySkipped,
+        number: formatNumber(emptySkipped),
+        defaultValue_one: "{{number}} empty",
+        defaultValue_other: "{{number}} empty",
+      }),
+    );
   }
 
   return (
     <div className="space-y-1 border-t p-3 text-xs">
       <p className="font-medium text-foreground">
-        {preview.total_files.toLocaleString()} source{" "}
-        {preview.total_files === 1 ? "file" : "files"}
-        {" → "}
-        {writtenTotal.toLocaleString()} written
+        {t("saveStep.preview.written", {
+          count: preview.total_files,
+          number: formatNumber(preview.total_files),
+          written: formatNumber(writtenTotal),
+          defaultValue_one: "{{number}} source file → {{written}} written",
+          defaultValue_other: "{{number}} source files → {{written}} written",
+        })}
         {reasons.length > 0 && (
           <span className="font-normal text-muted-foreground">
             {" "}
@@ -506,7 +547,7 @@ function SummaryFooter({
           {"~"}
           {formatBytes(estimatedBytes)}
           {partialSize && (
-            <span className="ml-1">(estimate, partial size data)</span>
+            <span className="ml-1">{t("saveStep.preview.partial", "(estimate, partial size data)")}</span>
           )}
         </p>
       )}
@@ -523,6 +564,6 @@ function formatBytes(n: number): string {
   const kb = n / 1024;
   if (kb < 999.5) return `${Math.round(kb)} KB`;
   const mb = kb / 1024;
-  if (mb < 999.95) return `${mb.toFixed(1)} MB`;
-  return `${(mb / 1024).toFixed(1)} GB`;
+  if (mb < 999.95) return `${formatDecimals(mb, 1)} MB`;
+  return `${formatDecimals(mb / 1024, 1)} GB`;
 }

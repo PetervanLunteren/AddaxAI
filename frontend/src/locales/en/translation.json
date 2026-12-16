@@ -1,0 +1,3882 @@
+{
+  "about": {
+    "citation": {
+      "help": "If AddaxAI was useful in a publication, please cite it as:",
+      "models": "Citations for the individual models you used (MegaDetector, DINOv2, classification models, etc.) are available via the <details>Model details</details> link below each model in the project settings.",
+      "title": "Citation",
+      "version": "To cite a specific version of the software, use the archived release on Zenodo: <doi/>"
+    },
+    "created": {
+      "commits_one": "{{count}} commit",
+      "commits_other": "{{count}} commits",
+      "contributors": "Code contributors",
+      "order": "Pulled live from GitHub. Order is by commit count, not contribution size.",
+      "text": "Built and maintained by Peter van Lunteren (<company/>, <email/>). None of it would look the way it does without Dan Morris, who has been a key collaborator and a generous adviser on all the difficult stuff.",
+      "title": "Created by"
+    },
+    "license": {
+      "license": "AddaxAI license: <license/>",
+      "models": "AddaxAI also ships with detection, classification, and embedding models from various developers. These models are not all created or owned by AddaxAI: each one has its own developer, license, citation, and intended use. You are responsible for using each model in line with its license. Open the <details>Model details</details> link below each model in the project settings for the full information.",
+      "source": "AddaxAI source code: <repository/>",
+      "title": "Source and license"
+    },
+    "page": {
+      "title": "About"
+    },
+    "what": {
+      "text": "AddaxAI is an open-source project that makes camera trap image analysis accessible to all conservationists, with no paywalls. The app is released under the MIT license, giving you full freedom to use, modify, and share it. Your data stays on your machine. Your verification work remains private. You stay in complete control of what gets analysed and where the results go. AddaxAI also functions as a model hub, where developers can share and host classification models for others to use, at no cost. The aim is simple: help ecologists spend more time on meaningful work, and less time on repetitive tasks.",
+      "title": "What is AddaxAI"
+    }
+  },
+  "addDeployment": {
+    "button": {
+      "add": "Add to queue",
+      "adding": "Adding...",
+      "reprocess": "Reprocess folder"
+    },
+    "card": {
+      "description": "Pick a folder to add it to the queue.",
+      "title": "New deployment"
+    },
+    "error": "Something went wrong. Try again.",
+    "exists": "This folder is already a deployment in this project.",
+    "missingDates": "AddaxAI will still detect and classify these files, but with no date they are left out of time-based stats, charts, and trap-night effort.",
+    "options": {
+      "notesExample": "e.g., Lens was covered in baboon fingerprints",
+      "notesHelp": "Free-text for your own records. Shown on the deployment's info panel.",
+      "tagKey": "e.g., season",
+      "tagsHelp": "Labels to group and filter deployments later.",
+      "tagValue": "e.g., wet",
+      "title": "Options"
+    },
+    "queued": {
+      "pending": "This folder is already in the queue (status: <status>pending</status>).",
+      "processing": "This folder is already in the queue (status: <status>processing</status>)."
+    },
+    "reprocess": {
+      "confirm": "Overwrite and reprocess",
+      "pending": "Reprocessing...",
+      "title": "Reprocess this folder?",
+      "warning": "This folder is already in the database. Processing it again overwrites the previous predictions, including any verifications, count confirmations and distance reference points. This cannot be undone."
+    },
+    "why": {
+      "noImages": "Selected folder contains no images",
+      "pending": "This folder is already in the queue (status: pending). Remove it from the queue first.",
+      "processing": "This folder is already in the queue (status: processing). Remove it from the queue first.",
+      "scanning": "Scanning folder...",
+      "selectFolder": "Select a folder"
+    }
+  },
+  "addSite": {
+    "button": {
+      "create": "Create site",
+      "creating": "Creating...",
+      "save": "Save changes",
+      "saving": "Saving..."
+    },
+    "description": {
+      "add": "Create a new camera trap site for this project. Click on the map to set the location.",
+      "edit": "Update this site's details. Click on the map to change the location."
+    },
+    "example": {
+      "elevation": "e.g., 2000",
+      "habitatType": "e.g., Forest, Grassland",
+      "latitude": "e.g., 44.4280",
+      "longitude": "e.g., -110.5885",
+      "name": "e.g., Forest ridge north",
+      "notes": "e.g., Honey badgers keep stealing the SD cards",
+      "tagKey": "e.g., access",
+      "tagValue": "e.g., 4x4 only"
+    },
+    "failed": {
+      "create": "Failed to create site. {{reason}}",
+      "update": "Failed to update site. {{reason}}"
+    },
+    "field": {
+      "elevation": "Elevation in meters",
+      "habitatType": "Habitat type",
+      "latitude": "Latitude",
+      "location": "Location",
+      "longitude": "Longitude",
+      "name": "Site name"
+    },
+    "invalid": {
+      "latitude": "Enter a latitude between -90 and 90",
+      "latitudeRange": "Latitude must be between -90 and 90",
+      "longitude": "Enter a longitude between -180 and 180",
+      "longitudeRange": "Longitude must be between -180 and 180",
+      "name": "Site name is required",
+      "zero": "0, 0 is not allowed. This is probably an error. Enter the real coordinates."
+    },
+    "map": {
+      "help": "Click anywhere on the map to place your site marker",
+      "offline": "Map unavailable offline. Enter coordinates manually.",
+      "retry": "Retry map",
+      "streets": "Streets"
+    },
+    "title": {
+      "add": "Add new site",
+      "edit": "Edit site"
+    }
+  },
+  "age": {
+    "adult": "Adult",
+    "juvenile": "Juvenile",
+    "subadult": "Subadult"
+  },
+  "analyses": {
+    "folder": {
+      "change": "Change",
+      "choose": "Choose folder…",
+      "dateRange": "Dates span roughly {{range}}",
+      "drop": "Drop to select folder",
+      "dropOrBrowse": "Drop folder here or click to browse",
+      "fileDateRange": "Dates span roughly {{range}} (from file dates)",
+      "imageCount_one": "{{count}} image",
+      "imageCount_other": "{{count}} images",
+      "label": "Folder",
+      "noCaptureDates": "No capture dates found.",
+      "noDates": "No dates found",
+      "noImages": "No images found in this folder",
+      "offset": "offset {{offset}}",
+      "technical": "Technical details",
+      "unreadable": "Could not read this folder. Check the drive and try again.",
+      "useFileDate": "Use the file dates from your computer, which are all {{date}}",
+      "useFileDates": "Use the file dates from your computer, which run from {{first}} to {{last}}",
+      "videoCount_one": "{{count}} video",
+      "videoCount_other": "{{count}} videos"
+    },
+    "interval": {
+      "disabled": "Disabled",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "unit": "minutes"
+    },
+    "page": {
+      "subtitle": "Queue deployments for analysis",
+      "title": "Process"
+    },
+    "paired": {
+      "caption": "One subfolder per camera, for dependent cameras that trigger on the same animals. Their files form one sequence and the trap nights count once.",
+      "label": "Paired cameras",
+      "readMore": "Read more"
+    },
+    "phase": {
+      "embedding": "Embedding",
+      "imageClassification": "Image classification",
+      "imageDetection": "Image detection",
+      "refining": "Refining results",
+      "saving": "Saving",
+      "videoClassification": "Video classification",
+      "videoDetection": "Video detection",
+      "videoFrames": "Video frame selection"
+    },
+    "progress": {
+      "amount": "{{current}} of {{total}}",
+      "deployment": "Deployment",
+      "device": "Running on:",
+      "elapsed": "Elapsed time:",
+      "finalizing": "Finalizing...",
+      "left": "{{time}} left",
+      "remaining": "Remaining time:",
+      "starting": "Starting up..."
+    },
+    "run": {
+      "connecting": "Connecting to progress updates...",
+      "initializing": "Initializing...",
+      "pausedAnalysis": "This window stays open until the analysis finishes, so the rest of AddaxAI is on pause for now. It is resource intensive, so avoid other heavy tasks while it runs. Perfect moment to step outside and do some birding. Press Cancel to stop processing and return to AddaxAI.",
+      "pausedDistance": "This window stays open until the distance estimation finishes, so the rest of AddaxAI is on pause for now. It is resource intensive, so avoid other heavy tasks while it runs. Perfect moment to step outside and do some birding. Press Cancel to stop processing and return to AddaxAI."
+    },
+    "setting": {
+      "batchDefault": "Default ({{gpu}} on GPU, {{cpu}} on CPU)",
+      "custom": "Custom",
+      "modelDefault": "Model default"
+    },
+    "site": {
+      "caption": "Puts this camera on the map and in site comparisons.",
+      "kilometers": "{{distance}}km",
+      "label": "Camera site",
+      "meters": "{{distance}}m",
+      "none": "No sites yet, click + to add one",
+      "select": "Optionally select a site"
+    }
+  },
+  "backendDown": {
+    "help": "AddaxAI's backend stopped responding. This usually means it crashed during startup or hit a database migration error. Check <log/> inside the app's data folder (by default <folder/>, or <windowsFolder/> on Windows) and report the issue if it persists.",
+    "retry": "Retry now",
+    "title": "Backend not responding"
+  },
+  "backup": {
+    "folder": {
+      "desktopOnly": "Only available in the desktop app.",
+      "help": "Pick any folder. Useful if you want to keep a copy on an external drive or alongside your image archive.",
+      "title": "Save to chosen folder…"
+    },
+    "kind": {
+      "automatic": "Automatic",
+      "daily": "automatic daily backup",
+      "manual": "Manual",
+      "manualHelp": "you saved this",
+      "preRestore": "saved before a restore",
+      "preUpgrade": "saved before an app update"
+    },
+    "restore": {
+      "busy": "Restoring…",
+      "choose": "Choose a .db backup from another folder or drive",
+      "desktopOnly": "File picker is only available in the desktop app.",
+      "empty": "No automatic or manual backups yet. You can still restore from a file below.",
+      "failed": "Restore failed. The backup file may be corrupt.",
+      "fileType": "SQLite database",
+      "fromFile": "Restore from a file…",
+      "help": "Pick a point to roll back to. AddaxAI restarts to finish the swap. A snapshot of the current database is saved first, so this is reversible.",
+      "list": "Backups in AddaxAI",
+      "loading": "Loading backups…",
+      "select": "Select database backup",
+      "submit": "Restore and restart",
+      "title": "Restore database from backup",
+      "untouched": "Your images and videos are never touched. Only the database is swapped. An analysis that was interrupted is not in any backup; run that analysis again instead."
+    },
+    "ring": {
+      "help": "Adds a snapshot to the <folder/> folder inside the app's data folder. The folder keeps the five most recent daily snapshots automatically.",
+      "title": "Save to backups folder"
+    },
+    "save": {
+      "failed": "Backup failed: {{reason}}",
+      "help": "Take a snapshot of the project database. Backups are consolidated <extension/> files; your original images and videos are not touched.",
+      "note": "Note",
+      "noteHelp": "Optional. Becomes part of the file name so you can recognise this backup when restoring.",
+      "notePlaceholder": "e.g. before the big run",
+      "reveal": "Reveal",
+      "saved": "Backup saved",
+      "title": "Back up database",
+      "working": "Working…"
+    }
+  },
+  "behaviour": {
+    "aggression": "Aggression",
+    "courtship": "Courtship",
+    "drinking": "Drinking",
+    "foraging": "Foraging",
+    "grooming": "Grooming",
+    "marking": "Marking",
+    "nursing": "Nursing",
+    "resting": "Resting",
+    "travelling": "Travelling",
+    "vigilance": "Vigilance"
+  },
+  "bundle": {
+    "done": {
+      "added_one": "{{number}} deployment added, {{replaced}} replaced, {{skipped}} left as they were",
+      "added_other": "{{number}} deployments added, {{replaced}} replaced, {{skipped}} left as they were",
+      "created_one": "Project created with {{number}} deployment",
+      "created_other": "Project created with {{number}} deployments"
+    },
+    "import": {
+      "choose": "Choose an AddaxAI bundle",
+      "failed": "Import failed",
+      "help": "An AddaxAI bundle is a folder written by the Export page of another AddaxAI, its name ending in .addaxai-bundle. It opens as a new project, or adds to the same project when that is already here.",
+      "importing": "Importing bundle",
+      "mediaInside": "The photos stay inside the bundle. Keep it where it is, or move it to its final place before importing.",
+      "nothing": "Nothing to import: every deployment in this bundle is already here. Choose Replace to take the bundle's version.",
+      "readFailed": "Could not read the bundle.",
+      "reading": "Reading the bundle...",
+      "starting": "Starting...",
+      "submit": "Import",
+      "title": "Import bundle"
+    },
+    "preview": {
+      "add_one": "Add to \"{{project}}\": {{number}} new deployment.",
+      "add_other": "Add to \"{{project}}\": {{number}} new deployments.",
+      "addSome_one": "Add to \"{{project}}\": {{number}} new deployment, {{existing}} already on this computer.",
+      "addSome_other": "Add to \"{{project}}\": {{number}} new deployments, {{existing}} already on this computer.",
+      "create_one": "Create project \"{{project}}\" with {{number}} deployment.",
+      "create_other": "Create project \"{{project}}\" with {{number}} deployments.",
+      "dataOnly_one": "{{number}} file, data only, no photos.",
+      "dataOnly_other": "{{number}} files, data only, no photos.",
+      "madeWith": "Made with AddaxAI {{version}}.",
+      "withMedia_one": "{{number}} file, photos and videos included.",
+      "withMedia_other": "{{number}} files, photos and videos included."
+    },
+    "replace": {
+      "help": "For work coming back from a colleague. Their labels, corrections and counts win; what this computer had for those deployments is deleted.",
+      "label": "Replace them with the bundle's version",
+      "submit": "Replace and import",
+      "title": "Replace deployments?",
+      "warning_one": "This replaces {{number}} deployment on this computer with the bundle's version, including any labels, corrections and counts made here. A backup of the database is taken first.",
+      "warning_other": "This replaces {{number}} deployments on this computer with the bundle's version, including any labels, corrections and counts made here. A backup of the database is taken first."
+    },
+    "skip": {
+      "help": "Only the deployments that are not here yet are added.",
+      "label": "Leave them as they are"
+    }
+  },
+  "calendar": {
+    "next": "Go to the next month",
+    "previous": "Go to the previous month",
+    "selected": "{{date}}, selected",
+    "today": "Today, {{date}}"
+  },
+  "calibration": {
+    "about": {
+      "how": "Calibrate asks \"Is this a ...?\" about detections the app picks evenly across the label's score range, so the sample is not tilted towards mistakes the way verified detections are. A curve is fitted once there are at least 10 right and 10 wrong answers, and is only drawn over the scores that were answered. A label with fewer than 10 wrong answers shows the share right your answers can vouch for instead. Can't tell answers are stored but left out of the fit. Answers never verify or relabel a detection.",
+      "howScope": "The scores hold for this project with this model. Another survey, camera setup or model needs its own calibration. Labels with fewer than {{min}} detections are left out: by the time a curve shows, nearly every one of them has been answered.",
+      "what": "One row per label the AI gave: how many detections carry it, the answers so far, and three scores. From the 90% score up, at least 90 of 100 labels are right; the same for 95 and 99. \"Not reached\" means the curve does not get there within the scores you answered, so no score separates that label this reliably.",
+      "whatCurve": "Opening a row shows the curve: AI score from left to right, share of right labels from bottom to top. The shaded band is the 95% uncertainty and narrows with more answers. The text under it says the same in words. Counts and exports do not use any of this."
+    },
+    "answer": {
+      "no": "No",
+      "right": "Right",
+      "unsure": "Can't tell",
+      "wrong": "Wrong",
+      "yes": "Yes"
+    },
+    "curve": {
+      "right": "{{percent}} right (95% band {{low}} to {{high}})",
+      "score": "Score {{score}}",
+      "xAxis": "AI score",
+      "yAxis": "Labels right"
+    },
+    "dialog": {
+      "aiLabel": "AI label",
+      "allAnswered": "Every {{name}} detection has an answer",
+      "back": "Back",
+      "batchDone": "Batch done",
+      "description": "To find the score from which this label can be trusted, the app needs right and wrong examples across all scores. Judge each photo on its own. Nothing here verifies or relabels a detection.",
+      "enough": "Enough answers for a curve",
+      "moreAnswers": "More answers make the band around the curve narrower.",
+      "nextBatch": "Next batch",
+      "photo": "Detection the AI labelled {{name}}",
+      "showResult": "Show result",
+      "tally": "{{right}} right · {{wrong}} wrong · {{unsure}} can't tell",
+      "title": "Is the AI label right?"
+    },
+    "needed": {
+      "both": "{{right}} more right and {{wrong}} more wrong needed for a curve",
+      "right": "{{right}} more right needed for a curve",
+      "wrong": "{{wrong}} more wrong needed for a curve"
+    },
+    "page": {
+      "allLeftOut_one": "All {{count}} AI labels have fewer than {{min}} detections, too few to calibrate.",
+      "allLeftOut_other": "All {{count}} AI labels have fewer than {{min}} detections, too few to calibrate.",
+      "leftOut_one": "{{count}} label with fewer than {{min}} detections is left out.",
+      "leftOut_other": "{{count}} labels with fewer than {{min}} detections are left out.",
+      "noLabels": "Calibration needs species labels from a classification model. This project has none yet.",
+      "subtitle": "From which score the AI labels can be trusted, per label"
+    },
+    "status": {
+      "share": "{{right}} of {{judged}} right",
+      "shareBound": "{{right}} of {{judged}} right: at least {{percent}} right"
+    },
+    "summary": {
+      "basedOn_one": "Based on {{count}} answer. The shaded band is the 95% uncertainty.",
+      "basedOn_other": "Based on {{count}} answers. The shaded band is the 95% uncertainty.",
+      "noneReached": "Within the scores you answered, fewer than {{lowest}} of the {{name}} labels are right at every score, so no score reaches {{targets}}.",
+      "passes": "It passes {{passes}}.",
+      "passesSome": "It passes {{passes}}, and does not reach {{missed}} within the scores you answered.",
+      "rises": "Reading from left to right, the share of right {{name}} labels rises with the score.",
+      "slider": "On the Labels page, the classification confidence slider under More selects the {{name}} labels below or above a score.",
+      "targetAt": "{{percent}} at {{score}}"
+    },
+    "table": {
+      "answers": "Answers",
+      "calibrate": "Calibrate",
+      "continue": "Continue",
+      "detections": "Detections",
+      "done": "Done",
+      "notReached": "not reached",
+      "share90": "90% right",
+      "share95": "95% right",
+      "share99": "99% right",
+      "trust": "Trust labels from score"
+    }
+  },
+  "class": {
+    "animal": "Animal",
+    "blank": "Blank",
+    "elasmobranch": "Elasmobranch",
+    "falseDetection": "False detection",
+    "fish": "Fish",
+    "person": "Person",
+    "unclassified": "Unclassified",
+    "vehicle": "Vehicle"
+  },
+  "common": {
+    "age": "Age",
+    "any": "Any",
+    "behaviour": "Behaviour",
+    "cancel": "Cancel",
+    "chooseFile": "Choose file",
+    "clear": "Clear",
+    "clearAll": "Clear all",
+    "close": "Close",
+    "coordinates": "Coordinates",
+    "copy": "Copy",
+    "count": "Count",
+    "counts": "Counts",
+    "dateRange": "Date range",
+    "delete": "Delete",
+    "deleteWarning": "Warning - This will permanently delete",
+    "deleting": "Deleting...",
+    "deploymentCount_one": "{{count}} deployment",
+    "deploymentCount_other": "{{count}} deployments",
+    "deployments": "Deployments",
+    "details": "Details",
+    "dismiss": "Dismiss",
+    "edit": "Edit",
+    "empty": "Empty",
+    "fileCounts": "{{total}} total ({{images}} images, {{videos}} videos)",
+    "files": "Files",
+    "firstLastFile": "First / last file",
+    "fromTo": "{{from}} to {{to}}",
+    "home": "Home",
+    "imageCount_one": "{{count}} image",
+    "imageCount_other": "{{count}} images",
+    "importCsv": "Import from CSV",
+    "info": "Info",
+    "labelCount_one": "{{count}} label",
+    "labelCount_other": "{{count}} labels",
+    "labels": "Labels",
+    "listAnd": "{{items}} and {{last}}",
+    "loading": "Loading...",
+    "metadata": "Metadata",
+    "more": "More",
+    "name": "Name",
+    "noClassifiedObservations": "No classified observations.",
+    "noSite": "(no site)",
+    "notAvailable": "n/a",
+    "notes": "Notes",
+    "notifications": "Notifications",
+    "observations": "Observations",
+    "openFolderFailed": "Could not open folder: {{reason}}",
+    "originalsKept": "Your original images and videos will not be deleted. Only data generated by AddaxAI will be removed.",
+    "other": "Other",
+    "plusMore": "+ {{number}} more",
+    "projectIdMissing": "Project ID missing",
+    "rate": "Rate",
+    "reference": "Reference",
+    "resetDefault": "Reset to default",
+    "retry": "Retry",
+    "search": "Search",
+    "selectAll": "Select all",
+    "sequences": "Sequences",
+    "sex": "Sex",
+    "siteCount_one": "{{count}} site",
+    "siteCount_other": "{{count}} sites",
+    "sites": "Sites",
+    "sizeOnDisk": "Size on disk",
+    "tags": "Tags",
+    "topSpecies": "Top species",
+    "trapNights": "Trap nights",
+    "tryAgain": "Try again",
+    "unknown": "Unknown",
+    "update": "Update",
+    "verified": "Verified",
+    "videoCount_one": "{{count}} video",
+    "videoCount_other": "{{count}} videos",
+    "view": "View"
+  },
+  "confidence": {
+    "lowAdvice": "The lower the detection confidence, the more false positives to expect. Review with care."
+  },
+  "controlBar": {
+    "removeFilter": "Remove filter: {{filter}}"
+  },
+  "counts": {
+    "page": {
+      "check": "Check the AI's counts, adjust any that are wrong (optional)",
+      "empty": "Run a deployment analysis to get started"
+    }
+  },
+  "crash": {
+    "export": "Export report"
+  },
+  "csvImport": {
+    "button": {
+      "importing": "Importing..."
+    },
+    "columns": {
+      "help": "The first row must hold these column names. Column order does not matter, and you can add as many tag: columns as you like. If a value contains a comma, put it in double quotes. Spreadsheet apps do this for you.",
+      "notes": "Free text for your own records.",
+      "optional": "optional"
+    },
+    "file": {
+      "checking": "Checking file...",
+      "chooseOther": "Choose another file",
+      "example": "Download example"
+    },
+    "preview": {
+      "fine_one": "{{count}} row looks fine:",
+      "fine_other": "{{count}} rows look fine:"
+    },
+    "problem": {
+      "file": "This file cannot be imported",
+      "help": "Nothing is imported while there is a problem. Fix the file and choose it again.",
+      "nothing": "Nothing was imported",
+      "rows_one": "{{bad}} of {{count}} rows have a problem",
+      "rows_other": "{{bad}} of {{count}} rows have a problem",
+      "unreadable": "Could not read that file"
+    },
+    "rows": {
+      "list_one": "{{count}} row: {{rows}}",
+      "list_other": "{{count}} rows: {{rows}}",
+      "more": "{{rows}} and {{rest}} more"
+    }
+  },
+  "dashboard": {
+    "activity": {
+      "caption": "Observations by hour of day",
+      "clock": "Hourly activity clock",
+      "compare": "Compare species",
+      "day": "Day",
+      "info": "Observations by hour of day (each event's confirmed count, or the AI's count where not yet confirmed) of the labels, sites and dates chosen above.",
+      "infoBands": "The bands show night, twilight, and day from the site coordinates and timezone. They are hidden when no site has coordinates.",
+      "infoCompare": "To set species side by side, use Compare species. It opens Activity overlap with the same sites and dates.",
+      "night": "Night",
+      "none": "No activity data available",
+      "observationCount_one": "{{count}} observation",
+      "observationCount_other": "{{count}} observations",
+      "title": "Activity pattern",
+      "twilight": "Dawn / Dusk"
+    },
+    "demographics": {
+      "caption": "Set sex, age and behaviour per sequence on the Counts page.",
+      "captionCount_one": "From {{number}} observations. Set sex, age and behaviour per event on the Counts page.",
+      "captionCount_other": "From {{number}} observations. Set sex, age and behaviour per event on the Counts page.",
+      "info": "Observations split by what was recorded on each count row. The AI does not fill these in, so anything not set by a person reads Unknown.",
+      "infoModels": "Models that predict sex or age as part of the species name are not counted here; only the fields on the Counts page are.",
+      "title": "Sex, age and behaviour"
+    },
+    "effort": {
+      "cameraCount_one": "{{count}} camera",
+      "cameraCount_other": "{{count}} cameras",
+      "caption": "Cameras running per week",
+      "empty": "No capture dates to show effort for",
+      "none": "None",
+      "open": "Open the deployment timeline",
+      "title": "Survey effort",
+      "week_one": "Week of {{date}}: {{count}} camera",
+      "week_other": "Week of {{date}}: {{count}} cameras"
+    },
+    "empty": {
+      "observations": "No observations in this selection"
+    },
+    "filter": {
+      "anyTags": "Any tags",
+      "noSiteMatch": "No site has these tags. Pick other sites or tags to see results.",
+      "noTags": "No site tags.",
+      "searchTags": "Search tags...",
+      "siteTags": "Site tags",
+      "tagChip": "Tag: {{tag}}"
+    },
+    "map": {
+      "caption": "Darker sites have a higher observation rate",
+      "empty": "No sites with a location in this selection",
+      "open": "Open map",
+      "title": "Where",
+      "withoutSite_one": "{{count}} deployment has no site and is not on the map.",
+      "withoutSite_other": "{{count}} deployments have no site and are not on the map."
+    },
+    "missingDates": {
+      "excluded_one": "Excludes {{number}} file with no capture date.",
+      "excluded_other": "Excludes {{number}} files with no capture date.",
+      "files_one": "{{missing}} of {{total}} files have no capture date.",
+      "files_other": "{{missing}} of {{total}} files have no capture date.",
+      "metrics_one": "Time-based metrics (activity, trends, trap-night rates) cover only the {{number}} dated ones.",
+      "metrics_other": "Time-based metrics (activity, trends, trap-night rates) cover only the {{number}} dated ones."
+    },
+    "page": {
+      "explore": "Explore",
+      "exploreCaption": "Any labels at the sites and dates you choose",
+      "overview": "Overview",
+      "overviewCaption": "The whole project at a glance",
+      "views": "Dashboard views"
+    },
+    "photos": {
+      "heroCaption": "A new one every visit. Click to check its label.",
+      "heroTitle": "Gracious random animal",
+      "none": "No confident animal photos in this selection",
+      "open": "{{name}}. Open this file on the Labels page",
+      "refresh": "Show others",
+      "refreshLabel": "Show other photos",
+      "wallCaption": "Picked at random from confident detections",
+      "wallTitle": "Random selection"
+    },
+    "tile": {
+      "deploymentCount_one": "{{number}} deployment",
+      "deploymentCount_other": "{{number}} deployments",
+      "detectedAt_one": "Detected at {{detected}} of {{total}} sites",
+      "detectedAt_other": "Detected at {{detected}} of {{total}} sites",
+      "events": "Events",
+      "siteCount_one": "{{number}} site",
+      "siteCount_other": "{{number}} sites"
+    },
+    "trend": {
+      "average12": "12-month average",
+      "average4": "4-week average",
+      "average7": "7-day average",
+      "caption": "Observations over time",
+      "info": "Observations per day, week or month (each event's confirmed count, or the AI's count where not yet confirmed), not detections, of the labels, sites and dates chosen above.",
+      "infoRate": "A count, not a rate: it rises when more cameras run. For the rate against trap nights, with its uncertainty, use Open trend. It opens Trend with the same labels, sites and dates.",
+      "none": "No observation data available",
+      "open": "Open trend",
+      "title": "Observation trend"
+    },
+    "verification": {
+      "caption": "Progress overall and per label",
+      "counts": "Counts confirmed",
+      "info": "Two jobs. \"Labels verified\" is the percent of labels you have checked on the Labels page: every box above your detection threshold, plus one for each file the AI found nothing in. \"Counts confirmed\" is the percent of sequences signed off on the Counts page. The list below covers the boxes only, because a file the AI found nothing in has no species to break down.",
+      "labels": "Labels verified",
+      "loadingTaxa": "Loading the list per taxon...",
+      "none": "No data to verify",
+      "perTaxon": "Verified detections per taxon",
+      "progress": "{{verified}} of {{total}} ({{percent}})",
+      "progressEmpty": "{{verified}} of {{total}}",
+      "title": "Verification"
+    },
+    "wideSpan": {
+      "text": "Capture dates run from {{first}} to {{last}}, too wide a span to chart. Check the capture dates on the Deployments page."
+    },
+    "wildlife": {
+      "abundance": "Abundance",
+      "byEvents": "Top 10 by number of independent events",
+      "byObservations": "Top 10 by total observations",
+      "countBy": "Count by",
+      "frequency": "Frequency",
+      "info": "Top 10 wildlife taxa. People, vehicles, and labels like blank or false detection are left out. Frequency counts the independent events containing the taxon (the basis for RAI). Abundance counts individuals, using each event's confirmed count, or the AI's count where not yet confirmed.",
+      "infoCount": "The AI's count is the most individuals visible in a single frame, so the same animals aren't counted twice from frame to frame. Click a bar to explore that taxon. Pick a higher rank to compare groups, such as mammals against birds at class level.",
+      "none": "No wildlife detected",
+      "rank": "Taxonomic rank",
+      "title": "Wildlife detected"
+    }
+  },
+  "dataType": {
+    "cameraTrap": "Camera trap",
+    "underwater": "Underwater"
+  },
+  "dateRange": {
+    "all": "All dates"
+  },
+  "deploymentEdit": {
+    "dialog": {
+      "description": "Update this deployment's metadata",
+      "title": "Edit deployment"
+    },
+    "notes": {
+      "example": "e.g., Lens was covered in baboon fingerprints",
+      "help": "Free-text for your own records. Shown on the deployment's info panel."
+    },
+    "offset": {
+      "label": "Datetime offset",
+      "relinkFirst": "Relink the folder first to adjust dates"
+    },
+    "paired": {
+      "regroup": "Saving regroups this deployment's sequences. Confirmed counts stay only on sequences whose files stay together.",
+      "removesPoints": "Saving also removes the reference points and the distances of this deployment. Paired cameras cannot have them."
+    },
+    "save": {
+      "busy": "Saving...",
+      "button": "Save changes",
+      "failed": "Failed to save: {{reason}}",
+      "regrouping": "Regrouping..."
+    },
+    "site": {
+      "splitHelp": "If this deployment contains files from multiple sites, <split>split</split> it first, then assign each part its site."
+    },
+    "tags": {
+      "help": "Labels to group and filter deployments later.",
+      "keyExample": "e.g., season",
+      "valueExample": "e.g., wet"
+    }
+  },
+  "deploymentInfo": {
+    "dateless": {
+      "count_one": "{{count}} file had no capture date.",
+      "count_other": "{{count}} files had no capture date.",
+      "help": "They were still analysed and are in the database, just left out of time-based stats, charts, and trap-night effort.",
+      "title": "Files without a date"
+    },
+    "folder": {
+      "desktopOnly": "Only works in the desktop app",
+      "explorer": "Open in file explorer",
+      "open": "Open folder",
+      "path": "Path"
+    },
+    "paired": {
+      "no": "No",
+      "yes": "Yes"
+    },
+    "section": {
+      "dates": "Dates",
+      "location": "Location",
+      "notRun": "Steps that did not run"
+    },
+    "sheet": {
+      "description": "Investigation snapshot for this deployment.",
+      "failed": "Could not load deployment info.",
+      "id": "Deployment ID",
+      "title": "Deployment info"
+    },
+    "skipped": {
+      "count_one": "{{count}} file was skipped during analysis.",
+      "count_other": "{{count}} files were skipped during analysis.",
+      "help": "They are not in the database and won't appear on the dashboard.",
+      "title": "Skipped files"
+    },
+    "warning": {
+      "frames": "Some frames not analysed",
+      "mediaFilter": "Skipped by 'Media to analyse'",
+      "unreadable": "Could not be read"
+    }
+  },
+  "deployments": {
+    "action": {
+      "estimate": "Estimate distances",
+      "split": "Split"
+    },
+    "badge": {
+      "paired": "Paired cameras"
+    },
+    "column": {
+      "distance": "Distance",
+      "folder": "Folder",
+      "period": "Period",
+      "site": "Site"
+    },
+    "delete": {
+      "deployment": "Deployment",
+      "description": "This action cannot be undone. This will permanently delete the deployment and all associated data.",
+      "lossFiles": "All file records, observations, and sequences",
+      "lossMetadata": "The deployment and all its metadata",
+      "lossVerifications": "All human verifications on those observations",
+      "title": "Delete deployment"
+    },
+    "empty": {
+      "noMatch": "No deployments match your filters.",
+      "none": "No deployments yet. Add deployments from the Process page."
+    },
+    "estimate": {
+      "failed": "Could not start the distance estimation",
+      "nothing": "None of the selected deployments has distances to estimate",
+      "selected": "Estimate distances ({{number}})"
+    },
+    "folder": {
+      "missing": "AddaxAI can't find this folder on disk. It may have been renamed, moved, or is on a disconnected drive. Use the banner at the top of the page to reconnect it.",
+      "notSet": "No folder path set"
+    },
+    "noSite": {
+      "count_one": "{{count}} deployment has no camera site.",
+      "count_other": "{{count}} deployments have no camera site.",
+      "view": "View deployments"
+    },
+    "page": {
+      "loading": "Loading deployments...",
+      "new": "New deployment",
+      "select": "Select {{folder}}",
+      "selectAll": "Select all deployments",
+      "subtitle": "Camera deployment periods across all sites"
+    },
+    "period": {
+      "days_one": "{{from}} - {{to}} ({{count}} day)",
+      "days_other": "{{from}} - {{to}} ({{count}} days)",
+      "sameDay": "{{date}} (1 day)"
+    },
+    "selected_one": "{{selected}} of {{count}} deployment selected",
+    "selected_other": "{{selected}} of {{count}} deployments selected",
+    "site": {
+      "unknown": "Unknown"
+    }
+  },
+  "deploymentsImport": {
+    "button": "Import deployments",
+    "buttonCount_one": "Import {{count}} deployment",
+    "buttonCount_other": "Import {{count}} deployments",
+    "columns": {
+      "folder": "Full path to the folder with one camera period's images or videos, for example /Volumes/Data/CAM01/deployment_001 or D:\\Data\\CAM01\\deployment_001. Subfolders are included.",
+      "paired": "true when the folder holds one subfolder per camera and the cameras are dependent, triggering on the same animals. Their files form one sequence and the trap nights count once. Leave it empty for false.",
+      "site": "The name of a site that already exists in this project. Leave it empty to set it later.",
+      "tags": "One column per tag. The part after tag: is the tag name and the cell is its value, for example a column tag:camera with the value Reconyx. Leave the cell empty for no tag on that row. Tags show up on the deployment and in the exports."
+    },
+    "description": "Add many folders to the queue at once from a spreadsheet. Save your sheet as a CSV file and choose it here. You will see what will be added before anything is saved, and nothing is analysed until you run the queue.",
+    "imported_one": "Imported {{count}} deployment",
+    "imported_other": "Imported {{count}} deployments",
+    "preview_one": "{{count}} deployment will be imported:",
+    "preview_other": "{{count}} deployments will be imported:",
+    "row": {
+      "files": "{{images}} img, {{videos}} vid",
+      "noSite": "No site",
+      "paired": "Paired"
+    },
+    "title": "Import deployments from CSV"
+  },
+  "diagnostics": {
+    "building": "Building the diagnostic report…",
+    "failed": "Could not build diagnostic report: {{reason}}",
+    "reset": {
+      "busy": "Resetting...",
+      "cache": "Cached thumbnails and the bundled micromamba binary",
+      "database": "Also remove the project database (irreversible)",
+      "databaseHelp": "Deletes addaxai.db. All projects, sites, deployments, and detection records are permanently lost. Only check this if the database itself is corrupted or you want to start completely fresh.",
+      "environments": "Installed analysis environments",
+      "help": "Wipes installed environments, models, logs, and other AddaxAI files. The app closes after the wipe; relaunch to start fresh.",
+      "logs": "All log files and crash dumps",
+      "models": "Installed model weights",
+      "readOnly": "AddaxAI only writes to its own data directory; your files on disk are read-only as far as this app is concerned.",
+      "submit": "Reset and quit",
+      "title": "Reset application",
+      "untouched": "Your original images and videos are never touched."
+    }
+  },
+  "dialog": {
+    "file": "Select file",
+    "folder": "Select folder with camera trap images",
+    "folderMissing": "This folder cannot be found.",
+    "quit": {
+      "help": "Quitting now stops the work that is running, such as an analysis, an export or a download.",
+      "keep": "Keep running",
+      "quit": "Quit",
+      "title": "AddaxAI is still working"
+    },
+    "reset": {
+      "confirm": "Delete database",
+      "help": "Your projects, deployments and verifications are stored in this database and will be gone. Images and videos on disk are not touched.\n\nA copy is saved to the backups folder first, so this can still be undone.",
+      "question": "Delete the AddaxAI database?",
+      "title": "Delete database and start fresh"
+    },
+    "restore": {
+      "fileType": "AddaxAI database",
+      "title": "Choose a backup to restore"
+    }
+  },
+  "distance": {
+    "action": {
+      "back": "Back",
+      "checkPoints": "Check the points",
+      "oneCamera": "One camera, one position",
+      "save": "Save",
+      "usePicture": "Use this picture"
+    },
+    "advice": {
+      "number": "At least {{min}} points, but more is better. Aim for {{from}} to {{to}}.",
+      "spread": "Spread them from about {{near}} m to {{far}} m, as far as the view goes. Distances beyond the farthest point are guessed.",
+      "where": "Click the middle of the person, the sign or another solid object, not thin poles or bushes. Scroll to zoom in."
+    },
+    "camera": {
+      "noSubfolders": "This deployment has no subfolders to split by",
+      "split": "Split this deployment"
+    },
+    "check": {
+      "drawing": "Drawing the distance lines...",
+      "help": "The model runs on the reference image and on every picture with a point.",
+      "loading": "Loading the depth model...",
+      "needsModel": "The points can only be checked with the depth model.",
+      "picture": "Checking picture {{number}} of {{total}}..."
+    },
+    "close": {
+      "confirm": "Close without saving",
+      "help": "The changes to the reference points of {{name}} are not saved.",
+      "keep": "Keep editing",
+      "title": "Close without saving?"
+    },
+    "deployment": {
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "first": "First",
+      "last": "Last",
+      "noFiles": "This deployment has no photos or videos.",
+      "noFolder": "None",
+      "pictures": "Pictures",
+      "title": "Deployment"
+    },
+    "depthMap": {
+      "show": "Show the depth map",
+      "title": "Depth map"
+    },
+    "depthModel": "Depth model for distance estimation",
+    "fit": {
+      "average": "Average error",
+      "averageHelp": "The average size of the errors below, without their sign",
+      "distance": "Distance",
+      "error": "Error",
+      "errorHelp": "How far the fit misses this point when it is left out",
+      "notChecked": "Not checked",
+      "title": "Fit"
+    },
+    "info": {
+      "distances": "Distances",
+      "editPoints": "Edit reference points",
+      "noDistance": "No distance",
+      "otherShape_one": "{{count}} file is not the shape of the reference image",
+      "otherShape_other": "{{count}} files are not the shape of the reference image",
+      "paired": "Distance estimation needs one camera at one position. Split this deployment to set reference points per camera.",
+      "points": "Reference points",
+      "pointsError": "{{points}}, average error {{error}}",
+      "setPoints": "Set reference points",
+      "title": "Distance"
+    },
+    "picture": {
+      "empty": "Empty",
+      "notEmpty": "Not empty",
+      "noTime": "No capture time"
+    },
+    "points": {
+      "addMore": "Add at least {{min}} points first",
+      "giveDistance": "Give every point a distance between {{min}} and {{max}} m",
+      "goTo": "Go to its picture",
+      "none": "No points yet.",
+      "outOfRange": "A distance has to be between {{min}} and {{max}} m.",
+      "remove": "Remove this point",
+      "tips": "Tips"
+    },
+    "reference": {
+      "browse": "Browse",
+      "noneEmpty": "This deployment has no empty picture. Pick the one with the least in front of the scene.",
+      "notEmpty": "The reference image shows an animal, a person or a vehicle. Pick an empty picture if you can.",
+      "onlyEmpty": "Show only empties around midday"
+    },
+    "remove": {
+      "busy": "Removing...",
+      "button": "Remove reference points",
+      "confirm": "Remove",
+      "done": "Reference points removed",
+      "failed": "Could not remove the reference points",
+      "help": "This also removes the distances of this deployment, because they were estimated with these points.",
+      "title": "Remove the reference points?"
+    },
+    "run": {
+      "cancelled": "Distance estimation cancelled",
+      "cancelledHelp": "The distances measured so far are kept. Estimate again to do the rest.",
+      "cancelling": "Cancelling...",
+      "deployment": "A deployment",
+      "done": "Distances estimated",
+      "failed": "Distance estimation failed",
+      "failedFiles_one": "{{count}} file could not be measured and keeps no distance. The next run tries again.",
+      "failedFiles_other": "{{count}} files could not be measured and keep no distance. The next run tries again.",
+      "fileCount_one": "{{count}} file",
+      "fileCount_other": "{{count}} files",
+      "help": "AddaxAI is measuring how far each detection is from the camera.",
+      "measured": "{{files}} measured in {{deployments}}.",
+      "moreFiles": "and {{number}} more",
+      "row": "Distance",
+      "stopping": "Stopping the distance estimation...",
+      "title": "Estimating distances"
+    },
+    "save": {
+      "andNext": "Save and next deployment",
+      "busy": "Saving...",
+      "done": "Reference points saved",
+      "failed": "Could not save the reference points",
+      "last": "This is the last deployment in the table",
+      "next": "To estimate the distances, select the deployment in the table.",
+      "removesOld": "Saving these points removes the distances estimated with the old ones."
+    },
+    "status": {
+      "estimated": "Estimated",
+      "none": "Not set",
+      "ready": "Ready to estimate"
+    },
+    "step": {
+      "camera": "Camera",
+      "cameraHeading": "Make sure this deployment is one camera at one position",
+      "cameraText": "If the view changes between these pictures, split the deployment first and come back for each part.",
+      "check": "Check and save",
+      "checkHeading": "Check the fit and save",
+      "checkText": "Check the depth map and the error table, and save if all looks good. A large error can indicate a mistyped or misplaced point.",
+      "points": "Points",
+      "pointsHeading": "Mark the reference points",
+      "pointsText": "Click the picture where you know the distance and type the metres, on as many pictures as you need.",
+      "reference": "Reference image",
+      "referenceHeading": "Choose the reference image",
+      "referenceText": "Pick a daylight picture with a clear view of the ground: no animals, fog or strong shadows."
+    },
+    "viewer": {
+      "frameBack": "Frame back",
+      "frameBackKey": "Shift + ←",
+      "frameOn": "Frame on",
+      "frameOnKey": "Shift + →",
+      "next": "Next (→)",
+      "picture": "Picture",
+      "position": "{{number}} of {{total}}",
+      "positionFrame": "{{number}} of {{total}}, frame {{frame}}",
+      "previous": "Previous (←)"
+    }
+  },
+  "download": {
+    "failed": "Could not save {{filename}}",
+    "saved": "Saved {{filename}} to Downloads",
+    "show": "Show in folder"
+  },
+  "duration": {
+    "about": "about {{time}}",
+    "each": "{{time}} each",
+    "hours": "{{hours}} h",
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "lessThanMinute": "less than a minute",
+    "minutes": "{{minutes}} min",
+    "perSecond": "{{rate}}/sec",
+    "seconds": "{{seconds}} sec"
+  },
+  "envRebuild": {
+    "done": "Environment updated.",
+    "failed": "Rebuild failed.",
+    "help": "The environment is wiped and rebuilt to match this app version. This can take 10 to 30 minutes depending on your machine and internet connection. Keep the app open so it can finish, but quitting is safe: your projects and data are untouched, and the rebuild simply starts over the next time you open AddaxAI.",
+    "later": "Not a good moment? Cancel and update later, the notice comes back the next time you open the app.",
+    "startFailed": "Could not start the rebuild",
+    "starting": "Starting rebuild...",
+    "title": "Updating analysis environment",
+    "updateNow": "Update now"
+  },
+  "export": {
+    "bundle": {
+      "data": "Data only",
+      "dataHelp": "Labels, corrections and counts. The photos and videos must already be on the other computer, where you reconnect each folder once.",
+      "deployments_one": "{{number}} deployment",
+      "deployments_other": "{{number}} deployments",
+      "files_one": "{{number}} file",
+      "files_other": "{{number}} files",
+      "folder": "The bundle is written as a new folder inside the folder you pick, named after the project.",
+      "help": "Your labels and corrections for the selected deployments or the whole project, to open in another AddaxAI: to continue on another computer, or to let a team member check them and send them back.",
+      "media": "With photos and videos",
+      "mediaHelp": "Self-contained: the deployment folders are copied into the bundle. As large as those folders. Keep the bundle where it is after importing.",
+      "next": "On the other computer, choose File > Import bundle…. Importing a later bundle of the same project adds new deployments and can replace the ones already there.",
+      "size": "{{deployments}}, {{files}}, about {{size}}.",
+      "title": "AddaxAI bundle",
+      "written": "Bundle written",
+      "wroteData": "{{deployments}}, {{files}}, data only.",
+      "wroteMedia": "{{deployments}}, {{files}}, photos and videos included."
+    },
+    "camtrap": {
+      "help": "A standardised, community-developed exchange format for sharing and archiving camera trap data.",
+      "metadata": "Metadata only",
+      "metadataHelp": "Deployments, media and observations as the standard's three tables. Small.",
+      "noDate": "Files without a capture date are left out of the package.",
+      "oneCamera": "Camtrap DP expects every deployment to be one camera at one place for one period, the photos of a single SD card. Check your <page>deployments</page> before you share the package.",
+      "thumbnails": "With thumbnails",
+      "thumbnailsHelp": "Adds a small image of every file, so the package stands on its own. Larger and slower."
+    },
+    "copies": {
+      "folder": "Copies go into an addaxai-media folder inside the folder you pick. Exporting again replaces it. Your originals are never touched.",
+      "help": "Copies of your images in species folders, with your labels in the image metadata. Originals are never touched.",
+      "nothing": "Nothing copied",
+      "pickDeployment": "Pick at least one deployment to see the preview",
+      "title": "Image copies",
+      "where": "The copies are in the addaxai-media folder.",
+      "written_one": "{{number}} copy written",
+      "written_other": "{{number}} copies written"
+    },
+    "dialog": {
+      "cancelled": "Export cancelled. Nothing was kept.",
+      "cancelling": "Cancelling...",
+      "contents": "Contents",
+      "failed": "Export failed",
+      "format": "Format",
+      "openFolder": "Open folder",
+      "openFolderHelp": "Show what was written in your file manager.",
+      "savedIn": "Saved in",
+      "saveIn": "Save in",
+      "start": "Start",
+      "writing": "Writing..."
+    },
+    "files": {
+      "written_one": "File written",
+      "written_other": "{{count}} files written"
+    },
+    "frames": {
+      "caption": "One row per box per video frame. Can grow large.",
+      "label": "Include the frames table"
+    },
+    "noSite": {
+      "layers_one": "{{count}} selected deployment has no camera site, so no coordinates, and is left out of the spatial layers. Add sites on the <page>Deployments page</page>.",
+      "layers_other": "{{count}} selected deployments have no camera site, so no coordinates, and are left out of the spatial layers. Add sites on the <page>Deployments page</page>.",
+      "package_one": "{{count}} selected deployment has no camera site, so no coordinates, and is left out of the package. Add sites on the <page>Deployments page</page>.",
+      "package_other": "{{count}} selected deployments have no camera site, so no coordinates, and are left out of the package. Add sites on the <page>Deployments page</page>."
+    },
+    "page": {
+      "copies": "Copies of your images in species folders, with your labels in the image metadata. Optional boxes and blur.",
+      "export": "Export…",
+      "help": "Export project data in standardised formats",
+      "recognition": "The file Timelapse reads, with your labels and corrections, written into each deployment folder.",
+      "spatial": "Geographic point layers for GIS tools (QGIS, ArcGIS).",
+      "title": "Export"
+    },
+    "progress": {
+      "starting": "Starting..."
+    },
+    "recognition": {
+      "help": "The file Timelapse reads, in the MegaDetector output format, with your labels and corrections.",
+      "skipped_one": "Skipped {{number}} folder:",
+      "skipped_other": "Skipped {{number}} folders:",
+      "title": "Recognition file",
+      "where": "AddaxAI writes <file/> into the folder of every selected deployment, with paths relative to that folder. A file already there is replaced. Open Timelapse on a deployment folder to import it.",
+      "written_one": "Written into {{number}} folder",
+      "written_other": "Written into {{number}} folders"
+    },
+    "scope": {
+      "all": "All",
+      "deployments_one": "{{selected}} of {{count}} deployment",
+      "deployments_other": "{{selected}} of {{count}} deployments",
+      "noFolder": "(no folder)",
+      "none": "No deployments to scope by.",
+      "noSite": "No site",
+      "nothing": "Nothing selected",
+      "selected": "{{selected}} of {{total}} selected",
+      "unknownSite": "Unknown site",
+      "wholeProject": "Whole project"
+    },
+    "spatial": {
+      "geojsonHelp": "Plain text, for web maps and scripts.",
+      "gpkgHelp": "One file with both layers. Opens directly in QGIS and ArcGIS.",
+      "help": "Two point layers for GIS tools: one point per camera, and one per camera per species.",
+      "shapefile": "Shapefile",
+      "shapefileHelp": "A ZIP with one shapefile per layer, for older GIS tools.",
+      "title": "Spatial"
+    },
+    "spreadsheet": {
+      "csvHelp": "The same five tables as five files, for R, Python or any spreadsheet.",
+      "excel": "Excel workbook (XLSX)",
+      "excelHelp": "One file with a sheet per table: Summary, Counts, Detections, Files and Deployments.",
+      "help": "Summary, counts, detections, files and deployments, including species labels and your corrections.",
+      "title": "Spreadsheet",
+      "tsvHelp": "As CSV, separated by tabs."
+    }
+  },
+  "files": {
+    "empty": {
+      "finished_one": "You've verified all {{number}} files in this view.",
+      "finished_other": "You've verified all {{number}} files in this view.",
+      "goToDetections": "Go to Detections",
+      "none": "There are no files in this view.",
+      "otherTab_one": "There are also {{number}} detections in Detections, if you want a look.",
+      "otherTab_other": "There are also {{number}} detections in Detections, if you want a look.",
+      "outsideFilters_one": "{{number}} more files are outside your filters.",
+      "outsideFilters_other": "{{number}} more files are outside your filters."
+    },
+    "grid": {
+      "moreSpecies_one": "+{{count}} more",
+      "moreSpecies_other": "+{{count}} more",
+      "sequence": "Sequence"
+    },
+    "page": {
+      "loading": "(loading...)",
+      "next": "Next",
+      "previous": "Previous",
+      "showing_one": "Showing {{from}}-{{to}} of {{total}} file",
+      "showing_other": "Showing {{from}}-{{to}} of {{total}} files",
+      "showingDetections_one": "Showing {{from}}-{{to}} of {{total}} file with detections",
+      "showingDetections_other": "Showing {{from}}-{{to}} of {{total}} files with detections",
+      "showingEmpty_one": "Showing {{from}}-{{to}} of {{total}} file with nothing found",
+      "showingEmpty_other": "Showing {{from}}-{{to}} of {{total}} files with nothing found"
+    },
+    "picture": {
+      "noCaptureTime": "No capture time"
+    },
+    "signOff": {
+      "confirm": "Mark them all correct",
+      "description": "One click marks them all correct with the label the AI gave, as if you had looked at each one. Unverify undoes it for the whole clip: every detection is unchecked again, the ones you checked yourself too, and you start the clip over.",
+      "manyClips_one": "These {{clips}} clips hold {{number}} detection, {{unchecked}} of them still unchecked.",
+      "manyClips_other": "These {{clips}} clips hold {{number}} detections, {{unchecked}} of them still unchecked.",
+      "oneClip_one": "This clip holds {{number}} detection, {{unchecked}} of them still unchecked.",
+      "oneClip_other": "This clip holds {{number}} detections, {{unchecked}} of them still unchecked.",
+      "title": "Mark every detection correct?"
+    },
+    "threshold": {
+      "empty": "A file counts as empty when nothing was found with a detection confidence above {{confidence}}, the threshold set with <setting/>.",
+      "minimum": "The minimum is your <setting/> setting ({{confidence}})."
+    },
+    "toast": {
+      "noBoxes": "No visible boxes in the selection"
+    },
+    "type": {
+      "image": "Image",
+      "video": "Video"
+    }
+  },
+  "filterBar": {
+    "all": "All",
+    "search": "Search...",
+    "select": "Select..."
+  },
+  "filterChip": {
+    "from": "From: {{date}}",
+    "site": "Site: {{name}}",
+    "to": "To: {{date}}"
+  },
+  "folderRun": {
+    "advanced": {
+      "augmentation": "Image augmentation",
+      "classificationBatch": "Classification batch size",
+      "custom_one": "{{count}} custom setting",
+      "custom_other": "{{count}} custom settings",
+      "detectionBatch": "Detection batch size",
+      "embeddingBatch": "Embedding batch size",
+      "frameRate": "Video frame rate",
+      "gate": "Classify detections above",
+      "imageSize": "Detection image size",
+      "media": "Media to analyse",
+      "restore": "Restore defaults"
+    },
+    "classifier": {
+      "label": "Classification model",
+      "none": "No classification model",
+      "noneHelp": "Run animal detector only, identify species manually",
+      "select": "Select classification model"
+    },
+    "counts": {
+      "help": "This step is optional. Confirm the AI's counts, adjust any that are wrong, or go straight to saving.",
+      "title": "Check counts"
+    },
+    "delete": {
+      "button": "Delete run",
+      "deleting": "Deleting…",
+      "failed": "Could not delete the run: {{reason}}",
+      "help": "Deletes the analysis of <folder/>, including any labels you verified. Your images, videos and saved outputs are not touched. This cannot be undone.",
+      "title": "Delete this run?"
+    },
+    "detector": {
+      "label": "Detection model",
+      "select": "Select detection model"
+    },
+    "embedding": {
+      "label": "Embedding model",
+      "none": "No embedding model",
+      "noneHelp": "Skip if you don't need similarity sort or clustering",
+      "select": "Select embedding model"
+    },
+    "finished": {
+      "review": "Review and edit labels",
+      "reviewHelp": "The human-in-the-loop step: check and edit the label on each detection.",
+      "save": "Go straight to saving",
+      "saveHelp": "Keep the AI's labels and counts as they are and save the results or media copies for further analysis."
+    },
+    "folder": {
+      "label": "Folder",
+      "missingDates": "AddaxAI will still detect and classify these files, but the date column in your results will be empty.",
+      "required": "Pick a folder"
+    },
+    "gate": {
+      "loading": "Loading run..."
+    },
+    "labels": {
+      "help": "This step is optional. Fix any labels the AI got wrong, or continue to the counts.",
+      "title": "Check labels"
+    },
+    "layout": {
+      "help": "Run a quick, one-off analysis on a folder",
+      "title": "Analyse a folder",
+      "updatingCounts": "Updating counts..."
+    },
+    "notice": {
+      "done": "This folder is already analysed",
+      "failed": "Previous run did not finish, run it again to get results",
+      "skip": "Skip analysis"
+    },
+    "progress": {
+      "cancelling": "Cancelling..."
+    },
+    "promote": {
+      "create": "Create project",
+      "creating": "Creating...",
+      "description": "Description",
+      "failed": "Could not promote the run",
+      "help": "Keep this folder run as a full project with species counts, verification history, dashboards, maps, and exports. The analysis you already ran carries over, nothing is re-run.",
+      "name": "Project name",
+      "placeholder": "Notes about purpose, location, team members, etc.",
+      "title": "Turn this run into a project"
+    },
+    "recent": {
+      "delete": "Delete this run",
+      "deleteFor": "Delete the run for {{folder}}",
+      "failed": "previous run did not finish",
+      "files_one": "{{number}} files",
+      "files_other": "{{number}} files",
+      "folderGone": "Folder not found: it moved, was deleted, or its drive isn't connected",
+      "help": "Pick up where you left off. Opening a run takes you back to the step it was left on.",
+      "loading": "Loading recent runs…",
+      "none": "No previous runs yet.",
+      "notAnalysed": "not analysed yet",
+      "show": "Show recent runs",
+      "showAll": "Show all",
+      "showing_one": "Showing {{shown}} of {{count}} run",
+      "showing_other": "Showing {{shown}} of {{count}} runs",
+      "title": "Recent runs"
+    },
+    "refine": {
+      "applied": "Changes applied",
+      "apply": "Apply and reprocess",
+      "applying": "Applying...",
+      "failed": "Could not apply settings",
+      "help": "Applies to the results below without re-running the models.",
+      "saving": "Saving settings...",
+      "title": "Refine results"
+    },
+    "rerun": {
+      "allCountsConfirmed_one": "All {{number}} counts confirmed",
+      "allCountsConfirmed_other": "All {{number}} counts confirmed",
+      "allLabelsVerified_one": "All {{number}} labels verified",
+      "allLabelsVerified_other": "All {{number}} labels verified",
+      "analysed": "Analysed {{date}}",
+      "backup": "A database snapshot from earlier today is in your backups folder if you change your mind.",
+      "button": "Re-run analysis",
+      "clearing": "Clearing previous results…",
+      "continue": "Continue",
+      "continueTitle": "Continue the analysis?",
+      "detectionDone_one": "Detection finished for all {{total}} images before the run was interrupted. Continue skips detection. The steps after detection run again.",
+      "detectionDone_other": "Detection finished for all {{total}} images before the run was interrupted. Continue skips detection. The steps after detection run again.",
+      "detectionPartial_one": "Detection got to {{done}} of {{total}} images before the run was interrupted. Continue picks up there. The steps after detection run again.",
+      "detectionPartial_other": "Detection got to {{done}} of {{total}} images before the run was interrupted. Continue picks up there. The steps after detection run again.",
+      "failedHelp": "The previous run was interrupted. Its results cannot be recovered, so the analysis starts from the beginning.",
+      "failedTitle": "Run the analysis again?",
+      "files_one": "{{number}} file",
+      "files_other": "{{number}} files",
+      "help": "Re-running deletes the existing analysis output and starts fresh.",
+      "progressLost": "Your verification and count progress will be lost.",
+      "run": "Run analysis",
+      "someCountsConfirmed_one": "{{done}} of {{number}} counts confirmed ({{percent}})",
+      "someCountsConfirmed_other": "{{done}} of {{number}} counts confirmed ({{percent}})",
+      "someLabelsVerified_one": "{{done}} of {{number}} labels verified ({{percent}})",
+      "someLabelsVerified_other": "{{done}} of {{number}} labels verified ({{percent}})",
+      "species_one": "{{number}} species",
+      "species_other": "{{number}} species",
+      "startOver": "Start over",
+      "title": "Re-run analysis?"
+    },
+    "setup": {
+      "advanced": "Advanced settings",
+      "help": "Pick the folder and AI models. Adjust settings if needed.",
+      "title": "Set up the analysis",
+      "unknownError": "Unknown error"
+    },
+    "species": {
+      "label": "Species selection"
+    },
+    "start": {
+      "button": "Start analysis",
+      "failed": "Could not start analysis: {{reason}}",
+      "modelsNotReady": "One or more selected models need to be set up before you can run. Check the model rows above.",
+      "nothingToDo": "Nothing to analyse — this folder looks already processed.",
+      "pickFolder": "Pick a folder first",
+      "prepareModels": "Models need preparing first",
+      "scanning": "Scanning folder...",
+      "starting": "Starting...",
+      "unknownReason": "unknown error",
+      "viewResults": "View results",
+      "waitForScan": "Waiting for folder scan"
+    },
+    "step": {
+      "back": "Back",
+      "continue": "Continue",
+      "counts": "Counts",
+      "labels": "Labels",
+      "save": "Save",
+      "setup": "Setup"
+    }
+  },
+  "home": {
+    "folder": {
+      "help": "A one-off run. Point at a folder and get the results as files for your own analysis. Nothing to set up first.",
+      "start": "Start folder analysis",
+      "title": "Analyse a folder"
+    },
+    "page": {
+      "help": "Both run the same AI and the same checks. The difference is what you get at the end.",
+      "newHere": "New here?",
+      "title": "What do you want to do?",
+      "tutorials": "Watch the video tutorials"
+    },
+    "project": {
+      "help": "A workspace you come back to and keep adding to. Add where the footage came from, and it builds dashboards, maps and trends that grow with every folder.",
+      "start": "Open projects",
+      "title": "Build a project"
+    }
+  },
+  "infoSheet": {
+    "categories": {
+      "title": "Observation categories"
+    },
+    "id": {
+      "copy": "Copy ID"
+    }
+  },
+  "labelPicker": {
+    "add": {
+      "applied": "Label \"{{name}}\" created and applied",
+      "named": "Add new label for “{{name}}”",
+      "new": "Add new label"
+    },
+    "delete": {
+      "checking": "Checking where this label is used...",
+      "confirm": "Delete label",
+      "consequence": "Those boxes go back to unverified and lose the label, ready to re-label. Custom labels are shared across all of AddaxAI, so this removes it everywhere.",
+      "failed": "Could not delete the label",
+      "help": "Delete label (removed everywhere)",
+      "title": "Delete \"{{name}}\"?",
+      "unused": "This label is not used on any detection yet. It is shared across all of AddaxAI and will be removed everywhere.",
+      "usedManyProjects_one": "This label is used on {{count}} detection across {{projects}} projects.",
+      "usedManyProjects_other": "This label is used on {{count}} detections across {{projects}} projects.",
+      "usedOneProject_one": "This label is used on {{count}} detection across 1 project.",
+      "usedOneProject_other": "This label is used on {{count}} detections across 1 project."
+    },
+    "edit": {
+      "title": "Edit label"
+    },
+    "group": {
+      "custom": "Custom labels",
+      "general": "General",
+      "model": "Model labels",
+      "quick": "Quick labels",
+      "recent": "Recent"
+    },
+    "list": {
+      "capped": "Showing 50 of {{number}} labels. Type to search.",
+      "empty": "No label found.",
+      "noTaxonomy": "no taxonomy",
+      "search": "Search labels...",
+      "title": "Select label"
+    },
+    "trigger": {
+      "placeholder": "Select label..."
+    }
+  },
+  "labels": {
+    "badge": {
+      "confirmed": "Confirmed",
+      "flagged": "Flagged",
+      "liked": "Liked"
+    },
+    "bulk": {
+      "deselect": "Deselect",
+      "deselectHelp": "Deselect (Esc)",
+      "markFalse": "Mark false",
+      "relabel": "Relabel",
+      "selected_one": "{{count}} selected",
+      "selected_other": "{{count}} selected",
+      "setTo": "Set to <name/>",
+      "setToHelp_one": "Relabel all {{count}} to {{name}} and verify",
+      "setToHelp_other": "Relabel all {{count}} to {{name}} and verify",
+      "undo": "Undo",
+      "undoHelp": "Undo the last action",
+      "unknown": "Unknown",
+      "unknownHelp": "Mark as an unidentifiable animal and verify",
+      "unverify": "Unverify",
+      "unverifyHelp": "Take the verified mark off. Labels stay.",
+      "verify": "Verify"
+    },
+    "cap": {
+      "allVerified_one": "You've verified all {{number}} loaded labels.",
+      "allVerified_other": "You've verified all {{number}} loaded labels.",
+      "notLoaded_one": "{{number}} more aren't loaded yet.",
+      "notLoaded_other": "{{number}} more aren't loaded yet.",
+      "reload": "Reload",
+      "sequences": "Showing the newest {{loaded}} of {{total}} detections, capped to stay responsive. Verify some and reload to bring in more, or narrow the filters.",
+      "similar": "Searched the newest {{loaded}} of {{total}} embedded detections, capped to stay responsive. Go back and pick sites or a date range to search the rest.",
+      "similarity": "Showing the newest {{loaded}} of {{total}} embedded detections, capped to stay responsive. Verify some and reload to bring in more, or narrow the filters.",
+      "suggestions": "Suggestions were found in the newest {{loaded}} of {{total}} embedded detections, capped to stay responsive. Go back and pick sites or a date range to check the rest."
+    },
+    "cohort": {
+      "accept": "Accept suggestion ({{number}})",
+      "acceptHelp_one": "Relabels {{count}} observation to {{name}} and marks it verified.",
+      "acceptHelp_other": "Relabels {{count}} observations to {{name}} and marks them verified.",
+      "dismiss": "Dismiss ({{number}})",
+      "dismissHelp_one": "Hides this suggestion. The {{count}} observation keep their current label and stay unverified, so you can relabel it in the normal sort.",
+      "dismissHelp_other": "Hides this suggestion. The {{count}} observations keep their current label and stay unverified, so you can relabel them in the normal sort.",
+      "title_one": "<number>{{count}}</number> observation labelled <current/> look like <suggested/>",
+      "title_other": "<number>{{count}}</number> observations labelled <current/> look like <suggested/>"
+    },
+    "crop": {
+      "frameCount_one": "{{count}} frame",
+      "frameCount_other": "{{count}} frames",
+      "noLabel": "(no label)",
+      "openTrack": "Open the frames the AI followed (T)."
+    },
+    "embed": {
+      "missing_one": "{{count}} detection is not shown",
+      "missing_other": "{{count}} detections are not shown",
+      "missingHelp": "Sort by similarity only shows detections that have an embedding. A box you draw yourself does not come with one, and neither does anything analysed while embedding was switched off in settings. Switch to Sort by sequence to see all of them, or click \"Embed now\" to embed them.",
+      "needed": "Sort by similarity needs embeddings",
+      "neededEmbed": "Switch to Sort by sequence to review these detections, or embed them to enable similarity sorting.",
+      "neededModel": "Switch to Sort by sequence to review these detections, or pick an embedding model in the project settings to enable similarity sorting.",
+      "neededRun": "Switch to Sort by sequence to review these detections, or run an analysis with an embedding model to enable similarity sorting.",
+      "now": "Embed now"
+    },
+    "empty": {
+      "allDone": "All done. Every label is verified.",
+      "clearFilters": "Clear filters",
+      "finished_one": "You've verified all {{number}} detections in this view.",
+      "finished_other": "You've verified all {{number}} detections in this view.",
+      "goToFiles": "Go to Files",
+      "none": "There are no detections in this view.",
+      "nothingLeft": "Nothing left to verify in this view.",
+      "otherTab_one": "There are also {{number}} files in Files, if you want a look.",
+      "otherTab_other": "There are also {{number}} files in Files, if you want a look.",
+      "outsideFilters_one": "{{number}} more detections are outside your filters.",
+      "outsideFilters_other": "{{number}} more detections are outside your filters."
+    },
+    "error": {
+      "title": "Could not load this view"
+    },
+    "focused": {
+      "backDetections": "Back to detections",
+      "backSuggestions": "Back to suggestions",
+      "frames": "Frames the AI followed",
+      "framesOf": "Frames the AI followed, {{file}}",
+      "similar": "Similar to this crop, {{scope}}",
+      "suggestions": "Suggestions, {{scope}}",
+      "suggestionsLeft": "Suggestions left: {{number}}, {{scope}}"
+    },
+    "loading": {
+      "detections": "Loading detections",
+      "embeddings": "Loading embeddings",
+      "narrowTip": "Narrow the filters to speed this up.",
+      "neighbors": "Comparing neighbours",
+      "sort": "Ordering by similarity"
+    },
+    "page": {
+      "subtitle": "Check the AI's labels, fix any that are wrong (optional)"
+    },
+    "process": {
+      "help": "These detections sit below the confidence at which this analysis identified species, so they were never processed for review. Process them to show them here as unlabeled animals. Your data exports include them either way.",
+      "now": "Process now",
+      "title_one": "{{number}} more detection available in this confidence range",
+      "title_other": "{{number}} more detections available in this confidence range"
+    },
+    "quick": {
+      "add": "Add a quick label",
+      "choose": "Choose the label for key {{key}}",
+      "remove": "Remove quick label from key <key/>",
+      "save": "Save a label on key {{key}}",
+      "setTo": "Set to {{name}}"
+    },
+    "sequence": {
+      "none": "No sequence",
+      "select": "Select"
+    },
+    "settings": {
+      "tileSize": "Tile size",
+      "title": "View options"
+    },
+    "similar": {
+      "empty": "There are no unverified detections left to show here. Go back to your detections to keep verifying.",
+      "emptyTitle": "No similar crops left",
+      "failed": "Could not find similar crops",
+      "fewer": "Fewer",
+      "find": "Find similar",
+      "howMany": "How many similar crops to show",
+      "loading": "Finding similar crops...",
+      "more": "More",
+      "showing_one": "Showing the {{number}} most similar",
+      "showing_other": "Showing the {{number}} most similar"
+    },
+    "sort": {
+      "newest": "Sort by newest first",
+      "oldest": "Sort by oldest first",
+      "path": "Sort by folder",
+      "random": "Sort in random order",
+      "sequences": "Sort by sequence",
+      "shuffle": "Shuffle again",
+      "similarity": "Sort by similarity"
+    },
+    "suggestions": {
+      "count_one": "<number>{{count}}</number> suggestion",
+      "count_other": "<number>{{count}}</number> suggestions",
+      "empty": "There are no more label suggestions to check here right now. Go back to your labels to keep verifying.",
+      "emptyTitle": "No suggestions left",
+      "review": "Review"
+    },
+    "tab": {
+      "boxesLeft_one": "{{number}} boxes not verified yet",
+      "boxesLeft_other": "{{number}} boxes not verified yet",
+      "detections": "Detections",
+      "files": "Files",
+      "filesLeft_one": "{{number}} files not verified yet",
+      "filesLeft_other": "{{number}} files not verified yet"
+    },
+    "toast": {
+      "allVerified": "All labels verified",
+      "dismissed_one": "Dismissed {{count}} suggestion.",
+      "dismissed_other": "Dismissed {{count}} suggestions.",
+      "dismissFailed": "Dismiss failed",
+      "embedFailed": "Failed to start embedding",
+      "noLabels": "No labels in selection to apply",
+      "processFailed": "Failed to start processing",
+      "relabelFailed": "Relabel failed",
+      "relabelled_one": "Relabelled {{count}} label to {{name}}.",
+      "relabelled_other": "Relabelled {{count}} labels to {{name}}."
+    },
+    "toolbar": {
+      "exitFullWidth": "Exit full width",
+      "fullWidth": "Full width"
+    },
+    "track": {
+      "failed": "Could not load the frames of this track.",
+      "loading": "Loading the frames..."
+    },
+    "undo": {
+      "failed": "Undo failed",
+      "partly": "Some of those boxes no longer exist. The rest were put back."
+    },
+    "wait": {
+      "frame": "Loading frame…",
+      "slowDrive": "Still working. The frames are read from the video file. A faster drive or a direct connection speeds this up."
+    },
+    "welcome": {
+      "gotIt": "Got it",
+      "guide": "Click <icon/> in the toolbar any time to open the full guide.",
+      "intro": "The AI already labelled every detection. Here you can check those labels and fix any that are wrong. It is optional, but the AI makes mistakes, so a quick pass makes your data more reliable.",
+      "tiles": "Each tile is one detection. Sort by similarity puts look-alikes next to each other, so wrong labels stand out. Click a tile to select it, shift-click another for the range between, then verify or relabel the whole selection. Double-click a tile to open it.",
+      "title": "Check the AI's labels",
+      "video": "Watch the video tutorial"
+    }
+  },
+  "labelsProgress": {
+    "counting": "Counting the labels to verify",
+    "title": "{{verified}} of {{total}} labels verified: every box above your detection threshold, plus one for each file the AI found nothing in"
+  },
+  "legacy": {
+    "action": {
+      "dontAsk": "Don't ask me again",
+      "remove": "Remove",
+      "removing": "Removing...",
+      "skip": "Skip for now"
+    },
+    "status": {
+      "clean": "No older version of AddaxAI was found.",
+      "found": "{{version}} is still on this computer. The new version does not need it, and it takes up a lot of space.",
+      "gone": "{{version}} is no longer on this computer.",
+      "macPermission": "macOS will ask permission to use your Desktop. That is the old shortcut being removed.",
+      "manual": "This folder needs administrator rights, so you have to delete it yourself:",
+      "reinstall": "You can install the old version again at any time from the AddaxAI website.",
+      "untouched": "Your photos, videos and results stay untouched."
+    },
+    "title": {
+      "ask": "Remove the old AddaxAI?",
+      "removed": "Old AddaxAI removed"
+    }
+  },
+  "map": {
+    "about": {
+      "how": "rate = observations / trap_nights, shown in the unit chosen under View > Rate unit, summed per site across its deployments and restricted to the active date and label filters. Events respect the project's detection threshold with the verified override applied, so verified detections count even when they fall below threshold. Hexbin colour scaling is per-render, so a hex's shade reflects its rank within the current view rather than an absolute comparison across projects.",
+      "what": "A marker per site, coloured by its observation rate. A site can have multiple deployments over time; each marker aggregates across them. Three layer modes: hexbins aggregate nearby sites onto a hex grid, points show each site individually, and clusters group nearby points into a single circle with their combined rate inside. The labels filter restricts the observation count to the selected taxa.",
+      "whatCounts": "An observation counts individuals: each event's confirmed count, or the AI's count where not yet confirmed, which is the most individuals visible in a single frame, so the same animals aren't counted twice. A trap night is one day a camera was active."
+    },
+    "background": {
+      "satellite": "Satellite",
+      "street": "Street",
+      "topographic": "Topographic"
+    },
+    "empty": {
+      "help": "No sites match these filters. Try clearing them, or run an analysis on the Process page to populate the map.",
+      "title": "No sites to show"
+    },
+    "failed": "Failed to load map: {{reason}}",
+    "filter": {
+      "clusters": "Clusters",
+      "colours": "Colours",
+      "hexbins": "Hexbins",
+      "points": "Points",
+      "viewMode": "View mode"
+    },
+    "fullscreen": "Toggle fullscreen",
+    "loading": "Loading map data...",
+    "page": {
+      "noSite": "They are not shown on the map.",
+      "subtitle": "Compare observation rates across your sites"
+    },
+    "popup": {
+      "aggregated": "Aggregated metrics",
+      "empty": "(empty)",
+      "nights": "Trap nights: {{nights}}",
+      "observations": "Obs: {{number}}",
+      "rate": "Rate: {{rate}}",
+      "siteList_one": "Site ({{count}})",
+      "siteList_other": "Sites ({{count}})",
+      "totalNights": "Total trap nights",
+      "totalObservations": "Total observations"
+    }
+  },
+  "matrix": {
+    "about": {
+      "how": "Only verified detections count. The predicted column comes from the raw AI output captured at analysis time and is never changed by rollup, smoothing, or relabels. Classes are grouped at the selected taxonomic rank. The top-N filter keeps the biggest classes and folds the rest into an \"Other\" row and column so the totals still add up.",
+      "what": "One cell per detection. Row is the current label after human verification. Column is what the AI originally predicted. Diagonal cells are agreements. Off-diagonal cells show which class the AI mistook for which. Cell colour is darker when the cell dominates its row (or its column in precision mode), so the strong pairs stand out."
+    },
+    "axis": {
+      "predicted": "Predicted (AI)",
+      "true": "True (verified)"
+    },
+    "cell": {
+      "ofColumn": "{{number}} ({{percent}} of column)",
+      "ofRow": "{{number}} ({{percent}} of row)"
+    },
+    "empty": {
+      "loading": "Computing matrix...",
+      "predictions": "No stored predictions to compare",
+      "predictionsHelp": "This project was analysed before the prediction-history columns existed, so the raw machine label is not preserved alongside the current one. Re-run analysis on the deployments you want to see here; new detections will populate this matrix automatically.",
+      "unverified": "No verified observations to compare",
+      "unverifiedHelp": "Verify some observations on the Labels page; once there are machine-labelled observations that a user has confirmed or relabelled, they will show up here."
+    },
+    "page": {
+      "subtitle": "Agreement between AI and human labels"
+    }
+  },
+  "menu": {
+    "app": {
+      "about": "About AddaxAI",
+      "exit": "Exit",
+      "hide": "Hide AddaxAI",
+      "hideOthers": "Hide Others",
+      "quit": "Quit",
+      "quitMac": "Quit AddaxAI",
+      "services": "Services",
+      "showAll": "Show All",
+      "updates": "Check for updates…"
+    },
+    "backupsFailed": "Could not locate backups folder: {{reason}}",
+    "edit": {
+      "copy": "Copy",
+      "cut": "Cut",
+      "delete": "Delete",
+      "paste": "Paste",
+      "redo": "Redo",
+      "selectAll": "Select All",
+      "title": "Edit",
+      "undo": "Undo"
+    },
+    "file": {
+      "analyse": "Analyse a folder…",
+      "backup": "Back up database…",
+      "backups": "Open backups folder",
+      "home": "Home",
+      "importBundle": "Import bundle…",
+      "newProject": "New project…",
+      "restore": "Restore from backup…",
+      "title": "File",
+      "userData": "Open user data folder"
+    },
+    "help": {
+      "diagnostics": "Export diagnostic report",
+      "documentation": "Documentation",
+      "removeOld": "Remove old AddaxAI…",
+      "reset": "Reset application…",
+      "title": "Help",
+      "troubleshooting": "Troubleshooting",
+      "videos": "Video tutorials"
+    },
+    "rateUnit": {
+      "hundred": "Per 100 trap nights",
+      "month": "Per month (30 trap nights)",
+      "night": "Per trap night",
+      "week": "Per week (7 trap nights)"
+    },
+    "userDataUnknown": "User data path is unknown.",
+    "versionUnknown": "(unknown)",
+    "view": {
+      "cameraTrap": "Camera trap",
+      "common": "Common",
+      "dark": "Dark",
+      "dataType": "Data type",
+      "devTools": "Toggle Developer Tools",
+      "forceReload": "Force Reload",
+      "fullScreen": "Toggle Full Screen",
+      "helpTranslate": "Help improve the translations",
+      "language": "Language",
+      "light": "Light",
+      "rateUnit": "Rate unit",
+      "reload": "Reload",
+      "resetZoom": "Actual Size",
+      "scientific": "Scientific",
+      "speciesNames": "Species names",
+      "system": "System",
+      "theme": "Theme",
+      "title": "View",
+      "underwater": "Underwater",
+      "zoomIn": "Zoom In",
+      "zoomOut": "Zoom Out"
+    },
+    "window": {
+      "front": "Bring All to Front",
+      "minimize": "Minimize",
+      "title": "Window",
+      "zoom": "Zoom"
+    }
+  },
+  "missingFolders": {
+    "help": "They may have been moved, renamed, or unmounted. We'll help reconnect them.",
+    "title_one": "{{count}} deployment folder couldn't be found",
+    "title_other": "{{count}} deployment folders couldn't be found"
+  },
+  "models": {
+    "info": {
+      "cameraTrap": "Camera trap footage",
+      "citation": "Citation",
+      "classes": "Classes ({{number}})",
+      "classification": "Classification model",
+      "description": "Description",
+      "detection": "Detection model",
+      "developer": "Developer",
+      "dimensions": "{{number}}-dimensional feature vectors",
+      "embedding": "Embedding model",
+      "license": "License",
+      "madeFor": "Made for",
+      "moreClasses": "{{classes}} … +{{number}} more",
+      "moreInformation": "More information",
+      "owner": "Owner",
+      "pleaseUpdate": "Please <update>update AddaxAI<icon/></update>.",
+      "released": "Released",
+      "runsOnUltralytics": "Runs on ultralytics (AGPL-3.0)",
+      "specifications": "Specifications",
+      "trainingImage": "Training image for {{model}}",
+      "trainingImages": "Training images",
+      "underwater": "Underwater footage",
+      "versionOk": "You're good to go.",
+      "versions": "Minimum AddaxAI version required is {{required}}, while your current version is {{current}}.",
+      "versionTitle": "Version requirement"
+    },
+    "licence": {
+      "accept": "I understand",
+      "allowed": "You can use {{model}} to analyse your own images and videos and use the results, for research, commercial or personal work.",
+      "notAllowed": "You cannot build it into an app, website or service that you give or sell to others, unless you also share that software's source code under the same licence (AGPL-3.0).",
+      "once": "You only see this once.",
+      "others": "The same applies to {{models}}.",
+      "read": "Read the licence",
+      "saveFailed": "Could not save that choice. Try again.",
+      "saving": "Saving...",
+      "title": "This model uses software with its own licence"
+    },
+    "noClassifier": {
+      "chosen": "Without a classification model, AddaxAI detects animals but does not identify the species. You can label them yourself in the Labels section.",
+      "forDataType": "There is no classification model for this data type yet, so AddaxAI finds the animals but does not identify the species. You can label them yourself in the Labels section."
+    },
+    "noDetector": "{{model}} does not use a detection model, so there is nothing to choose here.",
+    "select": {
+      "details": "Model details",
+      "needsVersion": "Needs AddaxAI {{version}} or newer"
+    },
+    "setup": {
+      "helpOne": "Before you can go on, the following model needs to be downloaded or rebuilt.",
+      "helpSome": "Before you can go on, the following models need to be downloaded or rebuilt.",
+      "needsBoth": "Needs weights and environment",
+      "needsEnvironment": "Needs environment",
+      "needsSetup": "Needs setup",
+      "needsWeights": "Needs weights",
+      "position": "{{model}} ({{number}} of {{total}})",
+      "start": "Set up",
+      "titleOne": "This model needs setup",
+      "titleSome": "Some models need setup"
+    }
+  },
+  "multiSelect": {
+    "none": "No results."
+  },
+  "nav": {
+    "activityOverlap": "Activity overlap",
+    "calibration": "Calibration",
+    "classPerformance": "Class performance",
+    "confusionMatrix": "Confusion matrix",
+    "counts": "Counts",
+    "dashboard": "Dashboard",
+    "export": "Export",
+    "insights": "Insights",
+    "labels": "Labels",
+    "map": "Map",
+    "process": "Process",
+    "settings": "Settings",
+    "speciesRates": "Species rates",
+    "timeline": "Deployment timeline",
+    "trend": "Trend"
+  },
+  "offset": {
+    "camera": {
+      "all": "All cameras",
+      "label": "Camera",
+      "only": "Only {{camera}}"
+    },
+    "date": {
+      "extracted": "Date extracted from file",
+      "notAvailable": "Date not available for this file",
+      "question": "What should the date actually be?",
+      "set": "Click to set date",
+      "unknown": "unknown",
+      "unreadable": "No date could be read from this file. Browse to a file with a date, or use the buttons above."
+    },
+    "day_one": "{{count}} day",
+    "day_other": "{{count}} days",
+    "fix": {
+      "minus12Hours": "-12 hours",
+      "minus1Hour": "-1 hour",
+      "minus1Second": "-1 second",
+      "plus12Hours": "+12 hours",
+      "plus1Hour": "+1 hour",
+      "plus1Second": "+1 second",
+      "title": "Common fixes"
+    },
+    "hour_one": "{{count}} hour",
+    "hour_other": "{{count}} hours",
+    "minute_one": "{{count}} minute",
+    "minute_other": "{{count}} minutes",
+    "modal": {
+      "allFiles": "The same correction will be applied to all files in the deployment.",
+      "apply": "Apply offset",
+      "description": "A camera clock error affects all files equally. Scroll to zoom in and read the burned-in date. If it doesn't match the extracted date, set the correct date for one image, browse a few more to verify the offset looks right, then click apply.",
+      "noDates": "No files with datetime metadata found in this folder.",
+      "oneCamera": "Paired cameras drift apart: pick one camera to correct that camera alone.",
+      "pairedHint": "Does this deployment contain multiple dependent cameras? Tick Paired cameras under Options first, then each camera can get its own time shift.",
+      "position": "{{number}} of {{total}}",
+      "title": "Adjust dates"
+    },
+    "none": "no offset",
+    "noneApplied": "No offset applied",
+    "second_one": "{{count}} second",
+    "second_other": "{{count}} seconds",
+    "shift": {
+      "all": "All dates will be shifted by",
+      "camera": "Only {{camera}} will be shifted by",
+      "clear": "Clear offset",
+      "noChange": "No change"
+    }
+  },
+  "overlap": {
+    "about": {
+      "how": "Detections are grouped into events using the project's independence interval, and the MaxN per species in each event becomes the sample count at that event's time of day. Samples are fit with a von Mises circular kernel density on a 240-point grid over [0, 24) hours (κ = 5). The overlap coefficient Δ (Ridout & Linkie 2009) = ∫ min(f<sub>a</sub>, f<sub>b</sub>) dt over the full day, with the label flipping between Δ<sub>1</sub> and Δ<sub>4</sub> based on the smaller sample size (Δ<sub>4</sub> for min-N ≥ 50, Δ<sub>1</sub> below) following the `overlap` R package convention. A 95% percentile bootstrap CI comes from 1000 resamples with a fixed seed. Diel classification follows Bennie et al. 2014: when ≥ 70% of activity density falls in one phase (day, twilight, or night, as defined by the project's sun bands), the species gets that label, otherwise it is labelled cathemeral. When sun time is selected, each detection's clock hour is transformed via the Vazquez et al. 2019 double-anchored mapping: that day's sunrise and sunset (from astral, in the project's timezone) are stretched or compressed to match the dataset's mean sunrise and sunset. Observations on dates without a defined sunrise (polar night or day) are dropped and counted in the legend.",
+      "what": "Two smooth curves, one per species, showing how often each species was detected at each hour of the day. Each curve is normalised so the area under it sums to 1. The peaks show when the species is active, not how many detections there were. When two species are picked, the shaded region between the curves is the overlap coefficient Δ. Rug ticks at the bottom show the raw detection times behind each curve."
+    },
+    "chart": {
+      "density": "Activity density",
+      "hour": "Hour of day (camera local)",
+      "overlap": "Overlap"
+    },
+    "diel": {
+      "cathemeral": "Cathemeral",
+      "crepuscular": "Crepuscular",
+      "diurnal": "Diurnal",
+      "nocturnal": "Nocturnal",
+      "rule": "≥ 70% of activity density falls in this phase. Threshold per Bennie et al. 2014."
+    },
+    "filter": {
+      "clockTime": "Clock time",
+      "labelA": "Label A",
+      "labelB": "Label B",
+      "pick": "Pick a label",
+      "pickSecond": "Pick a second label",
+      "sunTime": "Sun time",
+      "timeAxis": "Time axis"
+    },
+    "footer": {
+      "independence": "Independence interval: {{minutes}} min",
+      "sunBands": "Sun bands drawn for midpoint ({{date}})",
+      "timezone": "Timezone: {{timezone}}"
+    },
+    "page": {
+      "empty": "No activity to show",
+      "emptyHelp": "Pick a label in the dropdowns above to start.",
+      "loading": "Computing activity densities...",
+      "noCoordinates": "Sun-time mode needs at least one camera site with GPS coordinates. Assign a location to a site or switch the time axis to clock-time.",
+      "subtitle": "Compare daily activity patterns between two labels"
+    },
+    "phase": {
+      "all": "day {{day}} % · twilight {{twilight}} % · night {{night}} %",
+      "day": "day {{percent}}",
+      "mixed": "mixed",
+      "night": "night {{percent}}",
+      "twilight": "twilight {{percent}}"
+    },
+    "picker": {
+      "clear": "Clear selection",
+      "loading": "Loading labels...",
+      "none": "No labels found.",
+      "search": "Search labels..."
+    },
+    "readout": {
+      "bootstrap_one": "bootstrap {{count}} reps · n_min = {{min}}",
+      "bootstrap_other": "bootstrap {{count}} reps · n_min = {{min}}",
+      "interval": "95% CI: {{low}} – {{high}}"
+    },
+    "sample": {
+      "count": "n = {{number}}",
+      "droppedPolar_one": "{{count}} dropped (polar date)",
+      "droppedPolar_other": "{{count}} dropped (polar date)",
+      "low30": "too few detections, interpret with caution",
+      "low50": "small sample, using Δ₁",
+      "low75": "Δ₄ may be unreliable below n=75"
+    },
+    "sun": {
+      "dawn": "dawn",
+      "day": "day",
+      "dusk": "dusk",
+      "midnight": "midnight",
+      "night": "night",
+      "noon": "noon",
+      "sunrise": "sunrise",
+      "sunset": "sunset"
+    }
+  },
+  "pageError": {
+    "help": "Something went wrong while drawing this page. Open another page, or restart AddaxAI. If it keeps happening, send a diagnostic report from the Help menu.",
+    "home": "Go to home",
+    "title": "This page could not be shown"
+  },
+  "performance": {
+    "about": {
+      "how": "Same verified detections as the confusion matrix. The AI prediction is the raw top-1 saved at analysis time, not the post-processed label. Classes are grouped at the selected taxonomic rank. The top-N filter keeps the biggest classes and puts the rest in an \"Other\" row. The Other row shows in the table but is not counted in the macro or weighted averages.",
+      "what": "One row per class. Support counts the verified detections for each class. Precision shows how often the AI was right when it predicted the class. Recall shows how often the AI caught the real detections of the class. F1 combines precision and recall into one number. Macro averages give every class the same weight. Weighted averages give bigger classes more weight."
+    },
+    "class": {
+      "higherLevel": "Higher-level taxa",
+      "noTaxonomy": "No taxonomy"
+    },
+    "filter": {
+      "display": "Display",
+      "rank": "Taxonomic rank",
+      "show": "Show"
+    },
+    "footer": {
+      "basedOn_one": "Based on {{number}} verified detection of {{total}} in the filtered range",
+      "basedOn_other": "Based on {{number}} verified detections of {{total}} in the filtered range",
+      "excluded_one": "{{number}} excluded (no stored prediction; re-run analysis to include them)",
+      "excluded_other": "{{number}} excluded (no stored prediction; re-run analysis to include them)",
+      "unverified_one": "{{number}} not yet verified",
+      "unverified_other": "{{number}} not yet verified"
+    },
+    "mode": {
+      "counts": "counts",
+      "countsTitle": "Absolute counts",
+      "precision": "precision",
+      "precisionTitle": "Precision: column-normalised (diagonal = per-class precision)",
+      "recall": "recall",
+      "recallTitle": "Recall: row-normalised (diagonal = per-class recall)"
+    },
+    "page": {
+      "subtitle": "Precision, recall, and F1 score per class"
+    },
+    "show": {
+      "all": "all",
+      "allTitle": "All classes",
+      "top10": "top 10",
+      "top10Title": "Top 10 classes",
+      "top20": "top 20",
+      "top20Title": "Top 20 classes"
+    },
+    "table": {
+      "class": "Class",
+      "empty": "Nothing to score yet",
+      "emptyHelp": "Precision, recall, and F1 require verified detections. Verify some detections on the Labels page to populate this table.",
+      "f1": "F1",
+      "loading": "Computing metrics...",
+      "macro": "Macro avg",
+      "notAveraged": "Not averaged into the macro / weighted rows below",
+      "precision": "Precision",
+      "recall": "Recall",
+      "support": "Support",
+      "weighted": "Weighted avg"
+    }
+  },
+  "plots": {
+    "download": {
+      "button": "Download",
+      "csv": "Data (CSV)",
+      "png": "Image (PNG)"
+    },
+    "explainer": {
+      "how": "How it's computed",
+      "references": "References",
+      "title": "About this view",
+      "what": "What it shows"
+    },
+    "ratePage": {
+      "failed": "Could not load this page: {{reason}}",
+      "noSite": "They have no site to count them under, so they are left out here."
+    }
+  },
+  "progress": {
+    "bundle": {
+      "cancelled": "Export cancelled",
+      "check": "Checking the bundle",
+      "connect": "Connecting folders",
+      "create": "Creating project, sites and labels",
+      "folders": "Checking folders",
+      "imported": "Bundle imported",
+      "media": "Copying photos and videos",
+      "prepare": "Preparing bundle",
+      "replace": "Removing replaced deployments",
+      "table": "Copying {{table}}",
+      "written": "Bundle written"
+    },
+    "camtrap": {
+      "done": "Export written",
+      "tables": "Building tables...",
+      "thumbnails": "Generating thumbnails ({{done}}/{{total}})",
+      "zip": "Packaging ZIP..."
+    },
+    "classify": {
+      "load": "Loading classification model...",
+      "run": "Classifying..."
+    },
+    "detect": {
+      "done": "Detection complete",
+      "load": "Initializing detector...",
+      "prepare": "Preparing MegaDetector...",
+      "resume": "Continuing where detection stopped: {{done}} of {{total}} images already done",
+      "run": "Running detection on {{images}} images..."
+    },
+    "distance": {
+      "cancelled": "Distance estimation cancelled",
+      "done": "Distances estimated",
+      "estimate": "Estimating distances...",
+      "load": "Loading the depth model..."
+    },
+    "download": {
+      "cached": "Model already cached",
+      "done": "Download complete",
+      "failed": "Download failed: {{reason}}",
+      "files": "Downloading {{files}} files ({{size}} GB)...",
+      "info": "Fetching repository info for {{repo}}...",
+      "model": "Downloading {{model}} from HuggingFace...",
+      "relay": "Downloading through the AddaxAI relay...",
+      "speed": "Downloading model at {{speed}} MB/s",
+      "start": "Starting download..."
+    },
+    "embedding": {
+      "collect": "Collecting the cards to embed...",
+      "compute": "Computing embeddings...",
+      "done": "Re-embedded {{detections}} detections across {{deployments}} deployments",
+      "doneWithErrors": "{{result}} ({{errors}} errors)",
+      "load": "Loading embedding model...",
+      "nothing": "No detections to embed",
+      "start": "Starting embedding..."
+    },
+    "environment": {
+      "compile": "Finishing install, compiling files (can take a few minutes)...",
+      "condaDone": "Conda packages installed",
+      "downloadPackages": "Downloading packages...",
+      "downloadPython": "Downloading Python packages...",
+      "finalize": "Finalizing environment...",
+      "index": "Loading package index...",
+      "installed": "Packages installed successfully",
+      "installPackages": "Installing packages...",
+      "installPython": "Installing Python packages...",
+      "pythonDone": "Python packages installed",
+      "ready": "Environment ready",
+      "resolve": "Resolving dependencies...",
+      "start": "Starting package installation...",
+      "wait": "Another rebuild of {{name}} is already running; waiting for it to finish..."
+    },
+    "prepare": {
+      "already": "Model already prepared",
+      "cancelled": "Model preparation cancelled",
+      "done": "Model preparation complete",
+      "environment": "Building environment...",
+      "installing": "Installing: {{what}}",
+      "start": "Starting model preparation...",
+      "weights": "Downloading model weights from HuggingFace...",
+      "weightsDone": "Weights downloaded"
+    },
+    "recognition": {
+      "done": "Recognition files written",
+      "written": "{{done}}/{{total}} deployment folders written"
+    },
+    "reprocess": {
+      "deployment": "Processing deployment {{number}}/{{total}}...",
+      "done": "Settings applied to {{done}} of {{total}} folders ({{updated}} detections updated)",
+      "doneWithSkipped": "{{result}}, {{skipped}} skipped",
+      "none": "Could not apply settings to any folder",
+      "nothing": "No classifications to process",
+      "start": "Starting postprocessing..."
+    },
+    "run": {
+      "complete": "Complete",
+      "deployment": "Starting deployment analysis...",
+      "frames": "Selecting video frames: {{done}}/{{total}}",
+      "images": "Preparing images...",
+      "load": "Loading to database...",
+      "merge": "Merging results...",
+      "models": "Initializing ML models...",
+      "processed": "Successfully processed {{deployments}} deployments",
+      "refine": "Refining results...",
+      "refineCount": "Refining results: {{done}}/{{total}}",
+      "reuse": "Detection already finished in the interrupted run, reusing it",
+      "save": "Saving to database: {{done}}/{{total}}",
+      "start": "Job started, preparing...",
+      "videos": "Preparing videos..."
+    },
+    "save": {
+      "annotated": "Writing annotated copies",
+      "cancelled": "Save cancelled by user",
+      "complete": "Save outputs complete",
+      "count": "{{part}} ({{done}} / {{total}})",
+      "csv": "Writing CSV",
+      "done": "Done",
+      "readme": "Writing run details",
+      "recognition": "Writing recognition JSON",
+      "separate": "Separating files",
+      "start": "Starting",
+      "tsv": "Writing TSV",
+      "xlsx": "Writing XLSX"
+    },
+    "setup": {
+      "done": "Install complete",
+      "start": "Starting install..."
+    },
+    "step": {
+      "prefix": "Step {{number}}/{{total}} - {{message}}"
+    },
+    "video": {
+      "done": "Video detection complete",
+      "start": "Starting video detection...",
+      "track": "Tracking frame {{current}}/{{total}}"
+    }
+  },
+  "progressUnit": {
+    "animal": {
+      "perSecond": "Animal per second",
+      "processing": "Processing animal:",
+      "timePer": "Time per animal"
+    },
+    "crop": {
+      "perSecond": "Crop per second",
+      "processing": "Processing crop:",
+      "timePer": "Time per crop"
+    },
+    "deployment": {
+      "perSecond": "Deployment per second",
+      "processing": "Processing deployment:",
+      "timePer": "Time per deployment"
+    },
+    "file": {
+      "perSecond": "File per second",
+      "processing": "Processing file:",
+      "timePer": "Time per file"
+    },
+    "frame": {
+      "perSecond": "Frame per second",
+      "processing": "Processing frame:",
+      "timePer": "Time per frame"
+    },
+    "image": {
+      "perSecond": "Image per second",
+      "processing": "Processing image:",
+      "timePer": "Time per image"
+    },
+    "item": {
+      "perSecond": "Items per second",
+      "processing": "Processing items:",
+      "timePer": "Time per item"
+    },
+    "picture": {
+      "perSecond": "Picture per second",
+      "processing": "Processing picture:",
+      "timePer": "Time per picture"
+    },
+    "video": {
+      "perSecond": "Video per second",
+      "processing": "Processing video:",
+      "timePer": "Time per video"
+    }
+  },
+  "projectForm": {
+    "classifier": {
+      "label": "Classification model",
+      "none": "No classification model",
+      "noneHelp": "Run animal detector only, identify species manually",
+      "select": "Select classification model"
+    },
+    "description": {
+      "label": "Description",
+      "placeholder": "Notes about purpose, location, team members, etc.",
+      "tooLong": "Description too long"
+    },
+    "detector": {
+      "label": "Detection model",
+      "required": "Detection model is required",
+      "select": "Select detection model"
+    },
+    "image": {
+      "drop": "Drag and drop an image, or click to browse",
+      "help": "Shown on the project card. If left empty, one of the project's animal photos is used.",
+      "label": "Project image",
+      "limits": "JPEG or PNG, max 5 MB",
+      "preview": "Project image preview",
+      "tooLarge": "Image must be smaller than 5 MB",
+      "wrongType": "Only JPEG and PNG images are accepted"
+    },
+    "labels": {
+      "label": "Label selection"
+    },
+    "name": {
+      "label": "Project name",
+      "required": "Project name is required",
+      "tooLong": "Name too long"
+    },
+    "prepare": {
+      "back": "Back to form",
+      "busy": "Preparing...",
+      "cancel": "Cancel preparation",
+      "cancelHelp": "Model preparation is {{percent}} complete. Cancelling stops it and discards the work in progress. You can prepare again later.",
+      "cancelling": "Cancelling...",
+      "cancelTitle": "Cancel preparation?",
+      "causeDisk": "Insufficient disk space",
+      "causeNetwork": "Network connection interrupted",
+      "causes": "Common causes:",
+      "causeServer": "Download server temporarily unavailable",
+      "continue": "Continue preparing",
+      "downloading": "Downloading and installing...",
+      "duration": "This may take a few minutes.",
+      "failed": "Preparation failed",
+      "failedHelp": "An error occurred while preparing the model",
+      "help": "This may take several minutes. You can cancel below and prepare again later.",
+      "needed": "Model needs preparing first",
+      "oneTime": "This model needs a one-time setup before it can be used.",
+      "required": "Setup required",
+      "retry": "Retry preparation",
+      "start": "Start setup",
+      "startFailed": "Failed to start model preparation",
+      "steps": "We'll download the model and prepare the environment.",
+      "title": "Preparing model...",
+      "unknownError": "Unknown error occurred"
+    },
+    "save": {
+      "busy": "Saving...",
+      "submit": "Save changes"
+    }
+  },
+  "projects": {
+    "card": {
+      "deployments_one": "{{number}} deployment",
+      "deployments_other": "{{number}} deployments",
+      "files_one": "{{number}} file",
+      "files_other": "{{number}} files",
+      "observations_one": "{{number}} observation",
+      "observations_other": "{{number}} observations",
+      "trapNights_one": "{{number}} trap night",
+      "trapNights_other": "{{number}} trap nights"
+    },
+    "create": {
+      "creating": "Creating...",
+      "failed": "Failed to create project",
+      "help": "A project is a workspace you come back to and keep adding to. Add where the footage came from, and AddaxAI builds dashboards, maps and trends that grow with every folder.",
+      "namePlaceholder": "e.g., Kenya survey 2026",
+      "submit": "Create project",
+      "title": "Create new project"
+    },
+    "delete": {
+      "deploymentCount_one": "{{number}} deployment",
+      "deploymentCount_other": "{{number}} deployments",
+      "description": "This action cannot be undone. This will permanently delete the project and all associated data.",
+      "files_one": "{{number}} images and videos, with every AI prediction and classification on them",
+      "files_other": "{{number}} images and videos, with every AI prediction and classification on them",
+      "metadata": "All metadata and database records",
+      "results": "All observation results and analyses",
+      "siteCount_one": "{{number}} site",
+      "siteCount_other": "{{number}} sites",
+      "slow": "Removing a large project can take a few minutes, so give it time to finish.",
+      "title": "Delete project"
+    },
+    "duplicate": {
+      "baseline": "Use this to start a new project from the same baseline, not to clone the original. It copies settings and metadata only, never analysis results, verifications, confirmed counts, or your images and videos.",
+      "busy": "Duplicating...",
+      "carryOver": "Carry over from \"{{name}}\"",
+      "created": "Created \"{{name}}\"",
+      "deploymentsHelp": "Existing deployments can't be copied with their results. Their folders are added to this project's queue to reprocess.",
+      "failed": "Could not duplicate project",
+      "help": "Create a new project from \"{{name}}\". Pick what to carry over.",
+      "namePlaceholder": "{{name}} (copy)",
+      "notesPlaceholder": "Duplicate of {{name}}",
+      "settings": "Settings",
+      "settingsHelp": "Detection and embedding models, batch sizes, frame rate, detection threshold, smoothing, rollup, independence interval, and other processing options. Off starts from defaults.",
+      "sitesHelp": "All camera sites including metadata like name, location, habitat, tags.",
+      "title": "Duplicate project"
+    },
+    "edit": {
+      "failed": "Failed to update project",
+      "help": "Update project details",
+      "namePlaceholder": "e.g., Yellowstone camera trap project",
+      "note": "<bold>Note:</bold> Other project settings can be edited in the project settings page.",
+      "title": "Edit project"
+    },
+    "page": {
+      "duplicate": "Duplicate",
+      "empty": "There are no projects yet. <create>Click here</create> to create your first one.",
+      "loading": "Loading projects...",
+      "new": "New project",
+      "subtitle": "Manage wildlife monitoring projects",
+      "title": "Projects"
+    }
+  },
+  "queue": {
+    "about": {
+      "cancelled": "Review what finished before the run was stopped. Any finished detection work is kept for the next run of that folder.",
+      "cancelledFolder": "The run was stopped before finishing. Any finished detection work is kept for the next run of this folder.",
+      "complete": "AddaxAI filled in what it found. You can accept the results as they are, but the AI makes mistakes, so a quick review is recommended.",
+      "completeFolder": "Your folder has been analysed. You can review the labels and the counts, or go straight to saving.",
+      "failed": "The run stopped before finishing. Review the details below.",
+      "preparing": "Preparing the deployment queue...",
+      "preparingFolder": "Preparing the analysis...",
+      "running": "AddaxAI is analysing your files...",
+      "stopping": "Stopping the current deployment...",
+      "stoppingFolder": "Stopping the analysis..."
+    },
+    "button": {
+      "closing": "Closing...",
+      "more": "Analyse more data"
+    },
+    "cancelled": {
+      "before": "The run was stopped before the folder finished processing.",
+      "completed_one": "{{done}} of {{count}} deployment completed.",
+      "completed_other": "{{done}} of {{count}} deployments completed.",
+      "failed_one": "{{count}} failed.",
+      "failed_other": "{{count}} failed.",
+      "partly": "The folder was partly processed before the run was stopped.",
+      "returned_one": "{{count}} returned to the queue.",
+      "returned_other": "{{count}} returned to the queue."
+    },
+    "card": {
+      "empty": "No deployments in queue yet",
+      "hide": "Hide {{number}}",
+      "pending_one": "{{count}} deployment pending",
+      "pending_other": "{{count}} deployments pending",
+      "showMore": "Show {{number}} more",
+      "title": "Analysis queue"
+    },
+    "dateless_one": "{{count}} file had no capture date. They were still analysed and are in your data, just left out of time-based stats and charts.",
+    "dateless_other": "{{count}} files had no capture date. They were still analysed and are in your data, just left out of time-based stats and charts.",
+    "done": {
+      "deploymentsFailed_one": "{{count}} deployment failed",
+      "deploymentsFailed_other": "{{count}} deployments failed",
+      "images_one": "{{count}} image",
+      "images_other": "{{count}} images",
+      "issues": "See details below: {{issues}}.",
+      "processed": "Processed {{items}}.",
+      "processedFolder": "Processed the folder.",
+      "processedMedia": "Processed {{deployments}} with {{media}}.",
+      "skipped_one": "{{count}} file skipped",
+      "skipped_other": "{{count}} files skipped",
+      "someDeployments_one": "{{done}} of {{count}} deployments",
+      "someDeployments_other": "{{done}} of {{count}} deployments",
+      "success": "Successfully processed {{items}}.",
+      "successFolder": "Successfully processed the folder.",
+      "successMedia": "Successfully processed {{deployments}} with {{media}}.",
+      "videos_one": "{{count}} video",
+      "videos_other": "{{count}} videos"
+    },
+    "exportReport": "Export diagnostic report",
+    "failed": {
+      "help": "If the message above mentions a drive, a folder or a permission, reconnect the drive and run again. Otherwise the diagnostic report bundles the logs needed to work out why, and saves them to your Downloads folder.",
+      "title": "Something went wrong during analysis"
+    },
+    "issue": {
+      "framesFailed": "Some frames not analysed",
+      "jobFailed": "Deployment failed",
+      "mediaFilter": "Skipped by 'Media to analyse'",
+      "noTimestamp": "No capture timestamp",
+      "smoothingFailed": "Smoothing did not run",
+      "unreadable": "Could not be read"
+    },
+    "item": {
+      "created": "Created:",
+      "dateRange": "Date range:",
+      "error": "Error:",
+      "fileCounts": "{{total}} ({{images}} images, {{videos}} videos)",
+      "files": "Files:",
+      "gps": "GPS:",
+      "gpsFound": "Found in EXIF",
+      "gpsNotFound": "Not found",
+      "hideDetails": "Hide details",
+      "noFiles": "No files",
+      "notes": "Notes:",
+      "pairedCameras": "Paired cameras:",
+      "pairedHelp": "Subfolders count as one camera",
+      "roughDates": "roughly {{range}}",
+      "roughFileDates": "roughly {{range}} (from file dates)",
+      "scanning": "Scanning...",
+      "site": "Site:",
+      "tags": "Tags:",
+      "timeOffset": "Time offset:",
+      "viewDetails": "View details"
+    },
+    "list": {
+      "empty": "No deployments in queue",
+      "emptyHelp": "Add deployments using the form on the left"
+    },
+    "log": {
+      "deployment": "Deployment",
+      "detail": "Detail",
+      "download": "Logs",
+      "errorBadge": "Error",
+      "errors_one": "{{count}} error",
+      "errors_other": "{{count}} errors",
+      "issues_one": "{{count}} issue",
+      "issues_other": "{{count}} issues",
+      "severity": "Severity",
+      "type": "Type",
+      "unknownError": "Unknown error",
+      "warningBadge": "Warning",
+      "warnings_one": "{{count}} warning",
+      "warnings_other": "{{count}} warnings"
+    },
+    "next": {
+      "counts": "Confirm the counts",
+      "countsHelp": "Check how many individuals the AI counted per observation.",
+      "dashboard": "Open the dashboard",
+      "dashboardHelp": "See an overview of what was found.",
+      "labels": "Check the labels",
+      "labelsHelp": "Check and correct the label on each detection.",
+      "title": "What next?"
+    },
+    "run": {
+      "button": "Run queue ({{number}})",
+      "failed": "Failed to start processing: {{reason}}",
+      "needSetup": "Some models for this project need setup before you can run analyses."
+    },
+    "status": {
+      "completed": "Completed",
+      "failed": "Failed",
+      "pending": "Pending",
+      "processing": "Processing"
+    },
+    "title": {
+      "cancelled": "Analysis cancelled",
+      "cancelling": "Cancelling...",
+      "complete": "Analysis complete",
+      "failed": "Analysis failed",
+      "running": "Analyzing"
+    }
+  },
+  "ramp": {
+    "heat": "Heat",
+    "rainbow": "Rainbow",
+    "teal": "Teal",
+    "thermal": "Thermal"
+  },
+  "rank": {
+    "all": "Most specific",
+    "class": "Class",
+    "family": "Family",
+    "genus": "Genus",
+    "order": "Order",
+    "species": "Species"
+  },
+  "rate": {
+    "hundred": "per 100 trap nights",
+    "hundredShort": "/ 100 nights",
+    "month": "per 30 trap nights",
+    "monthShort": "/ 30 nights",
+    "night": "per trap night",
+    "nightShort": "/ night",
+    "week": "per 7 trap nights",
+    "weekShort": "/ 7 nights"
+  },
+  "reembed": {
+    "progress": {
+      "count": "{{current}} of {{total}}",
+      "detecting": "detecting...",
+      "device": "Running on:",
+      "elapsed": "Elapsed time:",
+      "heading": "Embedding",
+      "remaining": "Remaining time:"
+    },
+    "result": {
+      "complete": "Re-embedding complete!",
+      "failed": "Re-embedding failed"
+    },
+    "status": {
+      "complete": "Complete",
+      "initializing": "Initializing...",
+      "starting": "Starting up...",
+      "waiting": "Waiting..."
+    },
+    "title": {
+      "complete": "Re-embedding complete",
+      "running": "Re-embedding observations"
+    }
+  },
+  "region": {
+    "africa": "Africa",
+    "americas": "Americas",
+    "asia": "Asia",
+    "europe": "Europe",
+    "global": "Global",
+    "oceania": "Oceania",
+    "other": "Other"
+  },
+  "relink": {
+    "banner": {
+      "choose": "Choose folder",
+      "confirm": "Yes, that is correct",
+      "nowAt": "But it looks like it is now at",
+      "reject": "No, I know where it is",
+      "title_one": "Can't find files for {{count}} deployment",
+      "title_other": "Can't find files for {{count}} deployments",
+      "titleIn_one": "Can't find files for {{count}} deployment in <folder/>",
+      "titleIn_other": "Can't find files for {{count}} deployments in <folder/>",
+      "wasAt": "The data was at"
+    },
+    "dialog": {
+      "checking": "Checking files...",
+      "description": "Tell us where these files are now. AddaxAI will check a few sample files to make sure it's the right folder before updating anything.",
+      "failed": "Something went wrong: {{reason}}",
+      "find_one": "Find {{count}} folder",
+      "find_other": "Find {{count}} folders",
+      "isNow": "Is now",
+      "title": "Find folder",
+      "titleFor": "Find folder for {{folder}}",
+      "was": "Was",
+      "willUpdate_one": "{{selected}} of {{count}} deployment will be updated",
+      "willUpdate_other": "{{selected}} of {{count}} deployments will be updated"
+    },
+    "missing": {
+      "button": "Reconnect",
+      "help_one": "{{count}} deployment folder has moved, been renamed, or is disconnected, so its images show up empty here. Your labels and counts are safe.",
+      "help_other": "{{count}} deployment folders have moved, been renamed, or are disconnected, so their images show up empty here. Your labels and counts are safe.",
+      "title": "Some photos can't be shown"
+    },
+    "result": {
+      "chooseOther": "Choose another folder",
+      "done": "Done",
+      "failed_one": "{{count}} deployment didn't match",
+      "failed_other": "{{count}} deployments didn't match",
+      "help": "Try choosing a different folder. If photos have been moved around inside the folder, reconnecting cannot work, and it is easier to add the folder again as a new deployment.",
+      "notThere": "That folder wasn't there",
+      "sampleFiles_one": "{{count}} sample file didn't match",
+      "sampleFiles_other": "{{count}} sample files didn't match"
+    },
+    "site": {
+      "unknown": "Unknown site"
+    },
+    "toast": {
+      "done_one": "Reconnected {{count}} deployment",
+      "done_other": "Reconnected {{count}} deployments",
+      "partly": "Reconnected {{successes}} of {{total}}. Some didn't match.",
+      "seeWhy": "Those files don't match. See what didn't match.",
+      "tryOther": "Those files don't match. Try a different folder."
+    }
+  },
+  "reprocess": {
+    "failed": {
+      "help": "The change was saved, but rebuilding the results failed: {{reason}}",
+      "title": "Saved, but not applied to the results"
+    },
+    "skipped": {
+      "folderMissing_one": "AddaxAI cannot find this folder:\n{{path}}\nIt may have been moved, renamed or unplugged. Reconnect it on the Deployments page, then apply your settings again.",
+      "folderMissing_other": "AddaxAI cannot find {{count}} folders, for example:\n{{path}}\nThey may have been moved, renamed or unplugged. Reconnect them on the Deployments page, then apply your settings again.",
+      "noFolder_one": "{{count}} deployment has no folder set, so there is nothing to reprocess for it. Open it on the Deployments page and pick its folder.",
+      "noFolder_other": "{{count}} deployments have no folder set, so there is nothing to reprocess for them. Open them on the Deployments page and pick their folders.",
+      "noResults_one": "The raw AI results are missing for this folder:\n{{path}}\nAddaxAI keeps them in a hidden .addaxai subfolder inside it. Copying or cleaning up a folder often leaves hidden files behind. Analyse this folder again to apply the new settings.",
+      "noResults_other": "The raw AI results are missing for {{count}} folders, for example:\n{{path}}\nAddaxAI keeps them in a hidden .addaxai subfolder inside each one. Copying or cleaning up a folder often leaves hidden files behind. Analyse these folders again to apply the new settings.",
+      "title_one": "Settings not applied to {{count}} folder",
+      "title_other": "Settings not applied to {{count}} folders",
+      "unreadable_one": "AddaxAI could not read the AI results for this folder:\n{{path}}\nThe file may be damaged, or the folder may be locked. Analyse this folder again to rebuild it.",
+      "unreadable_other": "AddaxAI could not read the AI results for {{count}} folders, for example:\n{{path}}\nThe files may be damaged, or the folders may be locked. Analyse these folders again to rebuild them."
+    }
+  },
+  "saveResults": {
+    "countsHelp": "Individuals counted per species.",
+    "countsKept": "{{percent}} of counts are confirmed and were left unchanged.",
+    "labelsHelp": "Detections grouped by species label.",
+    "labelsKept": "{{percent}} of labels are verified and were left unchanged.",
+    "noChange": "No change.",
+    "saved": "Settings saved!",
+    "seeBoth": "See the effect on labels and counts",
+    "seeCounts": "See the effect on counts",
+    "seeLabels": "See the effect on labels",
+    "title": "Effect on statistics",
+    "unchanged_one": "{{count}} other label unchanged",
+    "unchanged_other": "{{count}} other labels unchanged"
+  },
+  "saveStep": {
+    "bar": {
+      "failed": "Could not save outputs: {{reason}}",
+      "save": "Save outputs",
+      "starting": "Starting...",
+      "unknownReason": "unknown",
+      "updatingCounts": "Updating counts..."
+    },
+    "done": {
+      "another": "Analyse another folder",
+      "delete": "Delete this run",
+      "deleteHelp": "Remove the analysis from AddaxAI and free its disk space. Your images, videos and saved outputs are untouched.",
+      "next": "What next?",
+      "open": "Open output folder",
+      "openHelp": "Show the files AddaxAI wrote.",
+      "processed_one": "{{number}} source file processed",
+      "processed_other": "{{number}} source files processed",
+      "promote": "Turn into a project",
+      "promoteHelp": "Add where the camera was for dashboards, maps and trap-night rates.",
+      "savedTo": "Saved to",
+      "title": "Outputs saved",
+      "written": "Your outputs were written to disk"
+    },
+    "files": {
+      "allLabels": "All labels",
+      "confidence": "Media confidence",
+      "confidenceHelp": "Detections below this score are left out of the copies, except ones you verified.",
+      "dates": "Capture dates",
+      "datesHelp": "Files without a capture time are left out once a date is set",
+      "deployments": "Which cameras to copy from",
+      "empty": "Copy empty files",
+      "emptyHelp": "Images and videos with no animals, people, or vehicles",
+      "labels": "Which labels to copy and draw boxes for",
+      "liked": "Only liked files",
+      "likedHelp": "The files you marked with a heart on the Labels page",
+      "someLabels_one": "{{included}} of {{count}} label",
+      "someLabels_other": "{{included}} of {{count}} labels",
+      "title": "Which files",
+      "verified": "Only verified files",
+      "verifiedHelp": "Files where every box was verified"
+    },
+    "folder": {
+      "help": "Where everything gets written. Defaults to the folder you analysed. Your original images and videos are never overwritten.",
+      "label": "Output folder"
+    },
+    "folders": {
+      "flat": "One folder per species",
+      "none": "No subfolders",
+      "order": "Folder order",
+      "orderHelp": "Whether species or your original folders sit on top",
+      "sequences": "Keep sequences together",
+      "sequencesHelp": "Every file in a sequence goes to one folder: the species you verified most often, or else the strongest detection",
+      "speciesFirst": "Species folder first",
+      "speciesLast": "Species folder last",
+      "structure": "Folder structure",
+      "structureHelp": "How the copies are organised",
+      "taxonomic": "Nested by taxonomy",
+      "title": "Folders"
+    },
+    "issues": {
+      "more_one": "and {{count}} more (see logs/backend.log in the app's data folder)",
+      "more_other": "and {{count}} more (see logs/backend.log in the app's data folder)",
+      "title_one": "{{count}} issue during save",
+      "title_other": "{{count}} issues during save"
+    },
+    "look": {
+      "blur": "Blur people and vehicles",
+      "blurHelp": "People and vehicles blurred on each image. A video cannot be blurred, so it is saved as a blurred still image only",
+      "boxes": "Boxes",
+      "boxesAndBlur": "Boxes and blur",
+      "draw": "Draw detection boxes",
+      "drawHelp": "Boxes and labels drawn on each image. A video gets a still image with the boxes next to it, the video itself is not changed"
+    },
+    "media": {
+      "help": "Your images and videos sorted into folders. Copies only, your originals stay where they are.",
+      "title": "Save copies of your media"
+    },
+    "page": {
+      "help": "Pick what to write to disk and where to save it.",
+      "title": "Save outputs"
+    },
+    "preview": {
+      "empty_one": "{{number}} empty",
+      "empty_other": "{{number}} empty",
+      "failed": "Could not load the file counts.",
+      "filtered_one": "{{number}} filtered",
+      "filtered_other": "{{number}} filtered",
+      "help": "What will be written into your output folder",
+      "loading": "Loading file counts...",
+      "more_one": "… {{number}} more",
+      "more_other": "… {{number}} more",
+      "moreFolders": "… more folders",
+      "partial": "(estimate, partial size data)",
+      "pickOutput": "Pick at least one output on the left to see the preview",
+      "title": "Output preview",
+      "videos_one": "{{number}} video",
+      "videos_other": "{{number}} videos",
+      "videosAsStills_one": "{{number}} video as stills",
+      "videosAsStills_other": "{{number}} videos as stills",
+      "written_one": "{{number}} source file → {{written}} written",
+      "written_other": "{{number}} source files → {{written}} written"
+    },
+    "progress": {
+      "annotated": "Writing annotated copies",
+      "csv": "Writing CSV",
+      "details": "Writing run details",
+      "media": "Separating files",
+      "recognition": "Writing recognition JSON",
+      "title": "Saving outputs",
+      "tsv": "Writing TSV",
+      "xlsx": "Writing XLSX"
+    },
+    "results": {
+      "csv": "CSV, one file per table",
+      "details": "Run details",
+      "detailsHelp": "A text file with the models, settings, and details behind this run",
+      "format": "Format",
+      "formatHelp": "The same tables, as one workbook or one file each",
+      "help": "Data tables and the recognition file. Your media is untouched.",
+      "jsonHelp": "Recognition file for Timelapse, MegaDetector output format, detections only",
+      "spreadsheet": "Spreadsheet",
+      "spreadsheetHelp": "Tables for the species summary, counts, detections and files",
+      "threshold": "Detections included",
+      "thresholdHelp": "Everything at this detection confidence or above, plus everything you verified.",
+      "title": "Export results",
+      "tsv": "TSV, one file per table",
+      "xlsx": "Excel, one sheet per table"
+    }
+  },
+  "scope": {
+    "allDates": "all dates",
+    "allSites": "all sites",
+    "from": "from {{date}}",
+    "sitesAndDates": "in {{sites}}, {{dates}}",
+    "until": "until {{date}}"
+  },
+  "sequence": {
+    "add": {
+      "button": "Add species",
+      "title": "Add a species the AI missed (N)"
+    },
+    "card": {
+      "imageCount_one": "{{count}} image",
+      "imageCount_other": "{{count}} images",
+      "mixedCount": "{{images}} img + {{videos}} vid",
+      "videoCount_one": "{{count}} video",
+      "videoCount_other": "{{count}} videos"
+    },
+    "confirm": {
+      "button": "Confirm",
+      "done": "Confirmed",
+      "reset": "Reset to AI"
+    },
+    "empty": {
+      "clear": "Clear all filters",
+      "noMatch": "No sequences match your filters",
+      "noMatchHelp": "Try adjusting or clearing your filters to see more sequences.",
+      "none": "No sequences yet",
+      "noneHelp": "Sequences are generated automatically when you run a deployment analysis. They group your camera trap images by time."
+    },
+    "failed": {
+      "addSpecies": "Could not add the species",
+      "changeSpecies": "Could not change the species",
+      "copyLast": "Could not copy the last counts",
+      "details": "Could not save the details",
+      "note": "Could not save the note",
+      "removeSpecies": "Could not remove the species",
+      "reset": "Could not reset the counts",
+      "setCount": "Could not set the count",
+      "split": "Could not split the row"
+    },
+    "filmstrip": {
+      "resize": "Drag to resize the filmstrip",
+      "start": "start",
+      "title": "Files in this sequence · {{media}}"
+    },
+    "key": {
+      "click": "Click",
+      "enter": "Enter",
+      "escape": "Esc",
+      "holdI": "Hold I",
+      "scroll": "Scroll",
+      "shiftArrows": "Shift + ← / →",
+      "shiftScroll": "Shift + scroll",
+      "space": "Space"
+    },
+    "list": {
+      "exitWide": "Exit full width",
+      "loading": "(loading...)",
+      "next": "Next",
+      "previous": "Previous",
+      "showing_one": "Showing {{from}}-{{to}} of {{count}} sequences",
+      "showing_other": "Showing {{from}}-{{to}} of {{count}} sequences",
+      "wide": "Full width"
+    },
+    "loop": {
+      "start": "Loop sequence (Space)",
+      "stop": "Stop (Space)"
+    },
+    "maxN": {
+      "at": "MaxN {{number}} at {{time}}",
+      "atFirst": "MaxN {{number}} at {{time}}, first {{first}}",
+      "first": "MaxN {{number}}, first {{first}}",
+      "number": "MaxN {{number}}",
+      "show": "Show",
+      "showTitle": "Show the frame this count was made on"
+    },
+    "modal": {
+      "title": "Sequence viewer",
+      "viewing": "Viewing {{file}} ({{number}} of {{total}})"
+    },
+    "nav": {
+      "next": "Next sequence (→)",
+      "nextUnconfirmed": "Next unconfirmed sequence",
+      "previous": "Previous sequence (←)"
+    },
+    "notes": {
+      "add": "+ Add notes",
+      "done": "Done",
+      "label": "Notes on this sequence",
+      "placeholder": "Add notes about this sequence..."
+    },
+    "row": {
+      "changeSpecies": "{{name}} — click to change species",
+      "decrease": "Decrease",
+      "increase": "Increase",
+      "none": "No species recorded",
+      "remove": "Remove species",
+      "split": "Split into two rows"
+    },
+    "sameAsLast": {
+      "button": "Same as last",
+      "none": "Nothing confirmed yet in this session",
+      "title": "Same rows as the last confirmed sequence (C)"
+    },
+    "shortcuts": {
+      "addSpecies": "Add species",
+      "adjustCount": "Adjust count by 1",
+      "boxes": "Show / hide AI boxes",
+      "changeSpecies": "Change species",
+      "close": "Close",
+      "confirm": "Confirm + next sequence",
+      "flag": "Flag / unflag",
+      "focus": "Focus a thumbnail",
+      "hide": "Hide keyboard shortcuts",
+      "lifeStage": "Life stage: adult / subadult / juvenile",
+      "loop": "Loop sequence",
+      "sameAsLast": "Same as last confirmed",
+      "selectRow": "Select species row",
+      "setCount": "Set count (type fast for 12, 130…)",
+      "sex": "Sex: male / female",
+      "show": "Show keyboard shortcuts",
+      "stepFrame": "Previous / next frame",
+      "stepSequence": "Previous / next sequence",
+      "storedBoxes": "Show all stored boxes",
+      "title": "Shortcuts",
+      "watch": "Watch focused video",
+      "zoom": "Zoom the picture"
+    },
+    "welcome": {
+      "card": "A sequence groups files captured close together in time. Each card opens to the moment the most animals are visible, so you can check the species and count in one look. The strip below is the rest of the sequence; for a video it shows frames across the clip. Click any to inspect.",
+      "dismiss": "Got it",
+      "intro": "The AI already counted the species in each sequence. Here you can check those counts and confirm them. It is optional, but the AI makes mistakes, so confirming the important ones makes your data more reliable.",
+      "keys": "Press <key>Enter</key> to confirm and jump to the next unconfirmed sequence. Click <help/> in the toolbar any time to open the full guide.",
+      "title": "Check the AI's counts",
+      "video": "Watch the video tutorial"
+    }
+  },
+  "settings": {
+    "analysis": {
+      "augmentation": "Image augmentation",
+      "frameRate": "Video frame rate",
+      "gate": "Classify detections above",
+      "help": "How detections are filtered, grouped into events, and counted.",
+      "imageSize": "Detection image size",
+      "media": "Media to analyse",
+      "newOnly": "Applies to new analyses only.",
+      "retroactive": "Applies retroactively to all statistics and exports.",
+      "threshold": "Count detections above",
+      "title": "Analysis and counting"
+    },
+    "apply": {
+      "help": "AddaxAI is applying your settings. This may take a moment.",
+      "saving": "Saving settings...",
+      "starting": "Starting...",
+      "title": "Applying settings"
+    },
+    "caption": {
+      "augmentation": "A slower detection mode that can find a few more animals in difficult images or frames, but may add false positives. Off by default.",
+      "classificationBatch": "How many crops the classification model handles at once. The default is safe on any computer. A higher number can be faster on a strong GPU but needs more GPU memory. Leave it unless you know what you are doing.",
+      "classifier": "Identifies the species in each image or video.",
+      "detectionBatch": "How many images the detection model handles at once. The default is safe on any computer. A higher number can be faster on a strong GPU but needs more GPU memory. Leave it unless you know what you are doing.",
+      "detector": "Finds the animals in each image or video frame.",
+      "embedding": "Creates a visual fingerprint of each animal, used to sort and search by similarity in the Labels section. Optional.",
+      "embeddingBatch": "How many crops the embedding model handles at once. The default is safe on any computer. A higher number can be faster on a strong GPU but needs more GPU memory. Leave it unless you know what you are doing.",
+      "folder": "The folder with the images or videos you want to analyse. Subfolders are included.",
+      "frameRate": "How many frames per second the AI looks at in a video. Three per second is the default. At lower rates the AI loses animals between frames more often, so one animal gets split into several detections and verifying takes longer.",
+      "fullImage": "This model classifies the whole photo, so no detector runs. This setting does not apply.",
+      "gate": "Detections below this confidence skip the species and similarity models and label review, but are still saved and exported. The default is {{percent}}.",
+      "imageSize": "Images and video frames are resized to this size before detection. Larger can find small or distant animals but is slower and uses more memory. The model default is best in most cases.",
+      "independence": "Sequences of the same species at the same camera within this window are counted as one event. At 2 minutes or less, every sequence is its own event. The default is 30 minutes.",
+      "mediaFilter": "Which files the AI looks at. Files left out are not analysed and do not appear in the results. Images and videos is the default.",
+      "rollup": "When the model can't confidently name the exact species, it labels the animal with a broader group instead, such as genus or family. Example: unsure between two deer species, it labels the animal 'deer' rather than guessing one. On by default.",
+      "selfDetecting": "This model names the species while it detects, so this setting does not apply.",
+      "smoothing": "Looks at all photos grouped into one sequence and changes an odd-one-out label to match the rest. Example: a burst that is mostly red deer with one stray roe deer gets the stray corrected to red deer.",
+      "threshold": "Detections below this score are treated as noise: hidden from the grids, and left out of the results the app shows and saves. A file with no detection above this score counts as empty. Verified ones always count. The default is {{percent}}."
+    },
+    "embedding": {
+      "label": "Embedding model",
+      "none": "No embedding model",
+      "noneHelp": "Skip if you do not need similarity sort or clustering",
+      "select": "Select embedding model"
+    },
+    "fps": {
+      "every10": "1 frame every 10 seconds",
+      "every2": "1 frame every 2 seconds",
+      "every4": "1 frame every 4 seconds",
+      "four": "4 frames per second",
+      "one": "1 frame per second",
+      "ten": "10 frames per second",
+      "three": "3 frames per second",
+      "two": "2 frames per second"
+    },
+    "interval": {
+      "label": "Independence interval",
+      "retroactive": "Affects all statistics retroactively."
+    },
+    "media": {
+      "all": "Images and videos",
+      "images": "Only images",
+      "videos": "Only videos"
+    },
+    "models": {
+      "help": "The models used to analyze your images. Changes apply to new analyses only.",
+      "title": "Models"
+    },
+    "page": {
+      "loading": "Loading project settings...",
+      "notFound": "Project not found",
+      "oneLabel": "At least one label must remain included",
+      "saveFailed": "Failed to save settings",
+      "subtitle": "Configure AI models, labels, and analysis parameters",
+      "title": "Project settings",
+      "updateFailed": "Failed to update project settings"
+    },
+    "performance": {
+      "classification": "Classification batch size",
+      "detection": "Detection batch size",
+      "embedding": "Embedding batch size",
+      "help": "How many images each model processes at once. Higher is faster but uses more memory. Leave as is unless you hit out-of-memory errors.",
+      "title": "Performance"
+    },
+    "prepare": {
+      "help": "AddaxAI is downloading and preparing the selected model.",
+      "title": "Preparing model"
+    },
+    "reembed": {
+      "confirm": "Yes, re-embed",
+      "failed": "Failed to start re-embedding",
+      "help_one": "Changing the embedding model from <from/> to <to/> requires re-embedding <number/> observation. This may take a while.",
+      "help_other": "Changing the embedding model from <from/> to <to/> requires re-embedding <number/> observations. This may take a while.",
+      "keep": "No, keep current model",
+      "none": "None",
+      "title": "Re-embed observations?"
+    },
+    "removeModel": {
+      "confirm": "Remove model",
+      "help": "Existing classifications will remain, but no new ones will be generated for future deployments. You can re-enable classification at any time.",
+      "title": "Remove classification model?"
+    },
+    "rollup": {
+      "label": "Taxonomic rollup"
+    },
+    "save": {
+      "defaults": "Restore defaults",
+      "reset": "Reset changes",
+      "unsaved": "You have unsaved changes"
+    },
+    "smoothing": {
+      "label": "Smoothing"
+    },
+    "species": {
+      "label": "Species selection"
+    },
+    "timezone": {
+      "auto": "Auto (from site location)",
+      "help": "Your cameras' timezone, used for exports and activity charts. It doesn't change the capture times on your files. Leave on \"Auto\" to use the first site's location. Pick a city for regional time with daylight saving, or a UTC±N for a fixed offset.",
+      "label": "Camera timezone"
+    }
+  },
+  "setup": {
+    "help": {
+      "blocked": "Your IT team can allow the download servers, or you can bring the models over from another computer.",
+      "blockedLink": "Read how",
+      "managed": "On a work or university computer?",
+      "managedLink": "Read how to set up on a locked-down machine or network",
+      "smartApp": "Windows Smart App Control is on and can block parts of the analysis software.",
+      "smartAppLink": "Read how to check and fix it",
+      "variable": "The message above names the variable to set.",
+      "variableLink": "Read how to set it"
+    },
+    "page": {
+      "checking": "Checking setup state...",
+      "complete": "Setup complete. Opening AddaxAI...",
+      "environment": "Analysis environment",
+      "failed": "Setup failed",
+      "help": "AddaxAI needs its AI models and their environment to analyse your photos and videos. What is missing is downloaded now; anything already installed is kept. This can take 10 to 30 minutes depending on your internet connection.",
+      "installing": "Installing...",
+      "internet": "An internet connection is required.",
+      "language": "Language",
+      "models": "Default models",
+      "notReady": "Not ready",
+      "progress": "{{percent}} complete. You can close the app and resume later; finished downloads are kept.",
+      "question": "What will you be working on?",
+      "questionHelp": "This decides which AI models are installed and offered. You can change it later.",
+      "ready": "Ready",
+      "start": "Start setup",
+      "starting": "Starting...",
+      "title": "Setup"
+    },
+    "revocation": {
+      "continue": "Continue without revocation checks",
+      "failed": "Could not save that choice. Please try again.",
+      "help": "Ask your IT team to exempt the AddaxAI download servers from traffic inspection. If that is not possible, you can continue without this check. Certificates are still verified, only the question of whether one has been revoked is skipped.",
+      "more": "Read more",
+      "starting": "Starting..."
+    }
+  },
+  "sex": {
+    "female": "Female",
+    "male": "Male"
+  },
+  "shortcuts": {
+    "action": {
+      "browseDetections": "Previous / next detection",
+      "browseFiles": "Previous / next file",
+      "browseFrames": "Previous / next frame",
+      "deselectAll": "Deselect all",
+      "drawBox": "Draw a box",
+      "escCrops": "Deselect / close",
+      "escFiles": "Deselect; in the viewer, stop drawing or close",
+      "extendRange": "Extend range",
+      "flag": "Flag for review",
+      "flagFile": "Flag the file for review",
+      "hideBoxes": "Hide or show the boxes",
+      "markCorrect": "Mark correct, then the next one",
+      "markFalse": "Mark false detection",
+      "markUnknown": "Mark unknown (unidentifiable)",
+      "matchMajority": "Relabel to most common",
+      "matchSelection": "Relabel to most common in selection",
+      "nextBox": "Select the next / previous box",
+      "nextSequence": "Select next sequence to check (sequence sort)",
+      "openDetail": "Open detail",
+      "openFile": "Open file",
+      "openFrames": "Open the frames of the selected animal (videos)",
+      "play": "Play a video / back to its frame",
+      "relabel": "Relabel",
+      "relabelSelected": "Relabel selected",
+      "savedLabel": "Apply a saved label",
+      "select": "Select",
+      "selectAll": "Select all",
+      "selectPage": "Select all on this page",
+      "showStored": "Show all stored boxes",
+      "takeSuggestion": "Take the label the similar crops suggest",
+      "toggleSelect": "Toggle select",
+      "undo": "Undo last action",
+      "undoLabel": "Undo last label action",
+      "verify": "Verify",
+      "verifySelected": "Verify selected",
+      "zoom": "Zoom the picture"
+    },
+    "keys": {
+      "backspace": "X / Backspace",
+      "click": "Click",
+      "clickOutside": "Click outside",
+      "cmd": "Cmd",
+      "ctrl": "Ctrl",
+      "doubleClick": "Double-click",
+      "enter": "Enter",
+      "esc": "Esc",
+      "holdI": "Hold I",
+      "modClick": "{{mod}} + Click",
+      "scroll": "Scroll",
+      "shiftArrows": "Shift + ← / →",
+      "shiftClick": "Shift + Click",
+      "shiftScroll": "Shift + scroll",
+      "tab": "Tab / Shift + Tab"
+    },
+    "list": {
+      "changeTo": "Change selected to <label/>",
+      "title": "Keyboard shortcuts"
+    }
+  },
+  "sidebar": {
+    "attention": "needs attention",
+    "back": "Back to projects",
+    "collapse": "Collapse sidebar",
+    "collapseShort": "Collapse",
+    "expand": "Expand sidebar"
+  },
+  "sites": {
+    "column": {
+      "elevation": "Elevation",
+      "habitatType": "Habitat type"
+    },
+    "delete": {
+      "blocked": "This site cannot be deleted while it has deployments.",
+      "blockedHelp": "To avoid orphaning data, deployments must be handled first. You can reassign them to a different site or delete them from the Deployments page.",
+      "deploymentCount_one": "This site has {{count}} deployment",
+      "deploymentCount_other": "This site has {{count}} deployments",
+      "description": "This action cannot be undone. This will permanently delete the site.",
+      "goToDeployments": "Go to deployments",
+      "lossMetadata": "The site and all its metadata",
+      "lossTags": "Any tags and custom fields",
+      "title": "Delete site"
+    },
+    "empty": {
+      "noMatch": "No sites match your search.",
+      "none": "No sites yet. Add one with the new site button, or import many at once from a CSV file.",
+      "title": "No sites yet"
+    },
+    "field": {
+      "all": "All sites",
+      "count_one": "{{count}} site",
+      "count_other": "{{count}} sites",
+      "none": "No sites found.",
+      "search": "Search sites..."
+    },
+    "filter": {
+      "allHabitats": "All habitats",
+      "allTagKeys": "All tag keys",
+      "habitat": "Habitat",
+      "habitatCount_one": "{{count}} habitat",
+      "habitatCount_other": "{{count}} habitats",
+      "searchPlaceholder": "Search names, IDs, etc...",
+      "tagCount_one": "{{count}} tag",
+      "tagCount_other": "{{count}} tags",
+      "tagKeys": "Tag keys",
+      "withDeployments": "With deployments",
+      "withoutDeployments": "Without deployments"
+    },
+    "info": {
+      "description": "Investigation snapshot for this site.",
+      "failed": "Could not load site info.",
+      "id": "Site ID",
+      "openMaps": "Open in Google Maps",
+      "show": "Show",
+      "title": "Site info"
+    },
+    "page": {
+      "loading": "Loading sites...",
+      "new": "New site",
+      "subtitle": "Manage monitoring locations"
+    }
+  },
+  "sitesImport": {
+    "button": "Import sites",
+    "buttonCount_one": "Import {{count}} site",
+    "buttonCount_other": "Import {{count}} sites",
+    "columns": {
+      "elevation": "Height above sea level in meters, for example 1620 or 1702.5. No thousands separator.",
+      "habitat": "Free text, for example forest or grassland.",
+      "latitude": "Decimal degrees between -90 and 90, for example 52.0907. Use a dot, not a comma.",
+      "longitude": "Decimal degrees between -180 and 180, for example 5.1214. Use a dot, not a comma.",
+      "name": "The site name. It must be unique within this project.",
+      "tags": "One column per tag. The part after tag: is the tag name and the cell is its value, for example a column tag:tenure with the value Aboriginal land. Leave the cell empty for no tag on that row. Tags show up on the site and in the exports."
+    },
+    "description": "Add many sites at once from a spreadsheet. Save your sheet as a CSV file and choose it here. You will see what will be added before anything is saved.",
+    "imported_one": "Imported {{count}} site",
+    "imported_other": "Imported {{count}} sites",
+    "preview_one": "{{count}} site will be imported:",
+    "preview_other": "{{count}} sites will be imported:",
+    "title": "Import sites from CSV"
+  },
+  "smoothing": {
+    "aggressive": "Aggressive",
+    "aggressiveHelp": "Replaces more outliers with the dominant species. Best when multi-species sequences are rare.",
+    "mild": "Mild",
+    "mildHelp": "Fixes only the clearest outliers.",
+    "normal": "Normal",
+    "normalHelp": "A good default for most projects.",
+    "off": "Off",
+    "offHelp": "Keeps the AI's labels as is, outliers included."
+  },
+  "speciesRates": {
+    "about": {
+      "how": "Per site, rate = observations / trap_nights, shown in the unit chosen under View > Rate unit. Every site with at least one trap night in the date range counts, and a site that never saw the species is a rate of zero. Then mean and standard deviation across the n sites, and 95% confidence interval = mean ± t × SD / √n, with t from Student's distribution for n − 1 degrees of freedom, the method of New Zealand's camera trap catch index (Sweetapple & Hickling 2024). The lower bound stops at zero. With one site there is no spread to measure, so SD and the interval stay empty. Deployments without a site are left out. An observation without a species label is listed under its detector class.",
+      "what": "One row per species, for the sites and dates chosen above. Each site gets its own observation rate for the species. Mean is the average of those site rates, SD how much the sites differ, and the 95% confidence interval how sure the average is. The highest mean comes first. Compare a species with itself, between periods or sites, rather than with other species: a rate also depends on how easy a species is to detect, so a higher rate does not mean more animals (Sollmann et al. 2013). To compare two periods, such as before and after a control operation, set the date range to one, download the table, then set it to the other."
+    },
+    "page": {
+      "subtitle": "Observation rate per species, with its uncertainty"
+    },
+    "table": {
+      "caption_one": "Observations {{unit}}: the mean of {{count}} site rate",
+      "caption_other": "Observations {{unit}}: the mean of {{count}} site rates",
+      "ci": "95% CI",
+      "interval": "{{low}} to {{high}}",
+      "mean": "Mean",
+      "sd": "SD"
+    }
+  },
+  "speciesSelection": {
+    "required": "Choose a country, a taxa list or All labels."
+  },
+  "split": {
+    "button": {
+      "busy": "Splitting...",
+      "ok": "OK"
+    },
+    "depth": {
+      "decrease": "Decrease depth",
+      "increase": "Increase depth",
+      "label": "Split depth"
+    },
+    "dialog": {
+      "description": "A deployment is one camera at one location recording continuously, basically what you collect on one SD card pickup. If your folder mixes several of those, split it along the folder hierarchy so each child is a clean single deployment. The original images and videos stay where they are on disk. Reference points and distances for distance estimation are not kept.",
+      "original": "Original folder",
+      "title": "Split deployment"
+    },
+    "done_one": "Split into {{count}} deployment",
+    "done_other": "Split into {{count}} deployments",
+    "preview": {
+      "loading": "Loading preview...",
+      "none": "No subfolders with media at this depth.",
+      "onlyOne": "Only one folder holds files here, so there is nothing to split. Splitting needs at least two subfolders that each hold files.",
+      "willCreate_one": "Will create {{count}} deployment:",
+      "willCreate_other": "Will create {{count}} deployments:"
+    },
+    "target": {
+      "counts": "{{images}} img, {{videos}} vid"
+    },
+    "toast": {
+      "failed": "Split failed"
+    }
+  },
+  "startup": {
+    "button": {
+      "logs": "Open logs folder",
+      "quit": "Quit",
+      "reset": "Delete database and start fresh…",
+      "restore": "Restore from backup…"
+    },
+    "error": {
+      "dataFolder": "AddaxAI cannot write to its data folder at {{folder}}. The folder must exist (or be creatable) and be writable by your user account. If the ADDAXAI_USER_DATA_DIR environment variable is set, check that it points to a folder you have permission to write to, then click Retry.",
+      "otherBackend": "A different AddaxAI backend (version {{version}}) is running on port {{port}} and could not be replaced. Fully quit any other AddaxAI window and relaunch.",
+      "port": "Port {{port}} is in use by another application. Quit whatever is using it and relaunch AddaxAI, or set ADDAXAI_BACKEND_PORT to a free port.",
+      "stopped": "The backend stopped while starting up ({{detail}}). See the logs for details.",
+      "title": "AddaxAI could not start"
+    },
+    "slow": {
+      "help": "AddaxAI is taking longer than usual to start. If you have a large library, upgrading the database can take several minutes.",
+      "leave": "You can leave this running.",
+      "title": "Still working…"
+    },
+    "splash": {
+      "first": "First launch can take a minute while it sets things up.",
+      "later": "This usually takes a few seconds.",
+      "title": "Starting AddaxAI…"
+    }
+  },
+  "tableSelection": {
+    "clear": "Clear selection"
+  },
+  "tags": {
+    "add": "Add tag",
+    "duplicate": "Duplicate keys are not allowed. Later entries will overwrite earlier ones.",
+    "keyExample": "e.g., Baboon risk",
+    "remove": "Remove tag",
+    "valueExample": "e.g., High"
+  },
+  "taxonomy": {
+    "count": {
+      "detections_one": "{{count}} detection",
+      "detections_other": "{{count}} detections",
+      "files_one": "{{count}} file",
+      "files_other": "{{count}} files",
+      "sequences_one": "{{count}} sequence",
+      "sequences_other": "{{count}} sequences"
+    },
+    "countOf": {
+      "detections_one": "{{selected}} of {{count}} detection",
+      "detections_other": "{{selected}} of {{count}} detections",
+      "files_one": "{{selected}} of {{count}} file",
+      "files_other": "{{selected}} of {{count}} files",
+      "sequences_one": "{{selected}} of {{count}} sequence",
+      "sequences_other": "{{selected}} of {{count}} sequences"
+    },
+    "field": {
+      "allIncluded": "All species included",
+      "allLabels": "All labels",
+      "captionCountry": "Filter species by country, or with your own taxa list.",
+      "captionSpecies": "Pick which species the AI can identify, to cut false positives.",
+      "change": "Change",
+      "chooseFile": "Choose .csv file",
+      "countryFailed": "Could not load the species list for that country",
+      "download": "Download",
+      "editSpecies": "Edit species",
+      "howTo": "How to make one",
+      "included": "{{included}} of {{total}} included",
+      "namedTaxaList": "Taxa list: {{file}}",
+      "noLocation": "No location found.",
+      "refused": "Could not use {{file}}",
+      "remove": "Remove",
+      "searchAllLabels": "Do not filter show all labels",
+      "searchPlaceholder": "Search countries or states...",
+      "searchTaxaList": "Custom taxa list csv file {{file}}",
+      "selectCountry": "Select a country",
+      "selectSpecies": "Select species",
+      "taxaList": "Custom taxa list",
+      "taxaListOption": "Custom taxa list (.csv)",
+      "unreadable": "The file could not be read."
+    },
+    "modal": {
+      "apply": "Apply",
+      "description": "This sets which species the AI can identify. If it finds one you didn't select, taxonomic rollup reports the nearest broader group you kept instead, for example its family. With rollup off it falls back to your next best species, usually with a very low score.",
+      "invalidFile": "That file is not a valid species selection",
+      "kept_one": "Kept the {{count}} species this model has; the rest are excluded.",
+      "kept_other": "Kept the {{count}} species this model has; the rest are excluded.",
+      "load": "Load selection",
+      "loaded_one": "Loaded {{count}} species",
+      "loaded_other": "Loaded {{count}} species",
+      "noMatch": "No matching species for this model",
+      "otherModel": "Selection was saved for a different model",
+      "save": "Save selection",
+      "savedFor": "The file was saved for {{model}}.",
+      "title": "Species at your site",
+      "unreadable": "Could not read that file"
+    },
+    "tree": {
+      "collapseAll": "Collapse all",
+      "counting": "counting…",
+      "empty": "No labels available",
+      "excludeAll": "Exclude all",
+      "expandAll": "Expand all",
+      "includeAll": "Include all",
+      "included": "Currently included {{included}} of {{total}}",
+      "includedExcluded": "Currently included {{included}} of {{total}} ({{excluded}} excluded)",
+      "loading": "Loading taxonomy...",
+      "noMatch": "No matching labels",
+      "noTaxonomy": "No taxonomy available for this model",
+      "search": "Search labels...",
+      "selected_one": "{{selected}} of {{count}} category selected",
+      "selected_other": "{{selected}} of {{count}} categories selected"
+    }
+  },
+  "taxonomySheet": {
+    "description": {
+      "create": "Create a custom label. Taxonomy is optional. Custom labels are shared across all of AddaxAI.",
+      "edit": "Edit this custom label. Taxonomy is optional. Changes apply everywhere it is used."
+    },
+    "gbif": {
+      "caption": "Optional. Look up the taxonomy so the label slots into the tree. Scientific names work best, e.g. \"Panthera leo\" not \"lion\". Labels like \"bait\" do not need it.",
+      "label": "GBIF lookup",
+      "noResults": "No results found",
+      "search": "Search taxonomy...",
+      "unreachable": "Could not reach GBIF"
+    },
+    "name": {
+      "caption": "Shown on detections and in the label filters.",
+      "example": "e.g. spotted hyena"
+    },
+    "rank": {
+      "class": "Class",
+      "example": "e.g. {{example}}",
+      "family": "Family",
+      "genus": "Genus",
+      "order": "Order",
+      "species": "Species"
+    },
+    "status": {
+      "none": "No taxonomy (optional)",
+      "set": "Taxonomy set"
+    },
+    "submit": {
+      "createWith": "Create with taxonomy",
+      "createWithout": "Create without taxonomy",
+      "saveWith": "Save with taxonomy",
+      "saveWithout": "Save without taxonomy"
+    },
+    "title": {
+      "add": "Add new label",
+      "addCustom": "Add custom label",
+      "edit": "Edit custom label"
+    },
+    "toast": {
+      "created": "Label \"{{name}}\" created",
+      "createFailed": "Failed to create label",
+      "nameRequired": "Name is required",
+      "saved": "Taxonomy saved",
+      "saveFailed": "Failed to save taxonomy"
+    }
+  },
+  "time": {
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "today": "Today, {{time}}",
+    "yesterday": "Yesterday, {{time}}"
+  },
+  "timeline": {
+    "about": {
+      "how": "Each teal bar is one continuous camera session: the span from that camera's first capture to its last. Quiet days inside a session still count as active trap-nights, matching the standard convention used across the camera-trap literature. Whitespace between bars on a row means the site wasn't being monitored.",
+      "howHeatmap": "A heatmap cell counts every image and video captured at that site that day, pooling all its cameras onto one row. That is how much the camera fired, not how much wildlife passed: a camera triggering on moving vegetation reads just as dark as a busy game trail. Colour runs from the lightest count up to the upper third of the range, so one exceptional day cannot wash out every other site. Above a year on screen the cells switch to weekly blocks to stay readable. Files with no capture time are left out here, as they are everywhere else on this page, while the bar tooltip's file count still includes them.",
+      "howStacked": "Stacked bars on one row mean the deployment contained files from multiple cameras running at the same time. The concurrent-cameras chart at the top counts how many cameras were recording on each calendar day. Rows with many gaps, or deployments with tall stacks, usually flag uneven sampling effort, worth mentioning in methods or controlling for in downstream analyses.",
+      "what": "One row per site. The area chart at the top shows how many cameras were active on each day across the whole survey. Drag horizontally across the date axis at the top to zoom into a specific range.",
+      "whatBars": "Bars view answers when a site was monitored. Each teal bar is a folder-aware trap-night interval: the camera's first file to its last file in one subfolder. Whitespace between bars on the same row is time the site was not monitored.",
+      "whatHeatmap": "Heatmap view answers how much each site captured. One cell per day, coloured pale yellow for few files through dark teal for many. The faint band behind the cells is the deployment's configured period, so a stretch of band with no cells is a camera that was deployed and recorded nothing, which the bars cannot show."
+    },
+    "bar": {
+      "camera": "Camera: {{model}}",
+      "files": "Files: {{number}}",
+      "period": "Period: {{from}} → {{to}}",
+      "trapNights": "Trap-nights: {{number}}"
+    },
+    "chart": {
+      "camerasOn_one": "{{date}}, {{count}} camera",
+      "camerasOn_other": "{{date}}, {{count}} cameras",
+      "concurrent": "Concurrent cameras",
+      "empty": "No deployments to show",
+      "emptyHelp": "Analyse a folder on the Process page to populate the timeline. Deployments appear here once their files have been processed.",
+      "fileCount_one": "{{number}} file",
+      "fileCount_other": "{{number}} files",
+      "loading": "Computing timeline...",
+      "noDates": "Cannot render the timeline: deployments have no date range yet.",
+      "openSite": "{{site}}: click to open Deployments filtered to this site"
+    },
+    "filter": {
+      "bars": "Bars: when each site was monitored",
+      "compact": "Compact: thin lines, no site labels",
+      "density": "Density",
+      "heatmap": "Heatmap: how many files arrived each day",
+      "normal": "Normal: site names visible",
+      "sort": "Sort",
+      "view": "View"
+    },
+    "legend": {
+      "perDay": "Files per day",
+      "perDays_one": "Files per {{count}} days",
+      "perDays_other": "Files per {{count}} days",
+      "perWeek": "Files per week"
+    },
+    "metrics": {
+      "days": "{{number}} d",
+      "max": "Max cameras",
+      "maxFull": "Max concurrent cameras",
+      "median": "Median length",
+      "medianFull": "Median deployment length"
+    },
+    "page": {
+      "noSite": "They appear in a separate row at the bottom of the timeline.",
+      "subtitle": "Survey effort over time, grouped by site"
+    },
+    "sort": {
+      "alpha": "Site name (alphabetically)",
+      "chrono": "First deployment (earliest)",
+      "deployments": "Deployments (most first)",
+      "recent": "Most recent activity",
+      "trapNights": "Trap-nights (most first)"
+    }
+  },
+  "timezone": {
+    "fixed": "{{offset}} (fixed, no daylight saving)",
+    "fixedGroup": "Fixed offset",
+    "locations": "Locations",
+    "none": "No timezones found.",
+    "search": "Search country or city...",
+    "select": "Select timezone"
+  },
+  "trend": {
+    "about": {
+      "how": "Per site, rate = observations / trap_nights, shown in the unit chosen under View > Rate unit. A site with effort and no observations is a rate of zero. Then mean and standard deviation across the n sites, and 95% confidence interval = mean ± t × SD / √n, with t from Student's distribution for n − 1 degrees of freedom, the method of New Zealand's camera trap catch index (Sweetapple & Hickling 2024). The lower bound stops at zero. A site counts in a week or month when it was active on at least 80% of its days, so a camera that started or stopped partway does not distort the period. A period without such a site is a gap, not a zero, and so is a week or month the date range cuts short. Deployments without a site are left out. With few sites the interval is wide and rough. Read the number of sites next to it.",
+      "what": "Each site gets its own observation rate. A line is the average of those site rates per week or month, and the band shows how sure that average is: with more sites, or sites that agree, the band is narrower. Lines chooses what a line is: Summed draws one line for every label in the filter together, Per species draws a line for each of up to four species, and One chart per species gives each its own chart and scale, for a rare species next to a common one. Hover a point for its dates, its 95% confidence interval and the number of sites behind it. An observation counts individuals: each event's confirmed count, or the AI's count where not yet confirmed. A trap night is one day a camera was active. The average of the site rates differs from the single rate on the dashboard when sites ran for different lengths of time: here every site weighs the same. The rate is an index of how many animals there are, not a count of them: it can track density closely (Rovero & Marshall 2009), but it also rises and falls with how active animals are, for example between seasons."
+    },
+    "chart": {
+      "axis": "Observations {{unit}}",
+      "interval": "95% confidence interval",
+      "meanRate": "Mean rate"
+    },
+    "empty": {
+      "noEffort": "No site with camera effort in this selection",
+      "partMonth": "No site was active for 80% of any month in this selection. Species rates still counts every site.",
+      "partWeek": "No site was active for 80% of any week in this selection. Species rates still counts every site.",
+      "pickSpecies": "Pick one to four species to draw a line for each, or set Lines to Summed.",
+      "singleMonth": "This date range is a single month, too short to draw a trend. Species rates covers it.",
+      "singleWeek": "This date range is a single week, too short to draw a trend. Species rates covers it."
+    },
+    "filter": {
+      "lines": "Lines",
+      "period": "Period"
+    },
+    "lines": {
+      "charts": "One chart per species",
+      "species": "Per species",
+      "summed": "Summed"
+    },
+    "page": {
+      "subtitle": "Observation rate over time, with its uncertainty"
+    },
+    "period": {
+      "daily": "Daily",
+      "monthly": "Monthly",
+      "weekly": "Weekly"
+    },
+    "tooltip": {
+      "interval": "95% CI: {{low}} to {{high}}",
+      "mean": "Mean",
+      "rate": "{{name}}: {{rate}} {{unit}}"
+    }
+  },
+  "typeToConfirm": {
+    "copy": "Copy {{word}}",
+    "prompt": "Please type <word/> to confirm",
+    "working": "Still working, {{elapsed}} so far"
+  },
+  "updates": {
+    "app": {
+      "available": "AddaxAI {{version}} is available",
+      "running": "You are running {{version}}."
+    },
+    "check": {
+      "ahead": "You're running a build that is newer than the latest release.",
+      "allNotes": "All release notes",
+      "checking": "checking...",
+      "download": "Download the latest version",
+      "failed": "Could not check for updates: {{reason}}. Check your internet connection.",
+      "help": "Compares your installed version to the latest available release.",
+      "installed": "Installed",
+      "latest": "Latest",
+      "newer": "A newer version is available.",
+      "title": "Check for updates",
+      "upToDate": "You're on the latest version."
+    },
+    "environmentHelp": "The analysis environment ships a newer version than the one installed on this machine. Rebuild it to match this app version.",
+    "environments_one": "Environment update available",
+    "environments_other": "Environment updates available",
+    "models_one": "Update available",
+    "models_other": "Updates available",
+    "newModels_one": "New model available",
+    "newModels_other": "New models available",
+    "state": {
+      "updated": "Updated",
+      "updating": "Updating"
+    }
+  },
+  "verifyFilter": {
+    "chip": {
+      "classificationFrom": "Cls: ≥ {{percent}}",
+      "classificationRange": "Cls: {{from}} – {{to}}",
+      "classificationTo": "Cls: ≤ {{percent}}",
+      "detectionFrom": "Det: ≥ {{percent}}",
+      "detectionRange": "Det: {{from}} – {{to}}",
+      "detectionTo": "Det: ≤ {{percent}}",
+      "emptyOnly": "Empty only",
+      "withEmpty": "Including empty",
+      "withoutEmpty": "Hiding empty"
+    },
+    "confidence": {
+      "classification": "Classification confidence",
+      "classificationFloor": "No classifications below {{percent}} in this run.",
+      "countingFloor": "Counting starts at your \"{{setting}}\" setting ({{percent}}). Adjust it in the project settings.",
+      "detection": "Detection confidence"
+    },
+    "labelModal": {
+      "apply": "Apply",
+      "empty": "No labels with observations",
+      "help": "Select which labels to include in results. Counts follow the other filters on the page.",
+      "title": "Filter by label"
+    },
+    "labels": {
+      "all": "All labels",
+      "none": "No labels found.",
+      "search": "Search labels..."
+    },
+    "option": {
+      "all": "All",
+      "confirmed": "Confirmed",
+      "flagged": "Flagged",
+      "hideEmpty": "Hide empty",
+      "liked": "Liked",
+      "notFlagged": "Not flagged",
+      "notLiked": "Not liked",
+      "showEmpty": "Show only empty",
+      "unconfirmed": "Unconfirmed",
+      "unverified": "Unverified"
+    }
+  },
+  "viewer": {
+    "action": {
+      "accept": "Accept “{{name}}”",
+      "markCorrect": "Mark correct",
+      "markFalse": "Mark false",
+      "markUnknown": "Mark unknown",
+      "relabel": "Relabel",
+      "setAllMajority": "Set all to the majority",
+      "setAllTo": "Set all to {{label}}",
+      "title": "Actions"
+    },
+    "box": {
+      "saveFailed": "Could not save the box"
+    },
+    "boxes": {
+      "hide": "Hide AI boxes (B)",
+      "noneStored": "No other boxes on this frame",
+      "show": "Show AI boxes (B)",
+      "storedHold": "Hold to show all stored boxes (I)",
+      "storedPaused": "Pause the video to show all stored boxes"
+    },
+    "context": {
+      "agreement_one": "{{count}} of 10 similar crops share this label",
+      "agreement_other": "{{count}} of 10 similar crops share this label",
+      "current": "{{time}} · the crop you're verifying",
+      "sequence": "Sequence context",
+      "sequenceCaption": "Other frames in this sequence",
+      "similarity": "Similarity context",
+      "similarityCaption": "Similar-looking crops",
+      "suggestion": "Most look like: <name/>"
+    },
+    "defaultLabel": {
+      "ask": "Ask me each time",
+      "help": "Pick a species and every box you draw takes it. Saves answering the label search each time.",
+      "reset": "Go back to being asked each time",
+      "title": "Default label"
+    },
+    "detection": {
+      "centroid": "Distance to centroid: {{distance}}",
+      "openFile": "See the whole file with every box, and verify the file itself",
+      "scope": "Acting on the highlighted box only. Open the file in <files>files view</files> to act on every box.",
+      "similarity": "Similarity: {{percent}}",
+      "title": "{{name}} detection detail",
+      "unknown": "Unknown",
+      "unknownTitle": "Mark as an unidentifiable animal and verify",
+      "unverify": "Unverify <name/>",
+      "verify": "Verify <name/>"
+    },
+    "download": {
+      "crop": "Download crop",
+      "cropFailed": "Could not fetch the crop ({{status}})",
+      "image": "Download image",
+      "video": "Download video"
+    },
+    "draw": {
+      "start": "Draw a box",
+      "startTitle": "Drag over the picture to draw a box. Esc stops drawing.",
+      "stop": "Stop drawing",
+      "stopTitle": "Stop drawing (D or Esc)",
+      "titleMissed": "Drag a box around an animal the AI missed, then name it (D)"
+    },
+    "file": {
+      "flag": "Flag for review ({{key}})",
+      "like": "Like",
+      "loadingNext": "Loading the next files",
+      "openExplorer": "Open in file explorer",
+      "showInFolder": "Show in folder",
+      "unflag": "Remove flag",
+      "unlike": "Unlike"
+    },
+    "image": {
+      "alt": "Source image",
+      "brightness": "Brightness",
+      "contrast": "Contrast",
+      "frameUnreadable": "This frame could not be read from the clip.",
+      "missing": "This picture can't be found on disk",
+      "reset": "Reset to {{percent}}",
+      "title": "Image (brightness, contrast)"
+    },
+    "markFalse": {
+      "all_one": "Mark the {{count}} box as false and verify",
+      "all_other": "Mark all {{count}} boxes as false and verify",
+      "box": "Mark the box as false and verify",
+      "frame_one": "Mark the {{count}} box on this frame as false and verify",
+      "frame_other": "Mark the {{count}} boxes on this frame as false and verify",
+      "none": "Mark the boxes as false and verify"
+    },
+    "markUnknown": {
+      "all_one": "Mark the {{count}} box as unidentifiable animals and verify",
+      "all_other": "Mark all {{count}} boxes as unidentifiable animals and verify",
+      "box": "Mark the box as unidentifiable animals and verify",
+      "frame_one": "Mark the {{count}} box on this frame as unidentifiable animals and verify",
+      "frame_other": "Mark the {{count}} boxes on this frame as unidentifiable animals and verify",
+      "none": "Mark the boxes as unidentifiable animals and verify"
+    },
+    "nav": {
+      "next": "Next (→)",
+      "nextUnverified": "Next unverified",
+      "position": "{{number}} of {{total}}",
+      "previous": "Previous (←)"
+    },
+    "progress": {
+      "confirmed": "{{percent}} confirmed",
+      "counting": "counting…",
+      "verified": "{{percent}} verified"
+    },
+    "relabel": {
+      "all_one": "Relabel the {{count}} box and verify",
+      "all_other": "Relabel all {{count}} boxes and verify",
+      "box": "Relabel the box and verify",
+      "frame_one": "Relabel the {{count}} box on this frame and verify",
+      "frame_other": "Relabel the {{count}} boxes on this frame and verify",
+      "none": "Relabel the boxes and verify"
+    },
+    "relabelTo": {
+      "all_one": "Relabel the {{count}} box to {{label}} and verify",
+      "all_other": "Relabel all {{count}} boxes to {{label}} and verify",
+      "box": "Relabel the box to {{label}} and verify",
+      "detection": "Relabel this detection to {{label}} and verify",
+      "frame_one": "Relabel the {{count}} box on this frame to {{label}} and verify",
+      "frame_other": "Relabel the {{count}} boxes on this frame to {{label}} and verify",
+      "none": "Relabel the boxes to {{label}} and verify"
+    },
+    "scope": {
+      "all_one": "Acting on the {{count}} box. Click a box to pick one.",
+      "all_other": "Acting on all {{count}} boxes. Click a box to pick one.",
+      "empty": "No boxes to act on.",
+      "emptyFrame": "No boxes on this frame.",
+      "emptyFrameBars": "No boxes on this frame. Click a bar to pick one.",
+      "frame_one": "Acting on the {{count}} box on this frame. Click a box or a bar to pick one.",
+      "frame_other": "Acting on the {{count}} boxes on this frame. Click a box or a bar to pick one.",
+      "pickedVideo": "Acting on the box you picked. Pause (P) to draw.",
+      "pickVideo": "Pick a bar to act on its box. Pause (P) to draw.",
+      "selected": "Acting on the selected box. Click the picture outside the boxes to go back to all."
+    },
+    "similar": {
+      "button": "Find similar",
+      "title": "Show the crops that look most like this one, to check them together"
+    },
+    "timeline": {
+      "allSpecies": "All",
+      "bar": "{{name}}, frames {{from}} to {{to}}",
+      "barUnverified": "{{name}}, unverified, frames {{from}} to {{to}}",
+      "barVerified": "{{name}}, verified, frames {{from}} to {{to}}",
+      "maxN": "MaxN",
+      "maxNFrame": "MaxN at frame {{frame}}",
+      "momentFrame": "frame {{frame}}",
+      "momentTime": "{{time}} · frame {{frame}}",
+      "mostCountFrame": "The most {{name}} at once: {{number}}, at frame {{frame}}",
+      "mostCountTime": "The most {{name}} at once: {{number}}, at {{time}}",
+      "mostFrame": "The most {{name}} at once, at frame {{frame}}",
+      "mostTime": "The most {{name}} at once, at {{time}}",
+      "resize": "Drag to resize the timeline",
+      "showingFrames_one": "showing {{count}} frame",
+      "showingFrames_other": "showing {{count}} frames",
+      "showingTime": "showing {{time}}",
+      "wholeClip": "whole clip",
+      "zoom": "Zoom the timeline",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out"
+    },
+    "toolbar": {
+      "guide": "Open the guide"
+    },
+    "track": {
+      "frameCount_one": "{{count}} frame",
+      "frameCount_other": "{{count}} frames",
+      "frames": "frames {{from}} to {{to}}",
+      "seconds": "{{seconds}} s",
+      "times": "from {{start}} to {{end}}"
+    },
+    "undo": {
+      "button": "Undo",
+      "title": "Undo the last action"
+    },
+    "verify": {
+      "all_one": "Verify {{count}} box",
+      "all_other": "Verify all {{count}} boxes",
+      "clip": "Verify the whole clip",
+      "clipTitle": "Verify every detection in this clip, the ones you have not looked at too, and go to the next file. Asks first.",
+      "emptyClip": "Verify empty clip",
+      "emptyPhoto": "Verify empty photo",
+      "frame_one": "Verify {{count}} box on this frame",
+      "frame_other": "Verify the {{count}} boxes on this frame",
+      "frameTitle": "Verify the boxes on this frame and go to the next animal still unchecked",
+      "photoTitle": "Verify every box in this photo as it is and go to the next file",
+      "thisFrame": "Verify this frame",
+      "unverify": "Unverify",
+      "unverifyTitle": "Unverify: hand every detection in this file back to the AI"
+    },
+    "verifyAs": {
+      "all_one": "Verify the {{count}} box as labelled",
+      "all_other": "Verify all {{count}} boxes as labelled",
+      "box": "Verify the box as labelled",
+      "frame_one": "Verify the {{count}} box on this frame as labelled",
+      "frame_other": "Verify the {{count}} boxes on this frame as labelled",
+      "none": "Verify the boxes as labelled",
+      "selected": "Verify the box with the label it already has and go to the next one"
+    },
+    "video": {
+      "recording": "Recording…",
+      "recordingLeft": "{{percent}} · {{seconds}}s left",
+      "seeking": "Seeking…",
+      "unsupported": "Video format not supported for playback",
+      "watch": "Watch this video (P)"
+    }
+  },
+  "wildlife": {
+    "eventCount_one": "{{number}} event",
+    "eventCount_other": "{{number}} events",
+    "events": "Independent events",
+    "individualCount_one": "{{number}} individual",
+    "individualCount_other": "{{number}} individuals",
+    "rateTooltip_one": "{{rate}} {{unit}} ({{counted}} over {{nights}} trap night)",
+    "rateTooltip_other": "{{rate}} {{unit}} ({{counted}} over {{nights}} trap nights)"
+  }
+}

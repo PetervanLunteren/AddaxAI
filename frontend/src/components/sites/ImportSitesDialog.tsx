@@ -6,6 +6,7 @@
  */
 
 import { useQueryClient } from "@tanstack/react-query";
+import { t } from "i18next";
 
 import { sitesApi } from "@/api/sites";
 import type { SiteImportRow } from "@/api/types";
@@ -17,36 +18,36 @@ import {
 import { TagPills } from "@/components/ui/tag-pills";
 
 const COLUMNS: CsvColumnHelp[] = [
-  { name: "name", help: "The site name. It must be unique within this project." },
+  { name: "name", help: t("sitesImport.columns.name", "The site name. It must be unique within this project.") },
   // The numeric columns each repeat the dot rule. It is a lookup table, not
   // prose, so a user scanning for the one column they are unsure about finds
   // the rule there rather than having to read the whole list.
   {
     name: "latitude",
-    help: "Decimal degrees between -90 and 90, for example 52.0907. Use a dot, not a comma.",
+    help: t("sitesImport.columns.latitude", "Decimal degrees between -90 and 90, for example 52.0907. Use a dot, not a comma."),
   },
   {
     name: "longitude",
-    help: "Decimal degrees between -180 and 180, for example 5.1214. Use a dot, not a comma.",
+    help: t("sitesImport.columns.longitude", "Decimal degrees between -180 and 180, for example 5.1214. Use a dot, not a comma."),
   },
   {
     name: "elevation_m",
     optional: true,
-    help: "Height above sea level in meters, for example 1620 or 1702.5. No thousands separator.",
+    help: t("sitesImport.columns.elevation", "Height above sea level in meters, for example 1620 or 1702.5. No thousands separator."),
   },
   {
     name: "habitat_type",
     optional: true,
-    help: "Free text, for example forest or grassland.",
+    help: t("sitesImport.columns.habitat", "Free text, for example forest or grassland."),
   },
-  { name: "notes", optional: true, help: "Free text for your own records." },
+  { name: "notes", optional: true, help: t("csvImport.columns.notes", "Free text for your own records.") },
   {
     // The name is a pattern, not a literal column: any column whose name
     // starts with tag: is a tag. One column per tag, so a sheet keeps one
     // column per attribute and can filter on it.
     name: "tag:<name>",
     optional: true,
-    help: "One column per tag. The part after tag: is the tag name and the cell is its value, for example a column tag:tenure with the value Aboriginal land. Leave the cell empty for no tag on that row. Tags show up on the site and in the exports.",
+    help: t("sitesImport.columns.tags", "One column per tag. The part after tag: is the tag name and the cell is its value, for example a column tag:tenure with the value Aboriginal land. Leave the cell empty for no tag on that row. Tags show up on the site and in the exports."),
   },
 ];
 
@@ -65,6 +66,7 @@ const COLUMNS: CsvColumnHelp[] = [
 //
 // The site names match the deployment example, so a user who runs both imports
 // in order sees the link between the two files work.
+// eslint-disable-next-line no-restricted-syntax -- file contents, the same in every language
 const EXAMPLE_CSV = `name,latitude,longitude,elevation_m,habitat_type,notes,tag:tenure,tag:water
 Kifaru Plains north,-1.4061,35.0117,1620,Savannah,Camera on an acacia at the trail junction,Community conservancy,
 River crossing,-1.4133,35.0208,1585,Riparian,,National park,Permanent
@@ -90,9 +92,29 @@ export function ImportSitesDialog({
     <CsvImportDialog<SiteImportRow>
       open={open}
       onOpenChange={onOpenChange}
-      title="Import sites from CSV"
-      description="Add many sites at once from a spreadsheet. Save your sheet as a CSV file and choose it here. You will see what will be added before anything is saved."
-      noun={{ one: "site", many: "sites" }}
+      title={t("sitesImport.title", "Import sites from CSV")}
+      description={t("sitesImport.description", "Add many sites at once from a spreadsheet. Save your sheet as a CSV file and choose it here. You will see what will be added before anything is saved.")}
+      texts={{
+        imported: (count) =>
+          t("sitesImport.imported", {
+            count,
+            defaultValue_one: "Imported {{count}} site",
+            defaultValue_other: "Imported {{count}} sites",
+          }),
+        willBeImported: (count) =>
+          t("sitesImport.preview", {
+            count,
+            defaultValue_one: "{{count}} site will be imported:",
+            defaultValue_other: "{{count}} sites will be imported:",
+          }),
+        importCount: (count) =>
+          t("sitesImport.buttonCount", {
+            count,
+            defaultValue_one: "Import {{count}} site",
+            defaultValue_other: "Import {{count}} sites",
+          }),
+        importAny: t("sitesImport.button", "Import sites"),
+      }}
       columns={COLUMNS}
       exampleFilename="example-sites.csv"
       exampleCsv={EXAMPLE_CSV}

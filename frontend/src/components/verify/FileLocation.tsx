@@ -11,6 +11,7 @@
  * cannot drift.
  */
 
+import { t } from "i18next";
 import type { ReactNode } from "react";
 import { FolderOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,7 +37,7 @@ export function FileLocation({ filePath, suffix }: FileLocationProps) {
           variant="ghost"
           size="icon"
           className="h-5 w-5 shrink-0"
-          title="Show in folder"
+          title={t("viewer.file.showInFolder", "Show in folder")}
           onClick={() => void revealInFolder({ file_path: filePath })}
         >
           <FolderOpen className="h-3.5 w-3.5" />

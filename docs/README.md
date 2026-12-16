@@ -94,6 +94,13 @@ list could not be fetched.
 Because the committed copy is the safety net, commit what a good run writes
 now and then, so the fallback does not drift far behind the catalogue.
 
+## How the Languages page gets its data
+
+`scripts/sync-translations.mjs` reads `glossary.csv` and the translation files of
+the app, and writes one file per language into `static/translations/` before
+every `start` and `build`. The page loads only the language a reader picks. A
+change to the glossary or to a translation on `main` publishes the site again.
+
 ## Writing style
 
 Docs pages follow the `/docs-partner` skill: length, layout, app labels, keys, word list and the checks before a page goes in.

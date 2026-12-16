@@ -9,6 +9,7 @@
  * two display choices). The background is chosen inside the map itself.
  */
 
+import { t } from "i18next";
 import type { FilterChip } from "../../lib/filter-chips";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -76,12 +77,12 @@ export function MapFilterBar({
 
   return (
     <ControlBar chips={chips} onClearAll={onClearAll}>
-      <ControlField label="View mode">
+      <ControlField label={t("map.filter.viewMode", "View mode")}>
         <SegmentedControl
           options={[
-            { value: "hexbins", title: "Hexbins", icon: <Hexagon className="h-4 w-4" /> },
-            { value: "points", title: "Points", icon: <Circle className="h-4 w-4" /> },
-            { value: "clusters", title: "Clusters", icon: <Group className="h-4 w-4" /> },
+            { value: "hexbins", title: t("map.filter.hexbins", "Hexbins"), icon: <Hexagon className="h-4 w-4" /> },
+            { value: "points", title: t("map.filter.points", "Points"), icon: <Circle className="h-4 w-4" /> },
+            { value: "clusters", title: t("map.filter.clusters", "Clusters"), icon: <Group className="h-4 w-4" /> },
           ]}
           value={viewMode}
           onChange={(v) => onViewModeChange(v as ViewMode)}
@@ -95,7 +96,7 @@ export function MapFilterBar({
         includeNoSite={false}
       />
 
-      <ControlField label="Date range">
+      <ControlField label={t("common.dateRange", "Date range")}>
         <DateRangePicker
           from={filters.date_from}
           to={filters.date_to}
@@ -107,7 +108,7 @@ export function MapFilterBar({
         />
       </ControlField>
 
-      <ControlField label="Labels">
+      <ControlField label={t("common.labels", "Labels")}>
         <LabelFilterField
           projectId={projectId}
           value={filters.labels}
@@ -122,7 +123,7 @@ export function MapFilterBar({
 
       {/* Colours: the ramp the rates are drawn in. A choice, because
           no one ramp reads on every background. */}
-      <ControlField label="Colours">
+      <ControlField label={t("map.filter.colours", "Colours")}>
         <Select value={ramp} onValueChange={(v) => onRampChange(v as RateRamp)}>
           <SelectTrigger size="bar">
             <SelectValue />

@@ -26,6 +26,7 @@ from app.core.confidence import SCORE_DIGITS
 from app.core.job_cancellation import JobCancelledError, is_cancel_requested
 from app.core.logging_config import get_logger
 from app.core.media_types import VIDEO_EXTENSIONS
+from app.core.progress_text import progress_text
 from app.ml.detection_visibility import visible_detections
 from app.ml.inference.base import PipelineResult
 from app.ml.inference.scoring import summarise_tracks, track_crop_filename
@@ -928,6 +929,8 @@ async def run_classification_on_json(
                 progress_callback(message, phase_progress, metrics), loop
             )
 
+    classifying = progress_text("classify.run", "Classifying...")
+
     def _run_batch_classification():
         """Synchronous batch classification (runs in executor)."""
         start_time = time.time()
@@ -965,7 +968,7 @@ async def run_classification_on_json(
             device the previous phase reported (or "detecting..." when no
             detector ran, e.g. full-image classifiers), because the
             device was previously only emitted once at the end."""
-            sync_cls_progress("Classifying...", 0.0, {"compute_device": device})
+            sync_cls_progress(classifying, 0.0, {"compute_device": device})
 
         logger.info("[DEBUG] Calling classify_detections()...")
         # Surface a clean status caption while the classification
@@ -973,7 +976,9 @@ async def run_classification_on_json(
         # on a generic "Starting up..." for the duration of the model
         # load (5-15s for SpeciesNet) until the first tqdm tick arrives.
         if progress_callback:
-            sync_cls_progress("Loading classification model...", 0.0, None)
+            sync_cls_progress(
+                progress_text("classify.load", "Loading classification model..."), 0.0, None
+            )
         results, class_names, compute_device, best_frames = (
             classification_model.classify_detections(
                 items,
@@ -992,7 +997,7 @@ async def run_classification_on_json(
         )
 
         if progress_callback and compute_device:
-            sync_cls_progress("Classifying...", 1.0, {"compute_device": compute_device})
+            sync_cls_progress(classifying, 1.0, {"compute_device": compute_device})
 
         # Stamp best_frame_number onto each video's image entry. Map by
         # absolute file path because the worker keyed its output that way.

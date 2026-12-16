@@ -7,6 +7,7 @@
  * - Explicit error handling
  */
 
+import { t } from "i18next";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm, type Resolver } from "react-hook-form";
@@ -83,9 +84,9 @@ import { NoDetectorNotice } from "../models/NoDetectorNotice";
 import { projectDescriptionField } from "./project-form";
 
 const projectSchema = z.object({
-  name: z.string().min(1, "Project name is required").max(100, "Name too long"),
+  name: z.string().min(1, t("projectForm.name.required", "Project name is required")).max(100, t("projectForm.name.tooLong", "Name too long")),
   description: projectDescriptionField,
-  detection_model_id: z.string().min(1, "Detection model is required"),
+  detection_model_id: z.string().min(1, t("projectForm.detector.required", "Detection model is required")),
   classification_model_id: z.string().nullable().optional(),
   embedding_model_id: z.string().nullable(),
   excluded_classes: z.array(z.string()),
@@ -161,6 +162,7 @@ export function CreateProjectDialog({
       detection_model_id:
         lastSelection?.detection_model_id ?? DEFAULT_DETECTOR[getDataType()],
       classification_model_id: lastSelection?.classification_model_id ?? null,
+      // eslint-disable-next-line i18next/no-literal-string -- a model id
       embedding_model_id: lastSelection?.embedding_model_id ?? "DINOV2-VITS14",
       excluded_classes: lastSelection?.excluded_classes ?? [],
       taxa_mapping: null,
@@ -338,7 +340,7 @@ export function CreateProjectDialog({
     onError: (error: Error) => {
       console.error("Failed to create project:", error);
       form.setError("root", {
-        message: error.message || "Failed to create project",
+        message: error.message || t("projects.create.failed", "Failed to create project"),
       });
     },
   });
@@ -352,7 +354,7 @@ export function CreateProjectDialog({
     },
     onError: (modelId, message) => {
       setPreparingModelId(modelId);
-      setPreparationError(message || "Failed to start model preparation");
+      setPreparationError(message || t("projectForm.prepare.startFailed", "Failed to start model preparation"));
       setPreparationErrorKind(undefined);
       setStage("error");
     },
@@ -413,11 +415,9 @@ export function CreateProjectDialog({
         {stage === "form" && (
           <>
             <DialogHeader>
-              <DialogTitle>Create new project</DialogTitle>
+              <DialogTitle>{t("projects.create.title", "Create new project")}</DialogTitle>
               <DialogDescription>
-                A project is a workspace you come back to and keep adding to.
-                Add where the footage came from, and AddaxAI builds
-                dashboards, maps and trends that grow with every folder.
+                {t("projects.create.help", "A project is a workspace you come back to and keep adding to. Add where the footage came from, and AddaxAI builds dashboards, maps and trends that grow with every folder.")}
               </DialogDescription>
             </DialogHeader>
 
@@ -429,9 +429,9 @@ export function CreateProjectDialog({
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Project name</FormLabel>
+                    <FormLabel>{t("projectForm.name.label", "Project name")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Kenya survey 2026" {...field} />
+                      <Input placeholder={t("projects.create.namePlaceholder", "e.g., Kenya survey 2026")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -443,10 +443,10 @@ export function CreateProjectDialog({
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description</FormLabel>
+                    <FormLabel>{t("projectForm.description.label", "Description")}</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="Notes about purpose, location, team members, etc."
+                        placeholder={t("projectForm.description.placeholder", "Notes about purpose, location, team members, etc.")}
                         className="resize-y"
                         rows={2}
                         maxLength={500}
@@ -474,7 +474,7 @@ export function CreateProjectDialog({
                 render={({ field }) => (
                   <FormItem>
                     <FieldHeader
-                      label={<FormLabel>Detection model</FormLabel>}
+                      label={<FormLabel>{t("projectForm.detector.label", "Detection model")}</FormLabel>}
                       caption={SETTING_CAPTIONS.detectionModel}
                     />
                     {noDetectorModel ? (
@@ -485,7 +485,7 @@ export function CreateProjectDialog({
                           value={field.value}
                           onValueChange={field.onChange}
                           models={detectionModels}
-                          placeholder="Select detection model"
+                          placeholder={t("projectForm.detector.select", "Select detection model")}
                           onShowInfo={() => showInfoFor(field.value)}
                         >
                           {modelsForDataType(detectionModels, dataType).map((m) => (
@@ -516,7 +516,7 @@ export function CreateProjectDialog({
                 render={({ field }) => (
                   <FormItem>
                     <FieldHeader
-                      label={<FormLabel>Classification model</FormLabel>}
+                      label={<FormLabel>{t("projectForm.classifier.label", "Classification model")}</FormLabel>}
                       caption={SETTING_CAPTIONS.classificationModel}
                     />
                     {classifiersForType.length === 0 ? (
@@ -530,15 +530,15 @@ export function CreateProjectDialog({
                             field.onChange(val);
                           }}
                           models={classificationModels}
-                          placeholder="Select classification model"
+                          placeholder={t("projectForm.classifier.select", "Select classification model")}
                           noneValue="none"
-                          noneLabel="No classification model"
+                          noneLabel={t("projectForm.classifier.none", "No classification model")}
                           onShowInfo={() => showInfoFor(field.value ?? null)}
                         >
                           <SelectItem value="none">
-                            ∅ No classification model
+                            ∅ {t("projectForm.classifier.none", "No classification model")}
                             <br />
-                            <span className="text-xs text-muted-foreground">Run animal detector only, identify species manually</span>
+                            <span className="text-xs text-muted-foreground">{t("projectForm.classifier.noneHelp", "Run animal detector only, identify species manually")}</span>
                           </SelectItem>
                           <ClassificationModelGroupedItems models={classifiersForType} />
                         </ModelSelect>
@@ -568,7 +568,7 @@ export function CreateProjectDialog({
               {hasClassificationModel && taxonomy && (
                 <FormItem>
                   <FieldHeader
-                    label={<FormLabel>Label selection</FormLabel>}
+                    label={<FormLabel>{t("projectForm.labels.label", "Label selection")}</FormLabel>}
                     caption={labelCaption}
                   />
                   <LabelSelectionField
@@ -613,7 +613,7 @@ export function CreateProjectDialog({
                   variant="outline"
                   onClick={() => onOpenChange(false)}
                 >
-                  Cancel
+                  {t("common.cancel", "Cancel")}
                 </Button>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -625,13 +625,13 @@ export function CreateProjectDialog({
                           (!!classificationModelId && classificationModelId !== "none" && modelStatus?.status !== "ready")
                         }
                       >
-                        {createMutation.isPending ? "Creating..." : "Create project"}
+                        {createMutation.isPending ? t("projects.create.creating", "Creating...") : t("projects.create.submit", "Create project")}
                       </Button>
                     </span>
                   </TooltipTrigger>
                   {!!classificationModelId && classificationModelId !== "none" && modelStatus?.status !== "ready" && (
                     <TooltipContent>
-                      <p>Model needs preparing first</p>
+                      <p>{t("projectForm.prepare.needed", "Model needs preparing first")}</p>
                     </TooltipContent>
                   )}
                 </Tooltip>
@@ -656,7 +656,7 @@ export function CreateProjectDialog({
         {/* Error View */}
         {stage === "error" && (
           <ModelPreparationErrorView
-            errorMessage={preparationError || "Unknown error occurred"}
+            errorMessage={preparationError || t("projectForm.prepare.unknownError", "Unknown error occurred")}
             errorKind={preparationErrorKind}
             onRetry={handleRetryPreparation}
             onCancel={() => setStage("form")}

@@ -27,3 +27,7 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Generated at build time from the glossary and the translation files of the
+# app by scripts/sync-translations.mjs.
+/static/translations/

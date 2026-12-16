@@ -12,6 +12,7 @@
  * (backend app/core/confidence.py), not a setting, so it is not here.
  */
 
+import { t } from "i18next";
 import {
   DEFAULT_CLASSIFICATION_GATE,
   DEFAULT_COUNTING_THRESHOLD,
@@ -55,20 +56,20 @@ export const ADVANCED_SETTINGS_DEFAULTS = {
  */
 export const MEDIA_FILTER_OPTIONS: readonly { value: string; label: string }[] =
   [
-    { value: "all", label: "Images and videos" },
-    { value: "images", label: "Only images" },
-    { value: "videos", label: "Only videos" },
+    { value: "all", label: t("settings.media.all", "Images and videos") },
+    { value: "images", label: t("settings.media.images", "Only images") },
+    { value: "videos", label: t("settings.media.videos", "Only videos") },
   ];
 
 export const VIDEO_FPS_OPTIONS: readonly { value: string; label: string }[] = [
-  { value: "0.1", label: "1 frame every 10 seconds" },
-  { value: "0.25", label: "1 frame every 4 seconds" },
-  { value: "0.5", label: "1 frame every 2 seconds" },
-  { value: "1", label: "1 frame per second" },
-  { value: "2", label: "2 frames per second" },
-  { value: "3", label: "3 frames per second" },
-  { value: "4", label: "4 frames per second" },
-  { value: "10", label: "10 frames per second" },
+  { value: "0.1", label: t("settings.fps.every10", "1 frame every 10 seconds") },
+  { value: "0.25", label: t("settings.fps.every4", "1 frame every 4 seconds") },
+  { value: "0.5", label: t("settings.fps.every2", "1 frame every 2 seconds") },
+  { value: "1", label: t("settings.fps.one", "1 frame per second") },
+  { value: "2", label: t("settings.fps.two", "2 frames per second") },
+  { value: "3", label: t("settings.fps.three", "3 frames per second") },
+  { value: "4", label: t("settings.fps.four", "4 frames per second") },
+  { value: "10", label: t("settings.fps.ten", "10 frames per second") },
 ];
 
 type AdvancedKey = keyof typeof ADVANCED_SETTINGS_DEFAULTS;

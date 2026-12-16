@@ -8,6 +8,7 @@
  * `step=counts` and navigates on to the Counts step.
  */
 
+import { t } from "i18next";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -50,8 +51,8 @@ export function FolderRunLabelsStep() {
       {(run, runId) => (
         <div className="space-y-6 pb-24">
           <StepHeader
-            title="Check labels"
-            caption="This step is optional. Fix any labels the AI got wrong, or continue to the counts."
+            title={t("folderRun.labels.title", "Check labels")}
+            caption={t("folderRun.labels.help", "This step is optional. Fix any labels the AI got wrong, or continue to the counts.")}
           />
           <LabelsView
             projectId={runId}
@@ -83,7 +84,7 @@ export function FolderRunLabelsStep() {
                 className="gap-2"
               >
                 <ArrowLeft className="h-4 w-4" />
-                Back
+                {t("folderRun.step.back", "Back")}
               </Button>
               <Button
                 // The stored step is the furthest one reached, so a run
@@ -98,7 +99,7 @@ export function FolderRunLabelsStep() {
                 size="lg"
                 className="gap-2"
               >
-                Continue
+                {t("folderRun.step.continue", "Continue")}
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </StepActionBar>

@@ -7,7 +7,9 @@
  * for the design rationale.
  */
 
+import { t } from "i18next";
 import { useMemo } from "react";
+import { formatLocale } from "../lib/locale";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
@@ -109,7 +111,7 @@ function sortSites(
   const sorted = [...real];
   switch (sort) {
     case "alpha":
-      sorted.sort((a, b) => a.site_name.localeCompare(b.site_name));
+      sorted.sort((a, b) => a.site_name.localeCompare(b.site_name, formatLocale()));
       break;
     case "chrono":
       sorted.sort((a, b) =>
@@ -218,14 +220,14 @@ export function DeploymentTimelinePage() {
   return (
     <div className="min-h-screen">
       <PageHeader
-        title="Deployment timeline"
-        subtitle="Survey effort over time, grouped by site"
+        title={t("nav.timeline", "Deployment timeline")}
+        subtitle={t("timeline.page.subtitle", "Survey effort over time, grouped by site")}
       />
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
         <NoSiteBanner
           projectId={projectId}
           count={noSite?.count ?? 0}
-          reason="They appear in a separate row at the bottom of the timeline."
+          reason={t("timeline.page.noSite", "They appear in a separate row at the bottom of the timeline.")}
         />
         <MissingDatesBanner projectId={projectId} />
         <DeploymentTimelineFilterBar
@@ -259,58 +261,26 @@ export function DeploymentTimelinePage() {
           what={
             <>
               <p>
-                One row per site. The area chart at the top shows how many
-                cameras were active on each day across the whole survey.
-                Drag horizontally across the date axis at the top to zoom
-                into a specific range.
+                {t("timeline.about.what", "One row per site. The area chart at the top shows how many cameras were active on each day across the whole survey. Drag horizontally across the date axis at the top to zoom into a specific range.")}
               </p>
               <p>
-                Bars view answers when a site was monitored. Each teal bar
-                is a folder-aware trap-night interval: the camera's first
-                file to its last file in one subfolder. Whitespace between
-                bars on the same row is time the site was not monitored.
+                {t("timeline.about.whatBars", "Bars view answers when a site was monitored. Each teal bar is a folder-aware trap-night interval: the camera's first file to its last file in one subfolder. Whitespace between bars on the same row is time the site was not monitored.")}
               </p>
               <p>
-                Heatmap view answers how much each site captured. One cell
-                per day, coloured pale yellow for few files through dark
-                teal for many. The faint band behind the cells is the
-                deployment's configured period, so a stretch of band with
-                no cells is a camera that was deployed and recorded
-                nothing, which the bars cannot show.
+                {t("timeline.about.whatHeatmap", "Heatmap view answers how much each site captured. One cell per day, coloured pale yellow for few files through dark teal for many. The faint band behind the cells is the deployment's configured period, so a stretch of band with no cells is a camera that was deployed and recorded nothing, which the bars cannot show.")}
               </p>
             </>
           }
           how={
             <>
               <p>
-                Each teal bar is one continuous camera session: the span
-                from that camera's first capture to its last. Quiet days
-                inside a session still count as active trap-nights, matching
-                the standard convention used across the camera-trap
-                literature. Whitespace between bars on a row means the site
-                wasn't being monitored.
+                {t("timeline.about.how", "Each teal bar is one continuous camera session: the span from that camera's first capture to its last. Quiet days inside a session still count as active trap-nights, matching the standard convention used across the camera-trap literature. Whitespace between bars on a row means the site wasn't being monitored.")}
               </p>
               <p>
-                Stacked bars on one row mean the deployment contained files
-                from multiple cameras running at the same time. The
-                concurrent-cameras chart at the top counts how many cameras
-                were recording on each calendar day. Rows with many gaps, or
-                deployments with tall stacks, usually flag uneven sampling
-                effort, worth mentioning in methods or controlling for in
-                downstream analyses.
+                {t("timeline.about.howStacked", "Stacked bars on one row mean the deployment contained files from multiple cameras running at the same time. The concurrent-cameras chart at the top counts how many cameras were recording on each calendar day. Rows with many gaps, or deployments with tall stacks, usually flag uneven sampling effort, worth mentioning in methods or controlling for in downstream analyses.")}
               </p>
               <p>
-                A heatmap cell counts every image and video captured at that
-                site that day, pooling all its cameras onto one row. That is
-                how much the camera fired, not how much wildlife passed: a
-                camera triggering on moving vegetation reads just as dark as
-                a busy game trail. Colour runs from the lightest count up to
-                the upper third of the range, so one exceptional day cannot
-                wash out every other site. Above a year on screen the cells
-                switch to weekly blocks to stay readable. Files with no
-                capture time are left out here, as they are everywhere else
-                on this page, while the bar tooltip's file count still
-                includes them.
+                {t("timeline.about.howHeatmap", "A heatmap cell counts every image and video captured at that site that day, pooling all its cameras onto one row. That is how much the camera fired, not how much wildlife passed: a camera triggering on moving vegetation reads just as dark as a busy game trail. Colour runs from the lightest count up to the upper third of the range, so one exceptional day cannot wash out every other site. Above a year on screen the cells switch to weekly blocks to stay readable. Files with no capture time are left out here, as they are everywhere else on this page, while the bar tooltip's file count still includes them.")}
               </p>
             </>
           }

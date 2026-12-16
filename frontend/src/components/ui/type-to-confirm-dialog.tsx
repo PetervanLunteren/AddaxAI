@@ -10,7 +10,9 @@
  * must be picked first).
  */
 
+import { t } from "i18next";
 import { useEffect, useState } from "react";
+import { Trans } from "react-i18next";
 import { AlertTriangle, Check, Copy, Loader2 } from "lucide-react";
 
 import { Button } from "./button";
@@ -139,24 +141,32 @@ export function TypeToConfirmDialog({
 
           <div className="space-y-2">
             <Label htmlFor="type-to-confirm">
-              Please type{" "}
-              <span className="font-mono font-semibold bg-muted px-1.5 py-0.5 rounded">
-                {confirmWord}
-              </span>
-              <button
-                type="button"
-                onClick={copyWord}
-                title="Copy"
-                aria-label={`Copy ${confirmWord}`}
-                className="ml-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm align-middle text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-              >
-                {justCopied ? (
-                  <Check className="h-3.5 w-3.5" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" />
-                )}
-              </button>{" "}
-              to confirm
+              <Trans
+                i18nKey="typeToConfirm.prompt"
+                defaults="Please type <word/> to confirm"
+                components={{
+                  word: (
+                    <>
+                      <span className="font-mono font-semibold bg-muted px-1.5 py-0.5 rounded">
+                        {confirmWord}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={copyWord}
+                        title={t("common.copy", "Copy")}
+                        aria-label={t("typeToConfirm.copy", "Copy {{word}}", { word: confirmWord })}
+                        className="ml-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm align-middle text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                      >
+                        {justCopied ? (
+                          <Check className="h-3.5 w-3.5" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </>
+                  ),
+                }}
+              />
             </Label>
             <Input
               id="type-to-confirm"
@@ -176,7 +186,7 @@ export function TypeToConfirmDialog({
             {showElapsed && (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                Still working, {elapsedLabel} so far
+                {t("typeToConfirm.working", "Still working, {{elapsed}} so far", { elapsed: elapsedLabel })}
               </>
             )}
           </p>
@@ -187,7 +197,7 @@ export function TypeToConfirmDialog({
               onClick={() => onOpenChange(false)}
               disabled={isPending}
             >
-              Cancel
+              {t("common.cancel", "Cancel")}
             </Button>
             <Button
               type="button"

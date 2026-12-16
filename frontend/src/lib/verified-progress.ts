@@ -4,7 +4,9 @@
  * that fetches it so it can be tested without a browser.
  */
 
+import { t } from "i18next";
 import type { LabelsProgress } from "../api/types";
+import { formatNumber } from "./numbers";
 
 export interface LabelsProgressValue {
   /** Null until the count is back, so the pill says "counting…" rather
@@ -36,9 +38,11 @@ export function labelsProgressValue(
     filesLeft: (data?.files ?? 0) - (data?.files_verified ?? 0),
     title:
       data === undefined
-        ? "Counting the labels to verify"
-        : `${verified.toLocaleString()} of ${total.toLocaleString()} labels ` +
-          `verified: every box above your detection threshold, plus one for ` +
-          `each file the AI found nothing in`,
+        ? t("labelsProgress.counting", "Counting the labels to verify")
+        : t(
+            "labelsProgress.title",
+            "{{verified}} of {{total}} labels verified: every box above your detection threshold, plus one for each file the AI found nothing in",
+            { verified: formatNumber(verified), total: formatNumber(total) },
+          ),
   };
 }

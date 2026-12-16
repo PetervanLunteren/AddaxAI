@@ -14,6 +14,7 @@
  *   and the parent unmounts the modal
  */
 
+import { t } from "i18next";
 import { useEffect } from "react";
 import { Loader2, X } from "lucide-react";
 
@@ -83,7 +84,7 @@ export function JobProgressModal({
               className="gap-2"
             >
               <X className="h-4 w-4" />
-              {isCancelling ? "Cancelling..." : "Cancel"}
+              {isCancelling ? t("folderRun.progress.cancelling", "Cancelling...") : t("common.cancel", "Cancel")}
             </Button>
           </div>
         )}

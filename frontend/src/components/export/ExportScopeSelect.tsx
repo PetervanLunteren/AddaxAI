@@ -9,6 +9,7 @@
  *  - nothing checked           → { deploymentIds: [] } (exports nothing)
  * Shown wherever a project has more than one deployment to pick from.
  */
+import { t } from "i18next";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
@@ -17,6 +18,7 @@ import { sitesApi } from "../../api/sites";
 import { deploymentsApi } from "../../api/deployments";
 import type { ExportScope } from "../../api/export";
 import type { DeploymentResponse } from "../../api/types";
+import { formatLocale } from "../../lib/locale";
 import { basename } from "../../lib/path-utils";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
@@ -39,7 +41,7 @@ interface ExportScopeSelectProps {
 }
 
 function deploymentLabel(d: DeploymentResponse): string {
-  return basename(d.folder_path ?? "") || "(no folder)";
+  return basename(d.folder_path ?? "") || t("export.scope.noFolder", "(no folder)");
 }
 
 export function ExportScopeSelect({
@@ -101,16 +103,16 @@ export function ExportScopeSelect({
     let noSite: Group | null = null;
     for (const [siteId, deps] of bySite) {
       if (siteId === null) {
-        noSite = { siteId: null, siteName: "No site", deployments: deps };
+        noSite = { siteId: null, siteName: t("export.scope.noSite", "No site"), deployments: deps };
       } else {
         named.push({
           siteId,
-          siteName: nameById.get(siteId) ?? "Unknown site",
+          siteName: nameById.get(siteId) ?? t("export.scope.unknownSite", "Unknown site"),
           deployments: deps,
         });
       }
     }
-    named.sort((a, b) => a.siteName.localeCompare(b.siteName));
+    named.sort((a, b) => a.siteName.localeCompare(b.siteName, formatLocale()));
     return noSite ? [...named, noSite] : named;
   }, [sites, deployments]);
 
@@ -132,10 +134,15 @@ export function ExportScopeSelect({
 
   const triggerLabel =
     total === 0 || selected.size === total
-      ? "Whole project"
+      ? t("export.scope.wholeProject", "Whole project")
       : selected.size === 0
-        ? "Nothing selected"
-        : `${selected.size} of ${total} deployments`;
+        ? t("export.scope.nothing", "Nothing selected")
+        : t("export.scope.deployments", {
+            count: total,
+            selected: selected.size,
+            defaultValue_one: "{{selected}} of {{count}} deployment",
+            defaultValue_other: "{{selected}} of {{count}} deployments",
+          });
 
   return (
     <Popover>
@@ -152,33 +159,33 @@ export function ExportScopeSelect({
       <PopoverContent align="start" className="w-72 p-0">
         <div className="flex items-center justify-between px-3 py-2 border-b">
           <span className="text-xs text-muted-foreground">
-            {selected.size} of {total} selected
+            {t("export.scope.selected", "{{selected}} of {{total}} selected", { selected: selected.size, total })}
           </span>
           <div className="flex items-center gap-1">
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 px-2 text-xs"
+              className="min-h-6 py-0.5 px-2 text-xs"
               disabled={selected.size === total}
               onClick={() => apply(new Set(allIds))}
             >
-              All
+              {t("export.scope.all", "All")}
             </Button>
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 px-2 text-xs"
+              className="min-h-6 py-0.5 px-2 text-xs"
               disabled={selected.size === 0}
               onClick={() => apply(new Set())}
             >
-              Clear
+              {t("common.clear", "Clear")}
             </Button>
           </div>
         </div>
         <div className="scroll-shade max-h-72 overflow-y-auto p-2">
           {groups.length === 0 ? (
             <p className="px-1 py-2 text-xs text-muted-foreground">
-              No deployments to scope by.
+              {t("export.scope.none", "No deployments to scope by.")}
             </p>
           ) : (
             groups.map((group) => {

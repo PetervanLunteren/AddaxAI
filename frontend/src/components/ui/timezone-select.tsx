@@ -21,7 +21,9 @@
  * instructions).
  */
 
+import { t } from "i18next";
 import { useEffect, useMemo, useState } from "react";
+import { formatLocale } from "../../lib/locale";
 import { Check, ChevronsUpDown } from "lucide-react";
 
 import {
@@ -71,8 +73,8 @@ interface TimezoneSelectProps {
 }
 
 // Module-scoped instances so they build once per page load, not per option.
-const regionNames = new Intl.DisplayNames(undefined, { type: "region" });
-const collator = new Intl.Collator(undefined, { sensitivity: "base" });
+const regionNames = new Intl.DisplayNames(formatLocale(), { type: "region" });
+const collator = new Intl.Collator(formatLocale(), { sensitivity: "base" });
 
 /** Convert an ISO 3166-1 alpha-2 code like "KE" to its flag emoji 🇰🇪. */
 function countryFlag(code: string): string {
@@ -113,13 +115,16 @@ function formatOffset(tz: string): string {
   }
 }
 
+const fixedLabel = (offset: string): string =>
+  t("timezone.fixed", "{{offset}} (fixed, no daylight saving)", { offset });
+
 /** Fixed UTC offset group (no DST). Uses Etc/GMT± zone names. */
 function buildFixedOffsetGroup(): TimezoneGroup {
   const options: TimezoneOption[] = [];
   for (let i = -12; i <= 14; i++) {
     if (i === 0) {
       options.push({
-        label: "UTC (fixed, no daylight saving)",
+        label: fixedLabel("UTC"),
         value: "UTC",
         country: "",
         city: "UTC",
@@ -132,13 +137,13 @@ function buildFixedOffsetGroup(): TimezoneGroup {
     const ianaValue = `Etc/GMT${ianaSign}${Math.abs(i)}`;
     const display = `UTC${displaySign}${i}`;
     options.push({
-      label: `${display} (fixed, no daylight saving)`,
+      label: fixedLabel(display),
       value: ianaValue,
       country: "",
       city: display,
     });
   }
-  return { heading: "Fixed offset", options };
+  return { heading: t("timezone.fixedGroup", "Fixed offset"), options };
 }
 
 /** Flat alphabetical group of regional zones with flag + country + city. */
@@ -192,7 +197,7 @@ function buildLocationsGroup(): TimezoneGroup {
     return collator.compare(a.value, b.value);
   });
 
-  return { heading: "Locations", options };
+  return { heading: t("timezone.locations", "Locations"), options };
 }
 
 function buildGroups(): TimezoneGroup[] {
@@ -261,10 +266,10 @@ export function TimezoneSelect({
           role="combobox"
           aria-expanded={open}
           disabled={disabled}
-          className="w-full justify-between h-9 text-sm font-normal"
+          className="w-full justify-between min-h-9 text-sm font-normal"
         >
           <span className="truncate">
-            {currentLabel || "Select timezone"}
+            {currentLabel || t("timezone.select", "Select timezone")}
           </span>
           <ChevronsUpDown className="ml-1 h-3.5 w-3.5 shrink-0 opacity-50" />
         </Button>
@@ -272,12 +277,12 @@ export function TimezoneSelect({
       <PopoverContent className="w-[360px] p-0" align="start">
         <Command shouldFilter={false}>
           <CommandInput
-            placeholder="Search country or city..."
+            placeholder={t("timezone.search", "Search country or city...")}
             value={search}
             onValueChange={setSearch}
           />
           <CommandList>
-            <CommandEmpty>No timezones found.</CommandEmpty>
+            <CommandEmpty>{t("timezone.none", "No timezones found.")}</CommandEmpty>
             {autoLabel && !search.trim() && (
               <CommandGroup>
                 <CommandItem

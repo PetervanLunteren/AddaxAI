@@ -11,6 +11,7 @@
  * environment build honours it too and the user is not asked again.
  */
 
+import { t } from "i18next";
 import { useState } from "react";
 import { ExternalLink, Loader2, ShieldOff } from "lucide-react";
 import { Button } from "../ui/button";
@@ -50,17 +51,14 @@ export function ContinueWithoutRevocationChecks({
   return (
     <div className="space-y-2">
       <p className="text-xs text-muted-foreground">
-        Ask your IT team to exempt the AddaxAI download servers from
-        traffic inspection. If that is not possible, you can continue
-        without this check. Certificates are still verified, only the
-        question of whether one has been revoked is skipped.{" "}
+        {t("setup.revocation.help", "Ask your IT team to exempt the AddaxAI download servers from traffic inspection. If that is not possible, you can continue without this check. Certificates are still verified, only the question of whether one has been revoked is skipped.")}{" "}
         <a
           href={REVOCATION_HELP_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="text-primary underline hover:opacity-80 inline-flex items-center gap-1"
         >
-          Read more
+          {t("setup.revocation.more", "Read more")}
           <ExternalLink className="h-3 w-3" />
         </a>
       </p>
@@ -76,18 +74,18 @@ export function ContinueWithoutRevocationChecks({
         {saving ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            Starting...
+            {t("setup.revocation.starting", "Starting...")}
           </>
         ) : (
           <>
             <ShieldOff className="h-4 w-4" />
-            Continue without revocation checks
+            {t("setup.revocation.continue", "Continue without revocation checks")}
           </>
         )}
       </Button>
       {failed && (
         <p className="text-xs text-destructive">
-          Could not save that choice. Please try again.
+          {t("setup.revocation.failed", "Could not save that choice. Please try again.")}
         </p>
       )}
     </div>

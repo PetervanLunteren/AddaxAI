@@ -32,6 +32,6 @@ const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
     );
   }
 );
-Progress.displayName = "Progress";
+Progress.displayName = "Progress"; // eslint-disable-line i18next/no-literal-string -- for the dev tools
 
 export { Progress };

@@ -16,7 +16,9 @@
  * ten renamed folders = ten banners.
  */
 
+import { t } from "i18next";
 import { useMemo, useState } from "react";
+import { Trans } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Folder, FolderSearch } from "lucide-react";
 import { toast } from "sonner";
@@ -105,7 +107,11 @@ export function RelinkGroupBanner({
       const failures = response.results.length - successes;
       if (failures === 0) {
         toast.success(
-          `Reconnected ${successes} deployment${successes === 1 ? "" : "s"}`
+          t("relink.toast.done", {
+            count: successes,
+            defaultValue_one: "Reconnected {{count}} deployment",
+            defaultValue_other: "Reconnected {{count}} deployments",
+          })
         );
       } else if (successes === 0) {
         // Hand the refusal to the dialog rather than dropping it. The
@@ -115,32 +121,48 @@ export function RelinkGroupBanner({
         // this the user got one generic sentence and the same banner
         // back, with no way to work out what to do next.
         setFailedAttempt(response);
-        toast.error("Those files don't match. See what didn't match.");
+        toast.error(t("relink.toast.seeWhy", "Those files don't match. See what didn't match."));
         setDialogOpen(true);
       } else {
         toast.warning(
-          `Reconnected ${successes} of ${response.results.length}. Some didn't match.`
+          t("relink.toast.partly", "Reconnected {{successes}} of {{total}}. Some didn't match.", {
+            successes,
+            total: response.results.length,
+          })
         );
       }
     },
   });
-
-  const titleLeaf = missingLeaf ? (
-    <>
-      {" in "}
-      <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em] font-normal">
-        {missingLeaf}
-      </code>
-    </>
-  ) : null;
 
   return (
     <>
       <Callout variant="error" className="mb-3">
         <div className="space-y-3">
           <div className="text-sm font-medium">
-            Can't find files for {count} deployment{count === 1 ? "" : "s"}
-            {titleLeaf}
+            {missingLeaf ? (
+              <Trans
+                i18nKey="relink.banner.titleIn"
+                defaults="Can't find files for {{count}} deployments in <folder/>"
+                count={count}
+                tOptions={{
+                  defaultValue_one: "Can't find files for {{count}} deployment in <folder/>",
+                  defaultValue_other: "Can't find files for {{count}} deployments in <folder/>",
+                }}
+                components={{
+                  folder: (
+                    <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em] font-normal">
+                      {missingLeaf}
+                    </code>
+                  ),
+                }}
+              />
+            ) : (
+              t("relink.banner.title", {
+                count,
+                defaultValue_one: "Can't find files for {{count}} deployment",
+                defaultValue_other: "Can't find files for {{count}} deployments",
+              })
+            )}
           </div>
 
           {suggestedPath ? (
@@ -193,15 +215,15 @@ function ConfirmationCard({
 
   return (
     <div className="space-y-3">
-      <LabeledPath label="The data was at" diff={diff} side="old" />
+      <LabeledPath label={t("relink.banner.wasAt", "The data was at")} diff={diff} side="old" />
       <LabeledPath
-        label="But it looks like it is now at"
+        label={t("relink.banner.nowAt", "But it looks like it is now at")}
         diff={diff}
         side="new"
       />
       <div className="flex flex-wrap gap-2 pt-2">
         <Button type="button" size="sm" onClick={onConfirm} disabled={busy}>
-          {busy ? "Checking files..." : "Yes, that is correct"}
+          {busy ? t("relink.dialog.checking", "Checking files...") : t("relink.banner.confirm", "Yes, that is correct")}
         </Button>
         <Button
           type="button"
@@ -210,7 +232,7 @@ function ConfirmationCard({
           onClick={onReject}
           disabled={busy}
         >
-          No, I know where it is
+          {t("relink.banner.reject", "No, I know where it is")}
         </Button>
       </div>
     </div>
@@ -259,7 +281,7 @@ function ManualPrompt({ missingPath, onChoose }: ManualPromptProps) {
   return (
     <div className="space-y-3">
       <div className="space-y-1">
-        <div className="text-xs text-muted-foreground">The data was at</div>
+        <div className="text-xs text-muted-foreground">{t("relink.banner.wasAt", "The data was at")}</div>
         <div className="ml-3 flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-xs">
           <Folder className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
           <span className="font-mono break-all text-muted-foreground">
@@ -270,7 +292,7 @@ function ManualPrompt({ missingPath, onChoose }: ManualPromptProps) {
       <div className="flex items-center gap-3 pt-1">
         <Button type="button" size="sm" onClick={onChoose}>
           <FolderSearch className="h-4 w-4 mr-1.5" />
-          Choose folder
+          {t("relink.banner.choose", "Choose folder")}
         </Button>
       </div>
     </div>

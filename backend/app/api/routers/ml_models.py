@@ -18,6 +18,7 @@ from app.core.job_cancellation import (
     is_cancel_requested,
 )
 from app.core.logging_config import get_logger
+from app.core.progress_text import progress_text, step_text
 from app.core.websocket_manager import ws_manager
 from app.ml.agpl_acceptance import (
     AGPL_ERROR_KIND,
@@ -465,7 +466,9 @@ async def _prepare_model_task(
         return is_cancel_requested(task_id)
 
     try:
-        await ws_manager.send_progress(task_id, "Starting model preparation...", 0.0)
+        await ws_manager.send_progress(
+            task_id, progress_text("prepare.start", "Starting model preparation..."), 0.0
+        )
 
         # Get the current event loop for use in thread callbacks
         loop = asyncio.get_running_loop()
@@ -499,7 +502,7 @@ async def _prepare_model_task(
             await ws_manager.send_complete(
                 task_id,
                 success=True,
-                message="Model already prepared",
+                message=progress_text("prepare.already", "Model already prepared"),
                 data={"model_id": model_id},
             )
             return
@@ -507,7 +510,11 @@ async def _prepare_model_task(
         # Step 1: Download weights from HuggingFace (if needed)
         if needs_weights:
             await ws_manager.send_progress(
-                task_id, "Downloading model weights from HuggingFace...", weights_range[0] + 0.05
+                task_id,
+                progress_text(
+                    "prepare.weights", "Downloading model weights from HuggingFace..."
+                ),
+                weights_range[0] + 0.05,
             )
 
             def weights_progress(message: str, progress: float):
@@ -517,8 +524,7 @@ async def _prepare_model_task(
                 mapped_progress = start + (progress * (end - start))
 
                 # Add step prefix for clarity
-                step_prefix = "Step 1/2 - " if needs_env else ""
-                formatted_message = f"{step_prefix}{message}"
+                formatted_message = step_text(message, 1, 2) if needs_env else message
 
                 # Schedule coroutine from thread using run_coroutine_threadsafe
                 asyncio.run_coroutine_threadsafe(
@@ -533,14 +539,18 @@ async def _prepare_model_task(
                 should_cancel=should_cancel,
             )
 
-            await ws_manager.send_progress(task_id, "Weights downloaded", weights_range[1])
+            await ws_manager.send_progress(
+                task_id,
+                progress_text("prepare.weightsDone", "Weights downloaded"),
+                weights_range[1],
+            )
 
         # Step 2: Build environment (if needed)
         if needs_env:
             # Send initial progress for env build
-            initial_msg = (
-                "Step 2/2 - Building environment..." if needs_weights else "Building environment..."
-            )
+            initial_msg = progress_text("prepare.environment", "Building environment...")
+            if needs_weights:
+                initial_msg = step_text(initial_msg, 2, 2)
             await ws_manager.send_progress(task_id, initial_msg, env_range[0] + 0.01)
 
             def env_progress(message: str, progress: float):
@@ -550,12 +560,11 @@ async def _prepare_model_task(
                 mapped_progress = start + (progress * (end - start))
 
                 # Add step prefix (CSS will handle truncation in UI)
+                formatted_message = progress_text(
+                    "prepare.installing", "Installing: {what}", what=message
+                )
                 if needs_weights:
-                    prefix = "Step 2/2 - Installing: "
-                else:
-                    prefix = "Installing: "
-
-                formatted_message = f"{prefix}{message}"
+                    formatted_message = step_text(formatted_message, 2, 2)
                 logger.info(
                     f"Environment progress: {formatted_message} "
                     f"({progress:.1%} -> {mapped_progress:.1%})"
@@ -581,7 +590,7 @@ async def _prepare_model_task(
         await ws_manager.send_complete(
             task_id,
             success=True,
-            message="Model preparation complete",
+            message=progress_text("prepare.done", "Model preparation complete"),
             data={"model_id": model_id},
         )
 
@@ -590,7 +599,9 @@ async def _prepare_model_task(
 
     except JobCancelledError:
         logger.info(f"Model preparation for {model_id} cancelled")
-        await ws_manager.send_cancelled(task_id, "Model preparation cancelled")
+        await ws_manager.send_cancelled(
+            task_id, progress_text("prepare.cancelled", "Model preparation cancelled")
+        )
     except TlsRevocationCheckError as e:
         # Already worded for the user and has a remedy the UI can offer,
         # so it goes out tagged and without the generic prefix.

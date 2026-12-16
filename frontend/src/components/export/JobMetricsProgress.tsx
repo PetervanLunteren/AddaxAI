@@ -5,9 +5,11 @@
  * everywhere.
  */
 
+import { t } from "i18next";
 import { Loader2 } from "lucide-react";
 
 import type { TqdmMetrics } from "../../hooks/useTaskProgress";
+import { formatPercent } from "../../lib/numbers";
 import { Progress } from "../ui/progress";
 
 export function JobMetricsProgress({
@@ -29,11 +31,11 @@ export function JobMetricsProgress({
       <div className="flex items-center gap-3">
         <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary-ink" />
         <span className="text-sm font-medium text-foreground">
-          {message || "Starting..."}
+          {message || t("export.progress.starting", "Starting...")}
         </span>
         {total > 0 && (
           <span className="ml-auto font-mono text-xs text-muted-foreground">
-            {pct}%
+            {formatPercent(fraction)}
           </span>
         )}
       </div>

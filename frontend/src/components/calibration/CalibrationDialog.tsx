@@ -14,6 +14,7 @@
  * nudges the answer, and the fit needs the person's own judgement.
  */
 
+import { t } from "i18next";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
@@ -53,8 +54,11 @@ const cropUrl = (detectionId: string) =>
   `${API_BASE_URL}/api/detections/${detectionId}/crop?size=800&aspect=1.333`;
 
 function tally(row: CalibrationLabel): string {
-  const parts = [`${row.right} right`, `${row.wrong} wrong`, `${row.unsure} can't tell`];
-  return parts.join(" · ");
+  return t("calibration.dialog.tally", "{{right}} right · {{wrong}} wrong · {{unsure}} can't tell", {
+    right: row.right,
+    wrong: row.wrong,
+    unsure: row.unsure,
+  });
 }
 
 interface CalibrationDialogProps {
@@ -140,9 +144,9 @@ export function CalibrationDialog({
   // show the curve once there is one, otherwise draw the next batch.
   const primary = useMemo(() => {
     if (!batchDone) return null;
-    if (curveReady) return { label: "Show result", run: onShowResult };
-    if (poolExhausted) return { label: "Close", run: onClose };
-    return { label: "Next batch", run: nextBatch };
+    if (curveReady) return { id: "result", label: t("calibration.dialog.showResult", "Show result"), run: onShowResult };
+    if (poolExhausted) return { id: "close", label: t("common.close", "Close"), run: onClose };
+    return { id: "next", label: t("calibration.dialog.nextBatch", "Next batch"), run: nextBatch };
   }, [batchDone, curveReady, poolExhausted, onShowResult, onClose, nextBatch]);
 
   useEffect(() => {
@@ -182,16 +186,14 @@ export function CalibrationDialog({
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
         <DialogHeader>
-          <DialogTitle>Is the AI label right?</DialogTitle>
+          <DialogTitle>{t("calibration.dialog.title", "Is the AI label right?")}</DialogTitle>
           <DialogDescription>
-            To find the score from which this label can be trusted, the app needs right
-            and wrong examples across all scores. Judge each photo on its own. Nothing
-            here verifies or relabels a detection.
+            {t("calibration.dialog.description", "To find the score from which this label can be trusted, the app needs right and wrong examples across all scores. Judge each photo on its own. Nothing here verifies or relabels a detection.")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">AI label</span>
+          <span className="text-sm text-muted-foreground">{t("calibration.dialog.aiLabel", "AI label")}</span>
           <span
             className="rounded-full px-3 py-1 text-sm font-medium"
             style={{ background: pillColor, color: getContrastTextColor(pillColor) }}
@@ -210,7 +212,7 @@ export function CalibrationDialog({
               <img
                 key={current.detection_id}
                 src={cropUrl(current.detection_id)}
-                alt={`Detection the AI labelled ${name}`}
+                alt={t("calibration.dialog.photo", "Detection the AI labelled {{name}}", { name })}
                 className="h-full w-full object-contain"
               />
             </div>
@@ -224,12 +226,14 @@ export function CalibrationDialog({
         ) : (
           <div className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-lg bg-muted text-center">
             {poolExhausted ? (
-              <p className="font-medium">Every {name} detection has an answer</p>
+              <p className="font-medium">
+                {t("calibration.dialog.allAnswered", "Every {{name}} detection has an answer", { name })}
+              </p>
             ) : (
               <>
                 <CheckCircle2 className="h-8 w-8 text-good-ink" />
                 <p className="font-medium">
-                  {curveReady ? "Enough answers for a curve" : "Batch done"}
+                  {curveReady ? t("calibration.dialog.enough", "Enough answers for a curve") : t("calibration.dialog.batchDone", "Batch done")}
                 </p>
               </>
             )}
@@ -239,7 +243,7 @@ export function CalibrationDialog({
             )}
             {curveReady && !poolExhausted && (
               <p className="text-sm text-muted-foreground">
-                More answers make the band around the curve narrower.
+                {t("calibration.dialog.moreAnswers", "More answers make the band around the curve narrower.")}
               </p>
             )}
           </div>
@@ -255,7 +259,7 @@ export function CalibrationDialog({
           <>
             <div className="grid grid-cols-3 gap-2">
               <Button size="lg" onClick={() => submit("right")} disabled={answer.isPending}>
-                Yes<Kbd onPrimary>Y</Kbd>
+                {t("calibration.answer.yes", "Yes")}<Kbd onPrimary>Y</Kbd>
               </Button>
               <Button
                 size="lg"
@@ -263,7 +267,7 @@ export function CalibrationDialog({
                 onClick={() => submit("wrong")}
                 disabled={answer.isPending}
               >
-                No<Kbd>N</Kbd>
+                {t("calibration.answer.no", "No")}<Kbd>N</Kbd>
               </Button>
               <Button
                 size="lg"
@@ -271,7 +275,7 @@ export function CalibrationDialog({
                 onClick={() => submit("unsure")}
                 disabled={answer.isPending}
               >
-                Can't tell<Kbd>U</Kbd>
+                {t("calibration.answer.unsure", "Can't tell")}<Kbd>U</Kbd>
               </Button>
             </div>
             <div className="flex items-center justify-between text-xs text-muted-foreground">
@@ -282,7 +286,7 @@ export function CalibrationDialog({
                 disabled={index === 0 || answer.isPending}
               >
                 <ArrowLeft className="mr-1 h-3.5 w-3.5" />
-                Back<Kbd>←</Kbd>
+                {t("calibration.dialog.back", "Back")}<Kbd>←</Kbd>
               </Button>
               <span>
                 {tally(row)}
@@ -296,17 +300,17 @@ export function CalibrationDialog({
               {!poolExhausted && (
                 <Button variant="ghost" onClick={back} className="mr-auto">
                   <ArrowLeft className="mr-1 h-3.5 w-3.5" />
-                  Back<Kbd>←</Kbd>
+                  {t("calibration.dialog.back", "Back")}<Kbd>←</Kbd>
                 </Button>
               )}
-              {primary.label !== "Close" && (
+              {primary.id !== "close" && (
                 <Button variant="outline" onClick={onClose}>
-                  Close
+                  {t("common.close", "Close")}
                 </Button>
               )}
               {curveReady && !poolExhausted && (
                 <Button variant="outline" onClick={nextBatch}>
-                  Next batch
+                  {t("calibration.dialog.nextBatch", "Next batch")}
                 </Button>
               )}
               <Button onClick={primary.run}>

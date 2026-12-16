@@ -5,14 +5,18 @@
  * that use it can sit inside a link themselves.
  */
 
+import { t } from "i18next";
 import type { YearSpan } from "../../lib/date-span";
 import { cn } from "../../lib/utils";
 
 export function WideSpanNotice({ span, className }: { span: YearSpan; className?: string }) {
   return (
     <p className={cn("text-center text-sm text-muted-foreground", className)}>
-      Capture dates run from {span.first} to {span.last}, too wide a span to
-      chart. Check the capture dates on the Deployments page.
+      {t(
+        "dashboard.wideSpan.text",
+        "Capture dates run from {{first}} to {{last}}, too wide a span to chart. Check the capture dates on the Deployments page.",
+        { first: span.first, last: span.last },
+      )}
     </p>
   );
 }

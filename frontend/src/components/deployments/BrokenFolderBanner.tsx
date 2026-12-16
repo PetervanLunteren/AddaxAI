@@ -20,6 +20,7 @@
  * a folder run has no Deployments page for the button to reach.
  */
 
+import { t } from "i18next";
 import { useNavigate } from "react-router-dom";
 import { useBrokenDeployments } from "../../hooks/useBrokenDeployments";
 import { Button } from "../ui/button";
@@ -40,20 +41,22 @@ export function BrokenFolderBanner({ projectId }: BrokenFolderBannerProps) {
   return (
     <Callout
       variant="error"
-      title="Some photos can't be shown"
+      title={t("relink.missing.title", "Some photos can't be shown")}
       className="mb-6"
       action={
         <Button
           size="sm"
           onClick={() => navigate(`/projects/${projectId}/deployments`)}
         >
-          Reconnect
+          {t("relink.missing.button", "Reconnect")}
         </Button>
       }
     >
-      {count === 1
-        ? "1 deployment folder has moved, been renamed, or is disconnected, so its images show up empty here. Your labels and counts are safe."
-        : `${count} deployment folders have moved, been renamed, or are disconnected, so their images show up empty here. Your labels and counts are safe.`}
+      {t("relink.missing.help", {
+        count,
+        defaultValue_one: "{{count}} deployment folder has moved, been renamed, or is disconnected, so its images show up empty here. Your labels and counts are safe.",
+        defaultValue_other: "{{count}} deployment folders have moved, been renamed, or are disconnected, so their images show up empty here. Your labels and counts are safe.",
+      })}
     </Callout>
   );
 }

@@ -10,6 +10,8 @@ on:
     paths:
       - "docs/**"
       - "models.json"
+      - "glossary.csv"
+      - "frontend/src/locales/**"
       - ".github/workflows/docs.yml"
   # Allow manual runs from the Actions tab.
   workflow_dispatch:

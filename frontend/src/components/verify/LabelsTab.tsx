@@ -7,6 +7,7 @@
  * and detail sheet.
  */
 
+import { t } from "i18next";
 import {
   useCallback,
   useEffect,
@@ -15,6 +16,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { formatNumber, formatPercent } from "../../lib/numbers";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -127,27 +129,42 @@ import {
 // job, not a sort mode. Suggestions is a third mode reached via the
 // toolbar pill, not this list.
 const CROPS_SHORTCUTS: readonly Shortcut[] = [
-  ["Click", "Select"],
-  [`${MOD} + Click`, "Toggle select"],
-  ["Shift + Click", "Extend range"],
-  ["Double-click", "Open detail"],
-  ["Click outside", "Deselect all"],
-  ["Enter", "Verify selected"],
-  ["X / Backspace", "Mark false detection"],
-  ["U", "Mark unknown (unidentifiable)"],
-  ["R", "Relabel selected"],
-  ["M", "Relabel to most common in selection"],
-  [`${MOD} + A`, "Select all"],
-  ["E", "Select next sequence to check (sequence sort)"],
-  ["T", "Open the frames of the selected animal (videos)"],
-  [`${MOD} + Z`, "Undo last action"],
-  ["Esc", "Deselect / close"],
+  [t("shortcuts.keys.click", "Click"), t("shortcuts.action.select", "Select")],
+  [
+    t("shortcuts.keys.modClick", "{{mod}} + Click", { mod: MOD }),
+    t("shortcuts.action.toggleSelect", "Toggle select"),
+  ],
+  [
+    t("shortcuts.keys.shiftClick", "Shift + Click"),
+    t("shortcuts.action.extendRange", "Extend range"),
+  ],
+  [
+    t("shortcuts.keys.doubleClick", "Double-click"),
+    t("shortcuts.action.openDetail", "Open detail"),
+  ],
+  [
+    t("shortcuts.keys.clickOutside", "Click outside"),
+    t("shortcuts.action.deselectAll", "Deselect all"),
+  ],
+  [t("shortcuts.keys.enter", "Enter"), t("shortcuts.action.verifySelected", "Verify selected")],
+  [
+    t("shortcuts.keys.backspace", "X / Backspace"),
+    t("shortcuts.action.markFalse", "Mark false detection"),
+  ],
+  ["U", t("shortcuts.action.markUnknown", "Mark unknown (unidentifiable)")],
+  ["R", t("shortcuts.action.relabelSelected", "Relabel selected")],
+  ["M", t("shortcuts.action.matchSelection", "Relabel to most common in selection")],
+  [`${MOD} + A`, t("shortcuts.action.selectAll", "Select all")],
+  ["E", t("shortcuts.action.nextSequence", "Select next sequence to check (sequence sort)")],
+  ["T", t("shortcuts.action.openFrames", "Open the frames of the selected animal (videos)")],
+  [`${MOD} + Z`, t("shortcuts.action.undo", "Undo last action")],
+  [t("shortcuts.keys.esc", "Esc"), t("shortcuts.action.escCrops", "Deselect / close")],
   // Viewer only.
-  ["← / →", "Previous / next detection"],
-  ["A", "Take the label the similar crops suggest"],
-  ["B", "Hide or show the boxes"],
-  ["D", "Draw a box"],
-  ["F", "Flag the file for review"],
+  ["← / →", t("shortcuts.action.browseDetections", "Previous / next detection")],
+  ["A", t("shortcuts.action.takeSuggestion", "Take the label the similar crops suggest")],
+  ["B", t("shortcuts.action.hideBoxes", "Hide or show the boxes")],
+  ["D", t("shortcuts.action.drawBox", "Draw a box")],
+  ["F", t("shortcuts.action.flagFile", "Flag the file for review")],
 ];
 
 const LABELS_SORT_MODES: readonly VerifySort[] = [
@@ -294,7 +311,7 @@ function LabelsLoadingState({
         <>
           <Progress value={overallPct} className="h-2" />
           <p className="text-xs text-muted-foreground">
-            {phaseLabel} ({overallPct}%)
+            {phaseLabel} ({formatPercent(overallPct / 100)})
           </p>
         </>
       ) : (
@@ -305,7 +322,7 @@ function LabelsLoadingState({
       )}
       {showNarrowTip && (
         <p className="text-xs text-muted-foreground">
-          Narrow the filters to speed this up.
+          {t("labels.loading.narrowTip", "Narrow the filters to speed this up.")}
         </p>
       )}
       {hint}
@@ -314,10 +331,10 @@ function LabelsLoadingState({
 }
 
 const PHASE_LABELS: Record<LabelsProgressEvent["phase"], string> = {
-  detections: "Loading detections",
-  load: "Loading embeddings",
-  sort: "Ordering by similarity",
-  neighbors: "Comparing neighbours",
+  detections: t("labels.loading.detections", "Loading detections"),
+  load: t("labels.loading.embeddings", "Loading embeddings"),
+  sort: t("labels.loading.sort", "Ordering by similarity"),
+  neighbors: t("labels.loading.neighbors", "Comparing neighbours"),
 };
 
 export function LabelsTab({
@@ -781,13 +798,13 @@ export function LabelsTab({
   const loadedCount = sortResult?.total_loaded ?? 0;
   const totalMatching = sortResult?.total_matching ?? 0;
   const isCapped = totalMatching > loadedCount;
-  // Name the actual cap: similarity (cap 50k) and suggestions (cap 100k)
-  // load embeddings, sequence sort renders detections (cap 50k). Keyed off
-  // the sort that produced the current result, not the dropdown.
-  const capNoun =
-    resultSort === "similarity" || resultSort === "suggestions"
-      ? "embedded detections"
-      : "detections";
+  // The notices name the actual cap: similarity (cap 50k) and suggestions
+  // (cap 100k) load embeddings, sequence sort renders detections (cap 50k).
+  // Keyed off the sort that produced the current result, not the dropdown.
+  const capNumbers = {
+    loaded: formatNumber(loadedCount),
+    total: formatNumber(totalMatching),
+  };
   // Re-run the current sort. It's a reload, not pagination: the Verified
   // filter scopes the sort server-side, so once you've verified some crops
   // they drop out of the pool and the newest ones that didn't fit come in.
@@ -1300,12 +1317,15 @@ export function LabelsTab({
           queryClient, projectId, "change", verificationFilter !== "all",
         );
         toast.success(
-          `Relabelled ${cohort.count} label${
-            cohort.count === 1 ? "" : "s"
-          } to ${cohort.suggested_scientific_name || cohort.suggested_label}.`,
+          t("labels.toast.relabelled", {
+            count: cohort.count,
+            name: cohort.suggested_scientific_name || cohort.suggested_label,
+            defaultValue_one: "Relabelled {{count}} label to {{name}}.",
+            defaultValue_other: "Relabelled {{count}} labels to {{name}}.",
+          }),
         );
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Relabel failed");
+        toast.error(err instanceof Error ? err.message : t("labels.toast.relabelFailed", "Relabel failed"));
       }
     },
     [noteAction, projectId, queryClient, undo, verificationFilter],
@@ -1340,12 +1360,14 @@ export function LabelsTab({
         );
         queryClient.invalidateQueries({ queryKey: ["cohorts", projectId] });
         toast.success(
-          `Dismissed ${cohort.count} suggestion${
-            cohort.count === 1 ? "" : "s"
-          }.`,
+          t("labels.toast.dismissed", {
+            count: cohort.count,
+            defaultValue_one: "Dismissed {{count}} suggestion.",
+            defaultValue_other: "Dismissed {{count}} suggestions.",
+          }),
           {
             action: {
-              label: "Undo",
+              label: t("labels.bulk.undo", "Undo"),
               onClick: () => {
                 detectionsApi
                   .bulkDismiss(cohort.detection_ids, false)
@@ -1360,7 +1382,7 @@ export function LabelsTab({
           },
         );
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Dismiss failed");
+        toast.error(err instanceof Error ? err.message : t("labels.toast.dismissFailed", "Dismiss failed"));
       }
     },
     [noteAction, projectId, queryClient],
@@ -1381,9 +1403,11 @@ export function LabelsTab({
     (ids: string[], before: UndoSnapshot) => {
       applyUndoableAction(ids, (d) => ({
         ...d,
+        /* eslint-disable i18next/no-literal-string -- a stored label */
         label: "false detection",
         common_name: "False detection",
         scientific_name: "False detection",
+        /* eslint-enable i18next/no-literal-string */
         label_taxonomy_id: null,
         neighbor_top_label: null,
         neighbor_top_scientific_name: null,
@@ -1397,6 +1421,7 @@ export function LabelsTab({
   const handleMarkFalse = useCallback(
     (ids: string[]) => {
       detectionsApi
+        // eslint-disable-next-line i18next/no-literal-string -- a stored label
         .bulkRelabel(ids, "false detection", undefined, expandTracksRef.current)
         .then((r) => handleBulkMarkFalse(ids, r.before))
         .catch((err: Error) => toast.error(err.message));
@@ -1413,9 +1438,11 @@ export function LabelsTab({
     (ids: string[], before: UndoSnapshot) => {
       applyUndoableAction(ids, (d) => ({
         ...d,
+        /* eslint-disable i18next/no-literal-string -- a stored label */
         label: "unknown",
         common_name: "Unknown",
         scientific_name: "Unknown",
+        /* eslint-enable i18next/no-literal-string */
         label_taxonomy_id: null,
         neighbor_top_label: null,
         neighbor_top_scientific_name: null,
@@ -1480,7 +1507,7 @@ export function LabelsTab({
       const idSet = new Set(ids);
       const mode = selectionMajority(allDetections, idSet);
       if (!mode) {
-        toast.info("No labels in selection to apply");
+        toast.info(t("labels.toast.noLabels", "No labels in selection to apply"));
         return;
       }
       const { label: modeLabel, category: modeCategory } = mode;
@@ -1691,6 +1718,7 @@ export function LabelsTab({
       // text right to left in the sheet hit this constantly, because
       // the sheet's left edge is the only boundary a drag can cross and
       // it sits ~25px from the fields.
+      // eslint-disable-next-line i18next/no-literal-string -- a selector
       if (document.querySelector("[role='dialog'],[role='alertdialog']")) return;
       const el = e.target as HTMLElement;
       if (el.closest("[data-crop-card], button, a, input, select, [role='menu'], [role='dialog'], [data-radix-popper-content-wrapper]")) return;
@@ -1740,7 +1768,7 @@ export function LabelsTab({
       const { job_id } = await projectsApi.reEmbed(projectId);
       setReEmbedJobId(job_id);
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to start embedding");
+      toast.error(err instanceof Error ? err.message : t("labels.toast.embedFailed", "Failed to start embedding"));
     }
   };
 
@@ -1794,7 +1822,7 @@ export function LabelsTab({
       setReEmbedJobId(job_id);
     } catch (err: unknown) {
       toast.error(
-        err instanceof Error ? err.message : "Failed to start processing",
+        err instanceof Error ? err.message : t("labels.toast.processFailed", "Failed to start processing"),
       );
     }
   };
@@ -1816,29 +1844,33 @@ export function LabelsTab({
   const suggestionsLeft = allDetections.length;
   const focusedBar = openTrack
     ? {
-        backLabel: reviewingSuggestions ? "Back to suggestions" : "Back to detections",
+        backLabel: reviewingSuggestions ? t("labels.focused.backSuggestions", "Back to suggestions") : t("labels.focused.backDetections", "Back to detections"),
         context: openTrackData?.file_name
-          ? `Frames the AI followed, ${openTrackData.file_name}`
-          : "Frames the AI followed",
+          ? t("labels.focused.framesOf", "Frames the AI followed, {{file}}", { file: openTrackData.file_name })
+          : t("labels.focused.frames", "Frames the AI followed"),
         onBack: closeTrackFrames,
       }
     : similarToId
       ? {
-          backLabel: "Back to detections",
+          backLabel: t("labels.focused.backDetections", "Back to detections"),
           // The picture is the reference: it stays when the example
           // gets its verdict and leaves the cards below.
-          context: `Similar to this crop, ${scopeWords}`,
+          context: t("labels.focused.similar", "Similar to this crop, {{scope}}", { scope: scopeWords }),
           pictureUrl: similarData
             ? `${API_BASE_URL}${similarData.anchor.crop_url}`
             : undefined,
           onBack: closeSimilar,
         }
     : {
-        backLabel: "Back to detections",
+        backLabel: t("labels.focused.backDetections", "Back to detections"),
         // No number until the review has loaded, or it reads 0 first.
-        context: `${
-          isLoading || !hasResults ? "Suggestions" : `Suggestions left: ${suggestionsLeft}`
-        }, ${scopeWords}`,
+        context:
+          isLoading || !hasResults
+            ? t("labels.focused.suggestions", "Suggestions, {{scope}}", { scope: scopeWords })
+            : t("labels.focused.suggestionsLeft", "Suggestions left: {{number}}, {{scope}}", {
+                number: suggestionsLeft,
+                scope: scopeWords,
+              }),
         onBack: exitSuggestionsMode,
       };
 
@@ -1894,7 +1926,7 @@ export function LabelsTab({
         <div className="ml-auto flex items-center gap-1">
           <VerifyToolbarIcon
             icon={wide ? Minimize2 : Maximize2}
-            title={wide ? "Exit full width" : "Full width"}
+            title={wide ? t("labels.toolbar.exitFullWidth", "Exit full width") : t("labels.toolbar.fullWidth", "Full width")}
             onClick={toggleWide}
             active={wide}
           />
@@ -1944,10 +1976,14 @@ export function LabelsTab({
               older crops is to go back, as in the suggestions review. */}
           {similarData.total_matching > similarData.total_loaded && (
             <Callout variant="info" size="compact">
-              Searched the newest {similarData.total_loaded.toLocaleString()} of{" "}
-              {similarData.total_matching.toLocaleString()} embedded
-              detections, capped to stay responsive. Go back and pick sites
-              or a date range to search the rest.
+              {t(
+                "labels.cap.similar",
+                "Searched the newest {{loaded}} of {{total}} embedded detections, capped to stay responsive. Go back and pick sites or a date range to search the rest.",
+                {
+                  loaded: formatNumber(similarData.total_loaded),
+                  total: formatNumber(similarData.total_matching),
+                },
+              )}
             </Callout>
           )}
         </>
@@ -1965,20 +2001,18 @@ export function LabelsTab({
         stats.missing_embeddings > 0 && (
         <Callout
           variant="warning"
-          title={`${stats.missing_embeddings} detection${
-            stats.missing_embeddings !== 1 ? "s are" : " is"
-          } not shown`}
+          title={t("labels.embed.missing", {
+            count: stats.missing_embeddings,
+            defaultValue_one: "{{count}} detection is not shown",
+            defaultValue_other: "{{count}} detections are not shown",
+          })}
           action={
             <Button variant="outline" size="sm" className="shrink-0" onClick={handleEmbedNow}>
-              Embed now
+              {t("labels.embed.now", "Embed now")}
             </Button>
           }
         >
-          Sort by similarity only shows detections that have an embedding. A
-          box you draw yourself does not come with one, and neither does
-          anything analysed while embedding was switched off in settings.
-          Switch to Sort by sequence to see all of them, or click "Embed now" to
-          embed them.
+          {t("labels.embed.missingHelp", "Sort by similarity only shows detections that have an embedding. A box you draw yourself does not come with one, and neither does anything analysed while embedding was switched off in settings. Switch to Sort by sequence to see all of them, or click \"Embed now\" to embed them.")}
         </Callout>
       )}
 
@@ -1987,9 +2021,12 @@ export function LabelsTab({
       {!focused && lblSort !== "sequences" && unprocessedCount > 0 && (
         <Callout
           variant="info"
-          title={`${unprocessedCount.toLocaleString()} more detection${
-            unprocessedCount !== 1 ? "s" : ""
-          } available in this confidence range`}
+          title={t("labels.process.title", {
+            count: unprocessedCount,
+            number: formatNumber(unprocessedCount),
+            defaultValue_one: "{{number}} more detection available in this confidence range",
+            defaultValue_other: "{{number}} more detections available in this confidence range",
+          })}
           action={
             <Button
               variant="outline"
@@ -1997,14 +2034,11 @@ export function LabelsTab({
               className="shrink-0"
               onClick={handleProcessUnprocessed}
             >
-              Process now
+              {t("labels.process.now", "Process now")}
             </Button>
           }
         >
-          These detections sit below the confidence at which this
-          analysis identified species, so they were never processed for
-          review. Process them to show them here as unlabeled animals.
-          Your data exports include them either way.
+          {t("labels.process.help", "These detections sit below the confidence at which this analysis identified species, so they were never processed for review. Process them to show them here as unlabeled animals. Your data exports include them either way.")}
         </Callout>
       )}
 
@@ -2017,7 +2051,7 @@ export function LabelsTab({
           <CardContent className="flex flex-col items-center justify-center py-16 text-center">
             <AlertTriangle className="h-10 w-10 text-warning-ink mb-4" />
             <p className="text-lg font-medium text-muted-foreground">
-              Could not load this view
+              {t("labels.error.title", "Could not load this view")}
             </p>
             <p className="text-sm text-muted-foreground mt-1 max-w-md">
               {sortError}
@@ -2028,7 +2062,7 @@ export function LabelsTab({
               className="mt-4"
               onClick={() => sortMutation.mutate({ sort: lblSort })}
             >
-              Try again
+              {t("common.tryAgain", "Try again")}
             </Button>
           </CardContent>
         </Card>
@@ -2042,14 +2076,14 @@ export function LabelsTab({
           <CardContent className="flex flex-col items-center justify-center py-16 text-center">
             <Layers className="h-12 w-12 text-muted-foreground/50 mb-4" />
             <p className="text-lg font-medium text-muted-foreground">
-              Sort by similarity needs embeddings
+              {t("labels.embed.needed", "Sort by similarity needs embeddings")}
             </p>
             <p className="text-sm text-muted-foreground mt-1 max-w-md">
               {project?.embedding_model_id
-                ? "Switch to Sort by sequence to review these detections, or embed them to enable similarity sorting."
+                ? t("labels.embed.neededEmbed", "Switch to Sort by sequence to review these detections, or embed them to enable similarity sorting.")
                 : project?.mode === "folder_run"
-                  ? "Switch to Sort by sequence to review these detections, or run an analysis with an embedding model to enable similarity sorting."
-                  : "Switch to Sort by sequence to review these detections, or pick an embedding model in the project settings to enable similarity sorting."}
+                  ? t("labels.embed.neededRun", "Switch to Sort by sequence to review these detections, or run an analysis with an embedding model to enable similarity sorting.")
+                  : t("labels.embed.neededModel", "Switch to Sort by sequence to review these detections, or pick an embedding model in the project settings to enable similarity sorting.")}
             </p>
             {project?.embedding_model_id && (
               <Button
@@ -2058,7 +2092,7 @@ export function LabelsTab({
                 className="mt-4"
                 onClick={handleEmbedNow}
               >
-                Embed now
+                {t("labels.embed.now", "Embed now")}
               </Button>
             )}
           </CardContent>
@@ -2074,7 +2108,7 @@ export function LabelsTab({
           />
         </div>
       ) : similarToId && similarError ? (
-        <Callout variant="warning" title="Could not find similar crops">
+        <Callout variant="warning" title={t("labels.similar.failed", "Could not find similar crops")}>
           {similarError.message}
         </Callout>
       ) : similarToId &&
@@ -2085,17 +2119,16 @@ export function LabelsTab({
           <LabelsLoadingState
             progress={null}
             sort={lblSort}
-            message="Finding similar crops..."
+            message={t("labels.similar.loading", "Finding similar crops...")}
           />
         </div>
       ) : similarToId && allDetections.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-16 text-center">
             <Check className="h-8 w-8 mb-3 text-primary" />
-            <p className="text-lg font-medium">No similar crops left</p>
+            <p className="text-lg font-medium">{t("labels.similar.emptyTitle", "No similar crops left")}</p>
             <p className="text-sm text-muted-foreground mt-1 max-w-md">
-              There are no unverified detections left to show here. Go
-              back to your detections to keep verifying.
+              {t("labels.similar.empty", "There are no unverified detections left to show here. Go back to your detections to keep verifying.")}
             </p>
           </CardContent>
         </Card>
@@ -2107,7 +2140,7 @@ export function LabelsTab({
           <LabelsLoadingState
             progress={null}
             sort={lblSort}
-            message="Loading the frames..."
+            message={t("labels.track.loading", "Loading the frames...")}
             hint={
               // The backend decodes the first chunk of the track's frames
               // before it answers, so this wait is where a slow drive
@@ -2117,15 +2150,14 @@ export function LabelsTab({
           />
         </div>
       ) : openTrack && openTrackFailed ? (
-        <Callout variant="warning">Could not load the frames of this track.</Callout>
+        <Callout variant="warning">{t("labels.track.failed", "Could not load the frames of this track.")}</Callout>
       ) : reviewingSuggestions && !openTrack && allDetections.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-16 text-center">
             <Check className="h-8 w-8 mb-3 text-primary" />
-            <p className="text-lg font-medium">No suggestions left</p>
+            <p className="text-lg font-medium">{t("labels.suggestions.emptyTitle", "No suggestions left")}</p>
             <p className="text-sm text-muted-foreground mt-1 max-w-md">
-              There are no more label suggestions to check here right now.
-              Go back to your labels to keep verifying.
+              {t("labels.suggestions.empty", "There are no more label suggestions to check here right now. Go back to your labels to keep verifying.")}
             </p>
           </CardContent>
         </Card>
@@ -2136,15 +2168,19 @@ export function LabelsTab({
         <div className="flex flex-col items-center justify-center py-20 text-center text-muted-foreground">
           <Check className="h-8 w-8 mb-3 text-muted-foreground/60" />
           <p className="text-sm">
-            You&apos;ve verified all {loadedCount.toLocaleString()} loaded
-            labels.
+            {t("labels.cap.allVerified", "You've verified all {{number}} loaded labels.", {
+              count: loadedCount,
+              number: formatNumber(loadedCount),
+            })}
           </p>
           <p className="text-xs mt-1">
-            {(totalMatching - loadedCount).toLocaleString()} more aren&apos;t
-            loaded yet.
+            {t("labels.cap.notLoaded", "{{number}} more aren't loaded yet.", {
+              count: totalMatching - loadedCount,
+              number: formatNumber(totalMatching - loadedCount),
+            })}
           </p>
           <Button variant="outline" size="sm" className="mt-4" onClick={reload}>
-            Reload
+            {t("labels.cap.reload", "Reload")}
           </Button>
         </div>
       ) : allDetections.length === 0 ? (
@@ -2155,9 +2191,7 @@ export function LabelsTab({
           viewFinished={totalCount > 0}
           viewCount={totalCount}
           tabHasNothing={totalLabels > 0 && thisTabLeft === 0 && totalCount === 0}
-          noun="detections"
-          otherNoun="files"
-          otherTabName="Files"
+          kind="crops"
           onClearFilters={() => setLblFilters({})}
           onSwitchTab={onSwitchTab}
         />
@@ -2170,11 +2204,11 @@ export function LabelsTab({
               the filter bar is hidden here, so it says to go back. */}
           {isCapped && !ownList && (resultSort === "suggestions" ? (
             <Callout variant="info" size="compact" className="mb-3">
-              Suggestions were found in the newest{" "}
-              {loadedCount.toLocaleString()} of{" "}
-              {totalMatching.toLocaleString()} {capNoun}, capped to stay
-              responsive. Go back and pick sites or a date range to check
-              the rest.
+              {t(
+                "labels.cap.suggestions",
+                "Suggestions were found in the newest {{loaded}} of {{total}} embedded detections, capped to stay responsive. Go back and pick sites or a date range to check the rest.",
+                capNumbers,
+              )}
             </Callout>
           ) : (
             <Callout
@@ -2185,17 +2219,24 @@ export function LabelsTab({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-7"
+                  className="min-h-7 py-0.5"
                   onClick={reload}
                 >
-                  Reload
+                  {t("labels.cap.reload", "Reload")}
                 </Button>
               }
             >
-              Showing the newest {loadedCount.toLocaleString()} of{" "}
-              {totalMatching.toLocaleString()} {capNoun}, capped to stay
-              responsive. Verify some and reload to bring in more, or narrow
-              the filters.
+              {resultSort === "similarity"
+                ? t(
+                    "labels.cap.similarity",
+                    "Showing the newest {{loaded}} of {{total}} embedded detections, capped to stay responsive. Verify some and reload to bring in more, or narrow the filters.",
+                    capNumbers,
+                  )
+                : t(
+                    "labels.cap.sequences",
+                    "Showing the newest {{loaded}} of {{total}} detections, capped to stay responsive. Verify some and reload to bring in more, or narrow the filters.",
+                    capNumbers,
+                  )}
             </Callout>
           ))}
           <CropGrid
@@ -2298,9 +2339,11 @@ export function LabelsTab({
         onMarkFalse={(detectionId) => {
           applyDetectionAction([detectionId], (d) => ({
             ...d,
+            /* eslint-disable i18next/no-literal-string -- a stored label */
             label: "false detection",
             common_name: "False detection",
             scientific_name: "False detection",
+            /* eslint-enable i18next/no-literal-string */
             label_taxonomy_id: null,
             neighbor_top_label: null,
             neighbor_top_scientific_name: null,
@@ -2310,9 +2353,11 @@ export function LabelsTab({
         onMarkUnknown={(detectionId) => {
           applyDetectionAction([detectionId], (d) => ({
             ...d,
+            /* eslint-disable i18next/no-literal-string -- a stored label */
             label: "unknown",
             common_name: "Unknown",
             scientific_name: "Unknown",
+            /* eslint-enable i18next/no-literal-string */
             label_taxonomy_id: null,
             neighbor_top_label: null,
             neighbor_top_scientific_name: null,
@@ -2362,7 +2407,7 @@ export function LabelsTab({
               }
             }
             // All verified — close the sheet
-            toast.success("All labels verified");
+            toast.success(t("labels.toast.allVerified", "All labels verified"));
             setDetailDetection(null);
             return false;
           }

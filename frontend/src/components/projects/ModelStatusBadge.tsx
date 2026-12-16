@@ -5,6 +5,7 @@
  * with action button if preparation is needed.
  */
 
+import { t } from "i18next";
 import { Download } from "lucide-react";
 import { Button } from "../ui/button";
 import { Callout } from "../ui/callout";
@@ -25,7 +26,7 @@ export function ModelStatusBadge({ status, onPrepare, isPreparing }: ModelStatus
   return (
     <Callout
       variant="warning"
-      title="Setup required"
+      title={t("projectForm.prepare.required", "Setup required")}
       action={
         <Button
           type="button"
@@ -35,13 +36,13 @@ export function ModelStatusBadge({ status, onPrepare, isPreparing }: ModelStatus
           className="gap-2"
         >
           <Download className="h-3.5 w-3.5" />
-          {isPreparing ? "Preparing..." : "Start setup"}
+          {isPreparing ? t("projectForm.prepare.busy", "Preparing...") : t("projectForm.prepare.start", "Start setup")}
         </Button>
       }
     >
-      <p>This model needs a one-time setup before it can be used.</p>
-      <p>We'll download the model and prepare the environment.</p>
-      <p className="mt-1 text-xs opacity-80">This may take a few minutes.</p>
+      <p>{t("projectForm.prepare.oneTime", "This model needs a one-time setup before it can be used.")}</p>
+      <p>{t("projectForm.prepare.steps", "We'll download the model and prepare the environment.")}</p>
+      <p className="mt-1 text-xs opacity-80">{t("projectForm.prepare.duration", "This may take a few minutes.")}</p>
     </Callout>
   );
 }

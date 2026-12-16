@@ -5,7 +5,9 @@
  */
 
 import { useState, useMemo } from "react";
+import { formatLocale } from "../lib/locale";
 import { useQuery } from "@tanstack/react-query";
+import { t } from "i18next";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Search, MoreVertical, Pencil, Trash2, ArrowUp, ArrowDown, MapPin, Plus, Info, Upload } from "lucide-react";
 import { sitesApi } from "../api/sites";
@@ -14,6 +16,7 @@ import { Button } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
 import { FilterBar, type FilterFieldDef, type FilterValues } from "../components/ui/filter-bar";
 import { TagPills } from "../components/ui/tag-pills";
+import { cn } from "../lib/utils";
 import { filtersFromSearchParams, filtersToSearchParams, type FilterSchema } from "../lib/filter-url";
 import {
   Table,
@@ -101,7 +104,7 @@ export function SitesPage() {
       if (s.habitat_type && s.habitat_type.trim()) set.add(s.habitat_type);
     }
     return Array.from(set)
-      .sort((a, b) => a.localeCompare(b))
+      .sort((a, b) => a.localeCompare(b, formatLocale()))
       .map((h) => ({ value: h, label: h }));
   }, [sites]);
 
@@ -113,38 +116,46 @@ export function SitesPage() {
       }
     }
     return Array.from(set)
-      .sort((a, b) => a.localeCompare(b))
+      .sort((a, b) => a.localeCompare(b, formatLocale()))
       .map((k) => ({ value: k, label: k }));
   }, [sites]);
 
   const filterFields: FilterFieldDef[] = [
-    { kind: "search", key: "search", label: "Search", placeholder: "Search names, IDs, etc..." },
+    { kind: "search", key: "search", label: t("common.search", "Search"), placeholder: t("sites.filter.searchPlaceholder", "Search names, IDs, etc...") },
     {
       kind: "multi-select",
       key: "habitat",
-      label: "Habitat",
+      label: t("sites.filter.habitat", "Habitat"),
       options: habitatOptions,
-      placeholder: "All habitats",
-      summary: (n) => `${n} habitat${n > 1 ? "s" : ""}`,
+      placeholder: t("sites.filter.allHabitats", "All habitats"),
+      summary: (n) => t("sites.filter.habitatCount", {
+        count: n,
+        defaultValue_one: "{{count}} habitat",
+        defaultValue_other: "{{count}} habitats",
+      }),
     },
     {
       kind: "select",
       key: "has_deployments",
-      label: "Deployments",
+      label: t("common.deployments", "Deployments"),
       options: [
-        { value: "any", label: "Any" },
-        { value: "with", label: "With deployments" },
-        { value: "without", label: "Without deployments" },
+        { value: "any", label: t("common.any", "Any") },
+        { value: "with", label: t("sites.filter.withDeployments", "With deployments") },
+        { value: "without", label: t("sites.filter.withoutDeployments", "Without deployments") },
       ],
-      placeholder: "Any",
+      placeholder: t("common.any", "Any"),
     },
     {
       kind: "multi-select",
       key: "tag_keys",
-      label: "Tag keys",
+      label: t("sites.filter.tagKeys", "Tag keys"),
       options: tagKeyOptions,
-      placeholder: "All tag keys",
-      summary: (n) => `${n} tag${n > 1 ? "s" : ""}`,
+      placeholder: t("sites.filter.allTagKeys", "All tag keys"),
+      summary: (n) => t("sites.filter.tagCount", {
+        count: n,
+        defaultValue_one: "{{count}} tag",
+        defaultValue_other: "{{count}} tags",
+      }),
     },
   ];
 
@@ -227,10 +238,10 @@ export function SitesPage() {
   }, [sites, search, habitatFilter, hasDeploymentsFilter, tagKeysFilter, sortField, sortDir]);
 
   if (!projectId) {
-    return <div>Project ID missing</div>;
+    return <div>{t("common.projectIdMissing", "Project ID missing")}</div>;
   }
 
-  const headClass = "cursor-pointer select-none hover:text-foreground";
+  const headClass = cn("cursor-pointer select-none hover:text-foreground");
 
   return (
     <div className="min-h-screen">
@@ -239,19 +250,19 @@ export function SitesPage() {
         <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight">Sites</h1>
+              <h1 className="text-2xl font-bold tracking-tight">{t("common.sites", "Sites")}</h1>
               <p className="text-sm text-muted-foreground">
-                Manage monitoring locations
+                {t("sites.page.subtitle", "Manage monitoring locations")}
               </p>
             </div>
             <div className="flex items-center gap-2">
               <Button variant="outline" onClick={() => setImportSitesOpen(true)}>
                 <Upload className="mr-2 h-4 w-4" />
-                Import from CSV
+                {t("common.importCsv", "Import from CSV")}
               </Button>
               <Button onClick={() => setCreateSiteOpen(true)}>
                 <Plus className="mr-2 h-4 w-4" />
-                New site
+                {t("sites.page.new", "New site")}
               </Button>
             </div>
           </div>
@@ -270,29 +281,29 @@ export function SitesPage() {
         </div>
 
         {isLoading ? (
-          <div className="text-center py-12 text-muted-foreground">Loading sites...</div>
+          <div className="text-center py-12 text-muted-foreground">{t("sites.page.loading", "Loading sites...")}</div>
         ) : filtered.length > 0 ? (
           <div className="rounded-lg border bg-card">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead className={headClass} onClick={() => toggleSort("name")}>
-                    Name<SortIcon field="name" sortField={sortField} sortDir={sortDir} />
+                    {t("common.name", "Name")}<SortIcon field="name" sortField={sortField} sortDir={sortDir} />
                   </TableHead>
                   <TableHead className={headClass} onClick={() => toggleSort("elevation_m")}>
-                    Elevation<SortIcon field="elevation_m" sortField={sortField} sortDir={sortDir} />
+                    {t("sites.column.elevation", "Elevation")}<SortIcon field="elevation_m" sortField={sortField} sortDir={sortDir} />
                   </TableHead>
                   <TableHead className={headClass} onClick={() => toggleSort("habitat_type")}>
-                    Habitat type<SortIcon field="habitat_type" sortField={sortField} sortDir={sortDir} />
+                    {t("sites.column.habitatType", "Habitat type")}<SortIcon field="habitat_type" sortField={sortField} sortDir={sortDir} />
                   </TableHead>
                   <TableHead className={headClass} onClick={() => toggleSort("deployment_count")}>
-                    Deployments<SortIcon field="deployment_count" sortField={sortField} sortDir={sortDir} />
+                    {t("common.deployments", "Deployments")}<SortIcon field="deployment_count" sortField={sortField} sortDir={sortDir} />
                   </TableHead>
                   <TableHead className={headClass} onClick={() => toggleSort("notes")}>
-                    Notes<SortIcon field="notes" sortField={sortField} sortDir={sortDir} />
+                    {t("common.notes", "Notes")}<SortIcon field="notes" sortField={sortField} sortDir={sortDir} />
                   </TableHead>
                   <TableHead className={headClass} onClick={() => toggleSort("tag_count")}>
-                    Tags<SortIcon field="tag_count" sortField={sortField} sortDir={sortDir} />
+                    {t("common.tags", "Tags")}<SortIcon field="tag_count" sortField={sortField} sortDir={sortDir} />
                   </TableHead>
                   <TableHead className="w-10" />
                 </TableRow>
@@ -315,7 +326,7 @@ export function SitesPage() {
                       {site.deployment_count}
                     </TableCell>
                     <TableCell className="text-muted-foreground max-w-[300px] truncate">
-                      {site.notes ? (site.notes.length > 50 ? `${site.notes.slice(0, 50)}\u2026` : site.notes) : "\u2014"}
+                      {site.notes ? (site.notes.length > 50 ? `${site.notes.slice(0, 50)}…` : site.notes) : "\u2014"}
                     </TableCell>
                     <TableCell className="max-w-[320px]">
                       <TagPills tags={site.tags} />
@@ -330,18 +341,18 @@ export function SitesPage() {
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => setInfoSiteId(site.id)}>
                             <Info className="mr-2 h-4 w-4" />
-                            Info
+                            {t("common.info", "Info")}
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => setEditingSite(site)}>
                             <Pencil className="mr-2 h-4 w-4" />
-                            Edit
+                            {t("common.edit", "Edit")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="text-destructive"
                             onClick={() => setDeletingSite(site)}
                           >
                             <Trash2 className="mr-2 h-4 w-4" />
-                            Delete
+                            {t("common.delete", "Delete")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -356,8 +367,7 @@ export function SitesPage() {
             <CardContent className="flex flex-col items-center justify-center py-12">
               <MapPin className="h-12 w-12 mb-3 text-muted-foreground/30" />
               <p className="text-muted-foreground">
-                No sites yet. Add one with the new site button, or import many
-                at once from a CSV file.
+                {t("sites.empty.none", "No sites yet. Add one with the new site button, or import many at once from a CSV file.")}
               </p>
             </CardContent>
           </Card>
@@ -365,7 +375,7 @@ export function SitesPage() {
           <Card>
             <CardContent className="flex flex-col items-center justify-center py-12">
               <Search className="h-12 w-12 mb-3 text-muted-foreground/30" />
-              <p className="text-muted-foreground">No sites match your search.</p>
+              <p className="text-muted-foreground">{t("sites.empty.noMatch", "No sites match your search.")}</p>
             </CardContent>
           </Card>
         )}

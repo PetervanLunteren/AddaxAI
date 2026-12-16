@@ -9,7 +9,9 @@
  * sequence and surfaces a "Select" link to select that sequence's crops.
  */
 
+import { t } from "i18next";
 import { forwardRef, memo, useImperativeHandle, useRef, useMemo, useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { Trans } from "react-i18next";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { ScanSearch } from "lucide-react";
 import { Button } from "../ui/button";
@@ -75,7 +77,7 @@ type GridRow =
        * for non-cohort modes. */
       cohortPos?: CohortRowPos;
     }
-  | { type: "divider"; label: string; count: number; detectionIds: string[] }
+  | { type: "divider"; sequence: string; label: string; count: number; detectionIds: string[] }
   | { type: "cohort_divider"; cohort: CohortItem }
   | { type: "cohort_gap" };
 
@@ -245,7 +247,7 @@ const GridCell = memo(function GridCell({
       <ContextMenuContent>
         <ContextMenuItem onSelect={() => onFindSimilar(detection)}>
           <ScanSearch />
-          Find similar
+          {t("labels.similar.find", "Find similar")}
         </ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>
@@ -340,6 +342,7 @@ export const CropGrid = forwardRef<CropGridHandle, CropGridProps>(
         // removed; cohort is handled above).
         result.push({
           type: "divider",
+          sequence: groupKey,
           label: sequenceDividerLabel(slice[0]),
           count: slice.length,
           detectionIds: slice.map((d) => d.detection_id),
@@ -373,7 +376,7 @@ export const CropGrid = forwardRef<CropGridHandle, CropGridProps>(
     getItemKey: (index) => {
       const row = rows[index];
       if (row.type === "cards") return `cards:${row.detections[0].detection_id}`;
-      if (row.type === "divider") return `divider:${row.label}`;
+      if (row.type === "divider") return `divider:${row.sequence}`;
       if (row.type === "cohort_divider") return `cohort:${row.cohort.suggested_label}`;
       return `gap:${index}`;
     },
@@ -437,7 +440,7 @@ export const CropGrid = forwardRef<CropGridHandle, CropGridProps>(
               }}
             >
               <div className="flex items-center gap-2 px-1 pt-1 pb-4">
-                <span className="text-xs text-muted-foreground font-medium capitalize whitespace-nowrap">
+                <span className="text-xs text-muted-foreground font-medium whitespace-nowrap">
                   {row.label} ({row.count})
                 </span>
                 <div className="h-px flex-1 bg-border" />
@@ -452,7 +455,7 @@ export const CropGrid = forwardRef<CropGridHandle, CropGridProps>(
                     }}
                     className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline whitespace-nowrap"
                   >
-                    Select
+                    {t("labels.sequence.select", "Select")}
                   </button>
                 )}
               </div>
@@ -484,27 +487,40 @@ export const CropGrid = forwardRef<CropGridHandle, CropGridProps>(
                   below until the cohort's final row, which adds the
                   rounded bottom. */}
               <div className="flex items-center justify-between gap-3 px-4 py-3 h-full rounded-t-lg border-x border-t border-b bg-card">
-                <div className="text-base flex flex-wrap items-center gap-2">
-                  <span className="font-semibold">{c.count}</span>
-                  <span className="text-muted-foreground">
-                    observation{c.count === 1 ? "" : "s"} labelled
-                  </span>
-                  <LabelChip
-                    label={c.current_label}
-                    displayName={resolveSpeciesName({
-                      common_name: c.current_common_name,
-                      scientific_name: c.current_scientific_name,
-                      label: c.current_label,
-                    })}
-                  />
-                  <span className="text-muted-foreground">look like</span>
-                  <LabelChip
-                    label={c.suggested_label}
-                    displayName={resolveSpeciesName({
-                      common_name: c.suggested_common_name,
-                      scientific_name: c.suggested_scientific_name,
-                      label: c.suggested_label,
-                    })}
+                <div className="text-base flex flex-wrap items-center gap-2 text-muted-foreground">
+                  <Trans
+                    i18nKey="labels.cohort.title"
+                    defaults="<number>{{count}}</number> observations labelled <current/> look like <suggested/>"
+                    count={c.count}
+                    tOptions={{
+                      defaultValue_one:
+                        "<number>{{count}}</number> observation labelled <current/> look like <suggested/>",
+                      defaultValue_other:
+                        "<number>{{count}}</number> observations labelled <current/> look like <suggested/>",
+                    }}
+                    components={{
+                      number: <span className="font-semibold text-foreground" />,
+                      current: (
+                        <LabelChip
+                          label={c.current_label}
+                          displayName={resolveSpeciesName({
+                            common_name: c.current_common_name,
+                            scientific_name: c.current_scientific_name,
+                            label: c.current_label,
+                          })}
+                        />
+                      ),
+                      suggested: (
+                        <LabelChip
+                          label={c.suggested_label}
+                          displayName={resolveSpeciesName({
+                            common_name: c.suggested_common_name,
+                            scientific_name: c.suggested_scientific_name,
+                            label: c.suggested_label,
+                          })}
+                        />
+                      ),
+                    }}
                   />
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -518,14 +534,17 @@ export const CropGrid = forwardRef<CropGridHandle, CropGridProps>(
                             variant="outline"
                             onClick={() => onDismissCohort(c)}
                           >
-                            Dismiss ({c.count})
+                            {t("labels.cohort.dismiss", "Dismiss ({{number}})", { number: c.count })}
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent>
-                          Hides this suggestion. The {c.count} observation
-                          {c.count === 1 ? "" : "s"} keep their current label
-                          and stay unverified, so you can relabel{" "}
-                          {c.count === 1 ? "it" : "them"} in the normal sort.
+                          {t("labels.cohort.dismissHelp", {
+                            count: c.count,
+                            defaultValue_one:
+                              "Hides this suggestion. The {{count}} observation keep their current label and stay unverified, so you can relabel it in the normal sort.",
+                            defaultValue_other:
+                              "Hides this suggestion. The {{count}} observations keep their current label and stay unverified, so you can relabel them in the normal sort.",
+                          })}
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
@@ -539,19 +558,22 @@ export const CropGrid = forwardRef<CropGridHandle, CropGridProps>(
                             size="sm"
                             onClick={() => onRelabelCohort(c)}
                           >
-                            Accept suggestion ({c.count})
+                            {t("labels.cohort.accept", "Accept suggestion ({{number}})", { number: c.count })}
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent>
-                          Relabels {c.count} observation
-                          {c.count === 1 ? "" : "s"} to{" "}
-                          {resolveSpeciesName({
-                            common_name: c.suggested_common_name,
-                            scientific_name: c.suggested_scientific_name,
-                            label: c.suggested_label,
-                          })}{" "}
-                          and
-                          marks {c.count === 1 ? "it" : "them"} verified.
+                          {t("labels.cohort.acceptHelp", {
+                            count: c.count,
+                            name: resolveSpeciesName({
+                              common_name: c.suggested_common_name,
+                              scientific_name: c.suggested_scientific_name,
+                              label: c.suggested_label,
+                            }),
+                            defaultValue_one:
+                              "Relabels {{count}} observation to {{name}} and marks it verified.",
+                            defaultValue_other:
+                              "Relabels {{count}} observations to {{name}} and marks them verified.",
+                          })}
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
@@ -646,6 +668,7 @@ export const CropGrid = forwardRef<CropGridHandle, CropGridProps>(
 function sequenceKey(d: DetectionSummary): string {
   // Detections without a sequence (clustering not run) all fall into one
   // trailing group; the "By sequence" sort places them last.
+  // eslint-disable-next-line i18next/no-literal-string -- a key, never shown
   return d.sequence_id ?? "__no_sequence__";
 }
 
@@ -653,7 +676,7 @@ function sequenceKey(d: DetectionSummary): string {
 /** Header text for a sequence divider: the sequence start (camera-local) and
  *  site, matching how sequence cards label themselves on the Counts page. */
 function sequenceDividerLabel(d: DetectionSummary): string {
-  if (!d.sequence_start_local) return d.site_name || "No sequence";
+  if (!d.sequence_start_local) return d.site_name || t("labels.sequence.none", "No sequence");
   const date = formatCameraDate(d.sequence_start_local, {
     day: "numeric",
     month: "short",
@@ -686,7 +709,7 @@ function LabelChip({
   label: string | null;
   displayName: string | null;
 }) {
-  const text = displayName || label || "(no label)";
+  const text = displayName || label || t("labels.crop.noLabel", "(no label)");
   return (
     <span className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-xs capitalize text-foreground">
       {text}

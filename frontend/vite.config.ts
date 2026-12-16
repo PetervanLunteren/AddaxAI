@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
@@ -24,6 +25,10 @@ export default defineConfig({
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
+  },
+  test: {
+    // Starts i18next in English, so `t` gives the text written in the code.
+    setupFiles: ['./src/test-setup.ts'],
   },
   server: {
     port: Number(env.ADDAXAI_FRONTEND_PORT || 5173),

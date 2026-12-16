@@ -22,6 +22,7 @@ from app.core.job_cancellation import (
     is_cancel_requested,
 )
 from app.core.logging_config import get_logger
+from app.core.progress_text import progress_text
 from app.ml.environment_manager import EnvironmentManager
 from app.ml.gpu_guard import cuda_guard_overrides
 from app.ml.inference.class_mapping import write_class_mapping
@@ -206,7 +207,9 @@ class VideoDetectionModel:
         logger.info(f"Running command: {' '.join(command)}")
 
         if progress_callback:
-            progress_callback("Starting video detection...", 0.0)
+            progress_callback(
+                progress_text("video.start", "Starting video detection..."), 0.0
+            )
 
         try:
             base_env = clean_python_env(**cuda_guard_overrides(self.env_manager))
@@ -224,7 +227,9 @@ class VideoDetectionModel:
 
             # Send final 100% update
             if progress_callback:
-                progress_callback("Video detection complete", 1.0)
+                progress_callback(
+                    progress_text("video.done", "Video detection complete"), 1.0
+                )
 
             if result.returncode != 0:
                 # The script's own traceback is in the tail; its last line
@@ -280,7 +285,8 @@ class VideoDetectionModel:
                 if progress_callback:
                     try:
                         progress_callback(
-                            "Initializing detector...", 0.0,
+                            progress_text("detect.load", "Initializing detector..."),
+                            0.0,
                             {"compute_device": device_name},
                         )
                     except TypeError:
@@ -298,16 +304,22 @@ class VideoDetectionModel:
             if progress_match and progress_callback:
                 current, total = map(int, progress_match.groups())
                 metrics = self._parse_tqdm_metrics(line)
+                tracking = progress_text(
+                    "video.track",
+                    "Tracking frame {current}/{total}",
+                    current=current,
+                    total=total,
+                )
                 try:
                     progress_callback(
-                        line if metrics else f"Tracking frame {current}/{total}",
+                        line if metrics else tracking,
                         current / total,
                         metrics,
                     )
                 except TypeError:
                     # Fallback for callbacks that don't accept metrics
                     progress_callback(
-                        f"Tracking frame {current}/{total}",
+                        tracking,
                         current / total,
                     )
 

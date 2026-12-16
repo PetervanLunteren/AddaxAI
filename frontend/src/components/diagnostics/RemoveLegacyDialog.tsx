@@ -13,6 +13,7 @@
  * hostile. ResetAppDialog uses one because it can wipe the database.
  */
 
+import { t } from "i18next";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
@@ -37,6 +38,7 @@ interface RemoveLegacyDialogProps {
   onDontAskAgainChange: (value: boolean) => void;
 }
 
+// eslint-disable-next-line no-restricted-syntax -- a platform name
 const IS_MAC = navigator.platform.includes("Mac");
 
 export function RemoveLegacyDialog({
@@ -87,12 +89,12 @@ export function RemoveLegacyDialog({
 
   // The title carries the outcome, so it must stop asking a question once
   // the answer is in.
-  const title = view === "gone" ? "Old AddaxAI removed" : "Remove the old AddaxAI?";
+  const title = view === "gone" ? t("legacy.title.removed", "Old AddaxAI removed") : t("legacy.title.ask", "Remove the old AddaxAI?");
 
   const description = {
-    found: `${version} is still on this computer. The new version does not need it, and it takes up a lot of space.`,
-    gone: `${version} is no longer on this computer.`,
-    clean: "No older version of AddaxAI was found.",
+    found: t("legacy.status.found", "{{version}} is still on this computer. The new version does not need it, and it takes up a lot of space.", { version }),
+    gone: t("legacy.status.gone", "{{version}} is no longer on this computer.", { version }),
+    clean: t("legacy.status.clean", "No older version of AddaxAI was found."),
   }[view];
 
   return (
@@ -108,8 +110,7 @@ export function RemoveLegacyDialog({
 
         {view === "gone" && (
           <Callout variant="success">
-            You can install the old version again at any time from the AddaxAI
-            website.
+            {t("legacy.status.reinstall", "You can install the old version again at any time from the AddaxAI website.")}
           </Callout>
         )}
 
@@ -124,15 +125,13 @@ export function RemoveLegacyDialog({
             </ul>
 
             <Callout variant="info">
-              <strong>Your photos, videos and results stay untouched.</strong>{" "}
-              You can install the old version again at any time from the
-              AddaxAI website.
+              <strong>{t("legacy.status.untouched", "Your photos, videos and results stay untouched.")}</strong>{" "}
+              {t("legacy.status.reinstall", "You can install the old version again at any time from the AddaxAI website.")}
             </Callout>
 
             {IS_MAC && (
               <p className="text-xs text-muted-foreground">
-                macOS will ask permission to use your Desktop. That is the old
-                shortcut being removed.
+                {t("legacy.status.macPermission", "macOS will ask permission to use your Desktop. That is the old shortcut being removed.")}
               </p>
             )}
           </div>
@@ -141,8 +140,7 @@ export function RemoveLegacyDialog({
         {manual.length > 0 && (
           <Callout variant="warning">
             <p>
-              This folder needs administrator rights, so you have to delete it
-              yourself:
+              {t("legacy.status.manual", "This folder needs administrator rights, so you have to delete it yourself:")}
             </p>
             <ul className="mt-1.5 space-y-1">
               {manual.map((path) => (
@@ -166,7 +164,7 @@ export function RemoveLegacyDialog({
               onClick={() => onDontAskAgainChange(!dontAskAgain)}
               className="cursor-pointer"
             >
-              Don't ask me again
+              {t("legacy.action.dontAsk", "Don't ask me again")}
             </Label>
           </div>
         )}
@@ -178,7 +176,7 @@ export function RemoveLegacyDialog({
             onClick={() => onOpenChange(false)}
             disabled={removing}
           >
-            {view === "found" ? "Skip for now" : "Close"}
+            {view === "found" ? t("legacy.action.skip", "Skip for now") : t("common.close", "Close")}
           </Button>
           {view === "found" && (
             <Button
@@ -187,7 +185,7 @@ export function RemoveLegacyDialog({
               onClick={() => remove.mutate()}
               disabled={removing}
             >
-              {removing ? "Removing..." : "Remove"}
+              {removing ? t("legacy.action.removing", "Removing...") : t("legacy.action.remove", "Remove")}
             </Button>
           )}
         </DialogFooter>

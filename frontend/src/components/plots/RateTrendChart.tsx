@@ -9,6 +9,7 @@
  * y axis, for a rare species next to a common one.
  */
 
+import { t } from "i18next";
 import type { TrendPeriod, TrendPeriodSize } from "../../api/statistics";
 import { formatRate, rateFromPer100, rateLabel } from "../../lib/trap-night-rate";
 import type { DrawnChartRef } from "../../lib/chart-image";
@@ -39,12 +40,25 @@ interface RateTrendChartProps {
 const scaled = (value: number | null) => (value === null ? null : rateFromPer100(value));
 
 function tooltipLines(period: TrendPeriod, name: string | null): string[] {
-  const sites = `${period.n_sites} site${period.n_sites === 1 ? "" : "s"}`;
+  const sites = t("common.siteCount", {
+    count: period.n_sites,
+    defaultValue_one: "{{count}} site",
+    defaultValue_other: "{{count}} sites",
+  });
   if (period.mean === null) return [];
-  const lines = [`${name ?? "Mean"}: ${formatRate(rateFromPer100(period.mean))} ${rateLabel()}`];
+  const lines = [
+    t("trend.tooltip.rate", "{{name}}: {{rate}} {{unit}}", {
+      name: name ?? t("trend.tooltip.mean", "Mean"),
+      rate: formatRate(rateFromPer100(period.mean)),
+      unit: rateLabel(),
+    }),
+  ];
   if (period.ci_low !== null && period.ci_high !== null) {
     lines.push(
-      `95% CI: ${formatRate(rateFromPer100(period.ci_low))} to ${formatRate(rateFromPer100(period.ci_high))}`,
+      t("trend.tooltip.interval", "95% CI: {{low}} to {{high}}", {
+        low: formatRate(rateFromPer100(period.ci_low)),
+        high: formatRate(rateFromPer100(period.ci_high)),
+      }),
     );
   }
   return [...lines, sites];
@@ -74,10 +88,10 @@ export function RateTrendChart({
   // A species has the colour it has everywhere in the app. The summed
   // line is teal ink, as one line always is.
   const lineOf = (s: NamedTrendSeries): TrendLine => ({
-    label: s.name ?? "Mean rate",
+    label: s.name ?? t("trend.chart.meanRate", "Mean rate"),
     values: s.periods.map((p) => scaled(p.mean)),
     band: {
-      label: "95% confidence interval",
+      label: t("trend.chart.interval", "95% confidence interval"),
       low: s.periods.map((p) => scaled(p.ci_low)),
       high: s.periods.map((p) => scaled(p.ci_high)),
     },
@@ -90,7 +104,7 @@ export function RateTrendChart({
       labels={periods.map((p) => p.period)}
       spans={periods}
       lines={shown.map(lineOf)}
-      yTitle={`Observations ${rateLabel()}`}
+      yTitle={t("trend.chart.axis", "Observations {{unit}}", { unit: rateLabel() })}
       tooltip={(_series, index, _value, line) =>
         tooltipLines(shown[line].periods[index], shown[line].name)
       }
@@ -100,18 +114,20 @@ export function RateTrendChart({
   return (
     <div className="rounded-lg border bg-card p-4">
       {isLoading ? (
-        <Message>Loading...</Message>
+        <Message>{t("common.loading", "Loading...")}</Message>
       ) : periods.length === 0 ? (
-        <Message>No site with camera effort in this selection</Message>
+        <Message>{t("trend.empty.noEffort", "No site with camera effort in this selection")}</Message>
       ) : periods.length === 1 ? (
         <Message>
-          This date range is a single {periodSize}, too short to draw a
-          trend. Species rates covers it.
+          {periodSize === "week"
+            ? t("trend.empty.singleWeek", "This date range is a single week, too short to draw a trend. Species rates covers it.")
+            : t("trend.empty.singleMonth", "This date range is a single month, too short to draw a trend. Species rates covers it.")}
         </Message>
       ) : !hasMean ? (
         <Message>
-          No site was active for 80% of any {periodSize} in this
-          selection. Species rates still counts every site.
+          {periodSize === "week"
+            ? t("trend.empty.partWeek", "No site was active for 80% of any week in this selection. Species rates still counts every site.")
+            : t("trend.empty.partMonth", "No site was active for 80% of any month in this selection. Species rates still counts every site.")}
         </Message>
       ) : separate && series.length > 1 ? (
         <div className="grid grid-cols-1 gap-x-6 gap-y-4 lg:grid-cols-2">

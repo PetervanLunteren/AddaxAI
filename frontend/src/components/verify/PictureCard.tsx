@@ -9,6 +9,7 @@
  * a video an animal was.
  */
 
+import { t } from "i18next";
 import type { ReactNode } from "react";
 
 import { formatCameraDate, formatCameraTime } from "../../lib/datetime";
@@ -27,17 +28,17 @@ interface PictureCardProps {
 
 export function PictureCard({ filePath, fileType, capturedAt, place, children }: PictureCardProps) {
   return (
-    <DetailCard title={fileType === "video" ? "Video" : "Image"}>
+    <DetailCard title={fileType === "video" ? t("files.type.video", "Video") : t("files.type.image", "Image")}>
       <div className="space-y-0.5 text-xs text-muted-foreground">
         <FileLocation filePath={filePath} />
         <div>
           {capturedAt ? (
             <>
-              {formatCameraDate(capturedAt, { day: "numeric", month: "short", year: "numeric" }, "en-GB")}{" "}
-              {formatCameraTime(capturedAt, { hour: "2-digit", minute: "2-digit" }, "en-GB")}
+              {formatCameraDate(capturedAt, { day: "numeric", month: "short", year: "numeric" })}{" "}
+              {formatCameraTime(capturedAt, { hour: "2-digit", minute: "2-digit" })}
             </>
           ) : (
-            "No capture time"
+            t("files.picture.noCaptureTime", "No capture time")
           )}
           {place && ` · ${place}`}
         </div>

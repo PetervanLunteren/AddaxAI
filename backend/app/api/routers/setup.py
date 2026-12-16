@@ -22,13 +22,14 @@ import shutil
 import threading
 from collections.abc import Callable
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, field_validator
 
 from app.core.config import get_settings
 from app.core.logging_config import get_logger
+from app.core.progress_text import progress_text, step_of, step_text
 from app.ml.agpl_acceptance import AGPL_MARKER_FILENAME
 from app.ml.environment_manager import (
     EnvironmentManager,
@@ -129,7 +130,7 @@ class _InstallState:
                 return False
             self.in_progress = True
             self.progress_pct = 0.0
-            self.message = "Starting install..."
+            self.message = progress_text("setup.start", "Starting install...")
             self.error = None
             self.error_kind = None
             return True
@@ -147,7 +148,8 @@ class _InstallState:
             self.progress_pct = 100.0 if error is None else self.progress_pct
             self.error = error
             self.error_kind = error_kind
-            self.message = "Install complete" if error is None else self.message
+            if error is None:
+                self.message = progress_text("setup.done", "Install complete")
 
 
 _install_state = _InstallState()
@@ -229,6 +231,9 @@ class SetupStatus(BaseModel):
     install_in_progress: bool
     progress_pct: float
     message: str
+    # Which progress line `message` is, so the front end can write it in the
+    # user's language. None for a raw line of the installer.
+    step: dict[str, Any] | None
     error: str | None
     # "tls_revocation" when the build died because Windows could not check
     # certificate revocation and the user has not accepted skipping it.
@@ -267,6 +272,7 @@ def get_setup_status(data_type: DataType = DEFAULT_DATA_TYPE) -> SetupStatus:
         install_in_progress=_install_state.in_progress,
         progress_pct=_install_state.progress_pct,
         message=_install_state.message,
+        step=step_of(_install_state.message),
         error=_install_state.error,
         error_kind=_install_state.error_kind,
         user_data_dir=str(settings.user_data_dir),
@@ -433,7 +439,6 @@ def run_setup(
     for i, (label, run) in enumerate(steps):
         slot_start = i / n
         slot_span = 1.0 / n
-        prefix = f"Step {i + 1}/{n} - " if n > 1 else ""
         logger.info(f"Setup step {i + 1}/{n}: {label}")
 
         def cb(
@@ -441,9 +446,9 @@ def run_setup(
             prog: float,
             _s: float = slot_start,
             _sp: float = slot_span,
-            _p: str = prefix,
+            _i: int = i + 1,
         ) -> None:
-            progress_cb(f"{_p}{msg}", _s + prog * _sp)
+            progress_cb(step_text(msg, _i, n) if n > 1 else msg, _s + prog * _sp)
 
         run(cb)
 

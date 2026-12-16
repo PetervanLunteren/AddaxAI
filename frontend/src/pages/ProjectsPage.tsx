@@ -6,8 +6,10 @@
  * - Simple, clear structure
  */
 
+import { t } from "i18next";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Trans } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Plus, MoreVertical, Pencil, Copy, Trash2, ImageIcon } from "lucide-react";
 import { projectsApi, type ProjectWithStats } from "../api/projects";
@@ -25,7 +27,7 @@ import {
   CardHeader,
   CardTitle,
 } from "../components/ui/card";
-import { formatCompact } from "../lib/utils";
+import { compactNumber } from "../lib/compact-number";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -118,10 +120,10 @@ export function ProjectsPage() {
               />
               <div>
                 <h1 className="text-2xl font-bold tracking-tight">
-                  Projects
+                  {t("projects.page.title", "Projects")}
                 </h1>
                 <p className="text-sm text-muted-foreground">
-                  Manage wildlife monitoring projects
+                  {t("projects.page.subtitle", "Manage wildlife monitoring projects")}
                 </p>
               </div>
             </div>
@@ -133,7 +135,7 @@ export function ProjectsPage() {
                 }}
               >
                 <Plus className="h-4 w-4" />
-                New project
+                {t("projects.page.new", "New project")}
               </Button>
             </div>
           </div>
@@ -144,7 +146,7 @@ export function ProjectsPage() {
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {isLoading ? (
           <div className="text-center text-muted-foreground">
-            Loading projects...
+            {t("projects.page.loading", "Loading projects...")}
           </div>
         ) : projects && projects.length > 0 ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -197,7 +199,7 @@ export function ProjectsPage() {
                         }}
                       >
                         <Pencil className="h-4 w-4 mr-2" />
-                        Edit
+                        {t("common.edit", "Edit")}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={(e) => {
@@ -207,7 +209,7 @@ export function ProjectsPage() {
                         }}
                       >
                         <Copy className="h-4 w-4 mr-2" />
-                        Duplicate
+                        {t("projects.page.duplicate", "Duplicate")}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={(e) => {
@@ -218,7 +220,7 @@ export function ProjectsPage() {
                         className="text-destructive focus:text-destructive"
                       >
                         <Trash2 className="h-4 w-4 mr-2" />
-                        Delete
+                        {t("common.delete", "Delete")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -248,13 +250,33 @@ export function ProjectsPage() {
                 <div className="border-t border-border/50 mx-6" />
                 <CardFooter className="pt-3 pb-4 px-6">
                   <p className="text-xs text-muted-foreground">
-                    {formatCompact(project.file_count)} files
+                    {t("projects.card.files", {
+                      count: project.file_count,
+                      number: compactNumber(project.file_count),
+                      defaultValue_one: "{{number}} file",
+                      defaultValue_other: "{{number}} files",
+                    })}
                     {" · "}
-                    {formatCompact(project.observation_count)} observations
+                    {t("projects.card.observations", {
+                      count: project.observation_count,
+                      number: compactNumber(project.observation_count),
+                      defaultValue_one: "{{number}} observation",
+                      defaultValue_other: "{{number}} observations",
+                    })}
                     {" · "}
-                    {formatCompact(project.deployment_count)} deployments
+                    {t("projects.card.deployments", {
+                      count: project.deployment_count,
+                      number: compactNumber(project.deployment_count),
+                      defaultValue_one: "{{number}} deployment",
+                      defaultValue_other: "{{number}} deployments",
+                    })}
                     {" · "}
-                    {formatCompact(project.trap_nights)} trap nights
+                    {t("projects.card.trapNights", {
+                      count: project.trap_nights,
+                      number: compactNumber(project.trap_nights),
+                      defaultValue_one: "{{number}} trap night",
+                      defaultValue_other: "{{number}} trap nights",
+                    })}
                   </p>
                 </CardFooter>
               </Card>
@@ -264,15 +286,19 @@ export function ProjectsPage() {
           <Card>
             <CardContent className="flex flex-col items-center justify-center py-12">
               <p className="max-w-md text-center text-muted-foreground">
-                There are no projects yet.{" "}
-                <button
-                  type="button"
-                  onClick={() => setCreateDialogOpen(true)}
-                  className="font-medium text-primary hover:underline"
-                >
-                  Click here
-                </button>{" "}
-                to create your first one.
+                <Trans
+                  i18nKey="projects.page.empty"
+                  defaults="There are no projects yet. <create>Click here</create> to create your first one."
+                  components={{
+                    create: (
+                      <button
+                        type="button"
+                        onClick={() => setCreateDialogOpen(true)}
+                        className="font-medium text-primary hover:underline"
+                      />
+                    ),
+                  }}
+                />
               </p>
             </CardContent>
           </Card>

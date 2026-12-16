@@ -8,6 +8,7 @@
  * folder-run step).
  */
 
+import { t } from "i18next";
 import { SelectItem } from "../ui/select";
 import { useAppVersion } from "../../hooks/useAppVersion";
 import { formatVersion, isReleaseBuild, satisfiesMinVersion } from "../../lib/version";
@@ -26,7 +27,9 @@ export function ModelSelectItem({ model }: { model: ModelInfo }) {
     isReleaseBuild(currentVersion) &&
     satisfiesMinVersion(currentVersion!, model.min_app_version) === false;
   const caption = tooOld
-    ? `Needs AddaxAI ${formatVersion(model.min_app_version!)} or newer`
+    ? t("models.select.needsVersion", "Needs AddaxAI {{version}} or newer", {
+        version: formatVersion(model.min_app_version!),
+      })
     : model.description_short;
   return (
     <SelectItem value={model.model_id} disabled={tooOld}>

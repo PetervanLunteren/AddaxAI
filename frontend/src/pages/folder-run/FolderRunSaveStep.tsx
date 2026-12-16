@@ -16,6 +16,7 @@
  * dialog renders.
  */
 
+import { t } from "i18next";
 import { Card, CardContent } from "../../components/ui/card";
 import {
   BackSaveBar,
@@ -56,8 +57,8 @@ export function FolderRunSaveStep() {
       {(run, runId) => (
         <>
           <StepHeader
-            title="Save outputs"
-            caption="Pick what to write to disk and where to save it."
+            title={t("saveStep.page.title", "Save outputs")}
+            caption={t("saveStep.page.help", "Pick what to write to disk and where to save it.")}
           />
           {/* pb-6 puts the same 24px between the last card and the sticky bar
               as the cards keep between each other. Without it the bar sat flush
@@ -73,13 +74,13 @@ export function FolderRunSaveStep() {
             <OutputFolderField
               value={form.outputDir}
               onChange={form.setOutputDir}
-              caption="Where everything gets written. Defaults to the folder you analysed. Your original images and videos are never overwritten."
+              caption={t("saveStep.folder.help", "Where everything gets written. Defaults to the folder you analysed. Your original images and videos are never overwritten.")}
             />
 
             {/* Data exports: lightweight, non-destructive, on by default. */}
             <GroupCard
-              title="Export results"
-              caption="Data tables and the recognition file. Your media is untouched."
+              title={t("saveStep.results.title", "Export results")}
+              caption={t("saveStep.results.help", "Data tables and the recognition file. Your media is untouched.")}
               enabled={form.exportOpts.enabled}
               onEnabledChange={(v) =>
                 form.setExportOpts({ ...form.exportOpts, enabled: v })
@@ -92,8 +93,8 @@ export function FolderRunSaveStep() {
                 options. Off by default (opt-in), so the common run is just
                 data exports. */}
             <GroupCard
-              title="Save copies of your media"
-              caption="Your images and videos sorted into folders. Copies only, your originals stay where they are."
+              title={t("saveStep.media.title", "Save copies of your media")}
+              caption={t("saveStep.media.help", "Your images and videos sorted into folders. Copies only, your originals stay where they are.")}
               enabled={form.separate.enabled}
               onEnabledChange={(v) =>
                 form.setSeparate({ ...form.separate, enabled: v })
@@ -115,7 +116,7 @@ export function FolderRunSaveStep() {
 
           <JobProgressModal
             open={!!form.jobId}
-            title="Saving outputs"
+            title={t("saveStep.progress.title", "Saving outputs")}
             isCancelling={progress.isCancelling}
             onCancel={progress.cancel}
           >

@@ -13,6 +13,7 @@
  * saves the same sites), view mode, base layer.
  */
 
+import { t } from "i18next";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import L, { latLngBounds } from "leaflet";
 import { Info } from "lucide-react";
@@ -173,7 +174,7 @@ export function ObservationRateMap({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-[600px] rounded-lg border bg-card">
-        <div className="text-muted-foreground">Loading map data...</div>
+        <div className="text-muted-foreground">{t("map.loading", "Loading map data...")}</div>
       </div>
     );
   }
@@ -182,8 +183,9 @@ export function ObservationRateMap({
     return (
       <div className="flex items-center justify-center h-[600px] rounded-lg border bg-card">
         <div className="text-destructive">
-          Failed to load map:{" "}
-          {error instanceof Error ? error.message : "unknown error"}
+          {t("map.failed", "Failed to load map: {{reason}}", {
+            reason: error instanceof Error ? error.message : String(error),
+          })}
         </div>
       </div>
     );
@@ -193,11 +195,10 @@ export function ObservationRateMap({
     return (
       <div className="rounded-lg border bg-card p-8 text-center space-y-2">
         <div className="text-sm font-medium text-foreground">
-          No sites to show
+          {t("map.empty.title", "No sites to show")}
         </div>
         <div className="text-sm text-muted-foreground max-w-xl mx-auto">
-          No sites match these filters. Try clearing them, or run an analysis
-          on the Analyses page to populate the map.
+          {t("map.empty.help", "No sites match these filters. Try clearing them, or run an analysis on the Process page to populate the map.")}
         </div>
       </div>
     );

@@ -26,6 +26,6 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     );
   }
 );
-Input.displayName = "Input";
+Input.displayName = "Input"; // eslint-disable-line i18next/no-literal-string -- for the dev tools
 
 export { Input };

@@ -12,6 +12,7 @@
  * - Footer showing "X of Y selected"
  */
 
+import { t } from "i18next";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronsUpDown } from "lucide-react";
 import { Button } from "./button";
@@ -55,9 +56,9 @@ export function MultiSelect({
   options,
   value,
   onChange,
-  placeholder = "All",
+  placeholder = t("filterBar.all", "All"),
   searchPlaceholder = "Search...",
-  emptyMessage = "No results.",
+  emptyMessage = t("multiSelect.none", "No results."),
   summary,
   popoverWidth = "w-[220px]",
   capitalize = false,
@@ -118,7 +119,7 @@ export function MultiSelect({
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="w-full justify-between h-9 text-sm font-normal"
+          className="w-full justify-between min-h-9 text-sm font-normal"
         >
           <span className="truncate">{triggerLabel}</span>
           <ChevronsUpDown className="ml-1 h-3.5 w-3.5 shrink-0 opacity-50" />
@@ -140,7 +141,7 @@ export function MultiSelect({
               className="text-xs text-muted-foreground hover:underline"
               disabled={filteredOptions.length === 0}
             >
-              Select all
+              {t("common.selectAll", "Select all")}
             </button>
             <button
               type="button"
@@ -148,7 +149,7 @@ export function MultiSelect({
               className="text-xs text-muted-foreground hover:underline"
               disabled={filteredOptions.length === 0}
             >
-              Clear all
+              {t("common.clearAll", "Clear all")}
             </button>
           </div>
 

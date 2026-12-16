@@ -9,7 +9,9 @@
  * where the fields are filled in, which is how people find out they can.
  */
 
+import { t } from "i18next";
 import { useQuery } from "@tanstack/react-query";
+import { formatNumber } from "../../lib/numbers";
 
 import { statisticsApi, type DashboardScope } from "../../api/statistics";
 import { toSegments } from "../../lib/demographics";
@@ -32,33 +34,34 @@ export function DemographicsCard({ projectId, scope }: DemographicsCardProps) {
   return (
     <Card>
       <DashboardCardHeader
-        title="Sex, age and behaviour"
+        title={t("dashboard.demographics.title", "Sex, age and behaviour")}
         caption={
           data && data.observations > 0
-            ? `From ${data.observations.toLocaleString()} observations. Set sex, age and behaviour per event on the Counts page.`
-            : "Set sex, age and behaviour per sequence on the Counts page."
+            ? t("dashboard.demographics.captionCount", {
+                count: data.observations,
+                number: formatNumber(data.observations),
+                defaultValue_one: "From {{number}} observations. Set sex, age and behaviour per event on the Counts page.",
+                defaultValue_other: "From {{number}} observations. Set sex, age and behaviour per event on the Counts page.",
+              })
+            : t("dashboard.demographics.caption", "Set sex, age and behaviour per sequence on the Counts page.")
         }
         info={
           <>
             <p>
-              Observations split by what was recorded on each count row.
-              The AI does not fill these in, so anything not set by a
-              person reads Unknown.
+              {t("dashboard.demographics.info", "Observations split by what was recorded on each count row. The AI does not fill these in, so anything not set by a person reads Unknown.")}
             </p>
             <p>
-              Models that predict sex or age as part of the species name
-              are not counted here; only the fields on the Counts page
-              are.
+              {t("dashboard.demographics.infoModels", "Models that predict sex or age as part of the species name are not counted here; only the fields on the Counts page are.")}
             </p>
           </>
         }
       />
       <CardContent>
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading...</p>
+          <p className="text-sm text-muted-foreground">{t("common.loading", "Loading...")}</p>
         ) : !data || data.observations === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No observations in this selection
+            {t("dashboard.empty.observations", "No observations in this selection")}
           </p>
         ) : (
           <div className="space-y-3">
@@ -94,13 +97,13 @@ function AttributeBar({
       <div className="flex h-3.5 overflow-hidden rounded bg-muted">
         {segments.map((s) => (
           <div
-            key={s.label}
+            key={s.color ?? "unknown"}
             className={s.color === null ? "bg-muted-foreground/25" : undefined}
             style={{
               width: `${s.share * 100}%`,
               backgroundColor: s.color ?? undefined,
             }}
-            title={`${s.label}: ${s.count.toLocaleString()}`}
+            title={`${s.label}: ${formatNumber(s.count)}`}
           />
         ))}
       </div>

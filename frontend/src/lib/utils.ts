@@ -6,7 +6,9 @@
  * - Type hints everywhere
  */
 
+import { t } from "i18next";
 import { type ClassValue, clsx } from "clsx";
+import { formatLocale } from "./locale";
 import { twMerge } from "tailwind-merge";
 
 import { naiveDateMs } from "./datetime";
@@ -26,19 +28,6 @@ export function capitalize(text: string): string {
 }
 
 /**
- * Format a number in compact form: 0, 1, 999, 1.2k, 148k, 2.3M.
- */
-export function formatCompact(n: number): string {
-  if (n < 1000) return String(n);
-  if (n < 1_000_000) {
-    const k = n / 1000;
-    return k >= 10 ? `${Math.round(k)}k` : `${k.toFixed(1).replace(/\.0$/, "")}k`;
-  }
-  const m = n / 1_000_000;
-  return m >= 10 ? `${Math.round(m)}M` : `${m.toFixed(1).replace(/\.0$/, "")}M`;
-}
-
-/**
  * Format one ISO datetime as a day, applying a datetime offset.
  *
  * Example: ("2024-03-03T08:12:00", 3600) -> "3 Mar 2024"
@@ -49,7 +38,7 @@ export function formatDate(iso: string, offsetSeconds = 0): string {
   // DST transition in the viewer's timezone.
   const ms = naiveDateMs(iso);
   if (ms === null) return "";
-  return new Date(ms + offsetSeconds * 1000).toLocaleDateString([], {
+  return new Date(ms + offsetSeconds * 1000).toLocaleDateString(formatLocale(), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -112,11 +101,11 @@ export function formatOffsetSummary(
     const s = cameraOffsets[cam];
     if (s !== 0) parts.push(`${cam} ${formatOffset(s)}`);
   }
-  return parts.length ? parts.join(", ") : "No offset applied";
+  return parts.length ? parts.join(", ") : t("offset.noneApplied", "No offset applied");
 }
 
 export function formatOffset(seconds: number): string {
-  if (seconds === 0) return "no offset";
+  if (seconds === 0) return t("offset.none", "no offset");
   const sign = seconds > 0 ? "+" : "-";
   const abs = Math.abs(seconds);
   const days = Math.floor(abs / 86400);
@@ -124,9 +113,9 @@ export function formatOffset(seconds: number): string {
   const minutes = Math.floor((abs % 3600) / 60);
   const secs = abs % 60;
   const parts: string[] = [];
-  if (days) parts.push(`${days} ${days === 1 ? "day" : "days"}`);
-  if (hours) parts.push(`${hours} ${hours === 1 ? "hour" : "hours"}`);
-  if (minutes) parts.push(`${minutes} ${minutes === 1 ? "minute" : "minutes"}`);
-  if (secs) parts.push(`${secs} ${secs === 1 ? "second" : "seconds"}`);
+  if (days) parts.push(t("offset.day", { count: days, defaultValue_one: "{{count}} day", defaultValue_other: "{{count}} days" }));
+  if (hours) parts.push(t("offset.hour", { count: hours, defaultValue_one: "{{count}} hour", defaultValue_other: "{{count}} hours" }));
+  if (minutes) parts.push(t("offset.minute", { count: minutes, defaultValue_one: "{{count}} minute", defaultValue_other: "{{count}} minutes" }));
+  if (secs) parts.push(t("offset.second", { count: secs, defaultValue_one: "{{count}} second", defaultValue_other: "{{count}} seconds" }));
   return `${sign}${parts.join(", ")}`;
 }

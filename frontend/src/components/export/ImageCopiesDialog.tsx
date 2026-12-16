@@ -8,11 +8,13 @@
  * dialog passes no scope to the shell.
  */
 
+import { t } from "i18next";
 import { useQuery } from "@tanstack/react-query";
 
 import { exportApi } from "../../api/export";
 import type { SaveOutputsResult } from "../../api/folder-runs";
 import { projectQueryOptions } from "../../api/projects";
+import { formatNumber } from "../../lib/numbers";
 import { collectIssues } from "../../pages/folder-run/save/media-options";
 import { OutputPreviewPanel } from "../../pages/folder-run/save/OutputPreviewPanel";
 import { IssuesPanel, MediaBody } from "../../pages/folder-run/save/SaveShared";
@@ -28,12 +30,20 @@ function describeResult(data: unknown): ExportResultView {
   const copied = result.separate_folders?.written_count ?? 0;
   const issues = collectIssues(result);
   return {
-    title: copied > 0 ? `${copied.toLocaleString()} ${copied === 1 ? "copy" : "copies"} written` : "Nothing copied",
+    title:
+      copied > 0
+        ? t("export.copies.written", {
+            count: copied,
+            number: formatNumber(copied),
+            defaultValue_one: "{{number}} copy written",
+            defaultValue_other: "{{number}} copies written",
+          })
+        : t("export.copies.nothing", "Nothing copied"),
     folder: result.output_dir,
     details: (
       <>
         <p className="text-sm text-muted-foreground">
-          The copies are in the addaxai-media folder.
+          {t("export.copies.where", "The copies are in the addaxai-media folder.")}
         </p>
         {issues.length > 0 && <IssuesPanel issues={issues} />}
       </>
@@ -54,8 +64,8 @@ export function ImageCopiesDialog({ projectId, onClose }: ExportDialogComponentP
   return (
     <ExportDialog
       projectId={projectId}
-      title="Image copies"
-      description="Copies of your images in species folders, with your labels in the image metadata. Originals are never touched."
+      title={t("export.copies.title", "Image copies")}
+      description={t("export.copies.help", "Copies of your images in species folders, with your labels in the image metadata. Originals are never touched.")}
       onClose={onClose}
       canStart={media.hasFilesToCopy}
       start={async (outputDir) => {
@@ -67,7 +77,7 @@ export function ImageCopiesDialog({ projectId, onClose }: ExportDialogComponentP
         return { jobId: job_id };
       }}
       describeResult={describeResult}
-      folderCaption="Copies go into an addaxai-media folder inside the folder you pick. Exporting again replaces it. Your originals are never touched."
+      folderCaption={t("export.copies.folder", "Copies go into an addaxai-media folder inside the folder you pick. Exporting again replaces it. Your originals are never touched.")}
       cancellable
       wide
     >
@@ -84,7 +94,7 @@ export function ImageCopiesDialog({ projectId, onClose }: ExportDialogComponentP
             fallbackName="output-folder"
             preview={media.preview}
             isLoading={media.previewLoading}
-            emptyMessage="Pick at least one deployment to see the preview"
+            emptyMessage={t("export.copies.pickDeployment", "Pick at least one deployment to see the preview")}
           />
         </div>
       )}

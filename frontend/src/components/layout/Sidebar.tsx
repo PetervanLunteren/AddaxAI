@@ -8,6 +8,7 @@
  * hover flyout.
  */
 
+import { t } from "i18next";
 import { useRef, useState } from "react";
 import {
   NavLink,
@@ -91,58 +92,58 @@ export function Sidebar({ collapsed, onToggleCollapsed }: SidebarProps) {
   // "Work" pages — daily-flow actions and views, end-to-end pipeline
   // from queueing an analysis through verifying and exporting results.
   const workItems: NavItem[] = [
-    { to: `/projects/${projectId}/dashboard`, icon: LayoutDashboard, label: "Dashboard" },
-    { to: `/projects/${projectId}/process`, icon: Sparkles, label: "Process" },
-    { to: `/projects/${projectId}/labels`, icon: Tag, label: "Labels" },
-    { to: `/projects/${projectId}/counts`, icon: Tally5, label: "Counts" },
+    { to: `/projects/${projectId}/dashboard`, icon: LayoutDashboard, label: t("nav.dashboard", "Dashboard") },
+    { to: `/projects/${projectId}/process`, icon: Sparkles, label: t("nav.process", "Process") },
+    { to: `/projects/${projectId}/labels`, icon: Tag, label: t("nav.labels", "Labels") },
+    { to: `/projects/${projectId}/counts`, icon: Tally5, label: t("nav.counts", "Counts") },
     {
       to: `/projects/${projectId}/insights`,
       icon: Lightbulb,
-      label: "Insights",
+      label: t("nav.insights", "Insights"),
       children: [
         {
           to: `/projects/${projectId}/insights/map`,
           icon: Map,
-          label: "Map",
+          label: t("nav.map", "Map"),
         },
         {
           to: `/projects/${projectId}/insights/trend`,
           icon: TrendingUp,
-          label: "Trend",
+          label: t("nav.trend", "Trend"),
         },
         {
           to: `/projects/${projectId}/insights/species-rates`,
           icon: ListOrdered,
-          label: "Species rates",
+          label: t("nav.speciesRates", "Species rates"),
         },
         {
           to: `/projects/${projectId}/insights/timeline`,
           icon: GanttChartSquare,
-          label: "Deployment timeline",
+          label: t("nav.timeline", "Deployment timeline"),
         },
         {
           to: `/projects/${projectId}/insights/activity-overlap`,
           icon: LineChart,
-          label: "Activity overlap",
+          label: t("nav.activityOverlap", "Activity overlap"),
         },
         {
           to: `/projects/${projectId}/insights/confusion-matrix`,
           icon: Grid3x3,
-          label: "Confusion matrix",
+          label: t("nav.confusionMatrix", "Confusion matrix"),
         },
         {
           to: `/projects/${projectId}/insights/per-class-performance`,
           icon: Table2,
-          label: "Class performance",
+          label: t("nav.classPerformance", "Class performance"),
         },
         {
           to: `/projects/${projectId}/insights/calibration`,
           icon: Gauge,
-          label: "Calibration",
+          label: t("nav.calibration", "Calibration"),
         },
       ],
     },
-    { to: `/projects/${projectId}/export`, icon: Download, label: "Export" },
+    { to: `/projects/${projectId}/export`, icon: Download, label: t("nav.export", "Export") },
   ];
 
   // "Config" pages — set up monitoring locations and deployments.
@@ -151,18 +152,18 @@ export function Sidebar({ collapsed, onToggleCollapsed }: SidebarProps) {
   // startup toast says it loudly once; the dot is what keeps saying it,
   // and it points at the page that fixes it.
   const configItems: NavItem[] = [
-    { to: `/projects/${projectId}/sites`, icon: MapPin, label: "Sites" },
+    { to: `/projects/${projectId}/sites`, icon: MapPin, label: t("common.sites", "Sites") },
     {
       to: `/projects/${projectId}/deployments`,
       icon: CardSim,
-      label: "Deployments",
+      label: t("common.deployments", "Deployments"),
       dot: brokenDeployments.length > 0,
     },
   ];
 
   // Utility pages — settings only for now.
   const utilityItems: NavItem[] = [
-    { to: `/projects/${projectId}/settings`, icon: Settings, label: "Settings" },
+    { to: `/projects/${projectId}/settings`, icon: Settings, label: t("nav.settings", "Settings") },
   ];
 
   const renderNavLink = (item: NavItem) => {
@@ -195,7 +196,7 @@ export function Sidebar({ collapsed, onToggleCollapsed }: SidebarProps) {
             collapsed ? "justify-center px-0" : "px-4",
           )}
         >
-          <NavLink to="/" aria-label="Home" title="Home">
+          <NavLink to="/" aria-label={t("common.home", "Home")} title={t("common.home", "Home")}>
             {/* The mark (teal squircle) works on both themes; the
                 wordmark's teal text drowns on dark, so the expanded
                 sidebar swaps to the cream-text asset. An asset swap,
@@ -237,27 +238,27 @@ export function Sidebar({ collapsed, onToggleCollapsed }: SidebarProps) {
                 <TooltipTrigger asChild>
                   <NavLink
                     to="/projects"
-                    aria-label="Back to projects"
+                    aria-label={t("sidebar.back", "Back to projects")}
                     className={utilityRowClass(true)}
                   >
                     <ArrowLeft className="h-4 w-4 shrink-0" />
                   </NavLink>
                 </TooltipTrigger>
-                <TooltipContent side="right">Back to projects</TooltipContent>
+                <TooltipContent side="right">{t("sidebar.back", "Back to projects")}</TooltipContent>
               </Tooltip>
             </div>
           ) : (
             <div className="flex h-[77px] shrink-0 flex-col justify-center border-b px-4">
               <div className="border-l-[3px] border-primary pl-3">
                 <p className="truncate text-base font-bold leading-tight text-primary">
-                  {project?.name || "Loading..."}
+                  {project?.name || t("common.loading", "Loading...")}
                 </p>
                 <NavLink
                   to="/projects"
                   className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <ArrowLeft className="h-3 w-3" />
-                  Back to projects
+                  {t("sidebar.back", "Back to projects")}
                 </NavLink>
               </div>
             </div>
@@ -268,7 +269,7 @@ export function Sidebar({ collapsed, onToggleCollapsed }: SidebarProps) {
             shows a shadow where more is hidden. The rows sit in a column
             inside it: as a direct flex column with a fixed height, the
             box squeezed its h-9 rows instead of scrolling. */}
-        <nav className="scroll-shade flex-1 overflow-y-auto">
+        <nav className="scroll-shade flex-1 overflow-y-auto [&_svg]:shrink-0">
           <div className="flex flex-col gap-1 p-4">
             {workItems.map(renderNavLink)}
             <div className="my-2 border-t" />
@@ -301,7 +302,7 @@ export function Sidebar({ collapsed, onToggleCollapsed }: SidebarProps) {
 // the same 40px pitch (36px row + `gap-1`).
 const parentLinkClass = (isActive: boolean, collapsed = false) =>
   cn(
-    "flex h-9 w-full items-center gap-3 rounded-lg text-sm font-medium transition-colors",
+    "flex min-h-9 w-full items-center gap-3 rounded-lg text-sm font-medium transition-colors",
     collapsed ? "justify-center px-0" : "px-3",
     isActive
       ? "bg-primary/10 text-primary"
@@ -352,7 +353,7 @@ function useIsActive(to: string): boolean {
 
 // What the dot means, in words. The dot alone is colour-only, which says
 // nothing to a screen reader and nothing in the collapsed rail's tooltip.
-const DOT_LABEL = "needs attention";
+const DOT_LABEL = t("sidebar.attention", "needs attention");
 
 function LeafNavLink({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
   const isActive = useIsActive(item.to);
@@ -540,7 +541,7 @@ function SidebarToggle({
     <button
       type="button"
       onClick={onToggle}
-      aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+      aria-label={collapsed ? t("sidebar.expand", "Expand sidebar") : t("sidebar.collapse", "Collapse sidebar")}
       className={utilityRowClass(collapsed)}
     >
       {collapsed ? (
@@ -548,14 +549,14 @@ function SidebarToggle({
       ) : (
         <PanelLeftClose className="h-4 w-4 shrink-0" />
       )}
-      {!collapsed && "Collapse"}
+      {!collapsed && t("sidebar.collapseShort", "Collapse")}
     </button>
   );
   if (!collapsed) return button;
   return (
     <Tooltip>
       <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent side="right">Expand sidebar</TooltipContent>
+      <TooltipContent side="right">{t("sidebar.expand", "Expand sidebar")}</TooltipContent>
     </Tooltip>
   );
 }
