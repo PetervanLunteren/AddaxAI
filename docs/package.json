@@ -5,8 +5,9 @@
   "description": "AddaxAI documentation site (Docusaurus)",
   "scripts": {
     "sync-models": "node scripts/sync-models.mjs",
-    "prestart": "npm run sync-models && npm run sync-pages && npm run fetch-species",
-    "prebuild": "npm run sync-models && npm run sync-pages && npm run fetch-species",
+    "sync-translations": "node scripts/sync-translations.mjs",
+    "prestart": "npm run sync-models && npm run sync-translations && npm run sync-pages && npm run fetch-species",
+    "prebuild": "npm run sync-models && npm run sync-translations && npm run sync-pages && npm run fetch-species",
     "start": "docusaurus start",
     "build": "docusaurus build",
     "serve": "docusaurus serve",
@@ -30,6 +31,7 @@
     "@docusaurus/module-type-aliases": "^3.7.0",
     "@docusaurus/tsconfig": "^3.7.0",
     "@docusaurus/types": "^3.7.0",
+    "csv-parse": "5.6.0",
     "typescript": "~5.6.0"
   },
   "overrides": {

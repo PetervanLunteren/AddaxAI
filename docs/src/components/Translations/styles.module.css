@@ -1,0 +1,102 @@
+.root {
+  margin: 1.5rem 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.field,
+.more {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: var(--ifm-global-radius);
+  background: var(--ifm-background-color);
+  color: var(--ifm-font-color-base);
+  font-size: 0.95rem;
+}
+
+.search {
+  flex: 1 1 220px;
+  min-width: 200px;
+}
+
+.tabs {
+  display: inline-flex;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: var(--ifm-global-radius);
+  overflow: hidden;
+}
+
+.tab {
+  padding: 0.5rem 0.85rem;
+  border: none;
+  background: var(--ifm-background-color);
+  color: var(--ifm-font-color-base);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.tab[aria-pressed="true"] {
+  background: var(--ifm-color-primary);
+  color: #fff;
+}
+
+.count,
+.meaning {
+  font-size: 0.85rem;
+  color: var(--ifm-color-emphasis-600);
+}
+
+.count {
+  margin-bottom: 0.5rem;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: var(--ifm-global-radius);
+}
+
+.table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.table th {
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: 0.6rem 0.75rem;
+  border: none;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  vertical-align: top;
+}
+
+.table td:nth-child(-n + 2) {
+  width: 46%;
+}
+
+.value {
+  padding: 0 0.3em;
+  border-radius: 3px;
+  background: var(--ifm-color-emphasis-200);
+  font-size: 0.85em;
+}
+
+.more {
+  margin-top: 0.75rem;
+  cursor: pointer;
+}
+
+.style {
+  margin-top: 1rem;
+}
