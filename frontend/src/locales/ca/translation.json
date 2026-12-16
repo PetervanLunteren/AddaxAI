@@ -46,7 +46,7 @@
       "notesExample": "p. ex. La lent estava plena d’empremtes de babuí",
       "notesHelp": "Text lliure per al vostre registre. Es mostra al quadre d’informació del desplegament.",
       "tagKey": "p. ex. estació",
-      "tagsHelp": "Etiquetes lliures per a agrupar i filtrar els desplegaments més endavant.",
+      "tagsHelp": "Tags per a agrupar i filtrar els desplegaments més endavant.",
       "tagValue": "p. ex. humida",
       "title": "Opcions"
     },
@@ -129,10 +129,10 @@
     "folder": {
       "change": "Canvia",
       "choose": "Tria una carpeta…",
-      "dateRange": "Les dates van aproximadament de {{range}}",
+      "dateRange": "Dates aproximades: {{range}}",
       "drop": "Deixeu anar per a triar la carpeta",
       "dropOrBrowse": "Arrossegueu una carpeta aquí o feu clic per a buscar-la",
-      "fileDateRange": "Les dates van aproximadament de {{range}} (segons les dates dels fitxers)",
+      "fileDateRange": "Dates aproximades: {{range}} (segons les dates dels fitxers)",
       "imageCount_one": "{{count}} foto",
       "imageCount_many": "{{count}} de fotos",
       "imageCount_other": "{{count}} fotos",
@@ -181,7 +181,7 @@
       "device": "S’executa a:",
       "elapsed": "Temps transcorregut:",
       "finalizing": "S’està finalitzant…",
-      "left": "falten {{time}}",
+      "left": "temps restant: {{time}}",
       "remaining": "Temps restant:",
       "starting": "S’està iniciant…"
     },
@@ -213,7 +213,7 @@
   "backup": {
     "folder": {
       "desktopOnly": "Només disponible a l’aplicació d’escriptori.",
-      "help": "Trieu qualsevol carpeta. És útil si voleu tenir una còpia en un disc extern o al costat de l’arxiu d’imatges.",
+      "help": "Trieu qualsevol carpeta. És útil si voleu tenir una còpia en un disc extern o al costat de l’arxiu de fotos.",
       "title": "Desa en una altra carpeta…"
     },
     "kind": {
@@ -238,7 +238,7 @@
       "select": "Trieu una còpia de seguretat de la base de dades",
       "submit": "Restaura i reinicia",
       "title": "Restaura la base de dades des d’una còpia de seguretat",
-      "untouched": "Les vostres imatges i vídeos no es toquen mai. Només se substitueix la base de dades. Una anàlisi interrompuda no és a cap còpia de seguretat; torneu a executar l’anàlisi."
+      "untouched": "Les vostres fotos i vídeos no es toquen mai. Només se substitueix la base de dades. Una anàlisi interrompuda no és a cap còpia de seguretat; torneu a executar l’anàlisi."
     },
     "ring": {
       "help": "Afegeix una còpia a la carpeta <folder/>, dins de la carpeta de dades de l’aplicació. Aquesta carpeta conserva automàticament les cinc còpies diàries més recents.",
@@ -246,7 +246,7 @@
     },
     "save": {
       "failed": "La còpia de seguretat ha fallat: {{reason}}",
-      "help": "Feu una còpia de la base de dades del projecte. Les còpies de seguretat són fitxers <extension/> complets; les imatges i els vídeos originals no es toquen.",
+      "help": "Feu una còpia de la base de dades del projecte. Les còpies de seguretat són fitxers <extension/> complets; les fotos i els vídeos originals no es toquen.",
       "note": "Nota",
       "noteHelp": "Opcional. Passa a formar part del nom del fitxer perquè pugueu reconèixer aquesta còpia quan la vulgueu restaurar.",
       "notePlaceholder": "p. ex. abans de l’anàlisi gran",
@@ -466,7 +466,7 @@
     "notifications": "Notificacions",
     "observations": "Observacions",
     "openFolderFailed": "No s’ha pogut obrir la carpeta: {{reason}}",
-    "originalsKept": "Les vostres imatges i vídeos originals no se suprimiran. Només s’eliminaran les dades generades per AddaxAI.",
+    "originalsKept": "Les vostres fotos i vídeos originals no se suprimiran. Només s’eliminaran les dades generades per AddaxAI.",
     "other": "Altres",
     "plusMore": "+ {{number}} més",
     "projectIdMissing": "Falta l’identificador del projecte",
@@ -596,7 +596,7 @@
       "tagChip": "Tag: {{tag}}"
     },
     "map": {
-      "caption": "Els punts de mostreig més foscos tenen una freqüència de detecció més alta",
+      "caption": "Els punts de mostreig més foscos tenen una freqüència d’observació més alta",
       "empty": "No hi ha cap punt de mostreig amb ubicació en aquesta selecció",
       "open": "Obre el mapa",
       "title": "On",
@@ -717,7 +717,7 @@
       "splitHelp": "Si aquest desplegament conté fitxers de més d’un punt de mostreig, primer <split>dividiu-lo</split> i després assigneu a cada part el seu punt de mostreig."
     },
     "tags": {
-      "help": "Etiquetes lliures per a agrupar i filtrar els desplegaments més endavant.",
+      "help": "Tags per a agrupar i filtrar els desplegaments més endavant.",
       "keyExample": "p. ex. estació",
       "valueExample": "p. ex. humida"
     }
@@ -831,7 +831,7 @@
     "buttonCount_many": "Importa {{count}} de desplegaments",
     "buttonCount_other": "Importa {{count}} desplegaments",
     "columns": {
-      "folder": "Camí complet de la carpeta amb les imatges o els vídeos d’un període de càmera, per exemple /Volumes/Data/CAM01/deployment_001 o D:\\Data\\CAM01\\deployment_001. S’hi inclouen les subcarpetes.",
+      "folder": "Camí complet de la carpeta amb les fotos o els vídeos d’un període de càmera, per exemple /Volumes/Data/CAM01/deployment_001 o D:\\Data\\CAM01\\deployment_001. S’hi inclouen les subcarpetes.",
       "paired": "true quan la carpeta conté una subcarpeta per càmera i les càmeres són dependents, és a dir, que s’activen amb els mateixos animals. Els seus fitxers formen una sola seqüència i els dies-càmera compten una vegada. Deixeu-ho buit per a false.",
       "site": "El nom d’un punt de mostreig que ja existeix en aquest projecte. Deixeu-ho buit per a indicar-lo més endavant.",
       "tags": "Una columna per tag. La part que ve després de tag: és el nom del tag i la cel·la n’és el valor, per exemple una columna tag:camera amb el valor Reconyx. Deixeu la cel·la buida si aquella fila no té el tag. Els tags surten al desplegament i a les exportacions."
@@ -844,7 +844,6 @@
     "preview_many": "S’importaran {{count}} de desplegaments:",
     "preview_other": "S’importaran {{count}} desplegaments:",
     "row": {
-      "files": "{{images}} fotos, {{videos}} vídeos",
       "noSite": "Sense punt de mostreig",
       "paired": "Emparellades"
     },
@@ -865,7 +864,7 @@
       "readOnly": "AddaxAI només escriu a la seva carpeta de dades; els vostres fitxers del disc són de només lectura per a aquesta aplicació.",
       "submit": "Restableix i surt",
       "title": "Restableix l’aplicació",
-      "untouched": "Les vostres imatges i vídeos originals no es toquen mai."
+      "untouched": "Les vostres fotos i vídeos originals no es toquen mai."
     }
   },
   "dialog": {
@@ -880,7 +879,7 @@
     },
     "reset": {
       "confirm": "Suprimeix la base de dades",
-      "help": "Els vostres projectes, desplegaments i validacions es desen en aquesta base de dades i es perdran. Les imatges i els vídeos del disc no es toquen.\n\nPrimer es desa una còpia a la carpeta de còpies de seguretat, de manera que encara ho podreu desfer.",
+      "help": "Els vostres projectes, desplegaments i validacions es desen en aquesta base de dades i es perdran. Les fotos i els vídeos del disc no es toquen.\n\nPrimer es desa una còpia a la carpeta de còpies de seguretat, de manera que encara ho podreu desfer.",
       "question": "Voleu suprimir la base de dades d’AddaxAI?",
       "title": "Suprimeix la base de dades i comença de zero"
     },
@@ -899,7 +898,7 @@
     },
     "advice": {
       "number": "Com a mínim {{min}} punts, però com més, millor. Intenteu posar-ne de {{from}} a {{to}}.",
-      "spread": "Repartiu-los des d’uns {{near}} m fins a {{far}} m, tan lluny com arribi la vista. Les distàncies més enllà del punt més llunyà són aproximades.",
+      "spread": "Repartiu-los des d’uns {{near}} m fins a {{far}} m, tan lluny com arribi la vista. Les distàncies més enllà del punt més llunyà són una suposició.",
       "where": "Feu clic al mig de la persona, del cartell o d’un altre objecte sòlid, no en pals prims ni arbusts. Feu girar la roda per a ampliar."
     },
     "camera": {
@@ -1053,7 +1052,7 @@
   },
   "duration": {
     "about": "aprox. {{time}}",
-    "each": "{{time}} per fitxer",
+    "each": "{{time}} per unitat",
     "hours": "{{hours}} h",
     "hoursMinutes": "{{hours}} h {{minutes}} min",
     "lessThanMinute": "menys d’un minut",
@@ -1103,10 +1102,10 @@
     },
     "copies": {
       "folder": "Les còpies van a una carpeta addaxai-media dins de la carpeta que trieu. Si torneu a exportar, se substitueix. Els originals no es toquen mai.",
-      "help": "Còpies de les vostres imatges en carpetes per espècie, amb les etiquetes a les metadades de la imatge. Els originals no es toquen mai.",
+      "help": "Còpies de les vostres fotos en carpetes per espècie, amb les etiquetes a les metadades de la foto. Els originals no es toquen mai.",
       "nothing": "No s’ha copiat res",
       "pickDeployment": "Trieu com a mínim un desplegament per a veure la previsualització",
-      "title": "Còpies de les imatges",
+      "title": "Còpies de les fotos",
       "where": "Les còpies són a la carpeta addaxai-media.",
       "written_one": "S’ha creat {{number}} còpia",
       "written_many": "S’han creat {{number}} còpies",
@@ -1143,7 +1142,7 @@
       "package_other": "{{count}} desplegaments seleccionats no tenen punt de mostreig i, per tant, tampoc coordenades. No s’inclouen al paquet. Afegiu punts de mostreig a la <page>pàgina Desplegaments</page>."
     },
     "page": {
-      "copies": "Còpies de les vostres imatges en carpetes per espècie, amb les etiquetes a les metadades de la imatge. Opcionalment amb caixes i difuminat.",
+      "copies": "Còpies de les vostres fotos en carpetes per espècie, amb les etiquetes a les metadades de la foto. Opcionalment amb caixes i difuminat.",
       "export": "Exporta…",
       "help": "Exporteu les dades del projecte en formats estandarditzats",
       "recognition": "El fitxer que llegeix Timelapse, amb les vostres etiquetes i correccions, escrit a la carpeta de cada desplegament.",
@@ -1282,18 +1281,18 @@
     "classifier": {
       "label": "Model de classificació",
       "none": "Cap model de classificació",
-      "noneHelp": "Executa només el detector d’animals i identifiqueu les espècies a mà",
+      "noneHelp": "Només s’executa el detector d’animals; identifiqueu les espècies a mà",
       "select": "Trieu un model de classificació"
     },
     "counts": {
       "help": "Aquest pas és opcional. Confirmeu els nombres de l’IA, corregiu els que no siguin correctes o aneu directament a desar.",
-      "title": "Comproveu els nombres"
+      "title": "Comprova els nombres"
     },
     "delete": {
       "button": "Suprimeix l’anàlisi",
       "deleting": "S’està suprimint…",
       "failed": "No s’ha pogut suprimir l’anàlisi: {{reason}}",
-      "help": "Suprimeix l’anàlisi de <folder/>, incloent-hi les etiquetes que heu validat. Les imatges, els vídeos i els resultats desats no es toquen. Aquesta acció no es pot desfer.",
+      "help": "Suprimeix l’anàlisi de <folder/>, incloent-hi les etiquetes que heu validat. Les fotos, els vídeos i els resultats desats no es toquen. Aquesta acció no es pot desfer.",
       "title": "Voleu suprimir aquesta anàlisi?"
     },
     "detector": {
@@ -1322,7 +1321,7 @@
     },
     "labels": {
       "help": "Aquest pas és opcional. Corregiu les etiquetes en què l’IA s’ha equivocat o continueu cap als nombres.",
-      "title": "Comproveu les etiquetes"
+      "title": "Comprova les etiquetes"
     },
     "layout": {
       "help": "Feu una anàlisi ràpida i única d’una carpeta",
@@ -1388,12 +1387,12 @@
       "clearing": "S’estan esborrant els resultats anteriors…",
       "continue": "Continua",
       "continueTitle": "Voleu continuar l’anàlisi?",
-      "detectionDone_one": "La detecció ja havia acabat per a l’única imatge ({{total}}) quan es va interrompre l’anàlisi. Continua omet la detecció. Els passos posteriors a la detecció es tornen a executar.",
-      "detectionDone_many": "La detecció ja havia acabat per a les {{total}} imatges quan es va interrompre l’anàlisi. Continua omet la detecció. Els passos posteriors a la detecció es tornen a executar.",
-      "detectionDone_other": "La detecció ja havia acabat per a les {{total}} imatges quan es va interrompre l’anàlisi. Continua omet la detecció. Els passos posteriors a la detecció es tornen a executar.",
-      "detectionPartial_one": "La detecció havia arribat a {{done}} de {{total}} imatge quan es va interrompre l’anàlisi. Continua la reprèn des d’allà. Els passos posteriors a la detecció es tornen a executar.",
-      "detectionPartial_many": "La detecció havia arribat a {{done}} de {{total}} imatges quan es va interrompre l’anàlisi. Continua la reprèn des d’allà. Els passos posteriors a la detecció es tornen a executar.",
-      "detectionPartial_other": "La detecció havia arribat a {{done}} de {{total}} imatges quan es va interrompre l’anàlisi. Continua la reprèn des d’allà. Els passos posteriors a la detecció es tornen a executar.",
+      "detectionDone_one": "La detecció ja havia acabat per a l’única foto ({{total}}) quan es va interrompre l’anàlisi. Continua omet la detecció. Els passos posteriors a la detecció es tornen a executar.",
+      "detectionDone_many": "La detecció ja havia acabat per a les {{total}} fotos quan es va interrompre l’anàlisi. Continua omet la detecció. Els passos posteriors a la detecció es tornen a executar.",
+      "detectionDone_other": "La detecció ja havia acabat per a les {{total}} fotos quan es va interrompre l’anàlisi. Continua omet la detecció. Els passos posteriors a la detecció es tornen a executar.",
+      "detectionPartial_one": "La detecció havia arribat a {{done}} de {{total}} foto quan es va interrompre l’anàlisi. Continua la reprèn des d’allà. Els passos posteriors a la detecció es tornen a executar.",
+      "detectionPartial_many": "La detecció havia arribat a {{done}} de {{total}} fotos quan es va interrompre l’anàlisi. Continua la reprèn des d’allà. Els passos posteriors a la detecció es tornen a executar.",
+      "detectionPartial_other": "La detecció havia arribat a {{done}} de {{total}} fotos quan es va interrompre l’anàlisi. Continua la reprèn des d’allà. Els passos posteriors a la detecció es tornen a executar.",
       "failedHelp": "L’anàlisi anterior es va interrompre. Els seus resultats no es poden recuperar, de manera que l’anàlisi torna a començar des del principi.",
       "failedTitle": "Voleu tornar a executar l’anàlisi?",
       "files_one": "{{number}} fitxer",
@@ -1417,7 +1416,7 @@
     "setup": {
       "advanced": "Configuració avançada",
       "help": "Trieu la carpeta i els models d’IA. Ajusteu la configuració si cal.",
-      "title": "Configureu l’anàlisi",
+      "title": "Configura l’anàlisi",
       "unknownError": "Error desconegut"
     },
     "species": {
@@ -1524,12 +1523,12 @@
       "deselectHelp": "Desselecciona (Esc)",
       "markFalse": "Marca com a falsa",
       "relabel": "Reetiqueta",
-      "selected_one": "{{count}} seleccionada",
-      "selected_many": "{{count}} seleccionades",
-      "selected_other": "{{count}} seleccionades",
+      "selected_one": "Selecció: {{count}}",
+      "selected_many": "Selecció: {{count}}",
+      "selected_other": "Selecció: {{count}}",
       "setTo": "Canvia a <name/>",
       "setToHelp_one": "Reetiqueta {{count}} com a {{name}} i valida-la",
-      "setToHelp_many": "Reetiqueta les {{count}} de com a {{name}} i valida-les",
+      "setToHelp_many": "Reetiqueta les {{count}} com a {{name}} i valida-les",
       "setToHelp_other": "Reetiqueta les {{count}} com a {{name}} i valida-les",
       "undo": "Desfés",
       "undoHelp": "Desfés l’última acció",
@@ -1750,7 +1749,7 @@
   "map": {
     "about": {
       "how": "freqüència = observacions / dies-càmera, en la unitat triada a Visualització > Unitat de freqüència, sumada per punt de mostreig amb tots els seus desplegaments i limitada als filtres actius de dates i etiquetes. Els contactes respecten el llindar de detecció del projecte, però les deteccions validades compten sempre, encara que estiguin per sota del llindar. L’escala de colors dels hexàgons es calcula cada vegada, de manera que el to d’un hexàgon reflecteix la seva posició dins de la vista actual i no és una comparació absoluta entre projectes.",
-      "what": "Un marcador per punt de mostreig, amb el color segons la freqüència de detecció. Un punt de mostreig pot tenir diversos desplegaments al llarg del temps; cada marcador els ajunta tots. Hi ha tres tipus de capa: els hexàgons ajunten punts de mostreig propers en una malla hexagonal, els punts mostren cada punt de mostreig per separat i les agrupacions reuneixen punts propers en un sol cercle amb la freqüència combinada a dins. El filtre d’etiquetes limita el nombre d’observacions als tàxons seleccionats.",
+      "what": "Un marcador per punt de mostreig, amb el color segons la freqüència d’observació. Un punt de mostreig pot tenir diversos desplegaments al llarg del temps; cada marcador els ajunta tots. Hi ha tres tipus de capa: els hexàgons ajunten punts de mostreig propers en una malla hexagonal, els punts mostren cada punt de mostreig per separat i les agrupacions reuneixen punts propers en un sol cercle amb la freqüència combinada a dins. El filtre d’etiquetes limita el nombre d’observacions als tàxons seleccionats.",
       "whatCounts": "Una observació compta individus: el nombre confirmat de cada contacte, o el nombre de l’IA si encara no s’ha confirmat, que és el màxim d’individus visibles en un sol fotograma, de manera que els mateixos animals no es compten dues vegades. Un dia-càmera és un dia en què una càmera estava activa."
     },
     "background": {
@@ -1774,7 +1773,7 @@
     "loading": "S’estan carregant les dades del mapa…",
     "page": {
       "noSite": "No es mostren al mapa.",
-      "subtitle": "Compareu les freqüències de detecció entre els punts de mostreig"
+      "subtitle": "Compareu les freqüències d’observació entre els punts de mostreig"
     },
     "popup": {
       "aggregated": "Mètriques agregades",
@@ -1929,7 +1928,7 @@
     },
     "licence": {
       "accept": "Ho entenc",
-      "allowed": "Podeu fer servir {{model}} per a analitzar les vostres imatges i vídeos i utilitzar-ne els resultats, per a recerca, per a feina comercial o per a ús personal.",
+      "allowed": "Podeu fer servir {{model}} per a analitzar les vostres fotos i vídeos i utilitzar-ne els resultats, per a recerca, per a feina comercial o per a ús personal.",
       "notAllowed": "No el podeu incorporar a una aplicació, un web o un servei que doneu o veneu a altres persones, tret que també compartiu el codi font d’aquell programari amb la mateixa llicència (AGPL-3.0).",
       "once": "Això només ho veureu una vegada.",
       "others": "El mateix val per a {{models}}.",
@@ -2007,7 +2006,7 @@
       "title": "Correccions habituals"
     },
     "hour_one": "{{count}} hora",
-    "hour_many": "{{count}} de hores",
+    "hour_many": "{{count}} d’hores",
     "hour_other": "{{count}} hores",
     "minute_one": "{{count}} minut",
     "minute_many": "{{count}} de minuts",
@@ -2015,12 +2014,12 @@
     "modal": {
       "allFiles": "S’aplicarà la mateixa correcció a tots els fitxers del desplegament.",
       "apply": "Aplica el desfasament",
-      "description": "Un error del rellotge de la càmera afecta tots els fitxers per igual. Feu girar la roda per a ampliar i llegiu la data impresa a la imatge. Si no coincideix amb la data extreta, indiqueu la data correcta d’una imatge, mireu-ne unes quantes més per a comprovar que el desfasament és correcte i feu clic a Aplica el desfasament.",
+      "description": "Un error del rellotge de la càmera afecta tots els fitxers per igual. Feu girar la roda per a ampliar i llegiu la data impresa a la foto. Si no coincideix amb la data extreta, indiqueu la data correcta d’una foto, mireu-ne unes quantes més per a comprovar que el desfasament és correcte i feu clic a Aplica el desfasament.",
       "noDates": "En aquesta carpeta no s’ha trobat cap fitxer amb metadades de data i hora.",
       "oneCamera": "Els rellotges de les càmeres emparellades es van separant: trieu una càmera per a corregir només aquella.",
       "pairedHint": "Aquest desplegament conté diverses càmeres dependents? Primer marqueu Càmeres emparellades a Opcions, i així cada càmera podrà tenir la seva pròpia correcció d’hora.",
       "position": "{{number}} de {{total}}",
-      "title": "Ajusteu les dates"
+      "title": "Ajusta les dates"
     },
     "none": "sense desfasament",
     "noneApplied": "No s’aplica cap desfasament",
@@ -2219,8 +2218,8 @@
       "done": "Detecció completada",
       "load": "S’està preparant el detector…",
       "prepare": "S’està preparant MegaDetector…",
-      "resume": "La detecció continua des d’on es va aturar: {{done}} de {{total}} imatges ja fetes",
-      "run": "S’està fent la detecció en {{images}} imatges…"
+      "resume": "La detecció continua des d’on es va aturar: {{done}} de {{total}} fotos ja fetes",
+      "run": "S’està fent la detecció en {{images}} fotos…"
     },
     "distance": {
       "cancelled": "S’ha cancel·lat l’estimació de distàncies",
@@ -2290,7 +2289,7 @@
       "complete": "Completat",
       "deployment": "S’està iniciant l’anàlisi del desplegament…",
       "frames": "S’estan seleccionant fotogrames dels vídeos: {{done}}/{{total}}",
-      "images": "S’estan preparant les imatges…",
+      "images": "S’estan preparant les fotos…",
       "load": "S’està carregant a la base de dades…",
       "merge": "S’estan combinant els resultats…",
       "models": "S’estan preparant els models d’IA…",
@@ -2380,7 +2379,7 @@
     "classifier": {
       "label": "Model de classificació",
       "none": "Cap model de classificació",
-      "noneHelp": "Executa només el detector d’animals i identifiqueu les espècies a mà",
+      "noneHelp": "Només s’executa el detector d’animals; identifiqueu les espècies a mà",
       "select": "Trieu un model de classificació"
     },
     "description": {
@@ -2463,16 +2462,16 @@
       "help": "Un projecte és un espai de treball al qual torneu i aneu afegint dades. Indiqueu d’on ve el material i AddaxAI crea taulers, mapes i tendències que creixen amb cada carpeta.",
       "namePlaceholder": "p. ex. Mostreig de Kenya 2026",
       "submit": "Crea el projecte",
-      "title": "Creeu un projecte nou"
+      "title": "Crea un projecte nou"
     },
     "delete": {
       "deploymentCount_one": "{{number}} desplegament",
       "deploymentCount_many": "{{number}} desplegaments",
       "deploymentCount_other": "{{number}} desplegaments",
       "description": "Aquesta acció no es pot desfer. Se suprimirà definitivament el projecte i totes les dades associades.",
-      "files_one": "{{number}} imatge o vídeo, amb totes les prediccions i classificacions de l’IA",
-      "files_many": "{{number}} imatges i vídeos, amb totes les prediccions i classificacions de l’IA",
-      "files_other": "{{number}} imatges i vídeos, amb totes les prediccions i classificacions de l’IA",
+      "files_one": "Les dades de {{number}} foto o vídeo, amb totes les prediccions i classificacions de l’IA",
+      "files_many": "Les dades de {{number}} fotos i vídeos, amb totes les prediccions i classificacions de l’IA",
+      "files_other": "Les dades de {{number}} fotos i vídeos, amb totes les prediccions i classificacions de l’IA",
       "metadata": "Totes les metadades i els registres de la base de dades",
       "results": "Tots els resultats d’observacions i les anàlisis",
       "siteCount_one": "{{number}} punt de mostreig",
@@ -2482,7 +2481,7 @@
       "title": "Suprimeix el projecte"
     },
     "duplicate": {
-      "baseline": "Serveix per a començar un projecte nou amb la mateixa base, no per a clonar l’original. Només copia la configuració i les metadades, mai els resultats de l’anàlisi, les validacions, els nombres confirmats ni les vostres imatges i vídeos.",
+      "baseline": "Serveix per a començar un projecte nou amb la mateixa base, no per a clonar l’original. Només copia la configuració i les metadades, mai els resultats de l’anàlisi, les validacions, els nombres confirmats ni les vostres fotos i vídeos.",
       "busy": "S’està duplicant…",
       "carryOver": "Què es conserva de «{{name}}»",
       "created": "S’ha creat «{{name}}»",
@@ -2637,11 +2636,11 @@
       "warnings_other": "{{count}} avisos"
     },
     "next": {
-      "counts": "Confirmeu els nombres",
+      "counts": "Confirma els nombres",
       "countsHelp": "Comproveu quants individus ha comptat l’IA en cada observació.",
       "dashboard": "Obre el tauler",
       "dashboardHelp": "Consulteu un resum del que s’ha trobat.",
-      "labels": "Comproveu les etiquetes",
+      "labels": "Comprova les etiquetes",
       "labelsHelp": "Comproveu i corregiu l’etiqueta de cada detecció.",
       "title": "I ara què?"
     },
@@ -2743,8 +2742,8 @@
       "find_many": "Cerca {{count}} de carpetes",
       "find_other": "Cerca {{count}} carpetes",
       "isNow": "Ara és",
-      "title": "Cerqueu la carpeta",
-      "titleFor": "Cerqueu la carpeta de {{folder}}",
+      "title": "Cerca la carpeta",
+      "titleFor": "Cerca la carpeta de {{folder}}",
       "was": "Era",
       "willUpdate_one": "S’actualitzarà {{selected}} de {{count}} desplegament",
       "willUpdate_many": "S’actualitzaran {{selected}} de {{count}} de desplegaments",
@@ -2752,9 +2751,9 @@
     },
     "missing": {
       "button": "Torna a vincular",
-      "help_one": "{{count}} carpeta de desplegament s’ha mogut, ha canviat de nom o està desconnectada, i per això les seves imatges surten buides aquí. Les vostres etiquetes i nombres estan segurs.",
-      "help_many": "{{count}} de carpetes de desplegament s’han mogut, han canviat de nom o estan desconnectades, i per això les seves imatges surten buides aquí. Les vostres etiquetes i nombres estan segurs.",
-      "help_other": "{{count}} carpetes de desplegament s’han mogut, han canviat de nom o estan desconnectades, i per això les seves imatges surten buides aquí. Les vostres etiquetes i nombres estan segurs.",
+      "help_one": "{{count}} carpeta de desplegament s’ha mogut, ha canviat de nom o està desconnectada, i per això les seves fotos surten buides aquí. Les vostres etiquetes i nombres estan segurs.",
+      "help_many": "{{count}} de carpetes de desplegament s’han mogut, han canviat de nom o estan desconnectades, i per això les seves fotos surten buides aquí. Les vostres etiquetes i nombres estan segurs.",
+      "help_other": "{{count}} carpetes de desplegament s’han mogut, han canviat de nom o estan desconnectades, i per això les seves fotos surten buides aquí. Les vostres etiquetes i nombres estan segurs.",
       "title": "Algunes fotos no es poden mostrar"
     },
     "result": {
@@ -2811,9 +2810,9 @@
     "labelsKept": "El {{percent}} de les etiquetes estan validades i no s’han canviat.",
     "noChange": "Cap canvi.",
     "saved": "S’ha desat la configuració.",
-    "seeBoth": "Mireu l’efecte en les etiquetes i els nombres",
-    "seeCounts": "Mireu l’efecte en els nombres",
-    "seeLabels": "Mireu l’efecte en les etiquetes",
+    "seeBoth": "Mostra l’efecte en les etiquetes i els nombres",
+    "seeCounts": "Mostra l’efecte en els nombres",
+    "seeLabels": "Mostra l’efecte en les etiquetes",
     "title": "Efecte en les estadístiques",
     "unchanged_one": "{{count}} etiqueta més sense canvis",
     "unchanged_many": "{{count}} d’etiquetes més sense canvis",
@@ -2830,7 +2829,7 @@
     "done": {
       "another": "Analitza una altra carpeta",
       "delete": "Suprimeix aquesta anàlisi",
-      "deleteHelp": "Elimineu l’anàlisi d’AddaxAI i allibereu-ne l’espai al disc. Les imatges, els vídeos i els resultats desats no es toquen.",
+      "deleteHelp": "Elimineu l’anàlisi d’AddaxAI i allibereu-ne l’espai al disc. Les fotos, els vídeos i els resultats desats no es toquen.",
       "next": "I ara què?",
       "open": "Obre la carpeta de resultats",
       "openHelp": "Mostra els fitxers que ha escrit AddaxAI.",
@@ -2851,7 +2850,7 @@
       "datesHelp": "Els fitxers sense hora de captura no s’inclouen quan s’indica una data",
       "deployments": "De quines càmeres es copia",
       "empty": "Copia els fitxers buits",
-      "emptyHelp": "Imatges i vídeos sense animals, persones ni vehicles",
+      "emptyHelp": "Fotos i vídeos sense animals, persones ni vehicles",
       "labels": "De quines etiquetes es copien fitxers i es dibuixen caixes",
       "liked": "Només els fitxers que m’agraden",
       "likedHelp": "Els fitxers que heu marcat amb un cor a la pàgina Etiquetes",
@@ -2863,7 +2862,7 @@
       "verifiedHelp": "Fitxers amb totes les caixes validades"
     },
     "folder": {
-      "help": "On s’escriu tot. Per defecte, la carpeta que heu analitzat. Les vostres imatges i vídeos originals no se sobreescriuen mai.",
+      "help": "On s’escriu tot. Per defecte, la carpeta que heu analitzat. Les vostres fotos i vídeos originals no se sobreescriuen mai.",
       "label": "Carpeta de resultats"
     },
     "folders": {
@@ -2890,19 +2889,19 @@
     },
     "look": {
       "blur": "Difumina les persones i els vehicles",
-      "blurHelp": "Les persones i els vehicles es difuminen a cada imatge. Un vídeo no es pot difuminar, de manera que només es desa com a imatge fixa difuminada",
+      "blurHelp": "Les persones i els vehicles es difuminen a cada foto. Un vídeo no es pot difuminar, de manera que només es desa com a imatge fixa difuminada",
       "boxes": "Caixes",
       "boxesAndBlur": "Caixes i difuminat",
       "draw": "Dibuixa les caixes de detecció",
-      "drawHelp": "Es dibuixen les caixes i les etiquetes a cada imatge. Per a un vídeo es desa al costat una imatge fixa amb les caixes; el vídeo no es modifica"
+      "drawHelp": "Es dibuixen les caixes i les etiquetes a cada foto. Per a un vídeo es desa al costat una imatge fixa amb les caixes; el vídeo no es modifica"
     },
     "media": {
-      "help": "Les vostres imatges i vídeos ordenats en carpetes. Només són còpies, els originals es queden on són.",
+      "help": "Les vostres fotos i vídeos ordenats en carpetes. Només són còpies, els originals es queden on són.",
       "title": "Desa còpies dels fitxers"
     },
     "page": {
       "help": "Trieu què s’ha d’escriure al disc i on s’ha de desar.",
-      "title": "Deseu els resultats"
+      "title": "Desa els resultats"
     },
     "preview": {
       "empty_one": "{{number}} buit",
@@ -2947,7 +2946,7 @@
       "detailsHelp": "Un fitxer de text amb els models, la configuració i els detalls d’aquesta anàlisi",
       "format": "Format",
       "formatHelp": "Les mateixes taules, en un sol llibre o en un fitxer per taula",
-      "help": "Taules de dades i el fitxer de reconeixement. Les imatges i els vídeos no es toquen.",
+      "help": "Taules de dades i el fitxer de reconeixement. Les fotos i els vídeos no es toquen.",
       "jsonHelp": "Fitxer de reconeixement per a Timelapse, en el format de sortida de MegaDetector, només deteccions",
       "spreadsheet": "Full de càlcul",
       "spreadsheetHelp": "Taules amb el resum per espècie, els nombres, les deteccions i els fitxers",
@@ -2970,19 +2969,10 @@
       "button": "Afegeix una espècie",
       "title": "Afegeix una espècie que l’IA no ha vist (N)"
     },
-    "card": {
-      "imageCount_one": "{{count}} foto",
-      "imageCount_many": "{{count}} de fotos",
-      "imageCount_other": "{{count}} fotos",
-      "mixedCount": "{{images}} fotos + {{videos}} vídeos",
-      "videoCount_one": "{{count}} vídeo",
-      "videoCount_many": "{{count}} de vídeos",
-      "videoCount_other": "{{count}} vídeos"
-    },
     "confirm": {
       "button": "Confirma",
       "done": "Confirmada",
-      "reset": "Torna a l’IA"
+      "reset": "Restableix els nombres de l’IA"
     },
     "empty": {
       "clear": "Esborra tots els filtres",
@@ -3120,20 +3110,20 @@
       "title": "S’està aplicant la configuració"
     },
     "caption": {
-      "augmentation": "Un mode de detecció més lent que pot trobar alguns animals més en imatges o fotogrames difícils, però que pot afegir falsos positius. Desactivat per defecte.",
+      "augmentation": "Un mode de detecció més lent que pot trobar alguns animals més en fotos o fotogrames difícils, però que pot afegir falsos positius. Desactivat per defecte.",
       "classificationBatch": "Quants retalls processa alhora el model de classificació. El valor per defecte és segur en qualsevol ordinador. Un nombre més alt pot ser més ràpid amb una GPU potent, però necessita més memòria de la GPU. No el canvieu si no sabeu què feu.",
-      "classifier": "Identifica l’espècie a cada imatge o vídeo.",
-      "detectionBatch": "Quantes imatges processa alhora el model de detecció. El valor per defecte és segur en qualsevol ordinador. Un nombre més alt pot ser més ràpid amb una GPU potent, però necessita més memòria de la GPU. No el canvieu si no sabeu què feu.",
-      "detector": "Troba els animals a cada imatge o fotograma de vídeo.",
+      "classifier": "Identifica l’espècie a cada foto o vídeo.",
+      "detectionBatch": "Quantes fotos processa alhora el model de detecció. El valor per defecte és segur en qualsevol ordinador. Un nombre més alt pot ser més ràpid amb una GPU potent, però necessita més memòria de la GPU. No el canvieu si no sabeu què feu.",
+      "detector": "Troba els animals a cada foto o fotograma de vídeo.",
       "embedding": "Crea una empremta visual de cada animal, que serveix per a ordenar i cercar per similitud a la secció Etiquetes. Opcional.",
       "embeddingBatch": "Quants retalls processa alhora el model d’embedding. El valor per defecte és segur en qualsevol ordinador. Un nombre més alt pot ser més ràpid amb una GPU potent, però necessita més memòria de la GPU. No el canvieu si no sabeu què feu.",
-      "folder": "La carpeta amb les imatges o els vídeos que voleu analitzar. S’hi inclouen les subcarpetes.",
+      "folder": "La carpeta amb les fotos o els vídeos que voleu analitzar. S’hi inclouen les subcarpetes.",
       "frameRate": "Quants fotogrames per segon mira l’IA en un vídeo. El valor per defecte és tres per segon. Amb valors més baixos, l’IA perd els animals més sovint entre fotogrames, de manera que un animal es divideix en diverses deteccions i la validació triga més.",
       "fullImage": "Aquest model classifica la foto sencera, de manera que no s’executa cap detector. Aquesta opció no s’aplica.",
       "gate": "Les deteccions per sota d’aquesta confiança no passen pels models d’espècies i de similitud ni per la revisió d’etiquetes, però es desen i s’exporten igualment. El valor per defecte és {{percent}}.",
-      "imageSize": "Les imatges i els fotogrames de vídeo es redimensionen a aquesta mida abans de la detecció. Una mida més gran pot trobar animals petits o llunyans, però és més lenta i fa servir més memòria. El valor per defecte del model és el millor en la majoria dels casos.",
+      "imageSize": "Les fotos i els fotogrames de vídeo es redimensionen a aquesta mida abans de la detecció. Una mida més gran pot trobar animals petits o llunyans, però és més lenta i fa servir més memòria. El valor per defecte del model és el millor en la majoria dels casos.",
       "independence": "Les seqüències de la mateixa espècie a la mateixa càmera dins d’aquest interval compten com un sol contacte. Amb 2 minuts o menys, cada seqüència és un contacte. El valor per defecte és de 30 minuts.",
-      "mediaFilter": "Quins fitxers mira l’IA. Els fitxers exclosos no s’analitzen i no surten als resultats. El valor per defecte és Imatges i vídeos.",
+      "mediaFilter": "Quins fitxers mira l’IA. Els fitxers exclosos no s’analitzen i no surten als resultats. El valor per defecte és Fotos i vídeos.",
       "rollup": "Quan el model no pot dir l’espècie exacta amb prou confiança, etiqueta l’animal amb un grup més ampli, com ara el gènere o la família. Exemple: si dubta entre dues espècies de cérvol, etiqueta l’animal com a «cérvol» en lloc de triar-ne una a l’atzar. Activat per defecte.",
       "selfDetecting": "Aquest model diu l’espècie mentre detecta, de manera que aquesta opció no s’aplica.",
       "smoothing": "Mira totes les fotos agrupades en una seqüència i canvia una etiqueta que desentona perquè coincideixi amb la resta. Exemple: en una ràfega en què gairebé tot són cérvols i hi ha un sol cabirol, el cabirol es corregeix a cérvol.",
@@ -3160,12 +3150,12 @@
       "retroactive": "Afecta totes les estadístiques retroactivament."
     },
     "media": {
-      "all": "Imatges i vídeos",
-      "images": "Només imatges",
+      "all": "Fotos i vídeos",
+      "images": "Només fotos",
       "videos": "Només vídeos"
     },
     "models": {
-      "help": "Els models que analitzen les vostres imatges. Els canvis només s’apliquen a les anàlisis noves.",
+      "help": "Els models que analitzen les vostres fotos. Els canvis només s’apliquen a les anàlisis noves.",
       "title": "Models"
     },
     "page": {
@@ -3181,7 +3171,7 @@
       "classification": "Mida del lot de classificació",
       "detection": "Mida del lot de detecció",
       "embedding": "Mida del lot d’embedding",
-      "help": "Quantes imatges processa alhora cada model. Un nombre més alt és més ràpid, però fa servir més memòria. No el canvieu si no teniu errors de falta de memòria.",
+      "help": "Quantes fotos processa alhora cada model. Un nombre més alt és més ràpid, però fa servir més memòria. No el canvieu si no teniu errors de falta de memòria.",
       "title": "Rendiment"
     },
     "prepare": {
@@ -3368,7 +3358,7 @@
       "allTagKeys": "Tots",
       "habitat": "Hàbitat",
       "habitatCount_one": "{{count}} hàbitat",
-      "habitatCount_many": "{{count}} de hàbitats",
+      "habitatCount_many": "{{count}} d’hàbitats",
       "habitatCount_other": "{{count}} hàbitats",
       "searchPlaceholder": "Cerca noms, ID, etc.",
       "tagCount_one": "{{count}} tag",
@@ -3427,10 +3417,10 @@
   "speciesRates": {
     "about": {
       "how": "Per punt de mostreig, freqüència = observacions / dies-càmera, en la unitat triada a Visualització > Unitat de freqüència. Compten tots els punts de mostreig amb com a mínim un dia-càmera en l’interval de dates, i un punt de mostreig on no s’ha vist mai l’espècie té una freqüència de zero. Després es calculen la mitjana i la desviació estàndard dels n punts de mostreig, i l’interval de confiança del 95% = mitjana ± t × DE / √n, amb t de la distribució de Student amb n − 1 graus de llibertat, el mètode de l’índex de captures amb càmeres de fototrampeig de Nova Zelanda (Sweetapple i Hickling 2024). El límit inferior s’atura a zero. Amb un sol punt de mostreig no hi ha variació per mesurar, i la DE i l’interval queden buits. Els desplegaments sense punt de mostreig no s’inclouen. Una observació sense etiqueta d’espècie surt amb la seva classe del detector.",
-      "what": "Una fila per espècie, per als punts de mostreig i les dates triats a dalt. Cada punt de mostreig té la seva pròpia freqüència de detecció de l’espècie. La mitjana és la d’aquestes freqüències per punt de mostreig, la DE indica quant difereixen els punts de mostreig i l’interval de confiança del 95% indica com de segura és la mitjana. La mitjana més alta va primer. Compareu una espècie amb ella mateixa, entre períodes o punts de mostreig, i no amb altres espècies: la freqüència també depèn de si una espècie és fàcil de detectar, de manera que una freqüència més alta no vol dir més animals (Sollmann et al. 2013). Per a comparar dos períodes, com ara abans i després d’una actuació de control, indiqueu l’interval de dates del primer, baixeu la taula i després indiqueu l’altre."
+      "what": "Una fila per espècie, per als punts de mostreig i les dates triats a dalt. Cada punt de mostreig té la seva pròpia freqüència d’observació de l’espècie. La mitjana és la d’aquestes freqüències per punt de mostreig, la DE indica quant difereixen els punts de mostreig i l’interval de confiança del 95% indica com de segura és la mitjana. La mitjana més alta va primer. Compareu una espècie amb ella mateixa, entre períodes o punts de mostreig, i no amb altres espècies: la freqüència també depèn de si una espècie és fàcil de detectar, de manera que una freqüència més alta no vol dir més animals (Sollmann et al. 2013). Per a comparar dos períodes, com ara abans i després d’una actuació de control, indiqueu l’interval de dates del primer, baixeu la taula i després indiqueu l’altre."
     },
     "page": {
-      "subtitle": "Freqüència de detecció per espècie, amb la seva incertesa"
+      "subtitle": "Freqüència d’observació per espècie, amb la seva incertesa"
     },
     "table": {
       "caption_one": "Observacions {{unit}}: la mitjana de la freqüència de {{count}} punt de mostreig",
@@ -3456,9 +3446,9 @@
       "label": "Profunditat de la divisió"
     },
     "dialog": {
-      "description": "Un desplegament és una càmera en un lloc que grava de manera contínua, és a dir, el que recolliu en una targeta SD. Si la carpeta en barreja uns quants, dividiu-la segons la jerarquia de carpetes perquè cada part sigui un sol desplegament. Les imatges i els vídeos originals es queden on són al disc. Els punts de referència i les distàncies de l’estimació de distàncies no es conserven.",
+      "description": "Un desplegament és una càmera en un lloc que grava de manera contínua, és a dir, el que recolliu en una targeta SD. Si la carpeta en barreja uns quants, dividiu-la segons la jerarquia de carpetes perquè cada part sigui un sol desplegament. Les fotos i els vídeos originals es queden on són al disc. Els punts de referència i les distàncies de l’estimació de distàncies no es conserven.",
       "original": "Carpeta original",
-      "title": "Dividiu el desplegament"
+      "title": "Divideix el desplegament"
     },
     "done_one": "Dividit en {{count}} desplegament",
     "done_many": "Dividit en {{count}} de desplegaments",
@@ -3470,9 +3460,6 @@
       "willCreate_one": "Es crearà {{count}} desplegament:",
       "willCreate_many": "Es crearan {{count}} de desplegaments:",
       "willCreate_other": "Es crearan {{count}} desplegaments:"
-    },
-    "target": {
-      "counts": "{{images}} fotos, {{videos}} vídeos"
     },
     "toast": {
       "failed": "No s’ha pogut dividir"
@@ -3632,9 +3619,9 @@
       "saveWithout": "Desa sense taxonomia"
     },
     "title": {
-      "add": "Afegiu una etiqueta nova",
-      "addCustom": "Afegiu una etiqueta personalitzada",
-      "edit": "Editeu l’etiqueta personalitzada"
+      "add": "Afegeix una etiqueta nova",
+      "addCustom": "Afegeix una etiqueta personalitzada",
+      "edit": "Edita l’etiqueta personalitzada"
     },
     "toast": {
       "created": "S’ha creat l’etiqueta «{{name}}»",
@@ -3654,7 +3641,7 @@
   "timeline": {
     "about": {
       "how": "Cada barra blau verdós és una sessió contínua d’una càmera: el període des de la primera captura d’aquella càmera fins a l’última. Els dies sense activitat dins d’una sessió també compten com a dies-càmera actius, d’acord amb la convenció habitual en la bibliografia de fototrampeig. Els espais en blanc entre les barres d’una fila volen dir que en aquell punt de mostreig no hi havia seguiment.",
-      "howHeatmap": "Una cel·la del mapa de calor compta totes les imatges i vídeos capturats en aquell punt de mostreig aquell dia, amb totes les càmeres juntes en una fila. Això indica quant s’ha activat la càmera, no quanta fauna ha passat: una càmera que s’activa amb el moviment de la vegetació es veu tan fosca com un camí de pas amb molts animals. El color va del nombre més baix fins al terç superior del rang, de manera que un sol dia excepcional no fa empal·lidir els altres punts de mostreig. Amb més d’un any a la pantalla, les cel·les passen a blocs setmanals perquè es puguin llegir. Els fitxers sense hora de captura no s’inclouen aquí, com a la resta d’aquesta pàgina, però sí en el nombre de fitxers que surt en passar per sobre d’una barra.",
+      "howHeatmap": "Una cel·la del mapa de calor compta totes les fotos i vídeos capturats en aquell punt de mostreig aquell dia, amb totes les càmeres juntes en una fila. Això indica quant s’ha activat la càmera, no quanta fauna ha passat: una càmera que s’activa amb el moviment de la vegetació es veu tan fosca com un camí de pas amb molts animals. El color va del nombre més baix fins al terç superior del rang, de manera que un sol dia excepcional no fa empal·lidir els altres punts de mostreig. Amb més d’un any a la pantalla, les cel·les passen a blocs setmanals perquè es puguin llegir. Els fitxers sense hora de captura no s’inclouen aquí, com a la resta d’aquesta pàgina, però sí en el nombre de fitxers que surt en passar per sobre d’una barra.",
       "howStacked": "Les barres apilades en una fila volen dir que el desplegament contenia fitxers de diverses càmeres que funcionaven alhora. El gràfic de càmeres simultànies de dalt compta quantes càmeres gravaven cada dia natural. Les files amb molts buits, o els desplegaments amb moltes barres apilades, solen indicar un esforç de mostreig desigual, que val la pena esmentar als mètodes o tenir en compte en les anàlisis posteriors.",
       "what": "Una fila per punt de mostreig. El gràfic d’àrea de dalt mostra quantes càmeres estaven actives cada dia en tot el mostreig. Arrossegueu horitzontalment sobre l’eix de dates de dalt per a ampliar un període concret.",
       "whatBars": "La vista Barres respon quan s’ha fet el seguiment d’un punt de mostreig. Cada barra blau verdós és un interval de dies-càmera per carpeta: del primer fitxer de la càmera fins a l’últim en una subcarpeta. L’espai en blanc entre les barres d’una mateixa fila és el temps sense seguiment.",
@@ -3726,7 +3713,7 @@
   "trend": {
     "about": {
       "how": "Per punt de mostreig, freqüència = observacions / dies-càmera, en la unitat triada a Visualització > Unitat de freqüència. Un punt de mostreig amb esforç de mostreig i sense observacions té una freqüència de zero. Després es calculen la mitjana i la desviació estàndard dels n punts de mostreig, i l’interval de confiança del 95% = mitjana ± t × DE / √n, amb t de la distribució de Student amb n − 1 graus de llibertat, el mètode de l’índex de captures amb càmeres de fototrampeig de Nova Zelanda (Sweetapple i Hickling 2024). El límit inferior s’atura a zero. Un punt de mostreig compta en una setmana o un mes si va estar actiu com a mínim el 80% dels dies, de manera que una càmera que va començar o acabar a mig període no el distorsiona. Un període sense cap punt de mostreig així és un buit, no un zero, i també ho és una setmana o un mes que l’interval de dates talla. Els desplegaments sense punt de mostreig no s’inclouen. Amb pocs punts de mostreig, l’interval és ample i aproximat. Fixeu-vos en el nombre de punts de mostreig que surt al costat.",
-      "what": "Cada punt de mostreig té la seva pròpia freqüència de detecció. Una línia és la mitjana d’aquestes freqüències per setmana o mes, i la banda mostra com de segura és aquesta mitjana: amb més punts de mostreig, o amb punts de mostreig que s’assemblen, la banda és més estreta. Línies determina què és una línia: Sumades dibuixa una línia per a totes les etiquetes del filtre juntes, Per espècie dibuixa una línia per a cadascuna de fins a quatre espècies, i Un gràfic per espècie dona a cadascuna el seu gràfic i la seva escala, per a una espècie rara al costat d’una de comuna. Passeu per sobre d’un punt per a veure’n les dates, l’interval de confiança del 95% i el nombre de punts de mostreig. Una observació compta individus: el nombre confirmat de cada contacte, o el nombre de l’IA si encara no s’ha confirmat. Un dia-càmera és un dia en què una càmera estava activa. La mitjana de les freqüències per punt de mostreig difereix de la freqüència única del tauler quan els punts de mostreig han funcionat durant temps diferents: aquí tots els punts de mostreig pesen igual. La freqüència és un índex de quants animals hi ha, no un recompte: pot seguir la densitat de prop (Rovero i Marshall 2009), però també puja i baixa segons l’activitat dels animals, per exemple entre estacions."
+      "what": "Cada punt de mostreig té la seva pròpia freqüència d’observació. Una línia és la mitjana d’aquestes freqüències per setmana o mes, i la banda mostra com de segura és aquesta mitjana: amb més punts de mostreig, o amb punts de mostreig que s’assemblen, la banda és més estreta. Línies determina què és una línia: Sumades dibuixa una línia per a totes les etiquetes del filtre juntes, Per espècie dibuixa una línia per a cadascuna de fins a quatre espècies, i Un gràfic per espècie dona a cadascuna el seu gràfic i la seva escala, per a una espècie rara al costat d’una de comuna. Passeu per sobre d’un punt per a veure’n les dates, l’interval de confiança del 95% i el nombre de punts de mostreig. Una observació compta individus: el nombre confirmat de cada contacte, o el nombre de l’IA si encara no s’ha confirmat. Un dia-càmera és un dia en què una càmera estava activa. La mitjana de les freqüències per punt de mostreig difereix de la freqüència única del tauler quan els punts de mostreig han funcionat durant temps diferents: aquí tots els punts de mostreig pesen igual. La freqüència és un índex de quants animals hi ha, no un recompte: pot seguir la densitat de prop (Rovero i Marshall 2009), però també puja i baixa segons l’activitat dels animals, per exemple entre estacions."
     },
     "chart": {
       "axis": "Observacions {{unit}}",
@@ -3751,7 +3738,7 @@
       "summed": "Sumades"
     },
     "page": {
-      "subtitle": "Freqüència de detecció al llarg del temps, amb la seva incertesa"
+      "subtitle": "Freqüència d’observació al llarg del temps, amb la seva incertesa"
     },
     "period": {
       "daily": "Diari",
@@ -3824,7 +3811,7 @@
       "apply": "Aplica",
       "empty": "No hi ha cap etiqueta amb observacions",
       "help": "Trieu quines etiquetes s’inclouen als resultats. Els nombres segueixen els altres filtres de la pàgina.",
-      "title": "Filtreu per etiqueta"
+      "title": "Filtra per etiqueta"
     },
     "labels": {
       "all": "Totes les etiquetes",

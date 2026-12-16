@@ -181,7 +181,7 @@
       "device": "Se ejecuta en:",
       "elapsed": "Tiempo transcurrido:",
       "finalizing": "Finalizando...",
-      "left": "quedan {{time}}",
+      "left": "tiempo restante: {{time}}",
       "remaining": "Tiempo restante:",
       "starting": "Iniciando..."
     },
@@ -844,7 +844,6 @@
     "preview_many": "Se importarán {{count}} despliegues:",
     "preview_other": "Se importarán {{count}} despliegues:",
     "row": {
-      "files": "{{images}} fotos, {{videos}} videos",
       "noSite": "Sin sitio",
       "paired": "Emparejadas"
     },
@@ -1524,9 +1523,9 @@
       "deselectHelp": "Deseleccionar (Esc)",
       "markFalse": "Marcar falsa",
       "relabel": "Reetiquetar",
-      "selected_one": "{{count}} seleccionada",
-      "selected_many": "{{count}} seleccionadas",
-      "selected_other": "{{count}} seleccionadas",
+      "selected_one": "Selección: {{count}}",
+      "selected_many": "Selección: {{count}}",
+      "selected_other": "Selección: {{count}}",
       "setTo": "Cambiar a <name/>",
       "setToHelp_one": "Reetiquetar a {{name}} y verificar",
       "setToHelp_many": "Reetiquetar las {{count}} a {{name}} y verificar",
@@ -1652,9 +1651,9 @@
       "howMany": "Cuántos recortes similares mostrar",
       "loading": "Buscando recortes similares...",
       "more": "Más",
-      "showing_one": "Mostrando la más similar ({{number}})",
-      "showing_many": "Mostrando las {{number}} más similares",
-      "showing_other": "Mostrando las {{number}} más similares"
+      "showing_one": "Mostrando el más similar ({{number}})",
+      "showing_many": "Mostrando los {{number}} más similares",
+      "showing_other": "Mostrando los {{number}} más similares"
     },
     "sort": {
       "newest": "Ordenar por más nuevas",
@@ -1778,7 +1777,7 @@
     },
     "popup": {
       "aggregated": "Métricas agregadas",
-      "empty": "(en blanco)",
+      "empty": "(sin observaciones)",
       "nights": "Días-trampa: {{nights}}",
       "observations": "Obs.: {{number}}",
       "rate": "Tasa: {{rate}}",
@@ -1792,7 +1791,7 @@
   "matrix": {
     "about": {
       "how": "Solo cuentan las detecciones verificadas. La columna de la predicción viene de la salida original de la IA, guardada en el momento del análisis, y no cambia nunca por la agrupación taxonómica, el suavizado ni las reetiquetas. Las clases se agrupan en el rango taxonómico seleccionado. El filtro de las N primeras conserva las clases más grandes y reúne el resto en una fila y una columna «Otros», para que los totales sigan cuadrando.",
-      "what": "Una celda por combinación de etiquetas. La fila es la etiqueta actual tras la verificación humana. La columna es lo que la IA predijo al principio. Las celdas de la diagonal son coincidencias. Las demás muestran qué clase confundió la IA con cuál. El color es más oscuro cuando la celda domina su fila (o su columna, en el modo de precisión), para que destaquen los pares más fuertes."
+      "what": "Una celda por combinación de etiquetas, con el número de detecciones. La fila es la etiqueta actual tras la verificación humana. La columna es lo que la IA predijo al principio. Las celdas de la diagonal son coincidencias. Las demás muestran qué clase confundió la IA con cuál. El color es más oscuro cuando la celda domina su fila (o su columna, en el modo de precisión), para que destaquen los pares más fuertes."
     },
     "axis": {
       "predicted": "Predicción (IA)",
@@ -2470,9 +2469,9 @@
       "deploymentCount_many": "{{number}} despliegues",
       "deploymentCount_other": "{{number}} despliegues",
       "description": "Esta acción no se puede deshacer. Se eliminarán de forma permanente el proyecto y todos sus datos.",
-      "files_one": "{{number}} foto o video, con todas las predicciones y clasificaciones de la IA",
-      "files_many": "{{number}} fotos y videos, con todas las predicciones y clasificaciones de la IA",
-      "files_other": "{{number}} fotos y videos, con todas las predicciones y clasificaciones de la IA",
+      "files_one": "Los datos de {{number}} foto o video, con todas las predicciones y clasificaciones de la IA",
+      "files_many": "Los datos de {{number}} fotos y videos, con todas las predicciones y clasificaciones de la IA",
+      "files_other": "Los datos de {{number}} fotos y videos, con todas las predicciones y clasificaciones de la IA",
       "metadata": "Todos los metadatos y registros de la base de datos",
       "results": "Todos los resultados de observaciones y análisis",
       "siteCount_one": "{{number}} sitio",
@@ -2970,19 +2969,10 @@
       "button": "Añadir especie",
       "title": "Añadir una especie que la IA no vio (N)"
     },
-    "card": {
-      "imageCount_one": "{{count}} foto",
-      "imageCount_many": "{{count}} fotos",
-      "imageCount_other": "{{count}} fotos",
-      "mixedCount": "{{images}} fotos + {{videos}} videos",
-      "videoCount_one": "{{count}} video",
-      "videoCount_many": "{{count}} videos",
-      "videoCount_other": "{{count}} videos"
-    },
     "confirm": {
       "button": "Confirmar",
       "done": "Confirmado",
-      "reset": "Volver a la IA"
+      "reset": "Restablecer los números de la IA"
     },
     "empty": {
       "clear": "Borrar todos los filtros",
@@ -3471,9 +3461,6 @@
       "willCreate_many": "Se crearán {{count}} despliegues:",
       "willCreate_other": "Se crearán {{count}} despliegues:"
     },
-    "target": {
-      "counts": "{{images}} fotos, {{videos}} videos"
-    },
     "toast": {
       "failed": "No se pudo dividir"
     }
@@ -3743,7 +3730,7 @@
     },
     "filter": {
       "lines": "Líneas",
-      "period": "Periodo"
+      "period": "Unidad de tiempo"
     },
     "lines": {
       "charts": "Un gráfico por especie",

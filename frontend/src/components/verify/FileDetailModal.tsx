@@ -123,6 +123,7 @@ import {
 } from "../../lib/track-utils";
 import { canvasImage, frameImageUrl, warmClipFrames } from "../../lib/clip-frames";
 import { basename } from "../../lib/path-utils";
+import { resolveSpeciesName } from "../../lib/species-name-mode";
 import { useLabelOptions, type LabelOption } from "../../hooks/useLabelOptions";
 import { shortcutSlotFromKey, useShortcutLabels } from "../../hooks/useShortcutLabels";
 import { Button } from "../ui/button";
@@ -1449,7 +1450,7 @@ export function FileDetailModal({
                 onClick={matchMajority}
                 title={
                   majority
-                    ? actionTitles(seen, onScreen.length).relabelTo(majority.common_name ?? majority.label)
+                    ? actionTitles(seen, onScreen.length).relabelTo(resolveSpeciesName(majority))
                     : undefined
                 }
               >
@@ -1457,7 +1458,7 @@ export function FileDetailModal({
                 <span className="truncate">
                   {canMatchMajority
                     ? t("viewer.action.setAllTo", "Set all to {{label}}", {
-                        label: majority.common_name ?? majority.label,
+                        label: resolveSpeciesName(majority),
                       })
                     : t("viewer.action.setAllMajority", "Set all to the majority")}
                 </span>

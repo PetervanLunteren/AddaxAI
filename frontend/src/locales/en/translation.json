@@ -802,7 +802,6 @@
     "preview_one": "{{count}} deployment will be imported:",
     "preview_other": "{{count}} deployments will be imported:",
     "row": {
-      "files": "{{images}} img, {{videos}} vid",
       "noSite": "No site",
       "paired": "Paired"
     },
@@ -1695,7 +1694,7 @@
   "matrix": {
     "about": {
       "how": "Only verified detections count. The predicted column comes from the raw AI output captured at analysis time and is never changed by rollup, smoothing, or relabels. Classes are grouped at the selected taxonomic rank. The top-N filter keeps the biggest classes and folds the rest into an \"Other\" row and column so the totals still add up.",
-      "what": "One cell per detection. Row is the current label after human verification. Column is what the AI originally predicted. Diagonal cells are agreements. Off-diagonal cells show which class the AI mistook for which. Cell colour is darker when the cell dominates its row (or its column in precision mode), so the strong pairs stand out."
+      "what": "One cell per pair of labels, with the number of detections. Row is the current label after human verification. Column is what the AI originally predicted. Diagonal cells are agreements. Off-diagonal cells show which class the AI mistook for which. Cell colour is darker when the cell dominates its row (or its column in precision mode), so the strong pairs stand out."
     },
     "axis": {
       "predicted": "Predicted (AI)",
@@ -2358,8 +2357,8 @@
       "deploymentCount_one": "{{number}} deployment",
       "deploymentCount_other": "{{number}} deployments",
       "description": "This action cannot be undone. This will permanently delete the project and all associated data.",
-      "files_one": "{{number}} images and videos, with every AI prediction and classification on them",
-      "files_other": "{{number}} images and videos, with every AI prediction and classification on them",
+      "files_one": "The record of {{number}} image or video, with every AI prediction and classification on it",
+      "files_other": "The records of {{number}} images and videos, with every AI prediction and classification on them",
       "metadata": "All metadata and database records",
       "results": "All observation results and analyses",
       "siteCount_one": "{{number}} site",
@@ -2818,13 +2817,6 @@
     "add": {
       "button": "Add species",
       "title": "Add a species the AI missed (N)"
-    },
-    "card": {
-      "imageCount_one": "{{count}} image",
-      "imageCount_other": "{{count}} images",
-      "mixedCount": "{{images}} img + {{videos}} vid",
-      "videoCount_one": "{{count}} video",
-      "videoCount_other": "{{count}} videos"
     },
     "confirm": {
       "button": "Confirm",
@@ -3305,9 +3297,6 @@
       "onlyOne": "Only one folder holds files here, so there is nothing to split. Splitting needs at least two subfolders that each hold files.",
       "willCreate_one": "Will create {{count}} deployment:",
       "willCreate_other": "Will create {{count}} deployments:"
-    },
-    "target": {
-      "counts": "{{images}} img, {{videos}} vid"
     },
     "toast": {
       "failed": "Split failed"

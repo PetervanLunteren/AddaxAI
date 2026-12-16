@@ -12,7 +12,7 @@
       "contributors": "Bijdragers aan de code",
       "order": "Live opgehaald van GitHub. De volgorde is op aantal commits, niet op de grootte van de bijdrage.",
       "text": "Gebouwd en onderhouden door Peter van Lunteren (<company/>, <email/>). Het zou er heel anders uitzien zonder Dan Morris, een belangrijke samenwerkingspartner en een gulle adviseur bij alles wat lastig is.",
-      "title": "Aangemaakt door"
+      "title": "Gemaakt door"
     },
     "license": {
       "license": "Licentie van AddaxAI: <license/>",
@@ -128,10 +128,10 @@
     "folder": {
       "change": "Wijzigen",
       "choose": "Map kiezen…",
-      "dateRange": "Datums lopen ongeveer van {{range}}",
+      "dateRange": "Datums ongeveer: {{range}}",
       "drop": "Laat los om de map te kiezen",
       "dropOrBrowse": "Sleep een map hierheen, of klik om te bladeren",
-      "fileDateRange": "Datums lopen ongeveer van {{range}} (op basis van bestandsdatums)",
+      "fileDateRange": "Datums ongeveer: {{range}} (op basis van bestandsdatums)",
       "imageCount_one": "{{count}} foto",
       "imageCount_other": "{{count}} foto's",
       "label": "Map",
@@ -592,7 +592,7 @@
       "views": "Dashboardweergaven"
     },
     "photos": {
-      "heroCaption": "Elk bezoek een nieuwe. Klik om het label te controleren.",
+      "heroCaption": "Elk bezoek een nieuw dier. Klik om het label te controleren.",
       "heroTitle": "Willekeurig dier",
       "none": "Geen dierenfoto's met hoge zekerheid in deze selectie",
       "open": "{{name}}. Dit bestand openen op de pagina Labels",
@@ -802,7 +802,6 @@
     "preview_one": "{{count}} plaatsing wordt geïmporteerd:",
     "preview_other": "{{count}} plaatsingen worden geïmporteerd:",
     "row": {
-      "files": "{{images}} foto's, {{videos}} video's",
       "noSite": "Geen locatie",
       "paired": "Gekoppeld"
     },
@@ -1520,7 +1519,7 @@
       "framesOf": "Frames waarin de AI het dier volgde, {{file}}",
       "similar": "Lijkt op deze uitsnede, {{scope}}",
       "suggestions": "Suggesties, {{scope}}",
-      "suggestionsLeft": "Nog {{number}} suggesties, {{scope}}"
+      "suggestionsLeft": "Resterende suggesties: {{number}}, {{scope}}"
     },
     "loading": {
       "detections": "Detecties laden",
@@ -1556,7 +1555,7 @@
     "similar": {
       "empty": "Er zijn hier geen detecties meer die nog niet zijn gecontroleerd. Ga terug naar je detecties om verder te gaan met controleren.",
       "emptyTitle": "Geen uitsnedes meer die erop lijken",
-      "failed": "Kon geen uitsnedes vinden die erop lijken",
+      "failed": "Zoeken naar vergelijkbare uitsnedes mislukt",
       "fewer": "Minder",
       "find": "Vergelijkbare zoeken",
       "howMany": "Hoeveel vergelijkbare uitsnedes je wilt zien",
@@ -1695,7 +1694,7 @@
   "matrix": {
     "about": {
       "how": "Alleen gecontroleerde detecties tellen mee. De voorspelde kolom komt uit de ruwe AI-uitvoer tijdens de analyse en verandert nooit door terugvallen op een hogere rang, afvlakking of gewijzigde labels. Klassen zijn gegroepeerd op de gekozen taxonomische rang. Het top-N-filter houdt de grootste klassen en voegt de rest samen in een rij en kolom \"Overig\", zodat de totalen blijven kloppen.",
-      "what": "Elke detectie staat in één cel. De rij is het huidige label na controle door een mens. De kolom is wat de AI oorspronkelijk voorspelde. Cellen op de diagonaal zijn overeenkomsten. De andere cellen tonen welke klasse de AI met welke verwarde. Een cel is donkerder als die een groter deel van de rij vormt (of van de kolom, in de precisiemodus), zodat sterke combinaties opvallen."
+      "what": "Eén cel per combinatie van labels, met het aantal detecties. De rij is het huidige label na controle door een mens. De kolom is wat de AI oorspronkelijk voorspelde. Cellen op de diagonaal zijn overeenkomsten. De andere cellen tonen welke klasse de AI met welke verwarde. Een cel is donkerder als die een groter deel van de rij vormt (of van de kolom, in de precisiemodus), zodat sterke combinaties opvallen."
     },
     "axis": {
       "predicted": "Voorspeld (AI)",
@@ -2358,8 +2357,8 @@
       "deploymentCount_one": "{{number}} plaatsing",
       "deploymentCount_other": "{{number}} plaatsingen",
       "description": "Dit kan niet ongedaan worden gemaakt. Het project en alle bijbehorende gegevens worden definitief verwijderd.",
-      "files_one": "{{number}} foto of video, met alle voorspellingen en classificaties van de AI",
-      "files_other": "{{number}} foto's en video's, met alle voorspellingen en classificaties van de AI",
+      "files_one": "De gegevens van {{number}} foto of video, met alle voorspellingen en classificaties van de AI",
+      "files_other": "De gegevens van {{number}} foto's en video's, met alle voorspellingen en classificaties van de AI",
       "metadata": "Alle metadata en gegevens in de database",
       "results": "Alle waarnemingen en analyses",
       "siteCount_one": "{{number}} locatie",
@@ -2599,7 +2598,7 @@
       "choose": "Map kiezen",
       "confirm": "Ja, dat klopt",
       "nowAt": "Maar het lijkt erop dat ze nu hier staan:",
-      "reject": "Nee, ik weet waar het staat",
+      "reject": "Nee, ik weet waar ze staan",
       "title_one": "Kan de bestanden van {{count}} plaatsing niet vinden",
       "title_other": "Kan de bestanden van {{count}} plaatsingen niet vinden",
       "titleIn_one": "Kan de bestanden van {{count}} plaatsing in <folder/> niet vinden",
@@ -2819,17 +2818,10 @@
       "button": "Soort toevoegen",
       "title": "Een soort toevoegen die de AI heeft gemist (N)"
     },
-    "card": {
-      "imageCount_one": "{{count}} foto",
-      "imageCount_other": "{{count}} foto's",
-      "mixedCount": "{{images}} foto's + {{videos}} video's",
-      "videoCount_one": "{{count}} video",
-      "videoCount_other": "{{count}} video's"
-    },
     "confirm": {
       "button": "Bevestigen",
       "done": "Bevestigd",
-      "reset": "Terug naar AI"
+      "reset": "Herstellen naar AI"
     },
     "empty": {
       "clear": "Alle filters wissen",
@@ -3128,7 +3120,7 @@
       "markUnknown": "Markeren als onbekend (onherkenbaar)",
       "matchMajority": "Label wijzigen in het meest voorkomende",
       "matchSelection": "Label wijzigen in het meest voorkomende in de selectie",
-      "nextBox": "Volgende / vorige kader selecteren",
+      "nextBox": "Volgend / vorig kader selecteren",
       "nextSequence": "Volgende reeks selecteren om te controleren (bij sorteren op reeks)",
       "openDetail": "Details openen",
       "openFile": "Bestand openen",
@@ -3305,9 +3297,6 @@
       "onlyOne": "Er is hier maar één map met bestanden, dus er valt niets te splitsen. Voor splitsen zijn minstens twee submappen met bestanden nodig.",
       "willCreate_one": "Maakt {{count}} plaatsing aan:",
       "willCreate_other": "Maakt {{count}} plaatsingen aan:"
-    },
-    "target": {
-      "counts": "{{images}} foto's, {{videos}} video's"
     },
     "toast": {
       "failed": "Splitsen mislukt"
@@ -3565,7 +3554,7 @@
     },
     "filter": {
       "lines": "Lijnen",
-      "period": "Periode"
+      "period": "Tijdseenheid"
     },
     "lines": {
       "charts": "Eén grafiek per soort",

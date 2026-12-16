@@ -44,7 +44,8 @@ export type FilterFieldDef =
       kind: "multi-select";
       options: MultiSelectOption[];
       placeholder?: string;
-      summary?: (count: number) => string;
+      /** "3 sites", on the control and in the chip. */
+      summary: (count: number) => string;
     })
   | (FieldBase & {
       kind: "date";
@@ -201,7 +202,7 @@ export function FilterBar({ value, onChange, fields }: FilterBarProps) {
       } else {
         chips.push({
           key: `${field.key}`,
-          label: `${arr.length} ${field.label.toLowerCase()}`,
+          label: field.summary(arr.length),
           onRemove: () => onChange(setField(value, field.key, undefined)),
         });
       }

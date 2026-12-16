@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { deploymentsApi } from "../../api/deployments";
 import { ApiError } from "../../lib/api-client";
 import { invalidateProjectData } from "../../lib/invalidate-project";
+import { describeMedia } from "../../lib/sequence-media";
 import { Button } from "../ui/button";
 import { StartTruncatedPath } from "../ui/start-truncated-path";
 import {
@@ -205,10 +206,7 @@ export function SplitDeploymentDialog({
                       path={target.folder_path}
                     />
                     <span className="tabular-nums text-muted-foreground shrink-0">
-                      {t("split.target.counts", "{{images}} img, {{videos}} vid", {
-                        images: target.image_count,
-                        videos: target.video_count,
-                      })}
+                      {describeMedia(target.image_count, target.video_count)}
                     </span>
                   </li>
                 ))}

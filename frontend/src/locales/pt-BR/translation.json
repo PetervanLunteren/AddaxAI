@@ -129,10 +129,10 @@
     "folder": {
       "change": "Alterar",
       "choose": "Escolher pasta…",
-      "dateRange": "As datas vão aproximadamente de {{range}}",
+      "dateRange": "Datas aproximadas: {{range}}",
       "drop": "Solte para selecionar a pasta",
       "dropOrBrowse": "Solte uma pasta aqui ou clique para procurar",
-      "fileDateRange": "As datas vão aproximadamente de {{range}} (pelas datas dos arquivos)",
+      "fileDateRange": "Datas aproximadas: {{range}} (pelas datas dos arquivos)",
       "imageCount_one": "{{count}} foto",
       "imageCount_many": "{{count}} fotos",
       "imageCount_other": "{{count}} fotos",
@@ -181,7 +181,7 @@
       "device": "Executando em:",
       "elapsed": "Tempo decorrido:",
       "finalizing": "Finalizando...",
-      "left": "faltam {{time}}",
+      "left": "tempo restante: {{time}}",
       "remaining": "Tempo restante:",
       "starting": "Iniciando..."
     },
@@ -605,13 +605,13 @@
       "withoutSite_other": "{{count}} implantações não têm ponto amostral e não estão no mapa."
     },
     "missingDates": {
-      "excluded_one": "Exclui {{number}} arquivo sem data de captura.",
-      "excluded_many": "Exclui {{number}} arquivos sem data de captura.",
-      "excluded_other": "Exclui {{number}} arquivos sem data de captura.",
+      "excluded_one": "Não inclui {{number}} arquivo sem data de captura.",
+      "excluded_many": "Não inclui {{number}} arquivos sem data de captura.",
+      "excluded_other": "Não inclui {{number}} arquivos sem data de captura.",
       "files_one": "{{missing}} de {{total}} arquivo sem data de captura.",
       "files_many": "{{missing}} de {{total}} arquivos sem data de captura.",
       "files_other": "{{missing}} de {{total}} arquivos sem data de captura.",
-      "metrics_one": "As métricas ligadas ao tempo (atividade, tendências, taxas por armadilha-dia) consideram só o {{number}} arquivo com data.",
+      "metrics_one": "As métricas ligadas ao tempo (atividade, tendências, taxas por armadilha-dia) consideram só {{number}} arquivo com data.",
       "metrics_many": "As métricas ligadas ao tempo (atividade, tendências, taxas por armadilha-dia) consideram só os {{number}} arquivos com data.",
       "metrics_other": "As métricas ligadas ao tempo (atividade, tendências, taxas por armadilha-dia) consideram só os {{number}} arquivos com data."
     },
@@ -844,7 +844,6 @@
     "preview_many": "{{count}} implantações serão importadas:",
     "preview_other": "{{count}} implantações serão importadas:",
     "row": {
-      "files": "{{images}} fotos, {{videos}} vídeos",
       "noSite": "Sem ponto amostral",
       "paired": "Pareada"
     },
@@ -1000,7 +999,7 @@
       "fileCount_many": "{{count}} arquivos",
       "fileCount_other": "{{count}} arquivos",
       "help": "O AddaxAI está medindo a que distância da câmera está cada detecção.",
-      "measured": "{{files}} medidos em {{deployments}}.",
+      "measured": "Distância medida: {{files}}, {{deployments}}.",
       "moreFiles": "e mais {{number}}",
       "row": "Distância",
       "stopping": "Parando a estimativa de distância...",
@@ -1520,8 +1519,8 @@
       "liked": "Curtido"
     },
     "bulk": {
-      "deselect": "Desmarcar",
-      "deselectHelp": "Desmarcar (Esc)",
+      "deselect": "Limpar seleção",
+      "deselectHelp": "Limpar seleção (Esc)",
       "markFalse": "Detecção falsa",
       "relabel": "Mudar rótulo",
       "selected_one": "{{count}} selecionado",
@@ -1533,7 +1532,7 @@
       "setToHelp_other": "Mudar o rótulo de todos os {{count}} para {{name}} e validar",
       "undo": "Desfazer",
       "undoHelp": "Desfazer a última ação",
-      "unknown": "Não identificado",
+      "unknown": "Desconhecido",
       "unknownHelp": "Marcar como animal não identificado e validar",
       "unverify": "Retirar validação",
       "unverifyHelp": "Tira a marca de validado. Os rótulos ficam.",
@@ -1792,7 +1791,7 @@
   "matrix": {
     "about": {
       "how": "Só contam as detecções validadas. A coluna prevista vem do resultado bruto da IA, guardado no momento da análise, e nunca muda com o agrupamento taxonômico, a suavização ou mudanças de rótulo. As classes são agrupadas no nível taxonômico selecionado. O filtro de maiores classes mantém as principais e junta o resto em uma linha e uma coluna “Outro”, para que os totais continuem batendo.",
-      "what": "Cada detecção entra em uma célula. A linha é o rótulo atual, depois da validação por uma pessoa. A coluna é o que a IA previu originalmente. As células da diagonal são concordâncias. As células fora da diagonal mostram qual classe a IA confundiu com qual. A cor da célula é mais escura quando ela domina a linha (ou a coluna, no modo de precisão), para que os pares fortes se destaquem."
+      "what": "Uma célula por par de rótulos, com o número de detecções. A linha é o rótulo atual, depois da validação por uma pessoa. A coluna é o que a IA previu originalmente. As células da diagonal são concordâncias. As células fora da diagonal mostram qual classe a IA confundiu com qual. A cor da célula é mais escura quando ela domina a linha (ou a coluna, no modo de precisão), para que os pares fortes se destaquem."
     },
     "axis": {
       "predicted": "Previsto (IA)",
@@ -2134,9 +2133,9 @@
       "basedOn_one": "Com base em {{number}} detecção validada de {{total}} no intervalo filtrado",
       "basedOn_many": "Com base em {{number}} detecções validadas de {{total}} no intervalo filtrado",
       "basedOn_other": "Com base em {{number}} detecções validadas de {{total}} no intervalo filtrado",
-      "excluded_one": "{{number}} excluída (sem previsão armazenada; refaça a análise para incluí-la)",
-      "excluded_many": "{{number}} excluídas (sem previsão armazenada; refaça a análise para incluí-las)",
-      "excluded_other": "{{number}} excluídas (sem previsão armazenada; refaça a análise para incluí-las)",
+      "excluded_one": "{{number}} fora da conta (sem previsão armazenada; refaça a análise para incluí-la)",
+      "excluded_many": "{{number}} fora da conta (sem previsão armazenada; refaça a análise para incluí-las)",
+      "excluded_other": "{{number}} fora da conta (sem previsão armazenada; refaça a análise para incluí-las)",
       "unverified_one": "{{number}} ainda não validada",
       "unverified_many": "{{number}} ainda não validadas",
       "unverified_other": "{{number}} ainda não validadas"
@@ -2470,9 +2469,9 @@
       "deploymentCount_many": "{{number}} implantações",
       "deploymentCount_other": "{{number}} implantações",
       "description": "Não é possível desfazer esta ação. Ela exclui para sempre o projeto e todos os dados associados.",
-      "files_one": "{{number}} foto ou vídeo, com todas as previsões e classificações da IA",
-      "files_many": "{{number}} fotos e vídeos, com todas as previsões e classificações da IA",
-      "files_other": "{{number}} fotos e vídeos, com todas as previsões e classificações da IA",
+      "files_one": "Os dados de {{number}} foto ou vídeo, com todas as previsões e classificações da IA",
+      "files_many": "Os dados de {{number}} fotos e vídeos, com todas as previsões e classificações da IA",
+      "files_other": "Os dados de {{number}} fotos e vídeos, com todas as previsões e classificações da IA",
       "metadata": "Todos os metadados e registros do banco de dados",
       "results": "Todos os resultados de observações e análises",
       "siteCount_one": "{{number}} ponto amostral",
@@ -2970,19 +2969,10 @@
       "button": "Adicionar espécie",
       "title": "Adicionar uma espécie que a IA não viu (N)"
     },
-    "card": {
-      "imageCount_one": "{{count}} foto",
-      "imageCount_many": "{{count}} fotos",
-      "imageCount_other": "{{count}} fotos",
-      "mixedCount": "{{images}} fotos + {{videos}} vídeos",
-      "videoCount_one": "{{count}} vídeo",
-      "videoCount_many": "{{count}} vídeos",
-      "videoCount_other": "{{count}} vídeos"
-    },
     "confirm": {
       "button": "Confirmar",
       "done": "Confirmado",
-      "reset": "Voltar à IA"
+      "reset": "Restaurar as quantidades da IA"
     },
     "empty": {
       "clear": "Limpar todos os filtros",
@@ -3471,9 +3461,6 @@
       "willCreate_many": "Serão criadas {{count}} implantações:",
       "willCreate_other": "Serão criadas {{count}} implantações:"
     },
-    "target": {
-      "counts": "{{images}} fotos, {{videos}} vídeos"
-    },
     "toast": {
       "failed": "Falha ao dividir"
     }
@@ -3565,9 +3552,9 @@
       "apply": "Aplicar",
       "description": "Isto define quais espécies a IA pode identificar. Se ela encontrar uma que você não selecionou, o agrupamento taxonômico informa o grupo mais amplo mais próximo que você manteve, por exemplo a família. Com o agrupamento desativado, vale a próxima melhor espécie da sua seleção, em geral com uma pontuação muito baixa.",
       "invalidFile": "Esse arquivo não é uma seleção de espécies válida",
-      "kept_one": "Mantida a {{count}} espécie que este modelo tem; as outras são excluídas.",
-      "kept_many": "Mantidas as {{count}} espécies que este modelo tem; as outras são excluídas.",
-      "kept_other": "Mantidas as {{count}} espécies que este modelo tem; as outras são excluídas.",
+      "kept_one": "Mantida a {{count}} espécie que este modelo tem; as outras ficam de fora.",
+      "kept_many": "Mantidas as {{count}} espécies que este modelo tem; as outras ficam de fora.",
+      "kept_other": "Mantidas as {{count}} espécies que este modelo tem; as outras ficam de fora.",
       "load": "Carregar seleção",
       "loaded_one": "{{count}} espécie carregada",
       "loaded_many": "{{count}} espécies carregadas",
@@ -3583,11 +3570,11 @@
       "collapseAll": "Recolher tudo",
       "counting": "contando…",
       "empty": "Nenhum rótulo disponível",
-      "excludeAll": "Excluir todas",
+      "excludeAll": "Desmarcar todas",
       "expandAll": "Expandir tudo",
       "includeAll": "Incluir todas",
       "included": "Incluídas agora: {{included}} de {{total}}",
-      "includedExcluded": "Incluídas agora: {{included}} de {{total}} ({{excluded}} excluídas)",
+      "includedExcluded": "Incluídas agora: {{included}} de {{total}} ({{excluded}} de fora)",
       "loading": "Carregando taxonomia...",
       "noMatch": "Nenhum rótulo correspondente",
       "noTaxonomy": "Não há taxonomia disponível para este modelo",
@@ -3743,7 +3730,7 @@
     },
     "filter": {
       "lines": "Linhas",
-      "period": "Período"
+      "period": "Unidade de tempo"
     },
     "lines": {
       "charts": "Um gráfico por espécie",
@@ -3849,7 +3836,7 @@
       "accept": "Aceitar “{{name}}”",
       "markCorrect": "Marcar como correto",
       "markFalse": "Detecção falsa",
-      "markUnknown": "Não identificado",
+      "markUnknown": "Desconhecido",
       "relabel": "Mudar rótulo",
       "setAllMajority": "Mudar tudo para o rótulo mais comum",
       "setAllTo": "Mudar tudo para {{label}}",

@@ -1,15 +1,8 @@
-/**
- * Human description of what a sequence's files consist of:
- * "1 video", "12 images", or "2 videos and 2 images".
- *
- * Counts files, not frames (the sequence filmstrip used to mislabel its file
- * count as "frames"). Everything that isn't a video is counted as an image.
- */
 import { t } from "i18next";
 
-export function describeSequenceMedia(files: { file_type: string }[]): string {
-  const videos = files.filter((f) => f.file_type === "video").length;
-  const images = files.length - videos;
+/** What a set of files consists of: "1 video", "12 images", or
+ *  "2 videos and 2 images". */
+export function describeMedia(images: number, videos: number): string {
   const videoText = t("common.videoCount", {
     count: videos,
     defaultValue_one: "{{count}} video",
@@ -24,4 +17,14 @@ export function describeSequenceMedia(files: { file_type: string }[]): string {
     return t("common.listAnd", "{{items}} and {{last}}", { items: videoText, last: imageText });
   }
   return videos > 0 ? videoText : imageText;
+}
+
+/**
+ * The same for a list of files. Counts files, not frames (the sequence
+ * filmstrip used to mislabel its file count as "frames"). Everything that
+ * isn't a video is counted as an image.
+ */
+export function describeSequenceMedia(files: { file_type: string }[]): string {
+  const videos = files.filter((f) => f.file_type === "video").length;
+  return describeMedia(files.length - videos, videos);
 }

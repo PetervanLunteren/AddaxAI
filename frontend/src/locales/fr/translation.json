@@ -181,7 +181,7 @@
       "device": "Exécution sur :",
       "elapsed": "Temps écoulé :",
       "finalizing": "Finalisation...",
-      "left": "encore {{time}}",
+      "left": "reste {{time}}",
       "remaining": "Temps restant :",
       "starting": "Démarrage..."
     },
@@ -533,9 +533,9 @@
       "file": "Ce fichier ne peut pas être importé",
       "help": "Rien n’est importé tant qu’il y a un problème. Corrigez le fichier et choisissez-le à nouveau.",
       "nothing": "Rien n’a été importé",
-      "rows_one": "{{bad}} ligne sur {{count}} a un problème",
-      "rows_many": "{{bad}} lignes sur {{count}} ont un problème",
-      "rows_other": "{{bad}} lignes sur {{count}} ont un problème",
+      "rows_one": "Lignes avec un problème : {{bad}} sur {{count}}",
+      "rows_many": "Lignes avec un problème : {{bad}} sur {{count}}",
+      "rows_other": "Lignes avec un problème : {{bad}} sur {{count}}",
       "unreadable": "Impossible de lire ce fichier"
     },
     "rows": {
@@ -608,9 +608,9 @@
       "excluded_one": "Sans {{number}} fichier sans date de prise de vue.",
       "excluded_many": "Sans {{number}} fichiers sans date de prise de vue.",
       "excluded_other": "Sans {{number}} fichiers sans date de prise de vue.",
-      "files_one": "{{missing}} fichier sur {{total}} n’a pas de date de prise de vue.",
-      "files_many": "{{missing}} fichiers sur {{total}} n’ont pas de date de prise de vue.",
-      "files_other": "{{missing}} fichiers sur {{total}} n’ont pas de date de prise de vue.",
+      "files_one": "Fichiers sans date de prise de vue : {{missing}} sur {{total}}.",
+      "files_many": "Fichiers sans date de prise de vue : {{missing}} sur {{total}}.",
+      "files_other": "Fichiers sans date de prise de vue : {{missing}} sur {{total}}.",
       "metrics_one": "Les mesures liées au temps (activité, tendances, taux par jour-caméra) ne portent que sur {{number}} fichier daté.",
       "metrics_many": "Les mesures liées au temps (activité, tendances, taux par jour-caméra) ne portent que sur les {{number}} fichiers datés.",
       "metrics_other": "Les mesures liées au temps (activité, tendances, taux par jour-caméra) ne portent que sur les {{number}} fichiers datés."
@@ -636,9 +636,9 @@
       "deploymentCount_one": "{{number}} déploiement",
       "deploymentCount_many": "{{number}} déploiements",
       "deploymentCount_other": "{{number}} déploiements",
-      "detectedAt_one": "Détecté sur {{detected}} site sur {{total}}",
-      "detectedAt_many": "Détecté sur {{detected}} sites sur {{total}}",
-      "detectedAt_other": "Détecté sur {{detected}} sites sur {{total}}",
+      "detectedAt_one": "Sites avec détection : {{detected}} sur {{total}}",
+      "detectedAt_many": "Sites avec détection : {{detected}} sur {{total}}",
+      "detectedAt_other": "Sites avec détection : {{detected}} sur {{total}}",
       "events": "Événements",
       "siteCount_one": "{{number}} site",
       "siteCount_many": "{{number}} sites",
@@ -844,7 +844,6 @@
     "preview_many": "{{count}} déploiements seront importés :",
     "preview_other": "{{count}} déploiements seront importés :",
     "row": {
-      "files": "{{images}} photos, {{videos}} vidéos",
       "noSite": "Sans site",
       "paired": "Jumelées"
     },
@@ -1233,7 +1232,7 @@
     },
     "signOff": {
       "confirm": "Tout marquer comme correct",
-      "description": "Un clic les marque toutes comme correctes avec l’étiquette donnée par l’IA, comme si vous les aviez regardées une par une. Annuler la vérification revient en arrière pour toute la vidéo : chaque détection redevient non vérifiée, aussi celles que vous avez vérifiées vous-même, et vous recommencez la vidéo.",
+      "description": "Un clic les marque toutes comme correctes avec l’étiquette donnée par l’IA, comme si vous les aviez regardées une par une. Retirer la vérification revient en arrière pour toute la vidéo : chaque détection redevient non vérifiée, aussi celles que vous avez vérifiées vous-même, et vous recommencez la vidéo.",
       "manyClips_one": "Ces {{clips}} vidéos contiennent {{number}} détection, dont {{unchecked}} pas encore vérifiée.",
       "manyClips_many": "Ces {{clips}} vidéos contiennent {{number}} détections, dont {{unchecked}} pas encore vérifiées.",
       "manyClips_other": "Ces {{clips}} vidéos contiennent {{number}} détections, dont {{unchecked}} pas encore vérifiées.",
@@ -1402,12 +1401,12 @@
       "help": "Relancer supprime les résultats de l’analyse existante et repart de zéro.",
       "progressLost": "Votre progression de vérification et de confirmation des nombres sera perdue.",
       "run": "Lancer l’analyse",
-      "someCountsConfirmed_one": "{{done}} nombre confirmé sur {{number}} ({{percent}})",
-      "someCountsConfirmed_many": "{{done}} nombres confirmés sur {{number}} ({{percent}})",
-      "someCountsConfirmed_other": "{{done}} nombres confirmés sur {{number}} ({{percent}})",
-      "someLabelsVerified_one": "{{done}} étiquette vérifiée sur {{number}} ({{percent}})",
-      "someLabelsVerified_many": "{{done}} étiquettes vérifiées sur {{number}} ({{percent}})",
-      "someLabelsVerified_other": "{{done}} étiquettes vérifiées sur {{number}} ({{percent}})",
+      "someCountsConfirmed_one": "Nombres confirmés : {{done}} sur {{number}} ({{percent}})",
+      "someCountsConfirmed_many": "Nombres confirmés : {{done}} sur {{number}} ({{percent}})",
+      "someCountsConfirmed_other": "Nombres confirmés : {{done}} sur {{number}} ({{percent}})",
+      "someLabelsVerified_one": "Étiquettes vérifiées : {{done}} sur {{number}} ({{percent}})",
+      "someLabelsVerified_many": "Étiquettes vérifiées : {{done}} sur {{number}} ({{percent}})",
+      "someLabelsVerified_other": "Étiquettes vérifiées : {{done}} sur {{number}} ({{percent}})",
       "species_one": "{{number}} espèce",
       "species_many": "{{number}} espèces",
       "species_other": "{{number}} espèces",
@@ -1534,8 +1533,8 @@
       "undo": "Annuler",
       "undoHelp": "Annuler la dernière action",
       "unknown": "Inconnu",
-      "unknownHelp": "Marquer comme animal non identifiable et vérifier",
-      "unverify": "Annuler la vérification",
+      "unknownHelp": "Marquer comme animal non identifié et vérifier",
+      "unverify": "Retirer la vérification",
       "unverifyHelp": "Retire la marque vérifié. Les étiquettes restent.",
       "verify": "Vérifier"
     },
@@ -1657,8 +1656,8 @@
       "showing_other": "Les {{number}} plus similaires"
     },
     "sort": {
-      "newest": "Trier par plus récentes",
-      "oldest": "Trier par plus anciennes",
+      "newest": "Les plus récentes d’abord",
+      "oldest": "Les plus anciennes d’abord",
       "path": "Trier par dossier",
       "random": "Trier au hasard",
       "sequences": "Trier par séquence",
@@ -1792,7 +1791,7 @@
   "matrix": {
     "about": {
       "how": "Seules les détections vérifiées comptent. La colonne prédite vient de la sortie brute de l’IA, enregistrée pendant l’analyse, et n’est jamais changée par le regroupement taxonomique, le lissage ou un changement d’étiquette. Les classes sont regroupées au rang taxonomique choisi. Le filtre top N garde les plus grandes classes et réunit le reste dans une ligne et une colonne « Autre », pour que les totaux restent justes.",
-      "what": "Chaque détection est dans une cellule. La ligne est l’étiquette actuelle après vérification humaine. La colonne est ce que l’IA avait prédit. Les cellules de la diagonale sont les accords. Les autres montrent quelle classe l’IA a confondue avec quelle autre. Une cellule est plus foncée quand elle domine sa ligne (ou sa colonne en mode précision), pour que les paires importantes ressortent."
+      "what": "Une cellule par paire d’étiquettes, avec le nombre de détections. La ligne est l’étiquette actuelle après vérification humaine. La colonne est ce que l’IA avait prédit. Les cellules de la diagonale sont les accords. Les autres montrent quelle classe l’IA a confondue avec quelle autre. Une cellule est plus foncée quand elle domine sa ligne (ou sa colonne en mode précision), pour que les paires importantes ressortent."
     },
     "axis": {
       "predicted": "Prédit (IA)",
@@ -2470,9 +2469,9 @@
       "deploymentCount_many": "{{number}} déploiements",
       "deploymentCount_other": "{{number}} déploiements",
       "description": "Cette action est irréversible. Le projet et toutes les données associées seront supprimés définitivement.",
-      "files_one": "{{number}} photo ou vidéo, avec toutes ses prédictions et classifications de l’IA",
-      "files_many": "{{number}} photos et vidéos, avec toutes leurs prédictions et classifications de l’IA",
-      "files_other": "{{number}} photos et vidéos, avec toutes leurs prédictions et classifications de l’IA",
+      "files_one": "Les données de {{number}} photo ou vidéo, avec toutes ses prédictions et classifications de l’IA",
+      "files_many": "Les données de {{number}} photos et vidéos, avec toutes leurs prédictions et classifications de l’IA",
+      "files_other": "Les données de {{number}} photos et vidéos, avec toutes leurs prédictions et classifications de l’IA",
       "metadata": "Toutes les métadonnées et données de la base de données",
       "results": "Tous les résultats d’observation et analyses",
       "siteCount_one": "{{number}} site",
@@ -2531,9 +2530,9 @@
     },
     "cancelled": {
       "before": "L’analyse a été arrêtée avant la fin du traitement du dossier.",
-      "completed_one": "{{done}} déploiement terminé sur {{count}}.",
-      "completed_many": "{{done}} déploiements terminés sur {{count}}.",
-      "completed_other": "{{done}} déploiements terminés sur {{count}}.",
+      "completed_one": "Déploiements terminés : {{done}} sur {{count}}.",
+      "completed_many": "Déploiements terminés : {{done}} sur {{count}}.",
+      "completed_other": "Déploiements terminés : {{done}} sur {{count}}.",
       "failed_one": "{{count}} en échec.",
       "failed_many": "{{count}} en échec.",
       "failed_other": "{{count}} en échec.",
@@ -2746,9 +2745,9 @@
       "title": "Chercher le dossier",
       "titleFor": "Chercher le dossier de {{folder}}",
       "was": "Avant",
-      "willUpdate_one": "{{selected}} déploiement sur {{count}} sera mis à jour",
-      "willUpdate_many": "{{selected}} déploiements sur {{count}} seront mis à jour",
-      "willUpdate_other": "{{selected}} déploiements sur {{count}} seront mis à jour"
+      "willUpdate_one": "Déploiements à mettre à jour : {{selected}} sur {{count}}",
+      "willUpdate_many": "Déploiements à mettre à jour : {{selected}} sur {{count}}",
+      "willUpdate_other": "Déploiements à mettre à jour : {{selected}} sur {{count}}"
     },
     "missing": {
       "button": "Reconnecter",
@@ -2970,19 +2969,10 @@
       "button": "Ajouter une espèce",
       "title": "Ajouter une espèce que l’IA a manquée (N)"
     },
-    "card": {
-      "imageCount_one": "{{count}} photo",
-      "imageCount_many": "{{count}} photos",
-      "imageCount_other": "{{count}} photos",
-      "mixedCount": "{{images}} photos + {{videos}} vidéos",
-      "videoCount_one": "{{count}} vidéo",
-      "videoCount_many": "{{count}} vidéos",
-      "videoCount_other": "{{count}} vidéos"
-    },
     "confirm": {
       "button": "Confirmer",
       "done": "Confirmé",
-      "reset": "Revenir à l’IA"
+      "reset": "Rétablir les nombres de l’IA"
     },
     "empty": {
       "clear": "Effacer tous les filtres",
@@ -3280,7 +3270,7 @@
       "hideBoxes": "Masquer ou afficher les cadres",
       "markCorrect": "Marquer comme correct, puis le suivant",
       "markFalse": "Marquer comme fausse détection",
-      "markUnknown": "Marquer comme inconnu (non identifiable)",
+      "markUnknown": "Marquer comme inconnu (non identifié)",
       "matchMajority": "Donner l’étiquette la plus fréquente",
       "matchSelection": "Donner l’étiquette la plus fréquente de la sélection",
       "nextBox": "Sélectionner le cadre suivant / précédent",
@@ -3471,9 +3461,6 @@
       "willCreate_many": "{{count}} déploiements seront créés :",
       "willCreate_other": "{{count}} déploiements seront créés :"
     },
-    "target": {
-      "counts": "{{images}} photos, {{videos}} vidéos"
-    },
     "toast": {
       "failed": "La scission a échoué"
     }
@@ -3504,7 +3491,7 @@
     }
   },
   "tableSelection": {
-    "clear": "Effacer la sélection"
+    "clear": "Tout désélectionner"
   },
   "tags": {
     "add": "Ajouter un tag",
@@ -3743,7 +3730,7 @@
     },
     "filter": {
       "lines": "Lignes",
-      "period": "Période"
+      "period": "Unité de temps"
     },
     "lines": {
       "charts": "Un graphique par espèce",
@@ -3889,8 +3876,8 @@
       "similarity": "Similarité : {{percent}}",
       "title": "Détails de la détection {{name}}",
       "unknown": "Inconnu",
-      "unknownTitle": "Marquer comme animal non identifiable et vérifier",
-      "unverify": "Annuler la vérification de <name/>",
+      "unknownTitle": "Marquer comme animal non identifié et vérifier",
+      "unverify": "Retirer la vérification de <name/>",
       "verify": "Vérifier <name/>"
     },
     "download": {
@@ -3935,14 +3922,14 @@
       "none": "Marquer les cadres comme faux et vérifier"
     },
     "markUnknown": {
-      "all_one": "Marquer {{count}} cadre comme animal non identifiable et vérifier",
-      "all_many": "Marquer les {{count}} cadres comme animaux non identifiables et vérifier",
-      "all_other": "Marquer les {{count}} cadres comme animaux non identifiables et vérifier",
-      "box": "Marquer le cadre comme animal non identifiable et vérifier",
-      "frame_one": "Marquer {{count}} cadre de cette image comme animal non identifiable et vérifier",
-      "frame_many": "Marquer les {{count}} cadres de cette image comme animaux non identifiables et vérifier",
-      "frame_other": "Marquer les {{count}} cadres de cette image comme animaux non identifiables et vérifier",
-      "none": "Marquer les cadres comme animaux non identifiables et vérifier"
+      "all_one": "Marquer {{count}} cadre comme animal non identifié et vérifier",
+      "all_many": "Marquer les {{count}} cadres comme animaux non identifiés et vérifier",
+      "all_other": "Marquer les {{count}} cadres comme animaux non identifiés et vérifier",
+      "box": "Marquer le cadre comme animal non identifié et vérifier",
+      "frame_one": "Marquer {{count}} cadre de cette image comme animal non identifié et vérifier",
+      "frame_many": "Marquer les {{count}} cadres de cette image comme animaux non identifiés et vérifier",
+      "frame_other": "Marquer les {{count}} cadres de cette image comme animaux non identifiés et vérifier",
+      "none": "Marquer les cadres comme animaux non identifiés et vérifier"
     },
     "nav": {
       "next": "Suivant (→)",
@@ -4046,8 +4033,8 @@
       "frameTitle": "Vérifier les cadres de cette image et passer au prochain animal non vérifié",
       "photoTitle": "Vérifier chaque cadre de cette photo tel quel et passer au fichier suivant",
       "thisFrame": "Vérifier cette image",
-      "unverify": "Annuler la vérification",
-      "unverifyTitle": "Annuler la vérification : rendre chaque détection de ce fichier à l’IA"
+      "unverify": "Retirer la vérification",
+      "unverifyTitle": "Retirer la vérification : rendre chaque détection de ce fichier à l’IA"
     },
     "verifyAs": {
       "all_one": "Vérifier {{count}} cadre avec son étiquette actuelle",

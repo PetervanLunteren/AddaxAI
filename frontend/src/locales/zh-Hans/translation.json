@@ -760,7 +760,6 @@
     "imported_other": "已导入 {{count}} 次布设",
     "preview_other": "将导入 {{count}} 次布设：",
     "row": {
-      "files": "{{images}} 张照片，{{videos}} 个视频",
       "noSite": "无相机位点",
       "paired": "成对"
     },
@@ -1276,7 +1275,7 @@
     "start": {
       "button": "开始分析",
       "failed": "无法开始分析：{{reason}}",
-      "modelsNotReady": "一个或多个所选模型需要先设置才能运行。请检查上方的模型行。",
+      "modelsNotReady": "一个或多个所选模型需要先准备才能运行。请检查上方的模型行。",
       "nothingToDo": "没有可分析的内容，此文件夹似乎已处理过。",
       "pickFolder": "请先选择文件夹",
       "prepareModels": "需要先准备模型",
@@ -1315,7 +1314,7 @@
   },
   "infoSheet": {
     "categories": {
-      "title": "观测类别"
+      "title": "观测记录分类"
     },
     "id": {
       "copy": "复制 ID"
@@ -1444,7 +1443,7 @@
       "subtitle": "检查 AI 给出的类别，更正有误的类别（可选）"
     },
     "process": {
-      "help": "这些检测的置信度低于此次分析进行物种识别的阈值，因此从未处理供检查。处理后会在此处显示为没有类别的动物。无论是否处理，数据导出都会包含它们。",
+      "help": "这些检测的置信度低于此次分析进行物种识别的阈值，因此未经处理，没有列入检查。处理后会在此处显示为没有类别的动物。无论是否处理，数据导出都会包含它们。",
       "now": "立即处理",
       "title_other": "此置信度范围内还有 {{number}} 次检测"
     },
@@ -1598,7 +1597,7 @@
   "matrix": {
     "about": {
       "how": "仅统计已复核的检测。预测列来自分析时保存的原始 AI 输出，不受归并、平滑处理或更改类别的影响。类别按所选分类阶元分组。前 N 筛选器保留数量最多的类别，其余合并为“其他”行和列，因此总数仍然一致。",
-      "what": "每次检测对应一个单元格。行是人工复核后的当前类别，列是 AI 最初的预测。对角线上的单元格表示一致。对角线以外的单元格显示 AI 把哪个类别误认为哪个类别。单元格在其所在行（精确率模式下为列）中占比越大，颜色越深，因此较强的对应关系更显眼。"
+      "what": "每个单元格对应一组类别组合，并显示检测数量。行是人工复核后的当前类别，列是 AI 最初的预测。对角线上的单元格表示一致。对角线以外的单元格显示 AI 把哪个类别误认为哪个类别。单元格在其所在行（精确率模式下为列）中占比越大，颜色越深，因此较强的对应关系更显眼。"
     },
     "axis": {
       "predicted": "预测（AI）",
@@ -1756,12 +1755,12 @@
       "helpSome": "继续之前，需要下载或重建以下模型。",
       "needsBoth": "需要权重和环境",
       "needsEnvironment": "需要环境",
-      "needsSetup": "需要设置",
+      "needsSetup": "需要准备",
       "needsWeights": "需要权重",
       "position": "{{model}}（{{number}}/{{total}}）",
-      "start": "设置",
-      "titleOne": "此模型需要设置",
-      "titleSome": "部分模型需要设置"
+      "start": "准备",
+      "titleOne": "此模型需要准备",
+      "titleSome": "部分模型需要准备"
     }
   },
   "multiSelect": {
@@ -1918,9 +1917,9 @@
       "noTaxonomy": "无分类信息"
     },
     "filter": {
-      "display": "显示",
+      "display": "显示数值",
       "rank": "分类阶元",
-      "show": "显示"
+      "show": "显示类别"
     },
     "footer": {
       "basedOn_other": "基于筛选范围内 {{total}} 次检测中的 {{number}} 次已复核检测",
@@ -2214,10 +2213,10 @@
       "failedHelp": "准备模型时发生错误",
       "help": "这可能需要几分钟。您可以在下方取消，稍后重新准备。",
       "needed": "需要先准备模型",
-      "oneTime": "此模型在使用前需要进行一次性设置。",
-      "required": "需要设置",
+      "oneTime": "此模型在使用前需要进行一次性准备。",
+      "required": "需要准备",
       "retry": "重新准备",
-      "start": "开始设置",
+      "start": "开始准备",
       "startFailed": "无法开始准备模型",
       "steps": "AddaxAI 将下载模型并准备环境。",
       "title": "正在准备模型...",
@@ -2246,7 +2245,7 @@
     "delete": {
       "deploymentCount_other": "{{number}} 次布设",
       "description": "此操作无法撤销。项目及所有相关数据将被永久删除。",
-      "files_other": "{{number}} 个照片和视频文件，及其所有 AI 预测和物种识别结果",
+      "files_other": "{{number}} 个照片和视频文件的记录，及其所有 AI 预测和物种识别结果",
       "metadata": "所有元数据和数据库记录",
       "results": "所有观测结果和分析",
       "siteCount_other": "{{number}} 个相机位点",
@@ -2286,8 +2285,8 @@
   },
   "queue": {
     "about": {
-      "cancelled": "查看运行停止前已完成的内容。已完成的检测结果会保留，供下次运行该文件夹时使用。",
-      "cancelledFolder": "运行在完成前已停止。已完成的检测结果会保留，供下次运行此文件夹时使用。",
+      "cancelled": "查看运行停止前已完成的内容。已完成的检测结果会保留，供下次分析该文件夹时使用。",
+      "cancelledFolder": "运行在完成前已停止。已完成的检测结果会保留，供下次分析此文件夹时使用。",
       "complete": "AddaxAI 已填入所发现的内容。您可以直接接受结果，但 AI 会出错，因此建议快速检查一遍。",
       "completeFolder": "您的文件夹已分析完毕。您可以检查类别和数量，或直接前往保存。",
       "failed": "运行在完成前已停止。请查看下方详情。",
@@ -2317,7 +2316,7 @@
     },
     "dateless_other": "{{count}} 个文件没有拍摄日期。它们仍已分析并保存在您的数据中，只是不计入基于时间的统计和图表。",
     "done": {
-      "deploymentsFailed_other": "{{count}} 次布设失败",
+      "deploymentsFailed_other": "{{count}} 次布设处理失败",
       "images_other": "{{count}} 张照片",
       "issues": "详情见下方：{{issues}}。",
       "processed": "已处理 {{items}}。",
@@ -2337,7 +2336,7 @@
     },
     "issue": {
       "framesFailed": "部分帧未分析",
-      "jobFailed": "布设失败",
+      "jobFailed": "布设处理失败",
       "mediaFilter": "因“要分析的媒体”设置而跳过",
       "noTimestamp": "没有拍摄时间戳",
       "smoothingFailed": "平滑处理未运行",
@@ -2394,7 +2393,7 @@
     "run": {
       "button": "运行队列（{{number}}）",
       "failed": "无法开始处理：{{reason}}",
-      "needSetup": "此项目的部分模型需要先设置，才能运行分析。"
+      "needSetup": "此项目的部分模型需要先准备，才能运行分析。"
     },
     "status": {
       "completed": "已完成",
@@ -2517,11 +2516,11 @@
       "title": "已保存，但未应用于结果"
     },
     "skipped": {
-      "folderMissing_other": "AddaxAI 找不到 {{count}} 个文件夹，例如：\n{{path}}\n它们可能已移动、重命名或断开连接。请在“布设”页面重新链接，然后再次应用设置。",
+      "folderMissing_other": "AddaxAI 找不到 {{count}} 个文件夹，第一个：\n{{path}}\n相关文件夹可能已移动、重命名或断开连接。请在“布设”页面重新链接，然后再次应用设置。",
       "noFolder_other": "{{count}} 次布设未设置文件夹，因此没有可重新处理的内容。请在“布设”页面打开它们并选择文件夹。",
-      "noResults_other": "{{count}} 个文件夹缺少原始 AI 结果，例如：\n{{path}}\nAddaxAI 将结果保存在每个文件夹内的隐藏子文件夹 .addaxai 中。复制或清理文件夹时，隐藏文件常会被遗漏。请重新分析这些文件夹以应用新设置。",
+      "noResults_other": "{{count}} 个文件夹缺少原始 AI 结果，第一个：\n{{path}}\nAddaxAI 将结果保存在每个文件夹内的隐藏子文件夹 .addaxai 中。复制或清理文件夹时，隐藏文件常会被遗漏。请重新分析相关文件夹以应用新设置。",
       "title_other": "设置未应用于 {{count}} 个文件夹",
-      "unreadable_other": "AddaxAI 无法读取 {{count}} 个文件夹的 AI 结果，例如：\n{{path}}\n文件可能已损坏，或文件夹可能被锁定。请重新分析这些文件夹以重新生成结果。"
+      "unreadable_other": "AddaxAI 无法读取 {{count}} 个文件夹的 AI 结果，第一个：\n{{path}}\n文件可能已损坏，或文件夹可能被锁定。请重新分析相关文件夹以重新生成结果。"
     }
   },
   "saveResults": {
@@ -2667,11 +2666,6 @@
     "add": {
       "button": "添加物种",
       "title": "添加 AI 遗漏的物种（N）"
-    },
-    "card": {
-      "imageCount_other": "{{count}} 张照片",
-      "mixedCount": "{{images}} 张照片 + {{videos}} 个视频",
-      "videoCount_other": "{{count}} 个视频"
     },
     "confirm": {
       "button": "确认",
@@ -2918,17 +2912,17 @@
       "blocked": "您的 IT 团队可以放行下载服务器，您也可以从另一台电脑带入模型。",
       "blockedLink": "了解方法",
       "managed": "使用的是单位或大学的电脑？",
-      "managedLink": "了解如何在受限的电脑或网络上进行设置",
+      "managedLink": "了解如何在受限的电脑或网络上安装",
       "smartApp": "Windows 智能应用控制已开启，可能会阻止部分分析软件。",
       "smartAppLink": "了解如何检查和解决",
       "variable": "上方消息中写明了需要设置的变量。",
       "variableLink": "了解如何设置"
     },
     "page": {
-      "checking": "正在检查设置状态...",
-      "complete": "设置完成。正在打开 AddaxAI...",
+      "checking": "正在检查安装状态...",
+      "complete": "安装完成。正在打开 AddaxAI...",
       "environment": "分析环境",
-      "failed": "设置失败",
+      "failed": "安装失败",
       "help": "AddaxAI 需要 AI 模型及其环境来分析您的照片和视频。现在会下载缺少的部分，已安装的内容会保留。根据网络连接，这可能需要 10 到 30 分钟。",
       "installing": "正在安装...",
       "internet": "需要互联网连接。",
@@ -2939,9 +2933,9 @@
       "question": "您将处理哪类数据？",
       "questionHelp": "这决定安装和提供哪些 AI 模型。您可以稍后更改。",
       "ready": "已就绪",
-      "start": "开始设置",
+      "start": "开始安装",
       "starting": "正在开始...",
-      "title": "设置"
+      "title": "安装"
     },
     "revocation": {
       "continue": "不检查吊销状态并继续",
@@ -3140,9 +3134,6 @@
       "none": "此层级没有包含媒体的子文件夹。",
       "onlyOne": "此处只有一个文件夹包含文件，因此无法拆分。拆分至少需要两个各自包含文件的子文件夹。",
       "willCreate_other": "将创建 {{count}} 次布设："
-    },
-    "target": {
-      "counts": "{{images}} 张照片，{{videos}} 个视频"
     },
     "toast": {
       "failed": "拆分失败"
@@ -3561,13 +3552,13 @@
       "title": "图像（亮度、对比度）"
     },
     "markFalse": {
-      "all_other": "将全部 {{count}} 个边界框标为误检并复核",
+      "all_other": "将{{count}} 个边界框标为误检并复核",
       "box": "将此边界框标为误检并复核",
       "frame_other": "将此帧的 {{count}} 个边界框标为误检并复核",
       "none": "将边界框标为误检并复核"
     },
     "markUnknown": {
-      "all_other": "将全部 {{count}} 个边界框标为无法识别的动物并复核",
+      "all_other": "将{{count}} 个边界框标为无法识别的动物并复核",
       "box": "将此边界框标为无法识别的动物并复核",
       "frame_other": "将此帧的 {{count}} 个边界框标为无法识别的动物并复核",
       "none": "将边界框标为无法识别的动物并复核"
@@ -3584,20 +3575,20 @@
       "verified": "已复核 {{percent}}"
     },
     "relabel": {
-      "all_other": "更改全部 {{count}} 个边界框的类别并复核",
+      "all_other": "更改{{count}} 个边界框的类别并复核",
       "box": "更改此边界框的类别并复核",
       "frame_other": "更改此帧 {{count}} 个边界框的类别并复核",
       "none": "更改边界框的类别并复核"
     },
     "relabelTo": {
-      "all_other": "将全部 {{count}} 个边界框的类别更改为 {{label}} 并复核",
+      "all_other": "将{{count}} 个边界框的类别更改为 {{label}} 并复核",
       "box": "将此边界框的类别更改为 {{label}} 并复核",
       "detection": "将此检测的类别更改为 {{label}} 并复核",
       "frame_other": "将此帧 {{count}} 个边界框的类别更改为 {{label}} 并复核",
       "none": "将边界框的类别更改为 {{label}} 并复核"
     },
     "scope": {
-      "all_other": "对全部 {{count}} 个边界框操作。点击边界框可选择单个。",
+      "all_other": "对{{count}} 个边界框操作。点击边界框可选择单个。",
       "empty": "没有可操作的边界框。",
       "emptyFrame": "此帧没有边界框。",
       "emptyFrameBars": "此帧没有边界框。点击条形可选择单个。",
@@ -3619,8 +3610,8 @@
       "maxNFrame": "MaxN 位于第 {{frame}} 帧",
       "momentFrame": "第 {{frame}} 帧",
       "momentTime": "{{time}} · 第 {{frame}} 帧",
-      "mostCountFrame": "{{name}} 同时出现最多：{{number}} 只，第 {{frame}} 帧",
-      "mostCountTime": "{{name}} 同时出现最多：{{number}} 只，时间 {{time}}",
+      "mostCountFrame": "{{name}} 同时出现最多：{{number}}，第 {{frame}} 帧",
+      "mostCountTime": "{{name}} 同时出现最多：{{number}}，时间 {{time}}",
       "mostFrame": "{{name}} 同时出现最多的时刻，第 {{frame}} 帧",
       "mostTime": "{{name}} 同时出现最多的时刻，时间 {{time}}",
       "resize": "拖动可调整时间线大小",
@@ -3645,7 +3636,7 @@
       "title": "撤销上一步操作"
     },
     "verify": {
-      "all_other": "复核全部 {{count}} 个边界框",
+      "all_other": "复核{{count}} 个边界框",
       "clip": "复核整段视频",
       "clipTitle": "复核此视频中的所有检测，包括您尚未查看的，然后转到下一个文件。操作前会先询问。",
       "emptyClip": "复核空拍视频",
@@ -3658,7 +3649,7 @@
       "unverifyTitle": "取消复核：将此文件中的所有检测恢复为 AI 结果"
     },
     "verifyAs": {
-      "all_other": "按现有类别复核全部 {{count}} 个边界框",
+      "all_other": "按现有类别复核{{count}} 个边界框",
       "box": "按现有类别复核此边界框",
       "frame_other": "按现有类别复核此帧的 {{count}} 个边界框",
       "none": "按现有类别复核边界框",

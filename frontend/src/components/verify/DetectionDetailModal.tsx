@@ -67,6 +67,7 @@ import { ViewerToolRail } from "./ViewerToolRail";
 import { useFileTriage, useImageAdjust } from "./viewer-tools";
 import { downloadBlob } from "../../lib/download";
 import { basename } from "../../lib/path-utils";
+import { resolveSpeciesName } from "../../lib/species-name-mode";
 import { DetailCard, VerifyDetailShell } from "./VerifyDetailShell";
 import { PictureCard } from "./PictureCard";
 import { TruncateStart } from "@/components/ui/truncate-start";
@@ -649,6 +650,12 @@ export function DetectionDetailModal({
 
   if (!detection) return null;
 
+  const suggestedName = resolveSpeciesName({
+    common_name: detection.neighbor_top_common_name,
+    scientific_name: detection.neighbor_top_scientific_name,
+    label: detection.neighbor_top_label,
+  });
+
   // Find the matching detection in file data for bbox
   const fullDetection = fileData?.detections.find(
     (d) => d.id === detection.detection_id
@@ -1038,9 +1045,7 @@ export function DetectionDetailModal({
                       >
                         <Tag className="h-4 w-4 mr-1" />
                         {t("viewer.action.accept", "Accept “{{name}}”", {
-                          name:
-                            detection.neighbor_top_scientific_name ||
-                            detection.neighbor_top_label,
+                          name: suggestedName,
                         })}
                         <Kbd>
                           A
@@ -1236,8 +1241,7 @@ export function DetectionDetailModal({
                           components={{
                             name: (
                               <span className="font-semibold capitalize text-foreground">
-                                {detection.neighbor_top_scientific_name ||
-                                  detection.neighbor_top_label}
+                                {suggestedName}
                               </span>
                             ),
                           }}

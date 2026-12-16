@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/csv-import-dialog";
 import { StartTruncatedPath } from "@/components/ui/start-truncated-path";
 import { TagPills } from "@/components/ui/tag-pills";
+import { describeMedia } from "@/lib/sequence-media";
 
 const COLUMNS: CsvColumnHelp[] = [
   {
@@ -162,11 +163,8 @@ export function ImportDeploymentsDialog({
           >
             {row.site ?? t("deploymentsImport.row.noSite", "No site")}
           </span>
-          <span className="w-24 shrink-0 text-right tabular-nums text-muted-foreground">
-            {t("deploymentsImport.row.files", "{{images}} img, {{videos}} vid", {
-              images: row.image_count,
-              videos: row.video_count,
-            })}
+          <span className="w-40 shrink-0 text-right tabular-nums text-muted-foreground">
+            {describeMedia(row.image_count, row.video_count)}
           </span>
           <span className="w-16 shrink-0 text-muted-foreground">
             {row.paired_cameras ? t("deploymentsImport.row.paired", "Paired") : ""}

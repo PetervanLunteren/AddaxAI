@@ -173,7 +173,7 @@ export function ConfusionMatrixPage() {
           plotKey="confusion-matrix"
           what={
             <p>
-              {t("matrix.about.what", "One cell per detection. Row is the current label after human verification. Column is what the AI originally predicted. Diagonal cells are agreements. Off-diagonal cells show which class the AI mistook for which. Cell colour is darker when the cell dominates its row (or its column in precision mode), so the strong pairs stand out.")}
+              {t("matrix.about.what", "One cell per pair of labels, with the number of detections. Row is the current label after human verification. Column is what the AI originally predicted. Diagonal cells are agreements. Off-diagonal cells show which class the AI mistook for which. Cell colour is darker when the cell dominates its row (or its column in precision mode), so the strong pairs stand out.")}
             </p>
           }
           how={

@@ -1319,7 +1319,11 @@ export function LabelsTab({
         toast.success(
           t("labels.toast.relabelled", {
             count: cohort.count,
-            name: cohort.suggested_scientific_name || cohort.suggested_label,
+            name: resolveSpeciesName({
+              common_name: cohort.suggested_common_name,
+              scientific_name: cohort.suggested_scientific_name,
+              label: cohort.suggested_label,
+            }),
             defaultValue_one: "Relabelled {{count}} label to {{name}}.",
             defaultValue_other: "Relabelled {{count}} labels to {{name}}.",
           }),

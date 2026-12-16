@@ -18,6 +18,7 @@ import { useCallback, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { projectsApi, projectQueryOptions } from "../api/projects";
+import { withCurrentName } from "../lib/shortcut-slots";
 import type { LabelOption } from "./useLabelOptions";
 
 export type ShortcutLabels = Record<number, LabelOption>;
@@ -40,7 +41,7 @@ export function useShortcutLabels(projectId: string) {
   const shortcutLabels = useMemo<ShortcutLabels>(() => {
     const parsed: ShortcutLabels = {};
     for (const [k, v] of Object.entries(project?.shortcut_labels ?? {})) {
-      parsed[Number(k)] = v as LabelOption;
+      parsed[Number(k)] = withCurrentName(v as LabelOption);
     }
     return parsed;
   }, [project?.shortcut_labels]);

@@ -75,8 +75,8 @@ export function DeleteProjectDialog({
             {t("projects.delete.files", {
               count: project.file_count,
               number: formatNumber(project.file_count),
-              defaultValue_one: "{{number}} images and videos, with every AI prediction and classification on them",
-              defaultValue_other: "{{number}} images and videos, with every AI prediction and classification on them",
+              defaultValue_one: "The record of {{number}} image or video, with every AI prediction and classification on it",
+              defaultValue_other: "The records of {{number}} images and videos, with every AI prediction and classification on them",
             })}
           </li>
           <li>{t("projects.delete.results", "All observation results and analyses")}</li>

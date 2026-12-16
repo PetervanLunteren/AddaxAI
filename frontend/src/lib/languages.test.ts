@@ -21,6 +21,9 @@ describe("pickLanguage", () => {
     [["zh-TW", "ja"], "ja"],
     [["sv-SE", "de-AT"], "de"],
     [["sv-SE"], "en"],
+    // What Electron reports on Linux in Serbian with Latin script
+    [["sr", "sr-RS@latin", "sr@latin", "sr-RS"], "en"],
+    [["it", "it-IT@euro", "de"], "de"],
     [[], "en"],
   ])("finds the language for %j", (device, expected) => {
     expect(pickLanguage(null, device)).toBe(expected);

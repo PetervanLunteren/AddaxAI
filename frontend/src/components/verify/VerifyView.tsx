@@ -42,6 +42,7 @@ import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { Card, CardContent } from "../ui/card";
 import { getObservationBadge } from "../../lib/detection-utils";
+import { describeMedia } from "../../lib/sequence-media";
 import { speciesLabelMap } from "../../lib/species-name-mode";
 import {
   getSpeciesColor,
@@ -605,42 +606,17 @@ function SequenceCard({
               row 2 — site name (font-medium, own row, omitted when absent)
               row 3 — date · time on the left, content-summary chip on the right
             The chip shows what's inside the sequence: image/video count.
-            Mixed sequences drop the icon and use the compact "N img + M vid"
-            form because both icons in one chip looks crowded. */}
+            Mixed sequences drop the icon, because both icons in one chip
+            looks crowded. */}
         {sequence.site_name && (
           <div className="text-sm font-medium truncate">{sequence.site_name}</div>
         )}
         <div className="flex items-center justify-between gap-1.5 text-xs text-muted-foreground">
           <span>{dateTimeStr}</span>
           <span className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-muted-foreground/40 px-1.5 py-0.5 text-[10px] font-medium">
-            {sequence.image_count > 0 && sequence.video_count === 0 && (
-              <>
-                <ImageIcon className="h-3 w-3" />
-                {t("sequence.card.imageCount", {
-                  count: sequence.image_count,
-                  defaultValue_one: "{{count}} image",
-                  defaultValue_other: "{{count}} images",
-                })}
-              </>
-            )}
-            {sequence.video_count > 0 && sequence.image_count === 0 && (
-              <>
-                <VideoIcon className="h-3 w-3" />
-                {t("sequence.card.videoCount", {
-                  count: sequence.video_count,
-                  defaultValue_one: "{{count}} video",
-                  defaultValue_other: "{{count}} videos",
-                })}
-              </>
-            )}
-            {sequence.image_count > 0 && sequence.video_count > 0 && (
-              <>
-                {t("sequence.card.mixedCount", "{{images}} img + {{videos}} vid", {
-                  images: sequence.image_count,
-                  videos: sequence.video_count,
-                })}
-              </>
-            )}
+            {sequence.video_count === 0 && <ImageIcon className="h-3 w-3" />}
+            {sequence.image_count === 0 && <VideoIcon className="h-3 w-3" />}
+            {describeMedia(sequence.image_count, sequence.video_count)}
           </span>
         </div>
       </CardContent>

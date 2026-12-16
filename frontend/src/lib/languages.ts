@@ -28,7 +28,14 @@ export function pickLanguage(
 ): string {
   if (saved !== null && saved in LANGUAGES) return saved;
   for (const tag of deviceLanguages) {
-    const { language, script } = new Intl.Locale(tag).maximize();
+    let device: Intl.Locale;
+    try {
+      device = new Intl.Locale(tag).maximize();
+    } catch {
+      // Linux can report "sr-RS@latin", which is not a valid tag
+      continue;
+    }
+    const { language, script } = device;
     const offered =
       [tag, `${language}-${script}`, language].find((name) => name in LANGUAGES) ??
       Object.keys(LANGUAGES).find((name) => {

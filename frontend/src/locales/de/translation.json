@@ -128,10 +128,10 @@
     "folder": {
       "change": "Ändern",
       "choose": "Ordner auswählen…",
-      "dateRange": "Daten reichen ungefähr von {{range}}",
+      "dateRange": "Zeitraum ungefähr: {{range}}",
       "drop": "Loslassen, um den Ordner auszuwählen",
       "dropOrBrowse": "Ordner hierher ziehen oder klicken, um ihn auszuwählen",
-      "fileDateRange": "Daten reichen ungefähr von {{range}} (nach Dateidatum)",
+      "fileDateRange": "Zeitraum ungefähr: {{range}} (nach Dateidatum)",
       "imageCount_one": "{{count}} Foto",
       "imageCount_other": "{{count}} Fotos",
       "label": "Ordner",
@@ -667,7 +667,7 @@
     },
     "offset": {
       "label": "Zeitversatz",
-      "relinkFirst": "Verknüpfe zuerst den Ordner neu, um Daten anzupassen"
+      "relinkFirst": "Verknüpfe zuerst den Ordner neu, um das Datum anzupassen"
     },
     "paired": {
       "regroup": "Beim Speichern werden die Sequenzen dieses Einsatzes neu gruppiert. Bestätigte Anzahlen bleiben nur bei Sequenzen erhalten, deren Dateien zusammenbleiben.",
@@ -706,7 +706,7 @@
       "yes": "Ja"
     },
     "section": {
-      "dates": "Daten",
+      "dates": "Datumsangaben",
       "location": "Position",
       "notRun": "Nicht ausgeführte Schritte"
     },
@@ -802,7 +802,6 @@
     "preview_one": "{{count}} Einsatz wird importiert:",
     "preview_other": "{{count}} Einsätze werden importiert:",
     "row": {
-      "files": "{{images}} Fotos, {{videos}} Videos",
       "noSite": "Kein Standort",
       "paired": "Gekoppelt"
     },
@@ -954,7 +953,7 @@
       "fileCount_one": "{{count}} Datei",
       "fileCount_other": "{{count}} Dateien",
       "help": "AddaxAI misst, wie weit jede Detektion von der Kamera entfernt ist.",
-      "measured": "{{files}} in {{deployments}} gemessen.",
+      "measured": "Gemessen: {{files}}, {{deployments}}.",
       "moreFiles": "und {{number}} weitere",
       "row": "Entfernung",
       "stopping": "Entfernungsschätzung wird gestoppt...",
@@ -1695,7 +1694,7 @@
   "matrix": {
     "about": {
       "how": "Nur überprüfte Detektionen zählen. Die Spalte der Vorhersage stammt aus der rohen KI-Ausgabe bei der Analyse und ändert sich nie durch taxonomische Zusammenfassung, Glättung oder geänderte Labels. Die Klassen sind auf dem gewählten taxonomischen Rang gruppiert. Der Top-N-Filter behält die größten Klassen und fasst den Rest in einer Zeile und Spalte „Andere“ zusammen, damit die Summen weiter stimmen.",
-      "what": "Jede Detektion liegt in einer Zelle. Die Zeile ist das aktuelle Label nach der Überprüfung durch einen Menschen. Die Spalte ist, was die KI ursprünglich vorhergesagt hat. Zellen auf der Diagonale sind Übereinstimmungen. Die anderen Zellen zeigen, welche Klasse die KI mit welcher verwechselt hat. Eine Zelle ist dunkler, wenn sie ihre Zeile dominiert (oder im Precision-Modus ihre Spalte), sodass starke Paare auffallen."
+      "what": "Eine Zelle pro Label-Paar, mit der Anzahl der Detektionen. Die Zeile ist das aktuelle Label nach der Überprüfung durch einen Menschen. Die Spalte ist, was die KI ursprünglich vorhergesagt hat. Zellen auf der Diagonale sind Übereinstimmungen. Die anderen Zellen zeigen, welche Klasse die KI mit welcher verwechselt hat. Eine Zelle ist dunkler, wenn sie ihre Zeile dominiert (oder im Precision-Modus ihre Spalte), sodass starke Paare auffallen."
     },
     "axis": {
       "predicted": "Vorhergesagt (KI)",
@@ -1919,7 +1918,7 @@
       "oneCamera": "Die Uhren gekoppelter Kameras laufen auseinander: Wähle eine Kamera, um nur diese zu korrigieren.",
       "pairedHint": "Enthält dieser Einsatz mehrere abhängige Kameras? Wähle zuerst „Gekoppelte Kameras“ unter „Optionen“, dann kann jede Kamera ihren eigenen Zeitversatz bekommen.",
       "position": "{{number}} von {{total}}",
-      "title": "Daten anpassen"
+      "title": "Datum anpassen"
     },
     "none": "kein Versatz",
     "noneApplied": "Kein Versatz angewendet",
@@ -2358,8 +2357,8 @@
       "deploymentCount_one": "{{number}} Einsatz",
       "deploymentCount_other": "{{number}} Einsätze",
       "description": "Diese Aktion kann nicht rückgängig gemacht werden. Das Projekt und alle zugehörigen Daten werden endgültig gelöscht.",
-      "files_one": "{{number}} Foto oder Video, mit allen Vorhersagen und Klassifikationen der KI",
-      "files_other": "{{number}} Fotos und Videos, mit allen Vorhersagen und Klassifikationen der KI",
+      "files_one": "Die Daten von {{number}} Foto oder Video, mit allen Vorhersagen und Klassifikationen der KI",
+      "files_other": "Die Daten von {{number}} Fotos und Videos, mit allen Vorhersagen und Klassifikationen der KI",
       "metadata": "Alle Metadaten und Datenbankeinträge",
       "results": "Alle Beobachtungen und Auswertungen",
       "siteCount_one": "{{number}} Standort",
@@ -2747,7 +2746,7 @@
       "blur": "Menschen und Fahrzeuge unkenntlich machen",
       "blurHelp": "Menschen und Fahrzeuge werden auf jedem Foto unkenntlich gemacht. Bei einem Video geht das nicht, es wird deshalb nur als unkenntlich gemachtes Standbild gespeichert",
       "boxes": "Rahmen",
-      "boxesAndBlur": "Rahmen und unkenntlich",
+      "boxesAndBlur": "Rahmen und Unkenntlichmachung",
       "draw": "Begrenzungsrahmen zeichnen",
       "drawHelp": "Rahmen und Labels werden auf jedes Foto gezeichnet. Zu einem Video gibt es ein Standbild mit den Rahmen, das Video selbst bleibt unverändert"
     },
@@ -2818,13 +2817,6 @@
     "add": {
       "button": "Art hinzufügen",
       "title": "Eine Art hinzufügen, die die KI übersehen hat (N)"
-    },
-    "card": {
-      "imageCount_one": "{{count}} Foto",
-      "imageCount_other": "{{count}} Fotos",
-      "mixedCount": "{{images}} Fotos + {{videos}} Videos",
-      "videoCount_one": "{{count}} Video",
-      "videoCount_other": "{{count}} Videos"
     },
     "confirm": {
       "button": "Bestätigen",
@@ -3306,9 +3298,6 @@
       "willCreate_one": "Legt {{count}} Einsatz an:",
       "willCreate_other": "Legt {{count}} Einsätze an:"
     },
-    "target": {
-      "counts": "{{images}} Fotos, {{videos}} Videos"
-    },
     "toast": {
       "failed": "Aufteilen fehlgeschlagen"
     }
@@ -3565,7 +3554,7 @@
     },
     "filter": {
       "lines": "Linien",
-      "period": "Zeitraum"
+      "period": "Zeiteinheit"
     },
     "lines": {
       "charts": "Ein Diagramm pro Art",

@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { withoutSlot } from "./shortcut-slots";
+import { withCurrentName, withoutSlot } from "./shortcut-slots";
+
+describe("withCurrentName", () => {
+  it("names a detector class again, saved in another language", () => {
+    const saved = { value: "animal", displayName: "Dier", category: "animal", label: null };
+    expect(withCurrentName(saved).displayName).toBe("Animal");
+  });
+
+  it("keeps the name of a species", () => {
+    const saved = { value: "vulpes vulpes", displayName: "Red fox", label: "vulpes vulpes" };
+    expect(withCurrentName(saved)).toEqual(saved);
+  });
+});
 
 describe("withoutSlot", () => {
   it("removes one key and leaves the others on their numbers", () => {
