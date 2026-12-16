@@ -1891,16 +1891,16 @@ def build_spatial_layers(
 
     from app.api.crud.trap_nights import compute_trap_nights_for_deployments
 
-    trap_days_by_dep = compute_trap_nights_for_deployments(
+    trap_nights_by_dep = compute_trap_nights_for_deployments(
         db, [d.id for d, _ in all_deployments]
     )
 
     deployments_features: list[dict[str, Any]] = []
     skipped_deployment_ids: list[str] = []
     for deployment, site in all_deployments:
-        trap_days = trap_days_by_dep.get(deployment.id, 0)
+        trap_nights = trap_nights_by_dep.get(deployment.id, 0)
         det_count = det_count_by_dep.get(deployment.id, 0)
-        rate = (det_count / trap_days * 100) if trap_days > 0 else 0.0
+        rate = (det_count / trap_nights * 100) if trap_nights > 0 else 0.0
         if site is None:
             skipped_deployment_ids.append(deployment.id)
             continue
@@ -1921,7 +1921,7 @@ def build_spatial_layers(
                         if deployment.end_date_local
                         else ""
                     ),
-                    "trap_days": trap_days,
+                    "trap_nights": trap_nights,
                     "detection_count": det_count,
                     "detection_rate_per_100": round(rate, 2),
                 },
@@ -1930,20 +1930,20 @@ def build_spatial_layers(
 
     # Species summary: one point per (site, species), from the buckets
     # counted above.
-    trap_days_by_site: dict[str, int] = defaultdict(int)
+    trap_nights_by_site: dict[str, int] = defaultdict(int)
     site_coords: dict[str, tuple[float, float]] = {}
     for deployment, site in all_deployments:
         if site is None:
             continue
-        trap_days_by_site[site.id] += trap_days_by_dep.get(deployment.id, 0)
+        trap_nights_by_site[site.id] += trap_nights_by_dep.get(deployment.id, 0)
         site_coords[site.id] = (site.longitude, site.latitude)
 
     species_summary_features: list[dict[str, Any]] = []
     for (site_id, _label), data in summary_bucket.items():
         if site_id not in site_coords:
             continue
-        trap_days = trap_days_by_site.get(site_id, 0)
-        rate = (data["total_count"] / trap_days * 100) if trap_days > 0 else 0.0
+        trap_nights = trap_nights_by_site.get(site_id, 0)
+        rate = (data["total_count"] / trap_nights * 100) if trap_nights > 0 else 0.0
         lon, lat = site_coords[site_id]
         ranks = data["taxon_ranks"]
         species_summary_features.append(

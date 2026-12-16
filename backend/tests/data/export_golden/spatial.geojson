@@ -15,7 +15,7 @@
         "deployment_id": "dep-a-0000",
         "start_date": "2024-06-01",
         "end_date": "2024-06-10",
-        "trap_days": 4,
+        "trap_nights": 4,
         "detection_count": 7,
         "detection_rate_per_100": 175.0,
         "layer": "deployments"
@@ -35,7 +35,7 @@
         "deployment_id": "dep-b-0000",
         "start_date": "2024-06-02",
         "end_date": "2024-06-12",
-        "trap_days": 3,
+        "trap_nights": 3,
         "detection_count": 5,
         "detection_rate_per_100": 166.67,
         "layer": "deployments"
