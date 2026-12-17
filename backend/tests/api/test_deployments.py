@@ -265,7 +265,8 @@ def test_bulk_delete_refuses_a_queued_deployment_and_names_it(
     )
 
     assert resp.status_code == 409
-    assert "Waterhole - 2024-03-01" in resp.json()["detail"]
+    # Same site, so the folder is what tells them apart.
+    assert "b (Waterhole - 2024-03-01)" in resp.json()["detail"]
     assert _remaining(db, [a, b]) == {a.id, b.id}
 
 
@@ -288,7 +289,7 @@ def test_delete_refused_while_a_job_runs_in_the_project(client, db):
     single = client.delete(f"/api/deployments/{a.id}")
 
     assert bulk.status_code == 409
-    assert "re_embedding" in bulk.json()["detail"]
+    assert bulk.json()["detail"].startswith("Embedding is running")
     assert single.status_code == 409
     assert _remaining(db, [a, b]) == {a.id, b.id}
 

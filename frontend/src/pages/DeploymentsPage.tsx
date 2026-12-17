@@ -582,6 +582,7 @@ export function DeploymentsPage() {
                     .filter((r) => selection.selected.has(r.id))
                     .map((r) => ({
                       id: r.id,
+                      folder_basename: r.folder_basename,
                       site_name: r.site_name,
                       start_date_local: r.start_date_local,
                     })),
@@ -735,6 +736,7 @@ export function DeploymentsPage() {
                             className="text-destructive"
                             onClick={() => setDeletingDeployments([{
                               id: dep.id,
+                              folder_basename: dep.folder_basename,
                               site_name: dep.site_name,
                               start_date_local: dep.start_date_local,
                             }])}
@@ -842,6 +844,7 @@ export function DeploymentsPage() {
           if (row) {
             setDeletingDeployments([{
               id: row.id,
+              folder_basename: row.folder_basename,
               site_name: row.site_name,
               start_date_local: row.start_date_local,
             }]);

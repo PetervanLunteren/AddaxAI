@@ -15,6 +15,7 @@ import { TypeToConfirmDialog } from "../ui/type-to-confirm-dialog";
 
 export interface DeleteDeploymentTarget {
   id: string;
+  folder_basename: string;
   site_name: string;
   start_date_local: string;
 }
@@ -94,7 +95,12 @@ export function DeleteDeploymentDialog({
         <ul className="max-h-40 overflow-y-auto font-medium">
           {deployments.map((d) => (
             <li key={d.id}>
-              {d.site_name} - {d.start_date_local}
+              {/* Without capture dates the date is the day of the analysis,
+                  so only the folder tells two at one site apart. */}
+              {d.folder_basename}{" "}
+              <span className="font-normal text-muted-foreground">
+                {d.site_name} - {d.start_date_local}
+              </span>
             </li>
           ))}
         </ul>

@@ -379,9 +379,24 @@ def purge_deployment_data(db: Session, deployment_ids: Select) -> list[tuple[str
 
 
 def deployment_label(deployment: Deployment) -> str:
-    """The name the Deployments page shows for a deployment: site and start date."""
+    """How the Deployments page tells deployments apart: folder, site and start date.
+
+    The folder matters: without capture dates the start date is the day of
+    the analysis, so several at one site can share site and date.
+    """
     site = deployment.site.name if deployment.site else "(no site)"
-    return f"{site} - {deployment.start_date_local}"
+    label = f"{site} - {deployment.start_date_local}"
+    folder = Path(deployment.folder_path).name if deployment.folder_path else ""
+    return f"{folder} ({label})" if folder else label
+
+
+# Jobs that touch deployment artifacts, with the name a user reads.
+_BLOCKING_JOBS = {
+    "deployment_analysis": "Analysis",
+    "postprocessing": "Reprocessing",
+    "re_embedding": "Embedding",
+    "distance_estimation": "Distance estimation",
+}
 
 
 def find_active_work(
@@ -427,21 +442,15 @@ def find_active_work(
     active_jobs = db.execute(
         select(Job).where(
             Job.status.in_(("pending", "running")),
-            Job.type.in_(
-                (
-                    "deployment_analysis",
-                    "postprocessing",
-                    "re_embedding",
-                    "distance_estimation",
-                )
-            ),
+            Job.type.in_(tuple(_BLOCKING_JOBS)),
         )
     ).scalars()
     for job in active_jobs:
         payload = job.payload or {}
         if payload.get("project_id") in project_ids:
+            state = "queued" if job.status == "pending" else "running"
             return (
-                f"A {job.type} job is currently {job.status}. "
+                f"{_BLOCKING_JOBS[job.type]} is {state} in this project. "
                 f"Wait for it to finish before {action}."
             )
 
