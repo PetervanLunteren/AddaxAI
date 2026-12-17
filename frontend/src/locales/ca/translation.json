@@ -173,7 +173,7 @@
       "saving": "Desament",
       "videoClassification": "Classificació de vídeos",
       "videoDetection": "Detecció en vídeos",
-      "videoFrames": "Selecció de fotogrames dels vídeos"
+      "videoFrames": "Selecció de fotogrames"
     },
     "progress": {
       "amount": "{{current}} de {{total}}",

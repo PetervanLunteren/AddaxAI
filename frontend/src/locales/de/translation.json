@@ -165,11 +165,11 @@
       "embedding": "Embedding",
       "imageClassification": "Klassifikation der Fotos",
       "imageDetection": "Detektion in Fotos",
-      "refining": "Ergebnisse werden verfeinert",
+      "refining": "Verfeinerung",
       "saving": "Speichern",
       "videoClassification": "Klassifikation der Videos",
       "videoDetection": "Detektion in Videos",
-      "videoFrames": "Auswahl der Video-Frames"
+      "videoFrames": "Auswahl der Frames"
     },
     "progress": {
       "amount": "{{current}} von {{total}}",

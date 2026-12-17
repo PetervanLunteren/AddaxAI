@@ -173,7 +173,7 @@
       "saving": "Enregistrement",
       "videoClassification": "Classification des vidéos",
       "videoDetection": "Détection dans les vidéos",
-      "videoFrames": "Choix des images des vidéos"
+      "videoFrames": "Choix des images vidéo"
     },
     "progress": {
       "amount": "{{current}} sur {{total}}",
