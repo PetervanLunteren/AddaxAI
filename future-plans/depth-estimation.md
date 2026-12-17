@@ -1,7 +1,7 @@
 # Distance estimation in AddaxAI: design
 
-Status: design agreed. Phases 1 to 4 built on the branch `distance-estimation`. Phase 5
-(Peter's test and the fixes) and phase 6 (docs and merge) to come.
+Status: built, in the app since v7.25.0 (Dec 2026). Kept for the literature, our own test
+and the reasons behind the choices. Where the code differs, the code is right.
 Date: 2026-12-01. Replaces the investigation of 2026-09-17, which is in the git history.
 
 The feature gives every animal box a distance from the camera in metres, so that users

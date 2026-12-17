@@ -38,7 +38,7 @@ needs review,A photo that a person should look at.,te controleren,por revisar,à
 count,How many animals of one species are in a photo.,aantal,número,nombre,Anzahl,個体数,数量,quantidade,nombre
 sex,"Male or female, set by a person during verification.",geslacht,sexo,sexe,Geschlecht,性別,性别,sexo,sexe
 age class,"Adult, juvenile and so on, set by a person during verification.",leeftijdsklasse,clase de edad,classe d’âge,Altersklasse,成長段階,年龄组,faixa etária,classe d’edat
-trap night,One camera working for one day of 24 hours. The unit of effort. AddaxAI Connect says trap night.,cameradag,día-trampa,jour-caméra,Fotofallentag,カメラ日,相机日,armadilha-dia,dia-càmera
+trap night,One camera working for one day of 24 hours. The unit of effort.,cameradag,día-trampa,jour-caméra,Fotofallentag,カメラ日,相机日,armadilha-dia,dia-càmera
 effort,"How long the cameras worked, in trap nights.",inspanning,esfuerzo de muestreo,effort d’échantillonnage,Erfassungsaufwand,撮影努力量,调查工作量,esforço amostral,esforç de mostreig
 independence interval,The time after which the same species at the same place counts as a new visit.,onafhankelijkheidsinterval,intervalo de independencia,temps d’indépendance,Unabhängigkeitsintervall,独立間隔,独立事件时间间隔,intervalo de independência,interval d’independència
 independent event,"One visit of a species, after the independence interval is applied.",onafhankelijke gebeurtenis,evento independiente,événement indépendant,unabhängiges Ereignis,独立した撮影,独立事件,registro independente,contacte independent
