@@ -491,7 +491,7 @@ def delete_deployments(db: Session, deployments: list[Deployment]) -> None:
             continue
         try:
             _delete_deployment_artifacts(folder_path, project_id)
-        except Exception as e:  # the rows are gone, so one bad folder must not stop the rest
+        except OSError as e:  # the rows are gone, so one bad folder must not stop the rest
             logger.warning(f"Could not clean up artifacts in {folder_path}: {e}")
 
 

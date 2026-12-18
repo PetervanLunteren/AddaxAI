@@ -25,8 +25,6 @@ interface DeleteDeploymentDialogProps {
   projectId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Called once the delete went through, e.g. to clear a selection. */
-  onDeleted?: () => void;
 }
 
 export function DeleteDeploymentDialog({
@@ -34,7 +32,6 @@ export function DeleteDeploymentDialog({
   projectId,
   open,
   onOpenChange,
-  onDeleted,
 }: DeleteDeploymentDialogProps) {
   const queryClient = useQueryClient();
 
@@ -45,7 +42,6 @@ export function DeleteDeploymentDialog({
       // invalidate so every page reflects the removed data.
       invalidateProjectData(queryClient, projectId);
       queryClient.invalidateQueries({ queryKey: ["sites-with-stats", projectId] });
-      onDeleted?.();
       onOpenChange(false);
     },
     onError: (error: Error) => {

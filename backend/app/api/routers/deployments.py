@@ -389,9 +389,6 @@ def _delete_deployments(db: Session, deployment_ids: list[str]) -> None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=blocked)
 
     crud_deployment.delete_deployments(db, deployments)
-    logger.info(
-        f"Deleted {len(deployments)} deployment(s) (cascaded to files and sequences)"
-    )
 
 
 # Similarity threshold above which we auto-suggest a sibling folder as

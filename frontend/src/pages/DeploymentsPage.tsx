@@ -796,7 +796,6 @@ export function DeploymentsPage() {
         projectId={projectId}
         open={deletingDeployments.length > 0}
         onOpenChange={(open) => !open && setDeletingDeployments([])}
-        onDeleted={selection.clear}
       />
 
       <SplitDeploymentDialog
