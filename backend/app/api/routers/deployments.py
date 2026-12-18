@@ -23,6 +23,7 @@ from app.api.crud import deployment_split as crud_split
 from app.api.crud import distance_estimate
 from app.api.crud import site as crud_site
 from app.api.schemas.deployment import (
+    BulkDeleteRequest,
     BulkRelinkRequest,
     BulkRelinkResponse,
     BulkRelinkResultItem,
@@ -355,6 +356,42 @@ def bulk_relink_deployments(
             )
         )
     return BulkRelinkResponse(results=results)
+
+
+@router.post("/bulk-delete", status_code=status.HTTP_204_NO_CONTENT)
+def bulk_delete_deployments(
+    request: BulkDeleteRequest, db: Session = Depends(get_db)
+) -> None:
+    """
+    Delete several deployments in one request, all or nothing.
+
+    Returns 404 if one doesn't exist and 409 if an analysis or job blocks
+    it, both before anything is deleted. Cascades like the single delete.
+    """
+    _delete_deployments(db, request.deployment_ids)
+
+
+def _delete_deployments(db: Session, deployment_ids: list[str]) -> None:
+    """Check every deployment first, then delete them all, or raise and delete none."""
+    deployments = []
+    for deployment_id in dict.fromkeys(deployment_ids):
+        deployment = crud_deployment.get_deployment(db, deployment_id)
+        if deployment is None:
+            logger.warning(f"Cannot delete deployment: {deployment_id} not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Deployment with id '{deployment_id}' not found",
+            )
+        deployments.append(deployment)
+
+    blocked = crud_deployment.find_active_work(db, deployments, "deleting")
+    if blocked is not None:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=blocked)
+
+    crud_deployment.delete_deployments(db, deployments)
+    logger.info(
+        f"Deleted {len(deployments)} deployment(s) (cascaded to files and sequences)"
+    )
 
 
 # Similarity threshold above which we auto-suggest a sibling folder as
@@ -737,17 +774,9 @@ def delete_deployment(deployment_id: str, db: Session = Depends(get_db)) -> None
     """
     Delete a deployment.
 
-    Returns 404 if deployment doesn't exist.
-    Cascades deletion to all files and sequences.
+    Same path and checks as the bulk delete, with one id.
     """
-    deleted = crud_deployment.delete_deployment(db, deployment_id)
-    if not deleted:
-        logger.warning(f"Cannot delete deployment: {deployment_id} not found")
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Deployment with id '{deployment_id}' not found",
-        )
-    logger.info(f"Deleted deployment: {deployment_id} (cascaded to files and sequences)")
+    _delete_deployments(db, [deployment_id])
 
 
 @router.get(

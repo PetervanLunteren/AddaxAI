@@ -8,11 +8,13 @@ from unittest.mock import patch
 import pytest
 from PIL import Image
 
+from app.models import Deployment, DeploymentQueue
 from app.models.sequence_observation import SequenceObservation
 from tests.conftest import (
     make_deployment,
     make_detection,
     make_file,
+    make_job,
     make_project,
     make_sequence_with_files,
     make_site,
@@ -189,6 +191,169 @@ def test_delete_deployment_unreadable_folder_swallowed(client, db, tmp_path):
     resp = client.delete(f"/api/deployments/{d.id}")
     assert resp.status_code == 204
     assert not fake_path.exists()  # we didn't accidentally create it
+
+
+def _deployment_with_artifacts(db, site, folder):
+    """A deployment whose folder holds this project's .addaxai artifacts."""
+    artifacts = folder / ".addaxai" / "projects" / site.project_id
+    artifacts.mkdir(parents=True)
+    (artifacts / "results.json").write_text('{"images": []}')
+    d = make_deployment(db, site_id=site.id, folder_path=str(folder))
+    return d, artifacts
+
+
+def _remaining(db, deployments):
+    db.expire_all()
+    return {d.id for d in deployments if db.get(Deployment, d.id) is not None}
+
+
+def test_bulk_delete_removes_only_the_selected(client, db, tmp_path):
+    p = make_project(db)
+    s = make_site(db, project_id=p.id)
+    a, a_art = _deployment_with_artifacts(db, s, tmp_path / "a")
+    b, b_art = _deployment_with_artifacts(db, s, tmp_path / "b")
+    keep, keep_art = _deployment_with_artifacts(db, s, tmp_path / "keep")
+    make_file(db, deployment_id=a.id)
+    db.commit()
+
+    resp = client.post(
+        "/api/deployments/bulk-delete", json={"deployment_ids": [a.id, b.id]}
+    )
+
+    assert resp.status_code == 204
+    assert _remaining(db, [a, b, keep]) == {keep.id}
+    assert not a_art.exists() and not b_art.exists()
+    assert keep_art.exists()
+    # Only AddaxAI's own folder goes, never the user's.
+    assert (tmp_path / "a").exists()
+
+
+def test_bulk_delete_unknown_id_deletes_nothing(client, db, tmp_path):
+    p = make_project(db)
+    s = make_site(db, project_id=p.id)
+    a, a_art = _deployment_with_artifacts(db, s, tmp_path / "a")
+    db.commit()
+
+    resp = client.post(
+        "/api/deployments/bulk-delete",
+        json={"deployment_ids": [a.id, "nonexistent"]},
+    )
+
+    assert resp.status_code == 404
+    assert "nonexistent" in resp.json()["detail"]
+    assert _remaining(db, [a]) == {a.id}
+    assert a_art.exists()
+
+
+def test_bulk_delete_refuses_a_queued_deployment_and_names_it(
+    client, db, tmp_path
+):
+    p = make_project(db)
+    s = make_site(db, project_id=p.id, name="Waterhole")
+    a, _ = _deployment_with_artifacts(db, s, tmp_path / "a")
+    b, _ = _deployment_with_artifacts(db, s, tmp_path / "b")
+    b.start_date_local = date(2024, 3, 1)
+    db.add(
+        DeploymentQueue(
+            project_id=p.id, folder_path=b.folder_path, status="pending"
+        )
+    )
+    db.commit()
+
+    resp = client.post(
+        "/api/deployments/bulk-delete", json={"deployment_ids": [a.id, b.id]}
+    )
+
+    assert resp.status_code == 409
+    # Same site, so the folder is what tells them apart.
+    assert "b (Waterhole - 2024-03-01)" in resp.json()["detail"]
+    assert _remaining(db, [a, b]) == {a.id, b.id}
+
+
+def test_delete_refused_while_a_job_runs_in_the_project(client, db):
+    p = make_project(db)
+    s = make_site(db, project_id=p.id)
+    a = make_deployment(db, site_id=s.id)
+    b = make_deployment(db, site_id=s.id)
+    make_job(
+        db,
+        job_type="re_embedding",
+        status="running",
+        payload={"project_id": p.id},
+    )
+    db.commit()
+
+    bulk = client.post(
+        "/api/deployments/bulk-delete", json={"deployment_ids": [a.id, b.id]}
+    )
+    single = client.delete(f"/api/deployments/{a.id}")
+
+    assert bulk.status_code == 409
+    assert bulk.json()["detail"].startswith("Embedding is running")
+    assert single.status_code == 409
+    assert _remaining(db, [a, b]) == {a.id, b.id}
+
+
+def test_bulk_delete_ignores_jobs_of_other_projects(client, db):
+    p = make_project(db)
+    other = make_project(db)
+    s = make_site(db, project_id=p.id)
+    a = make_deployment(db, site_id=s.id)
+    make_job(db, status="running", payload={"project_id": other.id})
+    db.commit()
+
+    resp = client.post(
+        "/api/deployments/bulk-delete", json={"deployment_ids": [a.id]}
+    )
+
+    assert resp.status_code == 204
+
+
+def test_bulk_delete_takes_a_deployment_whose_folder_is_missing(
+    client, db, tmp_path
+):
+    p = make_project(db)
+    s = make_site(db, project_id=p.id)
+    gone = make_deployment(
+        db,
+        site_id=s.id,
+        folder_path=str(tmp_path / "unplugged"),
+        folder_status="needs_relink",
+    )
+    db.commit()
+
+    resp = client.post(
+        "/api/deployments/bulk-delete", json={"deployment_ids": [gone.id]}
+    )
+
+    assert resp.status_code == 204
+    assert _remaining(db, [gone]) == set()
+
+
+def test_bulk_delete_cleans_the_other_folders_when_one_fails(client, db, tmp_path):
+    p = make_project(db)
+    s = make_site(db, project_id=p.id)
+    a, a_art = _deployment_with_artifacts(db, s, tmp_path / "a")
+    b, b_art = _deployment_with_artifacts(db, s, tmp_path / "b")
+    db.commit()
+
+    from app.api.crud import deployment as crud
+
+    real = crud._delete_deployment_artifacts
+
+    def fail_on_a(folder_path, project_id):
+        if folder_path == a.folder_path:
+            raise PermissionError("drive denies stat")
+        real(folder_path, project_id)
+
+    with patch.object(crud, "_delete_deployment_artifacts", fail_on_a):
+        resp = client.post(
+            "/api/deployments/bulk-delete", json={"deployment_ids": [a.id, b.id]}
+        )
+
+    assert resp.status_code == 204
+    assert _remaining(db, [a, b]) == set()
+    assert not b_art.exists()
 
 
 def test_preview_folder_success(client):

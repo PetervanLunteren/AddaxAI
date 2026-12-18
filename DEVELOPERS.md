@@ -190,6 +190,8 @@ One line of DDL, no reflection gymnastics, no batch-mode failure mode, idempoten
 
 Deleting a project, deleting a folder run, re-running a folder run and deleting a deployment all end in the same place: `purge_deployment_data()` followed by one `db.delete(<parent>)`, which together have to remove every file, detection, embedding, sequence and observation underneath it. On a large run that is millions of rows, so how it is done matters.
 
+**Deleting deployments checks for running work first.** The single and the bulk delete both go through `find_active_work()` (shared with the split) and refuse with a 409, before anything is removed, while an analysis is queued or running for one of the deployments or an analysis, reprocessing, embedding or distance job runs in its project. The reprocess replace (`replace_deployment_id` in `POST /api/deployment-queue`) skips that check on purpose: the user is starting that folder over, so it deletes the deployment right before queueing its new analysis, with `_require_replaceable()` checking only that the id is this folder's deployment and the site exists. Starting the queue (`/process`) still refuses while another job runs.
+
 **The database owns the cascade, not the ORM.** Every parent/child foreign key declares `ON DELETE CASCADE`, `PRAGMA foreign_keys=ON` is set on every connection (`db/base.py`), and every `cascade="all, delete-orphan"` relationship sets `passive_deletes=True`. SQLAlchemy therefore emits one `DELETE` for the parent and lets SQLite do the rest in C.
 
 **The rule, with no exceptions:**

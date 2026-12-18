@@ -293,7 +293,7 @@ def test_split_preview_blocked_by_active_job(client, db, tmp_path):
     resp = client.get(f"/api/deployments/{d.id}/split-preview?depth=1")
     data = resp.json()
     assert data["blocked_reason"] is not None
-    assert "postprocessing" in data["blocked_reason"]
+    assert "Reprocessing is running" in data["blocked_reason"]
 
 
 # ---------------------------------------------------------------------------

@@ -33,6 +33,7 @@ from sqlalchemy.orm import Session
 
 from app.api.crud.deployment import (
     _delete_deployment_artifacts,
+    find_active_work,
     get_deployment,
 )
 from app.api.crud.distance_estimate import clear_distances
@@ -46,7 +47,6 @@ from app.models import (
     Deployment,
     DeploymentQueue,
     File,
-    Job,
     Sequence,
     SequenceObservation,
 )
@@ -218,13 +218,8 @@ def _find_blocking_activity(
     Blocks on:
     - folder_status != "valid" (we need working filesystem access to slice
       .addaxai artifacts safely).
-    - Any DeploymentQueue entry with pending/processing status whose
-      folder_path matches the deployment's folder (covers the
-      queued-but-not-yet-started case where queue.deployment_id is still
-      NULL) or whose deployment_id equals this deployment.
-    - Any pending/running Job of a type that touches deployment artifacts
-      for this project: `deployment_analysis`, `postprocessing`,
-      `re_embedding`.
+    - An analysis queued or running for it, or a job active in its
+      project (`find_active_work`, shared with the delete).
     """
     if deployment.folder_status != "valid":
         return (
@@ -232,50 +227,7 @@ def _find_blocking_activity(
             "folder before splitting."
         )
 
-    # Queue entries that are still in flight for this deployment.
-    queue_stmt = (
-        select(DeploymentQueue.id)
-        .where(DeploymentQueue.status.in_(("pending", "processing")))
-        .where(
-            (DeploymentQueue.deployment_id == deployment.id)
-            | (
-                (DeploymentQueue.project_id == deployment.project_id)
-                & (DeploymentQueue.folder_path == deployment.folder_path)
-            )
-        )
-    )
-    if db.execute(queue_stmt).first() is not None:
-        return (
-            "An analysis for this deployment is queued or running. "
-            "Wait for it to finish before splitting."
-        )
-
-    # Jobs whose payload references this deployment's project. We match on
-    # the JSON-encoded payload rather than trying to parse the column in SQL
-    # — SQLite JSON functions aren't uniformly available. The row count here
-    # is small (active jobs only).
-    active_jobs = db.execute(
-        select(Job).where(
-            Job.status.in_(("pending", "running")),
-            Job.type.in_(
-                (
-                    "deployment_analysis",
-                    "postprocessing",
-                    "re_embedding",
-                    "distance_estimation",
-                )
-            ),
-        )
-    ).scalars()
-    for job in active_jobs:
-        payload = job.payload or {}
-        if payload.get("project_id") == deployment.project_id:
-            return (
-                f"A {job.type} job is currently {job.status}. "
-                "Wait for it to finish before splitting."
-            )
-
-    return None
+    return find_active_work(db, [deployment], "splitting")
 
 
 def _find_taken_folder(
@@ -958,7 +910,7 @@ def split_deployment(
         raise
 
     # --- Post-commit: delete parent's old .addaxai ---------------------------
-    # Same best-effort pattern used by delete_deployment: log but don't roll
+    # Same best-effort pattern used by delete_deployments: log but don't roll
     # back, because the DB swap has already landed and the worst case is a
     # stale folder sitting on disk.
     _delete_deployment_artifacts(str(parent_folder), project_id)

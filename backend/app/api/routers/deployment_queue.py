@@ -30,7 +30,7 @@ from app.api.schemas.job import JobCreate
 from app.core.logging_config import get_logger
 from app.core.websocket_manager import ws_manager
 from app.db.base import get_db
-from app.models import Project
+from app.models import Deployment, Project
 from app.services.csv_import import MAX_CSV_BYTES, drop_problem_rows
 from app.services.csv_import_deployments import (
     CAMERA_OFFSETS_NEED_PAIRED,
@@ -57,7 +57,7 @@ def _require_project(db: Session, project_id: str) -> None:
 
 def _require_replaceable(
     db: Session, deployment_id: str, entry: DeploymentQueueCreate
-) -> None:
+) -> Deployment:
     """Refuse a reprocess that cannot be queued, while its deployment still exists.
 
     Everything that could stop the entry after the delete is checked here:
@@ -84,6 +84,7 @@ def _require_replaceable(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid project_id or site_id",
         )
+    return deployment
 
 
 def _read_csv_upload(file: UploadFile) -> bytes:
@@ -158,8 +159,8 @@ def create_queue_entry(
                 status_code=status.HTTP_400_BAD_REQUEST, detail=layout_problem
             )
     if entry.replace_deployment_id is not None:
-        _require_replaceable(db, entry.replace_deployment_id, entry)
-        crud_deployment.delete_deployment(db, entry.replace_deployment_id)
+        deployment = _require_replaceable(db, entry.replace_deployment_id, entry)
+        crud_deployment.delete_deployments(db, [deployment])
     try:
         db_entry = crud_queue.create_queue_entry(db, entry)
         logger.info(
