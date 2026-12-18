@@ -337,28 +337,46 @@ def apply_taxa_mapping(
     Raises instead of falling back: results without the list would carry
     SpeciesNet's labels in a project the user set up with their own.
     """
-    from app.ml.taxa_mapping import (
-        check_rows,
-        find_taxonomy_release_file,
-        load_speciesnet_taxa,
-        sync_taxa_mapping_rows,
-        write_md_taxa_list,
-    )
+    from app.ml.taxa_mapping import sync_taxa_mapping_rows
+
+    rows = project.taxa_mapping["rows"]
+    try:
+        taxa, taxonomy_file = taxa_list_taxa(rows, cls_model_dir)
+    except RuntimeError as e:
+        raise RuntimeError(f"Project {project.id}: {e}") from None
+    sync_taxa_mapping_rows(db, project.id, project.classification_model_id, rows, taxa)
+    return run_taxa_list(md_results, rows, taxonomy_file, job_id)
+
+
+def taxa_list_taxa(rows: list[dict[str, str]], cls_model_dir: Path | None) -> tuple[dict, Path]:
+    """The model's SpeciesNet taxa and the file they come from, after
+    checking that every row of the list is one of them. Fails loudly,
+    naming the rows, if a model update dropped a taxon."""
+    from app.ml.taxa_mapping import check_rows, find_taxonomy_release_file, load_speciesnet_taxa
 
     taxonomy_file = (
         find_taxonomy_release_file(cls_model_dir) if cls_model_dir else None
     )
     if taxonomy_file is None:
         raise RuntimeError(
-            f"Project {project.id} has a taxa list, but its classification "
-            f"model has no SpeciesNet taxonomy file to apply it with"
+            "There is a taxa list, but the classification model has no "
+            "SpeciesNet taxonomy file to apply it with"
         )
-
-    rows = project.taxa_mapping["rows"]
     taxa = load_speciesnet_taxa(str(taxonomy_file))
-    # Fails loudly, naming the rows, if a model update dropped a taxon.
     check_rows(rows, taxa)
-    sync_taxa_mapping_rows(db, project.id, project.classification_model_id, rows, taxa)
+    return taxa, taxonomy_file
+
+
+def run_taxa_list(
+    md_results: dict,
+    rows: list[dict[str, str]],
+    taxonomy_file: Path,
+    job_id: str | None,
+) -> dict:
+    """Run a taxa list, checked by `taxa_list_taxa`, through
+    `restrict_to_taxa_list`. Writes no label rows, so it needs no
+    project: the model comparison (#151) uses it too."""
+    from app.ml.taxa_mapping import write_md_taxa_list
 
     with tempfile.TemporaryDirectory() as tmp:
         taxa_list = Path(tmp) / "taxa_list.csv"
@@ -409,6 +427,84 @@ def add_taxa_list_ancestor_rows(md_results: dict, project: Project, db: Session)
         )
 
 
+def apply_label_steps(
+    md_results: dict, labels, cls_model_dir: Path | None
+) -> tuple[dict, list[dict]]:
+    """Label exclusion, track vote and taxonomic rollup, in that order.
+
+    ``labels`` is anything with the project's label settings as
+    attributes (``excluded_classes``, ``country_code``, ``state_code``,
+    ``taxonomic_rollup``): a Project, or one side of a model comparison
+    (#151), which has no project. Touches no database: returns the
+    results and the rollup's new label entries for the caller to keep.
+    The taxa list comes after this, run by the caller.
+    """
+    # Apply label exclusion in memory (JSON on disk stays as ground truth).
+    # One owner per run: with rollup on, the geofence-aware rollup below
+    # redirects an excluded top-1 to its nearest allowed ancestor and
+    # needs the full classification list to do so; with rollup off, the
+    # excluded classes are simply dropped here and the next best included
+    # class becomes the label, at its own score. This used to defer to
+    # rollup whenever a taxonomy.csv existed, whether or not rollup was
+    # on, so with rollup off nothing handled the excluded top-1: it was
+    # written to the database and then erased by the final sweep in
+    # `update_database_from_smoothed_results`. A user who excluded 86 of
+    # 87 classes lost 736 of 799 labels that way (2026-09-06).
+    from app.ml.label_exclusion import apply_label_exclusion_to_results
+
+    rollup_available = bool(
+        labels.taxonomic_rollup
+        and cls_model_dir
+        and (cls_model_dir / "taxonomy.csv").exists()
+    )
+    apply_label_exclusion_to_results(
+        md_results,
+        labels.excluded_classes,
+        rollup_handles_exclusion=rollup_available,
+    )
+
+    # Every frame of a track gets the species its frames agree on. After
+    # exclusion, so an excluded class cannot vote on the no-taxonomy
+    # path; before rollup, so rollup sees the track's distribution.
+    voted = vote_tracks(md_results)
+    logger.info(f"Track vote: {voted} cards changed species")
+
+    if not rollup_available:
+        return md_results, []
+
+    # Build excluded_names and allowed_taxonomy_keys for geofence-aware
+    # rollup (matching official SpeciesNet API behavior).
+    excluded_names: frozenset[str] | None = None
+    if labels.excluded_classes:
+        excluded_names = frozenset(
+            name.lower() for name in labels.excluded_classes
+        )
+
+    allowed_taxonomy_keys: frozenset[str] | None = None
+    if labels.country_code:
+        try:
+            from app.ml.geofence import get_allowed_taxonomy_keys
+
+            allowed_taxonomy_keys = get_allowed_taxonomy_keys(
+                cls_model_dir, labels.country_code, labels.state_code
+            )
+        except FileNotFoundError:
+            pass
+
+    # --- Taxonomic rollup (geofence-aware) ---
+    # Two paths: (A) excluded top-1 rolls up to allowed ancestor,
+    # (B) low-confidence allowed top-1 rolls up at 0.65 threshold.
+    from app.ml.taxonomic_rollup import apply_taxonomic_rollup_to_results
+
+    rollup_result = apply_taxonomic_rollup_to_results(
+        md_results,
+        cls_model_dir / "taxonomy.csv",
+        excluded_names=excluded_names,
+        allowed_taxonomy_keys=allowed_taxonomy_keys,
+    )
+    return rollup_result.md_results, rollup_result.new_entries
+
+
 def run_postprocessing_for_deployment(
     deployment_id: str,
     json_path: Path,
@@ -451,94 +547,26 @@ def run_postprocessing_for_deployment(
             json.dump(md_results, f, indent=2)
         logger.info("Rebuilt classification_category_descriptions to 7-token format")
 
-    # Apply label exclusion in memory (JSON on disk stays as ground truth).
-    # One owner per run: with rollup on, the geofence-aware rollup below
-    # redirects an excluded top-1 to its nearest allowed ancestor and
-    # needs the full classification list to do so; with rollup off, the
-    # excluded classes are simply dropped here and the next best included
-    # class becomes the label, at its own score. This used to defer to
-    # rollup whenever a taxonomy.csv existed, whether or not rollup was
-    # on, so with rollup off nothing handled the excluded top-1: it was
-    # written to the database and then erased by the final sweep in
-    # `update_database_from_smoothed_results`. A user who excluded 86 of
-    # 87 classes lost 736 of 799 labels that way (2026-09-06).
-    from app.ml.label_exclusion import apply_label_exclusion_to_results
-
     cls_model_dir = _find_classification_model_dir(project, db)
-    rollup_available = bool(
-        project.taxonomic_rollup
-        and cls_model_dir
-        and (cls_model_dir / "taxonomy.csv").exists()
-    )
-    apply_label_exclusion_to_results(
-        md_results,
-        project.excluded_classes,
-        rollup_handles_exclusion=rollup_available,
-    )
+    md_results, new_entries = apply_label_steps(md_results, project, cls_model_dir)
 
-    # Every frame of a track gets the species its frames agree on. After
-    # exclusion, so an excluded class cannot vote on the no-taxonomy
-    # path; before rollup, so rollup sees the track's distribution.
-    voted = vote_tracks(md_results)
-    logger.info(f"Track vote: {voted} cards changed species")
-
-    # Build excluded_names and allowed_taxonomy_keys for geofence-aware
-    # rollup (matching official SpeciesNet API behavior).
-    excluded_names: frozenset[str] | None = None
-    if project.excluded_classes:
-        excluded_names = frozenset(
-            name.lower() for name in project.excluded_classes
-        )
-
-    allowed_taxonomy_keys: frozenset[str] | None = None
-    if cls_model_dir and project.country_code:
+    # Persist rolled-up entries to label_taxonomy table
+    if new_entries and project.classification_model_id:
         try:
-            from app.ml.geofence import get_allowed_taxonomy_keys
+            from app.ml.taxonomy_db import add_rollup_taxonomy_entry
 
-            allowed_taxonomy_keys = get_allowed_taxonomy_keys(
-                cls_model_dir, project.country_code, project.state_code
+            for entry in new_entries:
+                add_rollup_taxonomy_entry(
+                    project.classification_model_id,
+                    entry["name"],
+                    entry["level"],
+                    entry["ancestors"],
+                    db,
+                )
+        except Exception as e:
+            logger.warning(
+                f"Failed to persist rollup taxonomy entries: {e}"
             )
-        except FileNotFoundError:
-            pass
-
-    # --- Taxonomic rollup (geofence-aware) ---
-    # Two paths: (A) excluded top-1 rolls up to allowed ancestor,
-    # (B) low-confidence allowed top-1 rolls up at 0.65 threshold.
-    if project.taxonomic_rollup:
-        if not cls_model_dir:
-            cls_model_dir = _find_classification_model_dir(project, db)
-        if cls_model_dir:
-            taxonomy_csv = cls_model_dir / "taxonomy.csv"
-            if taxonomy_csv.exists():
-                from app.ml.taxonomic_rollup import (
-                    apply_taxonomic_rollup_to_results,
-                )
-
-                rollup_result = apply_taxonomic_rollup_to_results(
-                    md_results,
-                    taxonomy_csv,
-                    excluded_names=excluded_names,
-                    allowed_taxonomy_keys=allowed_taxonomy_keys,
-                )
-                md_results = rollup_result.md_results
-
-                # Persist rolled-up entries to label_taxonomy table
-                if rollup_result.new_entries and project.classification_model_id:
-                    try:
-                        from app.ml.taxonomy_db import add_rollup_taxonomy_entry
-
-                        for entry in rollup_result.new_entries:
-                            add_rollup_taxonomy_entry(
-                                project.classification_model_id,
-                                entry["name"],
-                                entry["level"],
-                                entry["ancestors"],
-                                db,
-                            )
-                    except Exception as e:
-                        logger.warning(
-                            f"Failed to persist rollup taxonomy entries: {e}"
-                        )
 
     # --- Taxa list ---
     # After the rollup, before smoothing, the order Dan Morris runs them
