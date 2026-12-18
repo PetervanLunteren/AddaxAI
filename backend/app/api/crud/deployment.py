@@ -384,7 +384,7 @@ def deployment_label(deployment: Deployment) -> str:
     The folder matters: without capture dates the start date is the day of
     the analysis, so several at one site can share site and date.
     """
-    site = deployment.site.name if deployment.site else "(no site)"
+    site = deployment.site.name if deployment.site else "no site"
     label = f"{site} - {deployment.start_date_local}"
     folder = Path(deployment.folder_path).name if deployment.folder_path else ""
     return f"{folder} ({label})" if folder else label

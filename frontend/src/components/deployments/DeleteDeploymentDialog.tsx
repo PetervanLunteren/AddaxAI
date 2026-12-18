@@ -9,6 +9,7 @@
 import { t } from "i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deploymentsApi } from "../../api/deployments";
+import { formatShortDate } from "../../lib/datetime";
 import { invalidateProjectData } from "../../lib/invalidate-project";
 import { Callout } from "../ui/callout";
 import { TypeToConfirmDialog } from "../ui/type-to-confirm-dialog";
@@ -37,15 +38,16 @@ export function DeleteDeploymentDialog({
 
   const deleteMutation = useMutation({
     mutationFn: () => deploymentsApi.bulkDelete(deployments.map((d) => d.id)),
-    onSuccess: () => {
-      // Deletion cascades to files, detections, and sequences. Blanket
-      // invalidate so every page reflects the removed data.
-      invalidateProjectData(queryClient, projectId);
-      queryClient.invalidateQueries({ queryKey: ["sites-with-stats", projectId] });
-      onOpenChange(false);
-    },
+    onSuccess: () => onOpenChange(false),
     onError: (error: Error) => {
       console.error("Failed to delete deployments:", error);
+    },
+    onSettled: () => {
+      // Deletion cascades to files, detections, and sequences. Blanket
+      // invalidate so every page reflects the removed data. After a
+      // refusal too: a row that was already gone then leaves the table.
+      invalidateProjectData(queryClient, projectId);
+      queryClient.invalidateQueries({ queryKey: ["sites-with-stats", projectId] });
     },
   });
 
@@ -88,14 +90,14 @@ export function DeleteDeploymentDialog({
             ? t("deployments.delete.deploymentCount", "Deployments ({{number}})", { number: deployments.length })
             : t("deployments.delete.deployment", "Deployment")}
         </p>
-        <ul className="max-h-40 overflow-y-auto font-medium">
+        <ul className="max-h-40 overflow-y-auto break-words font-medium">
           {deployments.map((d) => (
             <li key={d.id}>
               {/* Without capture dates the date is the day of the analysis,
                   so only the folder tells two at one site apart. */}
               {d.folder_basename}{" "}
               <span className="font-normal text-muted-foreground">
-                {d.site_name} - {d.start_date_local}
+                {d.site_name} - {formatShortDate(d.start_date_local)}
               </span>
             </li>
           ))}

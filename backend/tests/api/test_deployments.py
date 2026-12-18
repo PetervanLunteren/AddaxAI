@@ -270,6 +270,20 @@ def test_bulk_delete_refuses_a_queued_deployment_and_names_it(
     assert _remaining(db, [a, b]) == {a.id, b.id}
 
 
+def test_deployment_label_without_a_site_has_one_pair_of_brackets(db):
+    from app.api.crud.deployment import deployment_label
+
+    p = make_project(db)
+    d = make_deployment(
+        db,
+        project_id=p.id,
+        folder_path="/data/cam1",
+        start_date_local=date(2024, 3, 1),
+    )
+
+    assert deployment_label(d) == "cam1 (no site - 2024-03-01)"
+
+
 def test_delete_refused_while_a_job_runs_in_the_project(client, db):
     p = make_project(db)
     s = make_site(db, project_id=p.id)

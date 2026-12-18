@@ -175,6 +175,7 @@ export function TypeToConfirmDialog({
               onChange={(e) => setConfirmText(e.target.value)}
               placeholder={confirmWord}
               autoComplete="off"
+              autoFocus
               disabled={isPending}
             />
           </div>
