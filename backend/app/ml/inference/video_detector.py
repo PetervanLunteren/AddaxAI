@@ -52,6 +52,7 @@ def _build_tracking_cmd(
     track_filter: TrackFilter,
     image_size: int | None,
     augment: bool,
+    journal: Path,
 ) -> list[str]:
     """Assemble the ``tracking_script`` command line. The script takes an
     explicit file list rather than walking the folder, so the videos it
@@ -90,6 +91,8 @@ def _build_tracking_cmd(
         str(track_filter.min_motion),
         "--track_filter_exempt",
         str(track_filter.exempt_conf),
+        "--journal",
+        str(journal),
     ]
     if class_mapping_path is not None:
         command += ["--class_mapping", str(class_mapping_path)]
@@ -143,6 +146,7 @@ class VideoDetectionModel:
         fps: float,
         class_mapping: dict[str, str] | None,
         track_filter: TrackFilter,
+        journal: Path,
         image_size: int | None = None,
         augment: bool = False,
         progress_callback: Callable[[str, float], None] | None = None,
@@ -164,6 +168,8 @@ class VideoDetectionModel:
                 catalog, for a detector the megadetector package cannot name
                 on its own (SharkTrack). None for everything else.
             track_filter: The post-filter's values for the detector's domain.
+            journal: The step's results journal, prepared by the caller. The
+                videos in it are not analysed again.
             image_size: Override the detector's long-edge resize size.
             augment: Run detection with augmentation.
             progress_callback: Optional callback(message, progress[, metrics]).
@@ -202,6 +208,7 @@ class VideoDetectionModel:
             track_filter=track_filter,
             image_size=image_size,
             augment=augment,
+            journal=journal,
         )
 
         logger.info(f"Running command: {' '.join(command)}")

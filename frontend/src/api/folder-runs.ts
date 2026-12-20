@@ -78,6 +78,7 @@ export interface FolderRunLookup {
    * the form still matches what `detection_resume` was measured under. */
   detection_image_size: number | null;
   detection_augment: boolean;
+  video_fps: number;
   step: FolderRunStep;
   file_count: number;
   label_count: number;
@@ -89,16 +90,16 @@ export interface FolderRunLookup {
    * two-metric verification split (the other half is verified detections). */
   sequence_count: number;
   confirmed_sequence_count: number;
-  /** How far image detection got before the run was interrupted, when
-   * there is a checkpoint to continue from. `images_done === images_total`
-   * means detection finished and only the later steps are left. Null for
-   * every other run. */
+  /** How far detection got before the run was interrupted, photos and
+   * videos together, when there is something to continue from.
+   * `files_done >= files_total` means detection finished. Null for every
+   * other run. */
   detection_resume: DetectionResume | null;
 }
 
 export interface DetectionResume {
-  images_done: number;
-  images_total: number;
+  files_done: number;
+  files_total: number;
 }
 
 export type SeparateGroupBy = "taxonomic" | "flat" | "none";
@@ -309,10 +310,12 @@ export const folderRunsApi = {
    * folder. Returns null when there's no match (the common case).
    * `imageCount` is the live scan count; it decides whether a failed
    * run's detection checkpoint still fits the folder. */
-  lookup: (folder: string, imageCount?: number) =>
+  lookup: (folder: string, counts?: { image_count: number; video_count: number }) =>
     api.get<FolderRunLookup | null>(
       `/api/folder-runs/lookup?folder=${encodeURIComponent(folder)}` +
-        (imageCount === undefined ? "" : `&image_count=${imageCount}`),
+        (counts
+          ? `&image_count=${counts.image_count}&video_count=${counts.video_count}`
+          : ""),
     ),
 
   /** Persist the current step so a reopened run lands here. */

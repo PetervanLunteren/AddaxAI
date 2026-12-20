@@ -421,11 +421,16 @@ export function FolderRunModelStep() {
   const [offsetModalOpen, setOffsetModalOpen] = useState(false);
   const lookupReady =
     !!folderPath && !!scanResult && scanResult.total_count > 0;
-  // The live image count rides along so the lookup can tell whether an
-  // interrupted run's detection checkpoint still fits the folder.
+  // The live counts ride along so the lookup can tell how much of the
+  // folder an interrupted run finished detecting.
   const { data: lookupRun, isFetching: isLookingUp } = useQuery({
-    queryKey: ["folder-run-lookup", folderPath, scanResult?.image_count],
-    queryFn: () => folderRunsApi.lookup(folderPath!, scanResult?.image_count),
+    queryKey: [
+      "folder-run-lookup",
+      folderPath,
+      scanResult?.image_count,
+      scanResult?.video_count,
+    ],
+    queryFn: () => folderRunsApi.lookup(folderPath!, scanResult),
     enabled: lookupReady,
     staleTime: 30_000,
   });
@@ -879,7 +884,8 @@ export function FolderRunModelStep() {
     !!lookupRun?.detection_resume &&
     form.watch("detection_model_id") === lookupRun.detection_model_id &&
     form.watch("detection_image_size") === lookupRun.detection_image_size &&
-    form.watch("detection_augment") === lookupRun.detection_augment;
+    form.watch("detection_augment") === lookupRun.detection_augment &&
+    form.watch("video_fps") === lookupRun.video_fps;
   const isMutating =
     startAnalysis.isPending ||
     createRun.isPending ||

@@ -50,6 +50,7 @@ from app.core.logging_config import get_logger
 from app.core.websocket_manager import ws_manager
 from app.db.base import get_db
 from app.ml import detection_checkpoint as ckpt
+from app.ml import resume
 from app.ml.box_source import box_model_id, uses_detector
 from app.ml.detection_visibility import on_visible_frame
 from app.ml.label_exclusion import is_a_real_detection, threshold_or_verified
@@ -220,13 +221,12 @@ class SaveOutputsRequest(MediaOptions):
 
 
 class DetectionResume(BaseModel):
-    """What an interrupted run's detection checkpoint holds, for the
-    Continue / Start over choice in the re-run dialog. ``images_done ==
-    images_total`` means detection finished and only the later phases
-    are left to redo."""
+    """How far an interrupted run's detection got, photos and videos
+    together, for the Continue / Start over choice in the re-run dialog.
+    ``files_done == files_total`` means detection finished."""
 
-    images_done: int
-    images_total: int
+    files_done: int
+    files_total: int
 
 
 class FolderRunLookupResponse(BaseModel):
@@ -259,6 +259,7 @@ class FolderRunLookupResponse(BaseModel):
     # the form still matches what ``detection_resume`` was measured under.
     detection_image_size: int | None
     detection_augment: bool
+    video_fps: float
     step: FolderRunStep
     file_count: int
     label_count: int
@@ -270,8 +271,8 @@ class FolderRunLookupResponse(BaseModel):
     # split. ``sequence_count`` is the denominator for the confirmed percentage.
     sequence_count: int
     confirmed_sequence_count: int
-    # How far image detection got before the run was interrupted, when
-    # there is something to continue from. None for every other run.
+    # How far detection got before the run was interrupted, when there
+    # is something to continue from. None for every other run.
     detection_resume: DetectionResume | None = None
 
 
@@ -643,6 +644,7 @@ def delete_folder_run(run_id: str, db: Session = Depends(get_db)) -> None:
 def lookup_folder_run(
     folder: str,
     image_count: int | None = None,
+    video_count: int | None = None,
     db: Session = Depends(get_db),
 ) -> FolderRunLookupResponse | None:
     """Probe for an existing folder-run project that points at ``folder``.
@@ -651,10 +653,11 @@ def lookup_folder_run(
     "already analysed" notice card. Returns ``null`` when no matching
     run exists — that's the common case, the form just proceeds.
 
-    ``image_count`` is the picker's live scan of the folder. It decides
-    whether an interrupted run's detection checkpoint still applies (see
-    ``_detection_resume``); without it the queue entry's stored count is
-    used, which is what the interrupted run saw.
+    ``image_count`` and ``video_count`` are the picker's live scan of the
+    folder. They decide whether an interrupted run's photo checkpoint
+    still applies and how many files there are to detect (see
+    ``_detection_resume``); without them the queue entry's stored counts
+    are used, which is what the interrupted run saw.
 
     Declared above ``GET /{run_id}`` so the ``lookup`` literal is
     routed correctly (FastAPI matches routes in declaration order).
@@ -715,6 +718,7 @@ def lookup_folder_run(
         classification_model_name=classification_model_name,
         detection_image_size=existing.detection_image_size,
         detection_augment=existing.detection_augment,
+        video_fps=existing.video_fps,
         step=step,
         file_count=progress.files,
         label_count=progress.total,
@@ -723,24 +727,29 @@ def lookup_folder_run(
         verified_label_count=progress.verified,
         sequence_count=sequence_counts.total,
         confirmed_sequence_count=sequence_counts.confirmed,
-        detection_resume=_detection_resume(db, existing, folder, image_count),
+        detection_resume=_detection_resume(
+            db, existing, folder, image_count, video_count
+        ),
     )
 
 
 def _detection_resume(
-    db: Session, project: Project, folder: str, image_count: int | None
+    db: Session,
+    project: Project,
+    folder: str,
+    image_count: int | None,
+    video_count: int | None,
 ) -> DetectionResume | None:
-    """What the interrupted run's checkpoint holds under the saved
-    detection settings, or None.
+    """How far the interrupted run's detection got under the saved
+    settings, or None when there is nothing to continue from.
 
-    Only a ``failed`` entry is asked: a completed run has no checkpoint
-    files left, and a pending one (after Cancel) continues on its own
-    when it is started. The image count is the picker's live scan when
-    it sent one, else the queue entry's, which the worker rewrote to
-    what was on disk before detection started. A folder that gained or
-    lost files since the crash therefore gets no Continue offer, which
-    is also what the worker decides when it checks the same meta at run
-    start.
+    Only a ``failed`` entry is asked: a completed run has nothing left,
+    and a pending one (after Cancel) continues on its own when it is
+    started. The counts are the picker's live scan when it sent them,
+    else the queue entry's, which the worker rewrote to what was on disk
+    before detection started. Each file kind counts only when the
+    media filter lets the run read it. The worker makes the same checks
+    at run start, so the offer is what the next run honours.
     """
     if project.detection_model_id is None:
         return None
@@ -754,20 +763,38 @@ def _detection_resume(
     )
     if entry is None or entry.status != "failed":
         return None
-    state = ckpt.inspect(
+
+    from app.workers.detection_worker import media_filter_allows
+
+    images = entry.image_count if image_count is None else image_count
+    videos = entry.video_count if video_count is None else video_count
+    if not media_filter_allows(project.media_filter, "image"):
+        images = 0
+    if not media_filter_allows(project.media_filter, "video"):
+        videos = 0
+    model_id = box_model_id(project)
+    done = resume.detection_done(
         ckpt.artifacts_dir(Path(entry.folder_path), project.id),
         ckpt.CheckpointMeta(
-            detection_model_id=box_model_id(project),
+            detection_model_id=model_id,
             image_size=project.detection_image_size,
             augment=project.detection_augment,
-            image_count=entry.image_count if image_count is None else image_count,
-        ),
+            image_count=images,
+        )
+        if images
+        else None,
+        resume.video_detection_settings(
+            model_id,
+            project.detection_image_size,
+            project.detection_augment,
+            project.video_fps,
+        )
+        if videos
+        else None,
     )
-    if state is None:
+    if not done:
         return None
-    return DetectionResume(
-        images_done=state.images_done, images_total=state.images_total
-    )
+    return DetectionResume(files_done=done, files_total=images + videos)
 
 
 @router.get("/{run_id}", response_model=FolderRunResponse)

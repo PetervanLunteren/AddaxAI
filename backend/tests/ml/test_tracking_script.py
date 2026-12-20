@@ -560,3 +560,92 @@ def test_the_detector_hands_the_package_an_rgb_frame():
 
     assert seen[0].mode == "RGB"
     assert seen[0].getpixel((5, 5)) == (0, 0, 255)
+
+
+# --- continuing from the journal ------------------------------------------
+
+
+class _CountingDetector:
+    """One confident moving box on every frame; counts the frames it sees."""
+
+    categories = {"0": "animal"}
+
+    def __init__(self) -> None:
+        self.frames = 0
+
+    def detect(self, frame_bgr: np.ndarray) -> np.ndarray:
+        self.frames += 1
+        x = 10 + self.frames
+        return np.asarray([[x, 10, x + 20, 30, 0.9, 0]], dtype=np.float32)
+
+
+def _run_main(tmp_path, monkeypatch, videos, journal_path, detector):
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg is None:
+        pytest.skip("ffmpeg not on PATH")
+    file_list = tmp_path / "files.json"
+    file_list.write_text(json.dumps([str(v) for v in videos]))
+    out = tmp_path / "out.json"
+    monkeypatch.setattr(ts, "_Detector", lambda *a, **kw: detector)
+    monkeypatch.setattr(sys, "argv", [
+        "tracking_script.py", "model.pt", str(tmp_path), str(file_list), str(out),
+        "--fps", "10", "--ffmpeg", ffmpeg, "--crops_dir", str(tmp_path / "crops"),
+        "--track_high_thresh", "0.5", "--track_low_thresh", "0.01",
+        "--track_filter_motion", "0", "--track_filter_exempt", "0",
+        "--journal", str(journal_path),
+    ])
+    assert ts.main() == 0
+    return json.loads(out.read_text())
+
+
+def test_a_video_in_the_journal_is_not_analysed_again(tmp_path, make_video, monkeypatch):
+    """What an interrupted run finished is taken from the journal as it
+    was written. Only the rest is analysed and added, and a line for a
+    video no longer in the folder is left out."""
+    from app.ml.inference import journal
+
+    done, todo = tmp_path / "done.mp4", tmp_path / "todo.mp4"
+    for video in (done, todo):
+        make_video(video, total_frames=12, fps=10, size=(64, 48))
+    path = tmp_path / "detection_video.jsonl"
+    journal.prepare(path, {"fps": 10})
+    finished = {"file": "done.mp4", "frame_rate": 10.0,
+                "frames_processed": [0], "detections": []}
+    _, writer = journal.resume(path)
+    with writer:
+        writer.write(finished)
+        writer.write({"file": "gone.mp4", "frame_rate": 10.0,
+                      "frames_processed": [0], "detections": []})
+
+    detector = _CountingDetector()
+    results = _run_main(tmp_path, monkeypatch, [done, todo], path, detector)
+
+    assert detector.frames == 12
+    assert [entry["file"] for entry in results["images"]] == ["done.mp4", "todo.mp4"]
+    assert results["images"][0] == finished
+    assert results["images"][1]["detections"]
+    lines, writer = journal.resume(path)
+    writer.close()
+    assert [line["file"] for line in lines] == ["done.mp4", "gone.mp4", "todo.mp4"]
+    assert lines[2] == results["images"][1]
+
+
+def test_a_video_whose_crops_were_not_written_is_not_in_the_journal(
+    tmp_path, make_video, monkeypatch
+):
+    """The line is the promise that a video is done, crops included, so it
+    is written after them: a crash between the two does the video again."""
+    from app.ml.inference import journal
+
+    video = tmp_path / "clip.mp4"
+    make_video(video, total_frames=12, fps=10, size=(64, 48))
+    path = tmp_path / "detection_video.jsonl"
+    journal.prepare(path, {"fps": 10})
+
+    def crash(*args, **kwargs):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(ts, "write_track_crops", crash)
+    with pytest.raises(OSError, match="disk full"):
+        _run_main(tmp_path, monkeypatch, [video], path, _CountingDetector())
+    assert journal.count(path, {"fps": 10}) == 0

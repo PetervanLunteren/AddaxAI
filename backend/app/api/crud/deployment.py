@@ -510,9 +510,9 @@ def _delete_deployment_artifacts(
     (`.addaxai/projects/`, `.addaxai/`) so the folder is left as the
     user originally placed it on disk.
 
-    `keep_names` spares the named files directly under the project
-    folder when any of them exists: the re-run path uses it to keep an
-    interrupted run's detection checkpoint while everything else goes.
+    `keep_names` spares the named files and folders directly under the
+    project folder when any of them exists: the re-run path uses it to
+    keep what an interrupted run finished while everything else goes.
     """
     project_dir = Path(folder_path) / ".addaxai" / "projects" / project_id
     projects_dir = project_dir.parent

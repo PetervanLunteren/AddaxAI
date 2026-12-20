@@ -139,6 +139,7 @@ def _tracking_cmd(**overrides) -> list[str]:
         track_filter=TRACK_FILTER_BY_DOMAIN["camera_trap"],
         image_size=None,
         augment=False,
+        journal=Path("detection_video.jsonl"),
     )
     kwargs.update(overrides)
     return _build_tracking_cmd(**kwargs)
@@ -154,6 +155,7 @@ def test_tracking_cmd_runs_the_script_with_the_file_list():
     assert cmd[cmd.index("--fps") + 1] == "3.0"
     assert cmd[cmd.index("--ffmpeg") + 1] == "/env/bin/ffmpeg"
     assert cmd[cmd.index("--crops_dir") + 1] == "frames"
+    assert cmd[cmd.index("--journal") + 1] == "detection_video.jsonl"
     assert "--class_mapping" not in cmd
     assert "--image_size" not in cmd
     assert "--augment" not in cmd

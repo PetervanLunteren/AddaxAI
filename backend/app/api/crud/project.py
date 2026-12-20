@@ -411,9 +411,10 @@ def reset_folder_run_data(
     deployment-id fields so the existing ``POST /api/deployment-queue/
     process`` flow picks it up as if it had never run.
 
-    ``keep_checkpoint`` spares an interrupted run's detection checkpoint
-    files so the next run continues where detection stopped (the user
-    chose Continue). Everything else in the cache still goes.
+    ``keep_checkpoint`` spares what an interrupted run finished
+    (`resume.KEEP_ON_CONTINUE`) so the next run continues where it
+    stopped (the user chose Continue). Everything else in the cache
+    still goes.
 
     Returns True on success, False when the project doesn't exist.
 
@@ -421,9 +422,9 @@ def reset_folder_run_data(
     must surface a destructive confirm dialog before invoking it.
     """
     from app.api.crud.deployment import _delete_deployment_artifacts
-    from app.ml.detection_checkpoint import CHECKPOINT_FILES
+    from app.ml.resume import KEEP_ON_CONTINUE
 
-    keep_names = frozenset(CHECKPOINT_FILES) if keep_checkpoint else frozenset()
+    keep_names = KEEP_ON_CONTINUE if keep_checkpoint else frozenset()
 
     db_project = get_project(db, project_id)
     if db_project is None:

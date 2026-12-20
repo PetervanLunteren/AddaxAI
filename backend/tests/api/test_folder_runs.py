@@ -1242,28 +1242,30 @@ def test_rerun_without_a_body_removes_the_whole_cache(client, tmp_path):
     assert not (folder / ".addaxai").exists()
 
 
-def test_rerun_keeps_only_the_checkpoint_files_when_asked(client, tmp_path):
-    """Continue keeps what the next run needs to pick detection up and
-    nothing else: the rest of the cache describes the run being wiped."""
-    from app.ml.detection_checkpoint import CHECKPOINT_FILES
+def test_rerun_keeps_only_what_the_next_run_continues_from(client, tmp_path):
+    """Continue keeps the checkpoint, the journals and the video crops the
+    journal's lines were written beside, and nothing else: the rest of the
+    cache describes the run being wiped."""
+    from app.ml.resume import KEEP_ON_CONTINUE
 
     folder = tmp_path / "run"
     folder.mkdir()
     run_id = _create_run(client, str(folder))
     artifacts = _artifacts(folder, run_id)
-    for name in CHECKPOINT_FILES:
+    for name in KEEP_ON_CONTINUE - {"video_frames"}:
         (artifacts / name).write_text("{}")
     (artifacts / "results.json").write_text("{}")
     (artifacts / "embeddings.npz").write_bytes(b"x")
     frames = artifacts / "video_frames" / "clip.mp4"
     frames.mkdir(parents=True)
-    (frames / "frame000010.jpg").write_bytes(b"jpg")
+    (frames / "track000001.jpg").write_bytes(b"jpg")
 
     resp = client.post(
         f"/api/folder-runs/{run_id}/rerun", json={"keep_checkpoint": True}
     )
     assert resp.status_code == 200
-    assert sorted(p.name for p in artifacts.iterdir()) == sorted(CHECKPOINT_FILES)
+    assert {p.name for p in artifacts.iterdir()} == KEEP_ON_CONTINUE
+    assert (frames / "track000001.jpg").exists()
     assert resp.json()["queue_entry"]["status"] == "pending"
 
 
@@ -1299,7 +1301,7 @@ def test_lookup_reports_detection_resume_for_a_failed_run(client, db, tmp_path):
     _write_checkpoint_files(artifacts, images_done=3, meta=matching)
 
     body = client.get("/api/folder-runs/lookup", params={"folder": str(folder)}).json()
-    assert body["detection_resume"] == {"images_done": 3, "images_total": 4}
+    assert body["detection_resume"] == {"files_done": 3, "files_total": 4}
     assert body["detection_image_size"] == project.detection_image_size
     assert body["detection_augment"] == project.detection_augment
 
@@ -1351,13 +1353,70 @@ def test_lookup_uses_the_live_image_count_when_given(client, db, tmp_path):
     params = {"folder": str(folder)}
     assert client.get("/api/folder-runs/lookup", params=params).json()[
         "detection_resume"
-    ] == {"images_done": 3, "images_total": 4}
+    ] == {"files_done": 3, "files_total": 4}
     assert client.get(
         "/api/folder-runs/lookup", params={**params, "image_count": 4}
-    ).json()["detection_resume"] == {"images_done": 3, "images_total": 4}
+    ).json()["detection_resume"] == {"files_done": 3, "files_total": 4}
     assert client.get(
         "/api/folder-runs/lookup", params={**params, "image_count": 3}
     ).json()["detection_resume"] is None
+
+
+def test_lookup_counts_the_videos_in_the_journal(client, db, tmp_path):
+    """Photos from the checkpoint and videos from the journal are one
+    count of files. Videos made at another frame rate do not count, and a
+    media filter that leaves videos out leaves them out of both numbers."""
+    from app.ml import resume
+    from app.ml.detection_checkpoint import CheckpointMeta
+    from app.ml.inference import journal
+    from app.models import DeploymentQueue, Project
+
+    folder = tmp_path / "run"
+    folder.mkdir()
+    resp = client.post(
+        "/api/folder-runs",
+        json={"source_folder": str(folder), "image_count": 4, "video_count": 3},
+    )
+    run_id = resp.json()["project"]["id"]
+    project = db.get(Project, run_id)
+    project.detection_model_id = "MD5A-0-0"
+    entry = db.get(DeploymentQueue, resp.json()["queue_entry"]["id"])
+    entry.status = "failed"
+    db.commit()
+    artifacts = _artifacts(folder, run_id)
+    _write_checkpoint_files(
+        artifacts,
+        images_done=1,
+        meta=CheckpointMeta("MD5A-0-0", project.detection_image_size,
+                            project.detection_augment, 4),
+    )
+    settings = resume.video_detection_settings(
+        "MD5A-0-0", project.detection_image_size, project.detection_augment,
+        project.video_fps,
+    )
+    path = artifacts / resume.VIDEO_DETECTION_JOURNAL
+    journal.prepare(path, settings)
+    _, writer = journal.resume(path)
+    with writer:
+        writer.write({"file": "a.mp4"})
+        writer.write({"file": "b.mp4"})
+
+    def lookup() -> dict | None:
+        return client.get(
+            "/api/folder-runs/lookup",
+            params={"folder": str(folder), "image_count": 4, "video_count": 3},
+        ).json()["detection_resume"]
+
+    assert lookup() == {"files_done": 3, "files_total": 7}
+
+    project.media_filter = "images"
+    db.commit()
+    assert lookup() == {"files_done": 1, "files_total": 4}
+
+    project.media_filter = "all"
+    project.video_fps = project.video_fps + 1
+    db.commit()
+    assert lookup() == {"files_done": 1, "files_total": 7}
 
 
 def test_folder_run_paths_match_with_or_without_a_trailing_slash(client):

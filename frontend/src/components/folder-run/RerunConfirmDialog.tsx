@@ -15,11 +15,10 @@
  * results that were never saved anywhere.
  *
  * What can survive is detection progress: MegaDetector saves a checkpoint
- * every few hundred images, and a finished detection file counts as one
- * too. When the lookup reports that (`detection_resume`) and the form
- * still holds the detection settings it was made under (`canContinue`),
- * the failed dialog offers Continue next to Start over. The steps after
- * detection always run again; only detection itself is picked up.
+ * every few hundred photos, and every finished video is kept. When the
+ * lookup reports that (`detection_resume`) and the form still holds the
+ * settings it was made under (`canContinue`), the failed dialog offers
+ * Continue next to Start over. The steps after detection run again.
  */
 
 import { t } from "i18next";
@@ -159,21 +158,21 @@ export function RerunConfirmDialog({
 }
 
 function formatResume(resume: DetectionResume): string {
-  const total = formatNumber(resume.images_total);
-  if (resume.images_done >= resume.images_total) {
+  const total = formatNumber(resume.files_total);
+  if (resume.files_done >= resume.files_total) {
     return t("folderRun.rerun.detectionDone", {
-      count: resume.images_total,
+      count: resume.files_total,
       total,
-      defaultValue_one: "Detection finished for all {{total}} images before the run was interrupted. Continue skips detection. The steps after detection run again.",
-      defaultValue_other: "Detection finished for all {{total}} images before the run was interrupted. Continue skips detection. The steps after detection run again.",
+      defaultValue_one: "Detection finished for the file before the run was interrupted. Continue skips detection. The steps after detection run again.",
+      defaultValue_other: "Detection finished for all {{total}} files before the run was interrupted. Continue skips detection. The steps after detection run again.",
     });
   }
   return t("folderRun.rerun.detectionPartial", {
-    count: resume.images_total,
-    done: formatNumber(resume.images_done),
+    count: resume.files_total,
+    done: formatNumber(resume.files_done),
     total,
-    defaultValue_one: "Detection got to {{done}} of {{total}} images before the run was interrupted. Continue picks up there. The steps after detection run again.",
-    defaultValue_other: "Detection got to {{done}} of {{total}} images before the run was interrupted. Continue picks up there. The steps after detection run again.",
+    defaultValue_one: "Detection got to {{done}} of {{total}} file before the run was interrupted. Continue picks up there. The steps after detection run again.",
+    defaultValue_other: "Detection got to {{done}} of {{total}} files before the run was interrupted. Continue picks up there. The steps after detection run again.",
   });
 }
 

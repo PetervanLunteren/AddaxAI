@@ -46,6 +46,7 @@ def _run(model, tmp_path, output_json, videos, **overrides):
         fps=2.0,
         class_mapping=None,
         track_filter=TRACK_FILTER_BY_DOMAIN["camera_trap"],
+        journal=tmp_path / "detection_video.jsonl",
     )
     kwargs.update(overrides)
     return model.detect_videos_to_json(**kwargs)

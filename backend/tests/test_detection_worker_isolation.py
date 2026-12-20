@@ -40,6 +40,7 @@ class _FakeManifest:
     env = "addaxai-base"
     boxes_from = "detector"
     class_mapping = None
+    domain = "camera_trap"
 
 
 class _FakeManifestManager:
@@ -338,6 +339,43 @@ async def test_a_failure_before_any_checkpoint_promises_nothing(
 
     assert "Invalid argument" in error
     assert DETECTION_KEPT not in error
+
+
+class _VideoDetectorThatStops:
+    """The tracking script dying after it finished one video: the line
+    it wrote to the journal the worker prepared, then the failure."""
+
+    def __init__(self, *a, **kw):
+        pass
+
+    def detect_videos_to_json(self, *, journal, **kw):
+        from app.ml.inference import journal as journal_module
+
+        _, writer = journal_module.resume(journal)
+        with writer:
+            writer.write({"file": "clip1.mp4"})
+        raise RuntimeError("Video detection failed with exit code 1: OSError")
+
+
+async def test_a_video_run_that_stops_says_the_finished_videos_are_kept(
+    db, tmp_path, monkeypatch
+):
+    """Finished videos are kept like a photo checkpoint, so the failed
+    entry says how to continue."""
+    monkeypatch.setattr(
+        "app.ml.inference.video_detector.VideoDetectionModel",
+        _VideoDetectorThatStops,
+    )
+    folder = _empty_folder(tmp_path, "videos")
+    (folder / "clip1.mp4").write_bytes(b"not really a video")
+    (folder / "clip2.mp4").write_bytes(b"not really a video")
+    project, job, entries = _seed(db, tmp_path, [folder])
+
+    await _process_batch_job(job.id, project.id, [e.id for e in entries], db)
+
+    failed = db.get(DeploymentQueue, entries[0].id)
+    assert failed.status == "failed"
+    assert failed.error.endswith(DETECTION_KEPT)
 
 
 async def test_failed_entry_leaves_no_placeholder_deployment(db, tmp_path):

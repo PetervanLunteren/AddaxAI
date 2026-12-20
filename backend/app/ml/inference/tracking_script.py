@@ -87,6 +87,7 @@ import io
 import json
 import subprocess
 import sys
+from contextlib import nullcontext
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -114,6 +115,7 @@ _crop_box = _load_sibling("crop_box")
 _botsort = _load_sibling("botsort")
 write_json_verified = _load_sibling("verified_json").write_json_verified
 pick_device = _load_sibling("torch_device").pick_device
+journal = _load_sibling("journal")
 
 # --- SharkTrack's BoT-SORT association parameters (tracker_3fps.yaml) ------
 # The confidence floors are not here: they come in on the command line
@@ -654,7 +656,14 @@ def main() -> int:
         help="also write every detector box of every sampled frame, untracked, "
              "in the same shape (for benchmarks that replay the tracker offline)",
     )
+    parser.add_argument(
+        "--journal", type=Path, default=None,
+        help="the step's results journal (see journal.py): the videos in it "
+             "are skipped, and each video finished is added",
+    )
     args = parser.parse_args()
+    if args.journal and args.raw_detections_json:
+        parser.error("--raw_detections_json cannot continue from a journal")
 
     with open(args.file_list) as f:
         videos = [Path(p) for p in json.load(f)]
@@ -663,16 +672,35 @@ def main() -> int:
         class_mapping_path=args.class_mapping,
     )
     counts = _video_frame_counts(videos)
-    total_frames = sum(
-        len(sampled_frames(n, native, args.fps)) for native, n, _w, _h in counts.values()
-    )
+    sampled = {
+        path: len(sampled_frames(n, native, args.fps))
+        for path, (native, n, _w, _h) in counts.items()
+    }
+
+    # The videos an interrupted run finished, by the name the JSON uses.
+    # A line for a video no longer in the list is left out with the video.
+    done: dict[str, dict] = {}
+    writer = None
+    if args.journal:
+        finished, writer = journal.resume(args.journal)
+        done = {entry["file"]: entry for entry in finished}
+
+    def relative_of(path: Path) -> str:
+        return str(path.relative_to(args.video_folder))
 
     images: list[dict] = []
     raw_images: list[dict] = []
-    with tqdm(total=total_frames, unit="frame", desc="Tracking", file=sys.stdout,
-              mininterval=1.0, dynamic_ncols=False) as progress:
+    # The bar starts at the frames of the finished videos, so it counts
+    # over the whole run and its rate only over this one.
+    with tqdm(total=sum(sampled.values()), unit="frame", desc="Tracking",
+              initial=sum(n for p, n in sampled.items() if relative_of(p) in done),
+              file=sys.stdout, mininterval=1.0, dynamic_ncols=False) as progress, \
+            writer or nullcontext():
         for path in videos:
-            relative = str(path.relative_to(args.video_folder))
+            relative = relative_of(path)
+            if relative in done:
+                images.append(done[relative])
+                continue
             native_fps, frame_count, width, height = counts[path]
             if frame_count <= 0 or width <= 0:
                 images.append(failure_entry(relative))
@@ -712,6 +740,9 @@ def main() -> int:
             if failed:
                 entry["frames_failed"] = failed
             images.append(entry)
+            # After its crops: a line is the promise that the video is done.
+            if writer is not None:
+                writer.write(entry)
             if raw_boxes is not None:
                 raw_images.append({
                     "file": relative,

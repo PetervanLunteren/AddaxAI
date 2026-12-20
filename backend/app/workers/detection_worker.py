@@ -34,9 +34,11 @@ from app.core.progress_text import progress_text
 from app.core.websocket_manager import ws_manager
 from app.db.base import get_db, get_session_factory, refresh_query_statistics
 from app.ml import detection_checkpoint as ckpt
+from app.ml import resume
 from app.ml.box_source import DETECTOR, FULL_IMAGE, SELF, box_source_of
 from app.ml.detection import MD_OUTPUT_CONFIDENCE_THRESHOLD
 from app.ml.environment_manager import EnvironmentManager
+from app.ml.inference import journal
 from app.ml.inference.custom_classification_model import CustomClassificationModel
 from app.ml.inference.megadetector import MegaDetectorV1000
 from app.ml.inference.verified_json import write_json_verified
@@ -301,9 +303,10 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
             # Reset too: the failure handler asks this folder whether it
             # is still there, and must never ask the previous entry's.
             folder_path: Path | None = None
-            # Set once image detection knows its settings; the failure
-            # handler asks whether a checkpoint under them survived.
+            # Set once each detection phase knows its settings; the
+            # failure handler asks whether work under them survived.
             checkpoint_meta: ckpt.CheckpointMeta | None = None
+            video_settings: dict | None = None
             try:
                 # Get queue entry
                 entry = queue_crud.get_queue_entry(db, entry_id)
@@ -582,6 +585,21 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
 
                 elif video_files and detector:
                     logger.info(f"Phase 1: Running video detection on {len(video_files)} videos")
+                    # Videos an interrupted run finished under the same
+                    # settings are skipped; other settings start it over.
+                    video_settings = resume.video_detection_settings(
+                        detection_model_id,
+                        project.detection_image_size,
+                        project.detection_augment,
+                        project.video_fps,
+                    )
+                    video_journal = artifacts_folder / resume.VIDEO_DETECTION_JOURNAL
+                    videos_done = journal.prepare(video_journal, video_settings)
+                    if videos_done:
+                        logger.info(
+                            f"Continuing video detection: {videos_done} video(s) "
+                            f"finished in an interrupted run"
+                        )
 
                     # Create video detection model
                     from app.ml.inference.video_detector import VideoDetectionModel
@@ -616,6 +634,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                         _vjp=video_json_path,
                         _jid=job_id,
                         _vf=video_files,
+                        _vj=video_journal,
                         _crops=artifacts_folder / "video_frames": _vd.detect_videos_to_json(
                             video_folder=_fp,
                             video_files=_vf,
@@ -624,6 +643,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                             fps=project.video_fps,
                             class_mapping=detector.manifest.class_mapping,
                             track_filter=track_filter_for(detector.manifest),
+                            journal=_vj,
                             image_size=project.detection_image_size,
                             augment=project.detection_augment,
                             progress_callback=sync_video_detection_progress,
@@ -1383,6 +1403,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                     artifacts_folder / ckpt.META_FILE,
                     artifacts_folder / ckpt.CHECKPOINT_FILE,
                     artifacts_folder / (ckpt.CHECKPOINT_FILE + "_tmp"),
+                    *(artifacts_folder / name for name in resume.JOURNALS),
                 ]:
                     if intermediate != final_json_path and intermediate.exists():
                         intermediate.unlink()
@@ -1444,12 +1465,13 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                 # The same check the next run makes before it continues,
                 # so the message never promises what the retry discards.
                 detection_kept = (
-                    checkpoint_meta is not None
-                    and folder_path is not None
-                    and ckpt.inspect(
-                        ckpt.artifacts_dir(folder_path, project_id), checkpoint_meta
+                    folder_path is not None
+                    and resume.detection_done(
+                        ckpt.artifacts_dir(folder_path, project_id),
+                        checkpoint_meta,
+                        video_settings,
                     )
-                    is not None
+                    > 0
                 )
                 queue_crud.update_queue_status(
                     db,
