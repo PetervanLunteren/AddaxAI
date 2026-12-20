@@ -81,6 +81,7 @@ class _RecordingClassifier:
         *,
         best_frame_outputs,
         scoring_detections,
+        journal,
         batch_size,
         progress_callback,
         device_callback=None,
@@ -126,6 +127,7 @@ def test_scoring_population_includes_every_category(tmp_path, make_video):
             deployment_folder=tmp_path,
             batch_size=8,
             classification_gate=0.2,
+            journal=tmp_path / "classification.jsonl",
             best_frame_output_base=tmp_path / "video_frames",
         )
     )

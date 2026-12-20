@@ -95,6 +95,7 @@ class _RecordingClassifier:
         *,
         best_frame_outputs,
         scoring_detections,
+        journal,
         batch_size,
         progress_callback,
         device_callback=None,
@@ -121,6 +122,7 @@ def test_classifier_path_keeps_the_picked_folder_form(
             deployment_folder=link,
             batch_size=8,
             classification_gate=0.2,
+            journal=tmp_path / "classification.jsonl",
             best_frame_output_base=tmp_path / "frames",
         )
     )

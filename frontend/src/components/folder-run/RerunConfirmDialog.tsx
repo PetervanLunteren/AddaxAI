@@ -18,7 +18,8 @@
  * every few hundred photos, and every finished video is kept. When the
  * lookup reports that (`detection_resume`) and the form still holds the
  * settings it was made under (`canContinue`), the failed dialog offers
- * Continue next to Start over. The steps after detection run again.
+ * Continue next to Start over. Classification continues the same way,
+ * from its own journal, so it has no number of its own here.
  */
 
 import { t } from "i18next";
@@ -163,16 +164,16 @@ function formatResume(resume: DetectionResume): string {
     return t("folderRun.rerun.detectionDone", {
       count: resume.files_total,
       total,
-      defaultValue_one: "Detection finished for the file before the run was interrupted. Continue skips detection. The steps after detection run again.",
-      defaultValue_other: "Detection finished for all {{total}} files before the run was interrupted. Continue skips detection. The steps after detection run again.",
+      defaultValue_one: "Detection finished for the file before the run was interrupted. Continue picks up there.",
+      defaultValue_other: "Detection finished for all {{total}} files before the run was interrupted. Continue picks up there.",
     });
   }
   return t("folderRun.rerun.detectionPartial", {
     count: resume.files_total,
     done: formatNumber(resume.files_done),
     total,
-    defaultValue_one: "Detection got to {{done}} of {{total}} file before the run was interrupted. Continue picks up there. The steps after detection run again.",
-    defaultValue_other: "Detection got to {{done}} of {{total}} files before the run was interrupted. Continue picks up there. The steps after detection run again.",
+    defaultValue_one: "Detection got to {{done}} of {{total}} file before the run was interrupted. Continue picks up there.",
+    defaultValue_other: "Detection got to {{done}} of {{total}} files before the run was interrupted. Continue picks up there.",
   });
 }
 

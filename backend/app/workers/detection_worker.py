@@ -488,6 +488,21 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                 image_json_path = artifacts_folder / ckpt.IMAGE_DETECTION_JSON
                 final_json_path = artifacts_folder / "results.json"
 
+                # What each step's results depend on, for its journal: work
+                # an interrupted run finished under the same settings is
+                # kept, other settings start the step over.
+                video_settings = resume.video_detection_settings(
+                    detection_model_id,
+                    project.detection_image_size,
+                    project.detection_augment,
+                    project.video_fps,
+                )
+                photo_settings = resume.photo_detection_settings(
+                    detection_model_id,
+                    project.detection_image_size,
+                    project.detection_augment,
+                )
+
                 json_files_to_merge = []
 
                 # The whole percent last written to the job row, so the row
@@ -585,21 +600,11 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
 
                 elif video_files and detector:
                     logger.info(f"Phase 1: Running video detection on {len(video_files)} videos")
-                    # Videos an interrupted run finished under the same
-                    # settings are skipped; other settings start it over.
-                    video_settings = resume.video_detection_settings(
-                        detection_model_id,
-                        project.detection_image_size,
-                        project.detection_augment,
-                        project.video_fps,
+                    video_journal = _prepare_journal(
+                        artifacts_folder / resume.VIDEO_DETECTION_JOURNAL,
+                        video_settings,
+                        "video detection",
                     )
-                    video_journal = artifacts_folder / resume.VIDEO_DETECTION_JOURNAL
-                    videos_done = journal.prepare(video_journal, video_settings)
-                    if videos_done:
-                        logger.info(
-                            f"Continuing video detection: {videos_done} video(s) "
-                            f"finished in an interrupted run"
-                        )
 
                     # Create video detection model
                     from app.ml.inference.video_detector import VideoDetectionModel
@@ -780,6 +785,13 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                         deployment_folder=folder_path,
                         batch_size=project.classification_batch_size,
                         classification_gate=project.classification_gate,
+                        journal=_prepare_journal(
+                            artifacts_folder / resume.VIDEO_CLASSIFICATION_JOURNAL,
+                            resume.classification_settings(
+                                classification_model_id, video_settings
+                            ),
+                            "video classification",
+                        ),
                         progress_callback=video_classification_progress,
                         classification_model_dir=models.species_model_dir,
                         best_frame_output_base=artifacts_folder / "video_frames",
@@ -944,6 +956,13 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                         deployment_folder=folder_path,
                         batch_size=project.classification_batch_size,
                         classification_gate=project.classification_gate,
+                        journal=_prepare_journal(
+                            artifacts_folder / resume.IMAGE_CLASSIFICATION_JOURNAL,
+                            resume.classification_settings(
+                                classification_model_id, photo_settings
+                            ),
+                            "image classification",
+                        ),
                         progress_callback=image_classification_progress,
                         classification_model_dir=models.species_model_dir,
                         best_frame_output_base=artifacts_folder / "video_frames",
@@ -1728,6 +1747,16 @@ async def process_deployment_analysis(job_id: str) -> None:
 
         # Send error message
         await ws_manager.send_error(job_id, str(e))
+
+
+def _prepare_journal(path: Path, settings: dict, step: str) -> Path:
+    """Make ``path`` the journal of ``step`` under ``settings`` (see
+    `journal.prepare`), log what an interrupted run left in it, and
+    return the path for the step to continue from."""
+    kept = journal.prepare(path, settings)
+    if kept:
+        logger.info(f"Continuing {step}: {kept} result(s) from an interrupted run")
+    return path
 
 
 def _write_job_percent(job_id: str, pct: int) -> None:

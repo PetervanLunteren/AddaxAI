@@ -114,6 +114,7 @@ class CustomClassificationModel:
         *,
         best_frame_outputs: dict[str, str] | None = None,
         scoring_detections: dict[str, list[dict]],
+        journal: Path,
         batch_size: int | None = None,
         progress_callback: Callable[[int, int], None] | None = None,
         device_callback: Callable[[str], None] | None = None,
@@ -141,6 +142,8 @@ class CustomClassificationModel:
                 sent even when empty: the worker refuses a payload with
                 videos but no key, because that means the caller is running
                 older code than the worker it just spawned.
+            journal: The step's results journal, prepared by the caller. The
+                files in it are not classified again.
             batch_size: Number of crops processed per batch. None means let the
                 classification worker use its own default (auto-detects GPU).
                 A non-None integer is the user's Custom override.
@@ -177,6 +180,7 @@ class CustomClassificationModel:
             payload: dict = {
                 "items": items,
                 "scoring_detections": scoring_detections,
+                "journal": str(journal),
             }
             if best_frame_outputs:
                 payload["best_frame_outputs"] = best_frame_outputs

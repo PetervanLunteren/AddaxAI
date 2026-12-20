@@ -19,7 +19,13 @@ from app.ml import detection_checkpoint as ckpt
 from app.ml.inference import journal
 
 VIDEO_DETECTION_JOURNAL = "detection_video.jsonl"
-JOURNALS = (VIDEO_DETECTION_JOURNAL,)
+VIDEO_CLASSIFICATION_JOURNAL = "classification_video.jsonl"
+IMAGE_CLASSIFICATION_JOURNAL = "classification_image.jsonl"
+JOURNALS = (
+    VIDEO_DETECTION_JOURNAL,
+    VIDEO_CLASSIFICATION_JOURNAL,
+    IMAGE_CLASSIFICATION_JOURNAL,
+)
 
 # What Continue keeps of the artifacts folder. `video_frames` holds the
 # track crops the video journal's lines were written beside.
@@ -42,6 +48,24 @@ def video_detection_settings(
         "augment": augment,
         "fps": fps,
     }
+
+
+def photo_detection_settings(
+    detection_model_id: str, image_size: int | None, augment: bool
+) -> dict:
+    """What a photo's boxes depend on."""
+    return {
+        "detection_model_id": detection_model_id,
+        "image_size": image_size,
+        "augment": augment,
+    }
+
+
+def classification_settings(classification_model_id: str, detection: dict) -> dict:
+    """What a crop's species depends on: the species model, and the boxes
+    it was cut from. Other detection settings make other boxes, so they
+    start classification over too."""
+    return {"classification_model_id": classification_model_id, "detection": detection}
 
 
 def detection_done(

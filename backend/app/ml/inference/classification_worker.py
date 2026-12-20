@@ -62,6 +62,7 @@ import platform
 import sys
 import traceback
 from collections import defaultdict
+from contextlib import nullcontext
 from pathlib import Path
 
 import cv2  # frame count for the blank-video fallback
@@ -77,6 +78,7 @@ ImageFile.LOAD_TRUNCATED_IMAGES = True
 # `video_iter` and `scoring` live next to this script. Python adds the
 # script's directory to sys.path automatically, so a flat import works
 # in the subprocess (which has no app.* on its path).
+import journal  # noqa: E402
 from image_io import open_image_rgb  # noqa: E402
 from scoring import choose_frame_number  # noqa: E402
 from video_iter import (  # noqa: E402
@@ -501,15 +503,32 @@ def _run_items(
     scoring_detections: dict[str, list[dict]],
     batch_size: int | None,
     emit_fn,
+    journal_path: Path | None = None,
 ) -> tuple[list, dict[str, int]]:
     """
     Classify all items and return (per-item results, best_frames map).
 
     Groups items by source (image vs video), iterates each group, fuses
     best-frame scoring into the video pass.
+
+    With ``journal_path`` a file whose crops (and, for a video, cover
+    frame) an interrupted run finished is taken from the journal and not
+    opened again, and each file finished now is added to it.
     """
     total = len(items)
     results: list = [None] * total
+    best_frames: dict[str, int] = {}
+
+    finished: dict[str, dict] = {}
+    writer = None
+    if journal_path is not None:
+        lines, writer = journal.resume(journal_path)
+        finished = {line["file"]: line for line in lines}
+    for i, item in enumerate(items):
+        classifications = finished.get(_source(item), {}).get("crops", {}).get(_crop_key(item))
+        if classifications is not None:
+            results[i] = {"success": True, "classifications": classifications}
+    already_done = sum(r is not None for r in results)
 
     # Choose strategy once based on the model's capabilities.
     supports_batching = (
@@ -532,6 +551,7 @@ def _run_items(
         batched_state = _make_batched_state(
             model_inference, effective_batch_size, items, results, emit_fn
         )
+        batched_state["processed"] = already_done
 
         def per_crop_progress(_n: int) -> None:  # not used in batched mode
             return
@@ -541,17 +561,25 @@ def _run_items(
             file=sys.stderr, flush=True,
         )
         batched_state = None
-        processed = {"n": 0}
+        processed = {"n": already_done}
 
         def per_crop_progress(n: int) -> None:
             processed["n"] += n
             if processed["n"] % 5 == 0 or processed["n"] == total:
                 emit_fn({"current": processed["n"], "total": total})
 
-    # Group items by (source, key).
+    # Every item of each file, to tell when a file is finished.
+    file_items: dict[str, list[int]] = defaultdict(list)
+    for i, item in enumerate(items):
+        file_items[_source(item)].append(i)
+
+    # Group the items still to do by (source, key). A file with nothing
+    # left is not opened; a video also needs its cover frame for that.
     images: dict[str, list[tuple[int, dict]]] = defaultdict(list)
     videos: dict[str, list[tuple[int, dict]]] = defaultdict(list)
     for i, item in enumerate(items):
+        if results[i] is not None:
+            continue
         source = item.get("source", "image")
         if source == "video":
             videos[item["video_path"]].append((i, item))
@@ -562,50 +590,81 @@ def _run_items(
     # still want a thumbnail). Include them as empty groups so the video
     # processor sees them.
     for video_path in best_frame_outputs:
-        if video_path not in videos:
+        cover = finished.get(video_path, {}).get("best_frame")
+        if video_path not in videos and cover is not None:
+            best_frames[video_path] = cover
+        elif video_path not in videos:
             videos[video_path] = []
 
-    best_frames: dict[str, int] = {}
+    # The files opened in this run whose line is not written yet.
+    unwritten: set[str] = set()
 
-    for image_path, image_items in images.items():
-        _process_image_group(
-            model_inference, image_path, image_items, results,
-            batched_state, per_crop_progress,
-        )
+    def write_finished() -> None:
+        """Add a line for each file whose crops all have a result. A crop
+        that failed is left out, and so is the cover frame of a video that
+        has none, so the next run does them again."""
+        if writer is None:
+            return
+        for source in sorted(unwritten):
+            indices = file_items.get(source, [])
+            if any(results[i] is None for i in indices):
+                continue
+            writer.write({
+                "file": source,
+                "best_frame": best_frames.get(source),
+                "crops": {
+                    _crop_key(items[i]): results[i]["classifications"]
+                    for i in indices
+                    if results[i]["success"]
+                },
+            })
+            unwritten.discard(source)
 
-    for video_path, video_items in videos.items():
-        # Every crop queued for classification on this video is itself one of
-        # that video's detections, so an empty scoring list alongside a
-        # non-empty item list cannot happen in correct operation. It means the
-        # two maps were built from different data, or keyed differently: both
-        # are keyed by a resolved absolute path built independently in the
-        # parent, which is exactly the kind of agreement that rots quietly.
-        scoring_dets = scoring_detections.get(video_path, [])
-        if video_items and not scoring_dets:
-            raise RuntimeError(
-                f"{len(video_items)} detection(s) queued for classification "
-                f"on {video_path}, but no scoring detections for it. Those "
-                f"crops are themselves detections, so this list cannot be "
-                f"empty unless the caller built the two maps inconsistently."
+    with writer or nullcontext():
+        for image_path, image_items in images.items():
+            _process_image_group(
+                model_inference, image_path, image_items, results,
+                batched_state, per_crop_progress,
             )
+            unwritten.add(image_path)
+            write_finished()
 
-        dest_dir = best_frame_outputs.get(video_path)
-        best_frame_number = _process_video_group(
-            model_inference,
-            video_path,
-            video_items,
-            scoring_dets,
-            Path(dest_dir) if dest_dir else None,
-            results,
-            batched_state,
-            per_crop_progress,
-        )
-        if best_frame_number is not None:
-            best_frames[video_path] = best_frame_number
+        for video_path, video_items in videos.items():
+            # Every crop queued for classification on this video is itself one of
+            # that video's detections, so an empty scoring list alongside a
+            # non-empty item list cannot happen in correct operation. It means the
+            # two maps were built from different data, or keyed differently: both
+            # are keyed by a resolved absolute path built independently in the
+            # parent, which is exactly the kind of agreement that rots quietly.
+            scoring_dets = scoring_detections.get(video_path, [])
+            if video_items and not scoring_dets:
+                raise RuntimeError(
+                    f"{len(video_items)} detection(s) queued for classification "
+                    f"on {video_path}, but no scoring detections for it. Those "
+                    f"crops are themselves detections, so this list cannot be "
+                    f"empty unless the caller built the two maps inconsistently."
+                )
 
-    # Flush any leftover batch crops from the last video.
-    if batched_state is not None:
-        batched_state["flush_batch"]()
+            dest_dir = best_frame_outputs.get(video_path)
+            best_frame_number = _process_video_group(
+                model_inference,
+                video_path,
+                video_items,
+                scoring_dets,
+                Path(dest_dir) if dest_dir else None,
+                results,
+                batched_state,
+                per_crop_progress,
+            )
+            if best_frame_number is not None:
+                best_frames[video_path] = best_frame_number
+            unwritten.add(video_path)
+            write_finished()
+
+        # Flush any leftover batch crops from the last video.
+        if batched_state is not None:
+            batched_state["flush_batch"]()
+        write_finished()
 
     # A crop whose frame the walk never reached has no result yet. The
     # detector numbered frames on its own decode, and the walk above can
@@ -623,6 +682,17 @@ def _run_items(
             }
 
     return results, best_frames
+
+
+def _source(item: dict) -> str:
+    """The file an item is a crop of."""
+    return item.get("video_path") or item["image_path"]
+
+
+def _crop_key(item: dict) -> str:
+    """One crop within its file: the frame and the box. Never its place in
+    the list, which moves when a file is added or removed."""
+    return json.dumps([item.get("frame_number"), item["bbox"]])
 
 
 def main() -> None:
@@ -684,6 +754,8 @@ def main() -> None:
             "scoring_detections", {}
         )
         batch_size = data.get("batch_size")
+        # The step's results journal, when the parent keeps one.
+        journal_path = Path(data["journal"]) if data.get("journal") else None
         total = len(items)
         print(
             f"[Worker DEBUG] Read {total} items "
@@ -700,7 +772,7 @@ def main() -> None:
 
         results, best_frames = _run_items(
             model_inference, items, best_frame_outputs, scoring_detections,
-            batch_size, emit,
+            batch_size, emit, journal_path,
         )
 
         success_count = sum(1 for r in results if r and r.get("success"))

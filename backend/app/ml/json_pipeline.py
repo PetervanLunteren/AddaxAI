@@ -788,6 +788,7 @@ async def run_classification_on_json(
     batch_size: int,
     *,
     classification_gate: float,
+    journal: Path,
     progress_callback: Callable[[str, float, dict | None], None] | None = None,
     classification_model_dir: Path | None = None,
     best_frame_output_base: Path | None = None,
@@ -811,6 +812,8 @@ async def run_classification_on_json(
         progress_callback: Optional progress callback
         classification_model_dir: Path to classification model directory
             (for taxonomy.csv)
+        journal: The step's results journal, prepared by the caller, so an
+            interrupted run continues where it stopped.
         best_frame_output_base: Directory under which the worker drops
             one best-frame JPEG per video, mirroring the relative video
             path. If None, falls back to
@@ -984,6 +987,7 @@ async def run_classification_on_json(
                 items,
                 best_frame_outputs=best_frame_outputs,
                 scoring_detections=scoring_detections,
+                journal=journal,
                 batch_size=batch_size,
                 progress_callback=on_progress,
                 device_callback=report_device,

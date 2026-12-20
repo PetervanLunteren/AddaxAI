@@ -326,3 +326,157 @@ def test_worker_reports_a_crop_on_an_unreachable_frame_as_a_failure(tmp_path, ma
     assert None not in out["results"]
     # The clip itself was fine, so it still gets its thumbnail.
     assert str(video) in out["best_frames"]
+
+
+# ---------------------------------------------------------------------------
+# Continuing from the journal
+# ---------------------------------------------------------------------------
+
+
+def _journal(tmp_path, lines=()):
+    """A journal as the app prepares it, with ``lines`` already in it."""
+    sys.path.insert(0, str(WORKER.parent))
+    import journal
+
+    path = tmp_path / "classification.jsonl"
+    journal.prepare(path, {"classification_model_id": "FAKE"})
+    _, writer = journal.resume(path)
+    with writer:
+        for line in lines:
+            writer.write(line)
+    return path
+
+
+def _journal_lines(path):
+    import journal
+
+    lines, writer = journal.resume(path)
+    writer.close()
+    return lines
+
+
+def _image(tmp_path, name):
+    from PIL import Image
+
+    path = tmp_path / name
+    Image.new("RGB", (32, 32), (200, 100, 50)).save(path)
+    return path
+
+
+def _image_item(path, bbox=(0.1, 0.1, 0.5, 0.5)):
+    return {"source": "image", "image_path": str(path), "bbox": list(bbox)}
+
+
+def test_a_file_in_the_journal_is_not_opened_again(tmp_path):
+    """The results of a finished file come from the journal, matched by
+    file and box, so a file that is gone from disk is not even read.
+    Only the rest is classified, and each file finished is added."""
+    done, todo = _image(tmp_path, "done.jpg"), _image(tmp_path, "todo.jpg")
+    path = _journal(tmp_path, [{
+        "file": str(done),
+        "best_frame": None,
+        "crops": {json.dumps([None, [0.1, 0.1, 0.5, 0.5]]): [["2", 0.9]]},
+    }])
+    done.unlink()
+
+    out = _run_worker(tmp_path, {
+        "items": [_image_item(done), _image_item(todo)],
+        "scoring_detections": {},
+        "journal": str(path),
+    })
+
+    assert out["results"] == [
+        {"success": True, "classifications": [["2", 0.9]]},
+        {"success": True, "classifications": [["1", 0.7], ["2", 0.3]]},
+    ]
+    lines = _journal_lines(path)
+    assert [line["file"] for line in lines] == [str(done), str(todo)]
+    assert lines[1]["crops"] == {
+        json.dumps([None, [0.1, 0.1, 0.5, 0.5]]): [["1", 0.7], ["2", 0.3]]
+    }
+
+
+def test_results_follow_their_box_when_the_list_changes(tmp_path):
+    """A crop is found by its file and box, never by its place in the
+    list. With the first file removed from the folder every other crop
+    moves up one place, and each must still get its own species."""
+    a = _image(tmp_path, "a.jpg")
+    box_1, box_2 = [0.1, 0.1, 0.2, 0.2], [0.5, 0.5, 0.2, 0.2]
+    path = _journal(tmp_path, [{
+        "file": str(a),
+        "best_frame": None,
+        "crops": {
+            json.dumps([None, box_1]): [["1", 0.8]],
+            json.dumps([None, box_2]): [["2", 0.6]],
+        },
+    }])
+
+    out = _run_worker(tmp_path, {
+        "items": [_image_item(a, box_2), _image_item(a, box_1)],
+        "scoring_detections": {},
+        "journal": str(path),
+    })
+
+    assert [r["classifications"] for r in out["results"]] == [
+        [["2", 0.6]],
+        [["1", 0.8]],
+    ]
+
+
+def test_a_crop_that_failed_is_classified_again(tmp_path):
+    """Only successes go into the journal. A file whose image could not
+    be read has no result in it, so the next run tries again."""
+    missing = tmp_path / "missing.jpg"
+    path = _journal(tmp_path)
+
+    out = _run_worker(tmp_path, {
+        "items": [_image_item(missing)],
+        "scoring_detections": {},
+        "journal": str(path),
+    })
+    assert out["results"][0]["success"] is False
+
+    _image(tmp_path, "missing.jpg")
+    out = _run_worker(tmp_path, {
+        "items": [_image_item(missing)],
+        "scoring_detections": {},
+        "journal": str(path),
+    })
+    assert out["results"][0]["success"] is True
+
+
+def test_a_finished_video_keeps_its_cover_frame_without_being_opened(
+    tmp_path, make_video
+):
+    """A video's line holds its cover frame too, written after the
+    picture, so a finished video is not decoded again: here it is gone
+    from disk and the run still returns its species and its frame."""
+    video = tmp_path / "clip.mp4"
+    make_video(video, total_frames=24, fps=10)
+    frames_dir = tmp_path / "frames" / "clip.mp4"
+    item = {
+        "source": "video",
+        "video_path": str(video),
+        "frame_number": 4,
+        "bbox": [0.3, 0.3, 0.3, 0.3],
+        "detection_conf": 0.9,
+    }
+    payload = {
+        "items": [item],
+        "best_frame_outputs": {str(video): str(frames_dir)},
+        "scoring_detections": {
+            str(video): [{"frame_number": 4, "conf": 0.9, "bbox": item["bbox"]}]
+        },
+        "journal": str(_journal(tmp_path)),
+    }
+
+    first = _run_worker(tmp_path, payload)
+    assert first["best_frames"] == {str(video): 4}
+    (line,) = _journal_lines(Path(payload["journal"]))
+    assert line["best_frame"] == 4
+
+    video.unlink()
+    second = _run_worker(tmp_path, payload)
+
+    assert second["results"] == first["results"]
+    assert second["best_frames"] == {str(video): 4}
