@@ -75,24 +75,34 @@ test('a slow start says so, and never offers to start a second backend', async (
    * does not answer /health, so Retry used to conclude the port was
    * free and spawn a second backend running `alembic upgrade head`
    * against the same SQLite file.
+   *
+   * A dev backend answers within a second, so the notice is on screen
+   * for about one second, and watching the screen for it missed it
+   * about half the time. The window's navigation history keeps every
+   * page it loaded, so the notice is read from there once the app is up.
    */
   makeHealthyDb(userDataDir);
   const app = await launch({ ADDAXAI_SLOW_NOTICE_MS: '1' });
   const win = await appWindow(app);
-
-  await expect(win.locator('h1')).toHaveText('Still working…', {
-    timeout: 60_000,
-  });
-  await expect(
-    win.getByRole('button', { name: 'Retry' }),
-  ).toHaveCount(0);
-  await expect(win.getByRole('button', { name: 'Quit' })).toBeVisible();
 
   // Still a notice and not a dead end: the app loads once the backend
   // answers.
   await expect
     .poll(() => win.url(), { timeout: 150_000 })
     .toContain(`localhost:${PORT}`);
+
+  const pages = await app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows().flatMap((w) =>
+      w.webContents.navigationHistory.getAllEntries().map((e) => e.url),
+    ),
+  );
+  const notices = pages
+    .filter((url) => url.startsWith('data:'))
+    .map((url) => decodeURIComponent(url.slice(url.indexOf(',') + 1)))
+    .filter((html) => html.includes('Still working…'));
+  expect(notices).toHaveLength(1);
+  expect(notices[0]).toContain('electronAPI.quitApp()');
+  expect(notices[0]).not.toContain('electronAPI.retryBackend()');
 
   await app.close();
 });

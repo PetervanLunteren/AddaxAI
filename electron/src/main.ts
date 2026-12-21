@@ -731,11 +731,15 @@ async function waitForBackend(): Promise<void> {
     }
     const health = await probeHealth(2000);
     if (isAddaxaiHealth(health)) return;
+    await delay(1000);
+    // Checked after the wait, not before it. A refused probe returns
+    // within the same millisecond, so a check before the wait sees no
+    // time passed on the first round, and the e2e test with its 1 ms
+    // threshold then only saw the notice when the backend was slow.
     if (!noticeShown && Date.now() - start > BACKEND_SLOW_NOTICE_MS) {
       noticeShown = true;
       await loadHtml(stillWorkingHtml());
     }
-    await delay(1000);
   }
 }
 
