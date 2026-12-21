@@ -2,11 +2,11 @@
 keeps its megadetector version in step with the env recipes.
 
 The script calls two private functions of the megadetector package, so
-it supports one version of it. Three things pin that: the version it was
+it runs on one version of it. Three things pin that: the version it was
 checked against equals every recipe's pin, an env with another version
-is not used, and the script stops with a clear error when the functions
-it calls are not there. The loop is tested with a stand-in package, so
-nothing here needs a model or an env.
+is not used, and the script refuses any other version at start. The
+loop is tested with a stand-in package, so nothing here needs a model
+or an env.
 """
 
 from __future__ import annotations
@@ -73,13 +73,17 @@ def test_an_env_with_the_pinned_megadetector_is_usable(env_manager):
 
 def test_an_env_with_another_megadetector_is_not_usable(env_manager):
     """The field case: an env that skipped 'Update now' and still holds an
-    older package. It reads as not usable, so setup rebuilds it."""
+    older package. It reads as not usable for a model, and nothing more."""
     env = _env(env_manager, "addaxai-base", "10.0.28")
     assert env_manager._megadetector_differs_from_recipe(env) is True
     python = env_manager._get_python_path(env)
     python.parent.mkdir(parents=True, exist_ok=True)
     python.write_bytes(b"")
-    assert env_manager._validate_env(env) is False
+    with patch.object(EnvironmentManager, "_boot_probe_failure", lambda self, p: None):
+        # Not usable for a model, so the model set-up rebuilds it...
+        assert env_manager._validate_env(env) is False
+        # ...but it boots, so the app still starts on it.
+        assert env_manager.env_boots(env) is True
 
 
 def test_an_env_whose_recipe_has_no_megadetector_is_not_asked(env_manager):
@@ -90,22 +94,18 @@ def test_an_env_whose_recipe_has_no_megadetector_is_not_asked(env_manager):
 # --- the script ---------------------------------------------------------------
 
 
-def test_missing_private_functions_stop_the_script_with_the_reason():
-    module = ModuleType("run_detector_batch")
-    with pytest.raises(RuntimeError, match="_process_batch does not take"):
-        ds.check_private_calls(module)
+def test_another_megadetector_version_stops_the_script_with_the_reason(monkeypatch):
+    """The last line of defence, for a run that got past the model set-up:
+    on another version the script says so, instead of failing later on a
+    function that changed."""
+    monkeypatch.setattr(ds.importlib.metadata, "version", lambda name: "10.0.28")
+    with pytest.raises(RuntimeError, match=r"holds megadetector 10\.0\.28.*needs 10\.0\.29"):
+        ds.check_version()
 
-    def _process_batch(image_items_batch, detector, confidence_threshold, quiet=False):
-        pass
-
-    def _process_image(im_file, detector, confidence_threshold, quiet=False, image_size=None,
-                       include_image_size=False, include_exif_tags=None, augment=False):
-        pass
-
-    module._process_batch = _process_batch
-    module._process_image = _process_image
-    with pytest.raises(RuntimeError, match=r"\['augment', 'image_size'"):
-        ds.check_private_calls(module)
+    monkeypatch.setattr(
+        ds.importlib.metadata, "version", lambda name: ds.TESTED_MEGADETECTOR
+    )
+    ds.check_version()
 
 
 class _Package:
@@ -119,6 +119,9 @@ class _Package:
         self.written: dict = {}
 
     def install(self, monkeypatch):
+        monkeypatch.setattr(
+            ds.importlib.metadata, "version", lambda name: ds.TESTED_MEGADETECTOR
+        )
         run_detector = ModuleType("megadetector.detection.run_detector")
         run_detector.get_detector_category_info = (
             lambda model, detector_options=None: {"detection_categories": {"1": "animal"}}

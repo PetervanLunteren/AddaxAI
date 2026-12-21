@@ -1223,10 +1223,17 @@ class EnvironmentManager:
         weeks on one machine and passed seconds later each time (field
         report 2026-11-23). A broken env fails both tries.
         """
+        if self._megadetector_differs_from_recipe(env_path):
+            return False
+        return self.env_boots(env_path)
+
+    def env_boots(self, env_path: Path) -> bool:
+        """The boot half of `_validate_env`: the env's Python is there and
+        starts, whatever package versions it holds. The setup check asks
+        only this, so an env that is merely outdated never locks the app
+        at launch; the model set-up asks `_validate_env` and rebuilds it."""
         python_path = self._get_python_path(env_path)
         if not python_path.exists():
-            return False
-        if self._megadetector_differs_from_recipe(env_path):
             return False
 
         failure = self._boot_probe_failure(python_path)
@@ -1248,11 +1255,11 @@ class EnvironmentManager:
         The photo detection script calls parts of the package that change
         between versions (see `detection_script.py`), so it supports the
         pinned version only. An env on another version reads as not
-        usable, and every flow that checks an env (setup, model prepare,
-        an analysis's model gate) replaces it, the way a base env without
-        ffmpeg was replaced in 7.20.0. A rebuild is otherwise only offered
-        in a notice that can be closed. Read from the package's
-        `dist-info` folder, so nothing is started.
+        usable for a model, so the model set-up (the "Set up" dialog of a
+        project or a folder run) rebuilds it before an analysis. A rebuild
+        is otherwise only offered in a notice that can be closed. The app
+        itself still starts on such an env (`env_boots`). Read from the
+        package's `dist-info` folder, so nothing is started.
         """
         env_name = env_path.name.removeprefix("env-")
         try:

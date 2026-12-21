@@ -310,7 +310,7 @@ def test_env_present_requires_the_base_envs_binaries(monkeypatch, tmp_path, miss
         if name != missing:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("")
-    em = SimpleNamespace(envs_dir=tmp_path / "envs", _validate_env=lambda p: True)
+    em = SimpleNamespace(envs_dir=tmp_path / "envs", env_boots=lambda p: True)
     monkeypatch.setattr(setup_router, "_get_env_manager", lambda: em)
 
     assert setup_router._env_present() is (missing is None)
@@ -323,7 +323,7 @@ def test_only_the_base_env_is_asked_for_its_binaries(monkeypatch, tmp_path):
     new in 7.20.0, so none exists without it."""
     marine = tmp_path / "envs" / "env-marine"
     marine.mkdir(parents=True)
-    em = SimpleNamespace(envs_dir=tmp_path / "envs", _validate_env=lambda p: True)
+    em = SimpleNamespace(envs_dir=tmp_path / "envs", env_boots=lambda p: True)
     monkeypatch.setattr(setup_router, "_get_env_manager", lambda: em)
 
     assert setup_router._env_present("marine") is True

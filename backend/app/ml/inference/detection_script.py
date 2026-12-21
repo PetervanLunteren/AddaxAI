@@ -9,9 +9,9 @@ the whole results list rewritten every few hundred photos. The work on
 each photo is still the package's own: `_process_batch` and
 `_process_image` load the photo, run the detector, keep the boxes above
 the threshold and read the size and EXIF tags. Both are private, so the
-script checks them at start and supports one version of the package,
-`TESTED_MEGADETECTOR`, the version every env recipe pins. An env on
-another version is rebuilt before it is used
+script runs on one version of the package only, `TESTED_MEGADETECTOR`,
+the version every env recipe pins, and refuses any other at start. An
+env on another version is rebuilt before it is used
 (`EnvironmentManager._megadetector_differs_from_recipe`).
 
 Runs as a subprocess in the detector's own environment, started with
@@ -27,8 +27,8 @@ device and the progress.
 from __future__ import annotations
 
 import argparse
+import importlib.metadata
 import importlib.util
-import inspect
 import json
 import sys
 from pathlib import Path
@@ -48,19 +48,6 @@ TESTED_MEGADETECTOR = "10.0.29"
 # MakerNote byte blob into the JSON and the DB for nothing.
 EXIF_TAGS = "datetimeoriginal,gpsinfo,make,model,ambienttemperature,bodyserialnumber"
 
-# The arguments this script passes to the package's private functions.
-_PRIVATE_CALLS = {
-    "_process_batch": {
-        "image_items_batch", "detector", "confidence_threshold", "quiet",
-        "image_size", "include_image_size", "include_exif_tags", "augment",
-    },
-    "_process_image": {
-        "im_file", "detector", "confidence_threshold", "quiet", "image_size",
-        "include_image_size", "include_exif_tags", "augment",
-    },
-}
-
-
 def _load_journal():
     path = Path(__file__).resolve().with_name("journal.py")
     spec = importlib.util.spec_from_file_location("journal", path)
@@ -69,23 +56,18 @@ def _load_journal():
     return module
 
 
-def check_private_calls(batch_module) -> None:
-    """Stop with a clear error when the package's private functions are
-    missing or no longer take the arguments this script passes."""
-    for name, wanted in _PRIVATE_CALLS.items():
-        function = getattr(batch_module, name, None)
-        missing = (
-            wanted
-            if function is None
-            else wanted - set(inspect.signature(function).parameters)
+def check_version() -> None:
+    """Refuse a megadetector package this script was not checked against.
+    On another version the private functions it calls may be missing or
+    work differently, and the run would fail later with an error that
+    does not say why."""
+    installed = importlib.metadata.version("megadetector")
+    if installed != TESTED_MEGADETECTOR:
+        raise RuntimeError(
+            f"This environment holds megadetector {installed}, and photo "
+            f"detection needs {TESTED_MEGADETECTOR}. Set the model up "
+            f"again to update its environment."
         )
-        if missing:
-            raise RuntimeError(
-                f"megadetector.detection.run_detector_batch.{name} does not "
-                f"take {sorted(missing)}. This script is written for "
-                f"megadetector {TESTED_MEGADETECTOR}; the environment holds "
-                f"another version."
-            )
 
 
 def batches(items: list[str], size: int) -> list[list[str]]:
@@ -105,10 +87,10 @@ def main() -> int:
     parser.add_argument("--class_mapping_filename", type=str, default=None)
     args = parser.parse_args()
 
+    check_version()
     from megadetector.detection import run_detector
     from megadetector.detection import run_detector_batch as batch_module
 
-    check_private_calls(batch_module)
     journal = _load_journal()
 
     # Forward slashes, as the package writes them on every platform.

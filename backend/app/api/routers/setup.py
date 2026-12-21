@@ -197,9 +197,11 @@ def _env_present(env_name: str = _REQUIRED_ENV) -> bool:
     env_path = _env_path(env_name)
     if not env_path.exists():
         return False
-    # Reuse env_manager's own validation so a half-installed env counts
-    # as missing and the wizard re-runs cleanly.
-    if not _get_env_manager()._validate_env(env_path):
+    # Reuse env_manager's own boot check so a half-installed env counts
+    # as missing and the wizard re-runs cleanly. Not `_validate_env`: an
+    # env that boots but holds an outdated package is rebuilt by the
+    # model set-up, and must not lock the whole app at launch.
+    if not _get_env_manager().env_boots(env_path):
         return False
     # The base env is also checked for its two binaries, which the boot
     # probe cannot see. exiftool, which only it ships: without it no
