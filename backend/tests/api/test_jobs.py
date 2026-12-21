@@ -165,7 +165,7 @@ def test_reconcile_deletes_the_ghost_placeholder_of_a_stuck_entry(db, tmp_path):
 
     project = make_project(db)
     other_project = make_project(db)
-    _stuck_entry(db, project.id, str(folder))
+    entry = _stuck_entry(db, project.id, str(folder))
 
     ghost = make_deployment(db, project_id=project.id, folder_path=str(folder))
     with_files = make_deployment(db, project_id=project.id, folder_path=str(folder))
@@ -184,6 +184,10 @@ def test_reconcile_deletes_the_ghost_placeholder_of_a_stuck_entry(db, tmp_path):
     for kept in (with_files, other_folder, other_project_dep):
         assert db.get(Deployment, kept.id) is not None
     assert marker.exists()
+    # The entry says how to go on: nothing else on the page does.
+    db.refresh(entry)
+    assert entry.status == "failed"
+    assert "Add this folder again to continue" in entry.error
 
 
 def test_reconcile_without_stuck_entries_keeps_zero_file_deployments(db, tmp_path):

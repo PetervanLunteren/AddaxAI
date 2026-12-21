@@ -136,9 +136,13 @@ def main() -> int:
         augment=args.augment,
     )
 
+    # smoothing=0: the remaining time comes from the average speed of
+    # this run, which drifts where tqdm's default moving window swings
+    # by hours on a folder of mixed photo sizes. The photos an earlier
+    # run finished (`initial`) are left out of that speed.
     with writer, tqdm(total=len(photos), initial=len(results), unit="image",
                       desc="Detecting", file=sys.stdout, mininterval=1.0,
-                      dynamic_ncols=False) as progress:
+                      smoothing=0, dynamic_ncols=False) as progress:
         for batch in batches(todo, batch_size):
             if batch_size > 1:
                 batch_results = batch_module._process_batch(batch, **detect_options)

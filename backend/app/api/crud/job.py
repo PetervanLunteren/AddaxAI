@@ -212,6 +212,11 @@ def reconcile_interrupted_jobs(db: Session) -> int:
     now = datetime.now(UTC)
     reason = "Interrupted by a server restart before completion"
     never_started = "Never started: the app restarted before this job began"
+    # True whether or not anything was finished, so no check is needed.
+    add_again = (
+        "Interrupted by a restart. Add this folder again to continue: "
+        "finished work is kept."
+    )
 
     for job in interrupted:
         job.error = never_started if job.status == "pending" else reason
@@ -233,7 +238,7 @@ def reconcile_interrupted_jobs(db: Session) -> int:
             db.delete(ghost)
         entry.status = "failed"
         if not entry.error:
-            entry.error = reason
+            entry.error = add_again
         entry.processed_at_utc = now
 
     db.commit()

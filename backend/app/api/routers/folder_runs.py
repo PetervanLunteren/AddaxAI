@@ -50,7 +50,7 @@ from app.core.logging_config import get_logger
 from app.core.websocket_manager import ws_manager
 from app.db.base import get_db
 from app.ml import resume
-from app.ml.box_source import box_model_id, uses_detector
+from app.ml.box_source import box_model_id, detects_boxes, uses_detector
 from app.ml.detection_visibility import on_visible_frame
 from app.ml.label_exclusion import is_a_real_detection, threshold_or_verified
 from app.models import (
@@ -220,9 +220,10 @@ class SaveOutputsRequest(MediaOptions):
 
 
 class DetectionResume(BaseModel):
-    """How far an interrupted run's detection got, photos and videos
-    together, for the Continue / Start over choice in the re-run dialog.
-    ``files_done == files_total`` means detection finished."""
+    """How far an interrupted run's first model step got, photos and
+    videos together, for the Continue / Start over choice in the re-run
+    dialog. That step is detection, and classification for a model that
+    reads the whole image."""
 
     files_done: int
     files_total: int
@@ -738,8 +739,9 @@ def _detection_resume(
     image_count: int | None,
     video_count: int | None,
 ) -> DetectionResume | None:
-    """How far the interrupted run's detection got under the saved
-    settings, or None when there is nothing to continue from.
+    """How far the interrupted run's first model step got under the
+    saved settings (`resume.files_done`), or None when there is nothing
+    to continue from.
 
     Only a ``failed`` entry is asked: a completed run has nothing left,
     and a pending one (after Cancel) continues on its own when it is
@@ -771,7 +773,7 @@ def _detection_resume(
     if not media_filter_allows(project.media_filter, "video"):
         videos = 0
     model_id = box_model_id(project)
-    done = resume.detection_done(
+    done = resume.files_done(
         resume.artifacts_dir(Path(entry.folder_path), project.id),
         resume.photo_detection_settings(
             model_id, project.detection_image_size, project.detection_augment
@@ -786,6 +788,8 @@ def _detection_resume(
         )
         if videos
         else None,
+        project.classification_model_id,
+        detects=detects_boxes(project),
     )
     if not done:
         return None

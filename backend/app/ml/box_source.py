@@ -62,6 +62,12 @@ def uses_detector(project: Project, manifest_manager: ManifestManager | None = N
     return _project_box_source(project, manifest_manager) == DETECTOR
 
 
+def detects_boxes(project: Project, manifest_manager: ManifestManager | None = None) -> bool:
+    """Does an analysis of this project run a detection step at all? False
+    only for a full-image model, whose box is the whole image."""
+    return _project_box_source(project, manifest_manager) != FULL_IMAGE
+
+
 def box_model_id(project: Project, manifest_manager: ManifestManager | None = None) -> str:
     """The id of the model that makes this project's boxes.
 

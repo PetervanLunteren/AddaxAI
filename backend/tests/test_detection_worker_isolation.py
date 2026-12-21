@@ -30,7 +30,7 @@ from sqlalchemy.exc import IntegrityError
 from app.core.job_cancellation import JobCancelledError
 from app.models import Deployment, DeploymentQueue
 from app.workers import detection_worker
-from app.workers.detection_worker import DETECTION_KEPT, _process_batch_job
+from app.workers.detection_worker import WORK_KEPT, _process_batch_job
 from tests.conftest import make_file, make_job, make_project
 
 
@@ -197,7 +197,7 @@ async def test_one_failed_deployment_does_not_stop_the_others(db, tmp_path):
     assert failed.error, "a failed entry with no error renders no log row"
     assert "Not a directory" in failed.error or "addaxai" in failed.error
     # It died before detection, so there is nothing to continue from.
-    assert DETECTION_KEPT not in failed.error
+    assert WORK_KEPT not in failed.error
 
     # A run where something landed is a completed run, which is what opens
     # the modal's summary block (it is gated on isComplete && !hasError).
@@ -259,7 +259,7 @@ async def test_a_folder_that_disappears_mid_run_says_so(
     assert str(folder) in failed.error
     assert "could not be reached" in failed.error
     assert "Errno" not in failed.error
-    assert failed.error.endswith(DETECTION_KEPT)
+    assert failed.error.endswith(WORK_KEPT)
 
 
 async def test_a_failure_with_the_folder_still_there_keeps_the_raw_error(
@@ -327,7 +327,7 @@ async def test_a_failure_after_finished_photos_says_the_work_is_kept(
     error = await _run_until_detection_stops(db, tmp_path, monkeypatch, saved=1)
 
     assert error.startswith("MegaDetector execution failed")
-    assert "Invalid argument. " + DETECTION_KEPT in error
+    assert "Invalid argument. " + WORK_KEPT in error
 
 
 async def test_a_failure_before_any_finished_photo_promises_nothing(
@@ -337,7 +337,7 @@ async def test_a_failure_before_any_finished_photo_promises_nothing(
     error = await _run_until_detection_stops(db, tmp_path, monkeypatch, saved=0)
 
     assert "Invalid argument" in error
-    assert DETECTION_KEPT not in error
+    assert WORK_KEPT not in error
 
 
 class _VideoDetectorThatStops:
@@ -374,7 +374,7 @@ async def test_a_video_run_that_stops_says_the_finished_videos_are_kept(
 
     failed = db.get(DeploymentQueue, entries[0].id)
     assert failed.status == "failed"
-    assert failed.error.endswith(DETECTION_KEPT)
+    assert failed.error.endswith(WORK_KEPT)
 
 
 async def test_failed_entry_leaves_no_placeholder_deployment(db, tmp_path):

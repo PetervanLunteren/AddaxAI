@@ -220,6 +220,19 @@ def _env_present(env_name: str = _REQUIRED_ENV) -> bool:
     )
 
 
+def outdated_envs(data_type: DataType = DEFAULT_DATA_TYPE) -> tuple[str, ...]:
+    """The required envs that start but that no model may run in
+    (`EnvironmentManager._validate_env`): an env holding another
+    megadetector than its recipe pins. Passed to `run_setup` as
+    `force_envs`, they are rebuilt like any env the user updates."""
+    em = _get_env_manager()
+    return tuple(
+        name
+        for name in _required_envs(data_type)
+        if _env_present(name) and not em._validate_env(_env_path(name))
+    )
+
+
 def _envs_present(data_type: DataType = DEFAULT_DATA_TYPE) -> bool:
     return all(_env_present(name) for name in _required_envs(data_type))
 

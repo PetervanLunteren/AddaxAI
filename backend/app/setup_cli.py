@@ -149,6 +149,7 @@ def run_cli(argv: list[str]) -> int:
 
         from app.api.routers.setup import (
             _check_disk_space,
+            outdated_envs,
             run_setup,
             setup_complete,
         )
@@ -173,7 +174,11 @@ def run_cli(argv: list[str]) -> int:
             )
             return 1
 
-        if setup_complete():
+        # The app itself starts on an outdated env and updates it when a
+        # model is set up. A scripted setup runs so that users need no
+        # download later, so it updates such an env here.
+        outdated = outdated_envs()
+        if setup_complete() and not outdated:
             print("Base setup already present", flush=True)
         else:
             # Same pre-flight the wizard runs: fail fast with a clear
@@ -184,7 +189,7 @@ def run_cli(argv: list[str]) -> int:
                 print(f"Error: {e.detail}", file=sys.stderr, flush=True)
                 return 1
             print("Running base setup (env + default models)...", flush=True)
-            run_setup(_print_progress)
+            run_setup(_print_progress, force_envs=outdated)
 
         if resolved:
             _install_models(resolved)

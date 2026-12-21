@@ -62,13 +62,13 @@ logger = get_logger(__name__)
 
 # True in both modes: a project continues when the folder is added again,
 # a folder run through Re-run analysis and Continue.
-DETECTION_KEPT = (
-    "Detection work that was already finished is kept: analyse this "
-    "folder again with the same detection settings to continue."
+WORK_KEPT = (
+    "Work that was already finished is kept: analyse this folder again "
+    "with the same settings to continue."
 )
 
 
-def _failure_message(error: Exception, folder: Path | None, detection_kept: bool) -> str:
+def _failure_message(error: Exception, folder: Path | None, work_kept: bool) -> str:
     """The text a failed queue entry shows the user.
 
     A folder that can no longer be reached is the one failure whose cause
@@ -79,9 +79,9 @@ def _failure_message(error: Exception, folder: Path | None, detection_kept: bool
     Anything else is unexplained and keeps the raw error plus the Smart
     App Control hint.
 
-    ``detection_kept`` says finished detection work exists for this run's
-    settings. Without that sentence nobody learns that adding the folder
-    again continues the run (a 189k-image run lost at 1h36, 2026-11-17).
+    ``work_kept`` says finished work exists for this run's settings.
+    Without that sentence nobody learns that adding the folder again
+    continues the run (a 189k-image run lost at 1h36, 2026-11-17).
     An unreachable folder cannot be asked, so that message keeps it as is.
     """
     if folder is not None:
@@ -93,11 +93,11 @@ def _failure_message(error: Exception, folder: Path | None, detection_kept: bool
             return (
                 f"The folder {folder} could not be reached any more during "
                 "the run. If it is on an external or network drive, check "
-                f"the connection. {DETECTION_KEPT}"
+                f"the connection. {WORK_KEPT}"
             )
     message = str(error)
-    if detection_kept:
-        message = f"{message.rstrip('. ')}. {DETECTION_KEPT}"
+    if work_kept:
+        message = f"{message.rstrip('. ')}. {WORK_KEPT}"
     return with_smart_app_control_hint(message)
 
 
@@ -1430,12 +1430,14 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                         db.rollback()
                 # The same check the next run makes before it continues,
                 # so the message never promises what the retry discards.
-                detection_kept = (
+                work_kept = (
                     folder_path is not None
-                    and resume.detection_done(
+                    and resume.files_done(
                         resume.artifacts_dir(folder_path, project_id),
                         photo_settings,
                         video_settings,
+                        classification_model_id,
+                        detects=detector is not None,
                     )
                     > 0
                 )
@@ -1443,7 +1445,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                     db,
                     entry_id,
                     status="failed",
-                    error=_failure_message(e, folder_path, detection_kept),
+                    error=_failure_message(e, folder_path, work_kept),
                 )
 
         # How the run ended is read back off the queue rows themselves,

@@ -168,6 +168,40 @@ def test_run_setup_noop_when_everything_present(monkeypatch, tmp_path):
     assert calls == []
 
 
+def test_run_cli_updates_an_outdated_env_of_a_complete_setup(monkeypatch, capsys):
+    """An env that starts but holds another megadetector than its recipe
+    passes the app's own start check, so the app opens and asks later. A
+    scripted setup exists to spare users that download, so it rebuilds
+    such an env through the same path as "Update now"."""
+    calls: list[tuple] = []
+    monkeypatch.setattr(setup_router, "setup_complete", lambda: True)
+    monkeypatch.setattr(setup_router, "outdated_envs", lambda: ("addaxai-base",))
+    monkeypatch.setattr(setup_router, "_check_disk_space", lambda path: None)
+    monkeypatch.setattr(
+        setup_router, "run_setup", lambda cb, force_envs=(): calls.append(force_envs)
+    )
+
+    assert setup_cli.run_cli(["--setup"]) == 0
+    assert calls == [("addaxai-base",)]
+    assert "already present" not in capsys.readouterr().out
+
+
+def test_outdated_envs_are_the_ones_that_start_but_no_model_may_use(monkeypatch, tmp_path):
+    envs = tmp_path / "envs"
+    for name in ("env-addaxai-base", "env-marine"):
+        (envs / name).mkdir(parents=True)
+    em = SimpleNamespace(
+        envs_dir=envs,
+        env_boots=lambda p: True,
+        _validate_env=lambda p: p.name != "env-addaxai-base",
+    )
+    monkeypatch.setattr(setup_router, "_get_env_manager", lambda: em)
+    monkeypatch.setattr(setup_router, "_required_envs", lambda dt=None: ("addaxai-base", "marine"))
+    monkeypatch.setattr(setup_router, "_env_present", lambda name: True)
+
+    assert setup_router.outdated_envs() == ("addaxai-base",)
+
+
 def test_install_env_blocking_success_passes_force_envs(monkeypatch):
     calls: list[tuple] = []
     monkeypatch.setattr(

@@ -64,18 +64,36 @@ def classification_settings(classification_model_id: str, detection: dict) -> di
     return {"classification_model_id": classification_model_id, "detection": detection}
 
 
-def detection_done(
+def files_done(
     folder: Path,
     photo_settings: dict | None,
     video_settings: dict | None,
+    classification_model_id: str | None,
+    *,
+    detects: bool,
 ) -> int:
-    """How many files an interrupted run finished detecting under these
-    settings, photos and videos together. None skips that kind."""
-    return sum(
-        journal.count(folder / name, settings)
-        for name, settings in (
-            (IMAGE_DETECTION_JOURNAL, photo_settings),
-            (VIDEO_DETECTION_JOURNAL, video_settings),
-        )
-        if settings is not None
+    """How many files an interrupted run finished in its first model step
+    under these settings, photos and videos together. None skips that
+    kind.
+
+    The first step is detection, and classification for a run that does
+    not detect (a full-image species model), whose journals hold one line
+    per file too. It is the step whose work would be lost first, so its
+    count is what the re-run dialog and the failure message go by.
+    """
+    names = (
+        (IMAGE_DETECTION_JOURNAL, VIDEO_DETECTION_JOURNAL)
+        if detects
+        else (IMAGE_CLASSIFICATION_JOURNAL, VIDEO_CLASSIFICATION_JOURNAL)
     )
+    done = 0
+    for name, detection in zip(names, (photo_settings, video_settings), strict=True):
+        if detection is None:
+            continue
+        settings = (
+            detection
+            if detects
+            else classification_settings(classification_model_id, detection)
+        )
+        done += journal.count(folder / name, settings)
+    return done

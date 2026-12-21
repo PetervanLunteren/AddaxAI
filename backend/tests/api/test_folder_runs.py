@@ -1394,6 +1394,35 @@ def test_lookup_counts_the_videos_in_the_journal(client, db, tmp_path):
     assert _lookup(client, folder, **counts) == {"files_done": 1, "files_total": 7}
 
 
+def test_lookup_counts_classification_for_a_model_that_reads_the_whole_image(
+    client, db, tmp_path, monkeypatch
+):
+    """A full-image species model has no detection step, so its first
+    model step is classification. Its journal is what Continue goes by;
+    counting detection only said "cannot be recovered" and the re-run
+    wiped the classified photos."""
+    from app.api.routers import folder_runs
+    from app.ml import resume
+
+    folder = tmp_path / "run"
+    folder.mkdir()
+    run_id, project, _ = _failed_run(client, db, folder, images=4, videos=0)
+    project.classification_model_id = "SAC-DMO-v1"
+    db.commit()
+    _write_journal(
+        _artifacts(folder, run_id) / resume.IMAGE_CLASSIFICATION_JOURNAL,
+        resume.classification_settings("SAC-DMO-v1", _photo_settings(project)),
+        files=3,
+    )
+
+    # With a detector the classification journal is not the first step.
+    monkeypatch.setattr(folder_runs, "detects_boxes", lambda project: True)
+    assert _lookup(client, folder) is None
+
+    monkeypatch.setattr(folder_runs, "detects_boxes", lambda project: False)
+    assert _lookup(client, folder) == {"files_done": 3, "files_total": 4}
+
+
 def test_folder_run_paths_match_with_or_without_a_trailing_slash(client):
     """Create with a slash, look up without, and the other way round: one
     run, found both ways. The queue stores the normalised form."""

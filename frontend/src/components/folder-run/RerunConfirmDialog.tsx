@@ -159,22 +159,16 @@ export function RerunConfirmDialog({
   );
 }
 
+/** One text for every case: a run interrupted in detection, in
+ * classification after detection finished, or in a model that reads the
+ * whole image. The count is of the run's first model step. */
 function formatResume(resume: DetectionResume): string {
-  const total = formatNumber(resume.files_total);
-  if (resume.files_done >= resume.files_total) {
-    return t("folderRun.rerun.detectionDone", {
-      count: resume.files_total,
-      total,
-      defaultValue_one: "Detection finished for the file before the run was interrupted. Continue picks up there.",
-      defaultValue_other: "Detection finished for all {{total}} files before the run was interrupted. Continue picks up there.",
-    });
-  }
-  return t("folderRun.rerun.detectionPartial", {
+  return t("folderRun.rerun.interrupted", {
     count: resume.files_total,
     done: formatNumber(resume.files_done),
-    total,
-    defaultValue_one: "Detection got to {{done}} of {{total}} file before the run was interrupted. Continue picks up there.",
-    defaultValue_other: "Detection got to {{done}} of {{total}} files before the run was interrupted. Continue picks up there.",
+    total: formatNumber(resume.files_total),
+    defaultValue_one: "The run was interrupted after {{done}} of {{total}} file. Continue picks up there.",
+    defaultValue_other: "The run was interrupted after {{done}} of {{total}} files. Continue picks up there.",
   });
 }
 

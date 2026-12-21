@@ -885,7 +885,8 @@ export function FolderRunModelStep() {
     form.watch("detection_model_id") === lookupRun.detection_model_id &&
     form.watch("detection_image_size") === lookupRun.detection_image_size &&
     form.watch("detection_augment") === lookupRun.detection_augment &&
-    form.watch("video_fps") === lookupRun.video_fps;
+    // The frame rate only decides the videos' work.
+    (!scanResult?.video_count || form.watch("video_fps") === lookupRun.video_fps);
   const isMutating =
     startAnalysis.isPending ||
     createRun.isPending ||

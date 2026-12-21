@@ -41,7 +41,7 @@ export function ModelStatusBadge({ status, onPrepare, isPreparing }: ModelStatus
       }
     >
       <p>{t("projectForm.prepare.oneTime", "This model needs a one-time setup before it can be used.")}</p>
-      <p>{t("projectForm.prepare.steps", "We'll download the model and prepare the environment.")}</p>
+      <p>{t("projectForm.prepare.steps", "We'll download or update what it needs.")}</p>
       <p className="mt-1 text-xs opacity-80">{t("projectForm.prepare.duration", "This may take a few minutes.")}</p>
     </Callout>
   );

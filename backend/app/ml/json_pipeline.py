@@ -937,13 +937,21 @@ async def run_classification_on_json(
     def _run_batch_classification():
         """Synchronous batch classification (runs in executor)."""
         start_time = time.time()
+        # The first tick, as (crops done, time): the speed is measured
+        # from there. Its count holds the crops an interrupted run already
+        # finished, and the time before it is the model loading, so
+        # neither belongs in the speed of this run.
+        first_tick: list[tuple[int, float]] = []
 
         def on_progress(current: int, total: int) -> None:
             if not progress_callback:
                 return
-            elapsed = time.time() - start_time
+            now = time.time()
+            if not first_tick:
+                first_tick.append((current, now))
+            elapsed = now - start_time
             elapsed_str = f"{int(elapsed//60):02d}:{int(elapsed%60):02d}"
-            rate = current / elapsed if elapsed > 0 else 0
+            rate = classification_rate(first_tick[0], (current, now))
             remaining = (total - current) / rate if rate > 0 else 0
             remaining_str = f"{int(remaining//60):02d}:{int(remaining%60):02d}"
             percent = int(100 * current / total)
@@ -1055,6 +1063,13 @@ async def run_classification_on_json(
         )
 
     await loop.run_in_executor(None, _run_batch_classification)
+
+
+def classification_rate(first: tuple[int, float], latest: tuple[int, float]) -> float:
+    """Crops per second between two progress ticks, each (crops done,
+    time). 0 while there is nothing to measure yet."""
+    crops, seconds = latest[0] - first[0], latest[1] - first[1]
+    return crops / seconds if crops > 0 and seconds > 0 else 0
 
 
 def merge_json_files(
