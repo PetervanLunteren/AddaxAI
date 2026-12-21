@@ -15,8 +15,7 @@
     "build": "tsc",
     "start": "electron .",
     "package": "electron-builder",
-    "test:e2e": "tsc && playwright test",
-    "postinstall": "node scripts/patch-electron-builder.cjs"
+    "test:e2e": "tsc && playwright test"
   },
   "dependencies": {
     "electron-store": "^8.1.0",
@@ -24,11 +23,11 @@
   },
   "devDependencies": {
     "@electron/notarize": "^2.2.1",
-    "@playwright/test": "^1.62.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^20.10.0",
-    "electron": "^34.0.0",
-    "electron-builder": "^25.1.8",
-    "playwright": "^1.62.0",
+    "electron": "^45.8.2",
+    "electron-builder": "26.18.1",
+    "playwright": "^1.66.1",
     "typescript": "^5.3.3"
   },
   "build": {
@@ -51,7 +50,9 @@
       {
         "from": "../frontend/src/locales",
         "to": "locales",
-        "filter": ["**/*.json"]
+        "filter": [
+          "**/*.json"
+        ]
       }
     ],
     "mac": {
