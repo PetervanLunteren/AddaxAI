@@ -95,8 +95,11 @@ export function ImportPackageDialog({ open, onOpenChange }: ImportPackageDialogP
   const newCount = data ? data.deployments.length - existingCount : 0;
   const replacing = existing === "replace" && existingCount > 0;
   const running = jobId !== null;
-  const canImport =
-    !!data && data.problems.length === 0 && !starting && (newCount > 0 || replacing);
+  // The one case with nothing to do. A bundle without deployments is not
+  // it: that brings the project and its sites, which is how a lead hands
+  // out a project before the members add their own deployments.
+  const nothingToImport = existingCount > 0 && newCount === 0 && !replacing;
+  const canImport = !!data && data.problems.length === 0 && !starting && !nothingToImport;
 
   const progress = useTaskProgress({
     taskId: jobId,
@@ -283,7 +286,7 @@ export function ImportPackageDialog({ open, onOpenChange }: ImportPackageDialogP
                   />
                 )}
 
-                {data.problems.length === 0 && newCount === 0 && !replacing && (
+                {data.problems.length === 0 && nothingToImport && (
                   <p className="text-sm text-muted-foreground">
                     {t("bundle.import.nothing", "Nothing to import: every deployment in this bundle is already here. Choose Replace to take the bundle's version.")}
                   </p>

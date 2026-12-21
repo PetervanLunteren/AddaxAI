@@ -340,6 +340,33 @@ def test_import_creates_the_project_with_every_id_kept(
     assert list((member.settings.user_data_dir / "backups").glob("*before-import*"))
 
 
+def test_a_project_without_deployments_travels_with_its_sites(
+    lead: Machine, member: Machine, tmp_path: Path
+) -> None:
+    """The lead hands out the empty project first, so every member adds
+    deployments to the same project id and their bundles merge."""
+    with lead.session() as db:
+        project = make_project(db, name="Wolves")
+        site = make_site(db, project_id=project.id, name="North")
+        db.commit()
+        project_id, site_id = project.id, site.id
+    package_dir = export(lead, project_id, [], tmp_path)
+
+    with member.session() as db:
+        preview = pkg.inspect_package(db, package_dir)
+    assert preview.problems == []
+    assert preview.project_exists is False
+    assert preview.deployments == []
+
+    result = import_into(member, package_dir)
+
+    assert result.project_created is True
+    assert result.deployments_created == 0
+    with member.session() as db:
+        assert db.get(Project, project_id).name == "Wolves"
+        assert db.get(Site, site_id).name == "North"
+
+
 def test_import_creates_missing_labels_with_their_taxonomy(
     lead: Machine, member: Machine, tmp_path: Path
 ) -> None:
