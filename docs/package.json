@@ -17,9 +17,9 @@
     "sync-pages": "node scripts/sync-pages.mjs"
   },
   "dependencies": {
-    "@docusaurus/core": "^3.7.0",
-    "@docusaurus/preset-classic": "^3.7.0",
-    "@docusaurus/theme-mermaid": "^3.7.0",
+    "@docusaurus/core": "^3.10.2",
+    "@docusaurus/preset-classic": "^3.10.2",
+    "@docusaurus/theme-mermaid": "^3.10.2",
     "@easyops-cn/docusaurus-search-local": "^0.48.0",
     "@mdx-js/react": "^3.0.0",
     "clsx": "^2.1.0",
@@ -32,6 +32,7 @@
     "@docusaurus/tsconfig": "^3.7.0",
     "@docusaurus/types": "^3.7.0",
     "csv-parse": "5.6.0",
+    "gray-matter": "^4.0.3",
     "typescript": "~5.6.0"
   },
   "overrides": {

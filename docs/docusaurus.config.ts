@@ -16,6 +16,8 @@ const config: Config = {
 
   future: {
     v4: true,
+    // v4 turns on the Rspack build, which needs @docusaurus/faster. Keep webpack.
+    faster: false,
   },
 
   url: "https://docs.addaxai.com",
