@@ -22,7 +22,6 @@ runs with no weights, no environments and no subprocesses.
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
@@ -277,22 +276,22 @@ async def test_a_failure_with_the_folder_still_there_keeps_the_raw_error(
 
 
 class _DetectorThatStops:
-    """MegaDetector dying mid-run, after ``saved`` images reached its checkpoint.
-
-    Writes the checkpoint the real script would have left (a dict with a
-    "checkpoint" list) to the path the worker hands it, then raises what
-    `detect_to_json` raises when the script exits non-zero.
-    """
+    """Photo detection dying mid-run, after ``saved`` photos reached the
+    journal the worker prepared, then raising what `detect_to_json`
+    raises when the script exits non-zero."""
 
     saved = 0
 
     def __init__(self, *a, **kw):
         pass
 
-    def detect_to_json(self, *, checkpoint_path, **kw):
-        if self.saved:
-            entries = [{"file": f"IMG_{i}.jpg"} for i in range(self.saved)]
-            checkpoint_path.write_text(json.dumps({"checkpoint": entries}))
+    def detect_to_json(self, *, journal, **kw):
+        from app.ml.inference import journal as journal_module
+
+        _, writer = journal_module.resume(journal)
+        with writer:
+            for i in range(self.saved):
+                writer.write({"file": f"IMG_{i}.jpg"})
         raise RuntimeError(
             "MegaDetector execution failed: exited with code 1: "
             "OSError: [Errno 22] Invalid argument"
@@ -316,10 +315,10 @@ async def _run_until_detection_stops(db, tmp_path, monkeypatch, saved: int):
     return failed.error
 
 
-async def test_a_failure_after_a_checkpoint_says_the_work_is_kept(
+async def test_a_failure_after_finished_photos_says_the_work_is_kept(
     db, tmp_path, monkeypatch
 ):
-    """A run that dies with a checkpoint on disk says how to continue.
+    """A run that dies with finished photos in its journal says how to continue.
 
     A 189k-image run died at 1h36 on a checkpoint write (2026-11-17). Its
     checkpoint survived, but the entry showed only the raw error, so
@@ -331,10 +330,10 @@ async def test_a_failure_after_a_checkpoint_says_the_work_is_kept(
     assert "Invalid argument. " + DETECTION_KEPT in error
 
 
-async def test_a_failure_before_any_checkpoint_promises_nothing(
+async def test_a_failure_before_any_finished_photo_promises_nothing(
     db, tmp_path, monkeypatch
 ):
-    """No checkpoint, no promise: the next run would start from zero."""
+    """Nothing finished, no promise: the next run would start from zero."""
     error = await _run_until_detection_stops(db, tmp_path, monkeypatch, saved=0)
 
     assert "Invalid argument" in error

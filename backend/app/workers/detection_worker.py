@@ -33,7 +33,6 @@ from app.core.logging_config import get_logger
 from app.core.progress_text import progress_text
 from app.core.websocket_manager import ws_manager
 from app.db.base import get_db, get_session_factory, refresh_query_statistics
-from app.ml import detection_checkpoint as ckpt
 from app.ml import resume
 from app.ml.box_source import DETECTOR, FULL_IMAGE, SELF, box_source_of
 from app.ml.detection import MD_OUTPUT_CONFIDENCE_THRESHOLD
@@ -80,7 +79,7 @@ def _failure_message(error: Exception, folder: Path | None, detection_kept: bool
     Anything else is unexplained and keeps the raw error plus the Smart
     App Control hint.
 
-    ``detection_kept`` says a resumable checkpoint exists for this run's
+    ``detection_kept`` says finished detection work exists for this run's
     settings. Without that sentence nobody learns that adding the folder
     again continues the run (a 189k-image run lost at 1h36, 2026-11-17).
     An unreachable folder cannot be asked, so that message keeps it as is.
@@ -148,7 +147,7 @@ class _RunModels:
     """
 
     detector: _Detector | None
-    # What the checkpoint and the results file name as the detector. The
+    # What the journals and the results file name as the detector. The
     # detector that runs; for a full-image run the project's stored one,
     # as it always was.
     detection_model_id: str
@@ -305,7 +304,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
             folder_path: Path | None = None
             # Set once each detection phase knows its settings; the
             # failure handler asks whether work under them survived.
-            checkpoint_meta: ckpt.CheckpointMeta | None = None
+            photo_settings: dict | None = None
             video_settings: dict | None = None
             try:
                 # Get queue entry
@@ -485,7 +484,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
 
                 # JSON file paths
                 video_json_path = artifacts_folder / "detection_video.json"
-                image_json_path = artifacts_folder / ckpt.IMAGE_DETECTION_JSON
+                image_json_path = artifacts_folder / "detection_image.json"
                 final_json_path = artifacts_folder / "results.json"
 
                 # What each step's results depend on, for its journal: work
@@ -807,10 +806,6 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                 # we synthesise a detection JSON with one full-image bbox per
                 # image so the classification phase has something to consume.
                 # ============================================================
-                # Bound before the branches below:
-                # the MegaDetector branches read it and the full-image branch
-                # never sets it.
-                resume_state: ckpt.ResumeState | None = None
                 if image_files and detector is None:
                     logger.info(
                         f"Phase 3 (skipped): full-image classifier — "
@@ -829,51 +824,13 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                     )
                     json_files_to_merge.append(image_json_path)
 
-                elif image_files:
-                    # An interrupted run may have left detection work in the
-                    # artifacts folder: MegaDetector's own checkpoint, or the
-                    # whole detection JSON when a later phase died. Either is
-                    # only trusted under the exact same detection settings;
-                    # anything else is cleared before we start. See "Resuming
-                    # an interrupted analysis" in DEVELOPERS.md.
-                    checkpoint_meta = ckpt.CheckpointMeta(
-                        detection_model_id=detection_model_id,
-                        image_size=project.detection_image_size,
-                        augment=project.detection_augment,
-                        image_count=len(image_files),
-                    )
-                    resume_state = ckpt.inspect(artifacts_folder, checkpoint_meta)
-                    if resume_state is None:
-                        if ckpt.CheckpointMeta.read(artifacts_folder) is not None:
-                            logger.info(
-                                "Discarding a detection checkpoint made under "
-                                "other settings or for a different set of images"
-                            )
-                        ckpt.discard(artifacts_folder)
-                        checkpoint_meta.write(artifacts_folder)
-
-                if image_files and detector and resume_state and resume_state.complete:
-                    logger.info(
-                        f"Phase 3 (skipped): reusing the finished detection of "
-                        f"{len(image_files)} images from an interrupted run"
-                    )
-                    await deployment_progress_callback(
-                        progress_text(
-                            "run.reuse",
-                            "Detection already finished in the interrupted run, reusing it",
-                        ),
-                        "image_detection",
-                        1.0,
-                        {
-                            "current": len(image_files),
-                            "total": len(image_files),
-                            "unit": "image",
-                        },
-                    )
-                    json_files_to_merge.append(image_json_path)
-
                 elif image_files and detector:
                     logger.info(f"Phase 3: Running image detection on {len(image_files)} images")
+                    image_journal = _prepare_journal(
+                        artifacts_folder / resume.IMAGE_DETECTION_JOURNAL,
+                        photo_settings,
+                        "photo detection",
+                    )
 
                     # Create synchronous progress wrapper for executor
                     loop = asyncio.get_event_loop()
@@ -907,8 +864,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                         _ijp=image_json_path,
                         _bs=project.detection_batch_size,
                         _jid=job_id,
-                        _af=artifacts_folder,
-                        _done=resume_state.images_done if resume_state else 0:
+                        _ij=image_journal:
                         detector.images.detect_to_json(
                             image_paths=_if,
                             deployment_folder=_fp,
@@ -918,13 +874,9 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                             augment=project.detection_augment,
                             progress_callback=sync_image_detection_progress,
                             output_path=_ijp,
+                            journal=_ij,
                             job_id=_jid,
-                            checkpoint_path=_af / ckpt.CHECKPOINT_FILE,
-                            checkpoint_frequency=ckpt.checkpoint_frequency(
-                                len(_if), _bs
-                            ),
                             class_mapping=detector.manifest.class_mapping,
-                            images_done=_done,
                         ),
                     )
 
@@ -1409,19 +1361,14 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                     logger.info(f"Embedding complete: {embedded_count} detections embedded")
 
                 # Clean up intermediate JSONs (only results.json is needed at
-                # runtime). The checkpoint files go with them: MegaDetector
-                # removes its own checkpoint when detection finishes, but a
-                # run that never reached the MegaDetector branch (videos only,
-                # full-image classifier) would leave a stale one behind.
+                # runtime). The journals go with them: the folder is done, and
+                # nothing continues from them any more.
                 for intermediate in [
                     video_json_path,
                     # The file list the tracking script read (see
                     # `detect_videos_to_json`), beside its results.
                     video_json_path.with_name(video_json_path.stem + "_files.json"),
                     image_json_path,
-                    artifacts_folder / ckpt.META_FILE,
-                    artifacts_folder / ckpt.CHECKPOINT_FILE,
-                    artifacts_folder / (ckpt.CHECKPOINT_FILE + "_tmp"),
                     *(artifacts_folder / name for name in resume.JOURNALS),
                 ]:
                     if intermediate != final_json_path and intermediate.exists():
@@ -1486,8 +1433,8 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                 detection_kept = (
                     folder_path is not None
                     and resume.detection_done(
-                        ckpt.artifacts_dir(folder_path, project_id),
-                        checkpoint_meta,
+                        resume.artifacts_dir(folder_path, project_id),
+                        photo_settings,
                         video_settings,
                     )
                     > 0

@@ -308,8 +308,8 @@ export const folderRunsApi = {
 
   /** Probe for an existing folder-run project pointing at this source
    * folder. Returns null when there's no match (the common case).
-   * `imageCount` is the live scan count; it decides whether a failed
-   * run's detection checkpoint still fits the folder. */
+   * `counts` is the live scan; it is the total a failed run's finished
+   * detection work is counted against. */
   lookup: (folder: string, counts?: { image_count: number; video_count: number }) =>
     api.get<FolderRunLookup | null>(
       `/api/folder-runs/lookup?folder=${encodeURIComponent(folder)}` +
@@ -324,8 +324,8 @@ export const folderRunsApi = {
 
   /** Wipe a folder run's analysis output so the queue entry can be
    * re-processed. Caller surfaces a destructive confirm dialog.
-   * `keep_checkpoint` keeps an interrupted run's detection checkpoint so
-   * the next run continues where detection stopped. */
+   * `keep_checkpoint` keeps what an interrupted run finished (its
+   * journals) so the next run continues where it stopped. */
   rerun: (runId: string, opts: { keep_checkpoint: boolean } = { keep_checkpoint: false }) =>
     api.post<FolderRunResponse>(`/api/folder-runs/${runId}/rerun`, opts),
 

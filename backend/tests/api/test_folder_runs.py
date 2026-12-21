@@ -1209,32 +1209,71 @@ def test_delete_folder_run_refuses_research_project(client, db):
     assert db.get(type(project), project.id) is not None
 
 
-# --- detection checkpoints -------------------------------------------------
+# --- continuing an interrupted run -----------------------------------------
 
 
 def _artifacts(folder, run_id):
-    from app.ml.detection_checkpoint import artifacts_dir
+    from app.ml.resume import artifacts_dir
 
     d = artifacts_dir(folder, run_id)
     d.mkdir(parents=True)
     return d
 
 
-def _write_checkpoint_files(artifacts, *, images_done: int, meta):
-    import json
+def _write_journal(path, settings: dict, files: int) -> None:
+    """A journal as an interrupted step leaves it: ``files`` lines under
+    ``settings``."""
+    from app.ml.inference import journal
 
-    meta.write(artifacts)
-    (artifacts / "md_checkpoint.json").write_text(
-        json.dumps({"checkpoint": [{"file": f"{i}.jpg"} for i in range(images_done)]})
+    journal.prepare(path, settings)
+    _, writer = journal.resume(path)
+    with writer:
+        for i in range(files):
+            writer.write({"file": f"{i}.jpg"})
+
+
+def _failed_run(client, db, folder, *, images: int, videos: int):
+    """A folder run whose analysis was interrupted, with a detector set."""
+    from app.models import DeploymentQueue, Project
+
+    resp = client.post(
+        "/api/folder-runs",
+        json={"source_folder": str(folder), "image_count": images, "video_count": videos},
     )
+    run_id = resp.json()["project"]["id"]
+    project = db.get(Project, run_id)
+    project.detection_model_id = "MD5A-0-0"
+    entry = db.get(DeploymentQueue, resp.json()["queue_entry"]["id"])
+    entry.status = "failed"
+    db.commit()
+    return run_id, project, entry
+
+
+def _photo_settings(project, **changes) -> dict:
+    from app.ml import resume
+
+    return {
+        **resume.photo_detection_settings(
+            "MD5A-0-0", project.detection_image_size, project.detection_augment
+        ),
+        **changes,
+    }
+
+
+def _lookup(client, folder, **counts) -> dict | None:
+    return client.get(
+        "/api/folder-runs/lookup", params={"folder": str(folder), **counts}
+    ).json()["detection_resume"]
 
 
 def test_rerun_without_a_body_removes_the_whole_cache(client, tmp_path):
+    from app.ml.resume import IMAGE_DETECTION_JOURNAL
+
     folder = tmp_path / "run"
     folder.mkdir()
     run_id = _create_run(client, str(folder))
     artifacts = _artifacts(folder, run_id)
-    (artifacts / "md_checkpoint.json").write_text("{}")
+    (artifacts / IMAGE_DETECTION_JOURNAL).write_text("{}")
     (artifacts / "results.json").write_text("{}")
 
     resp = client.post(f"/api/folder-runs/{run_id}/rerun")
@@ -1243,9 +1282,9 @@ def test_rerun_without_a_body_removes_the_whole_cache(client, tmp_path):
 
 
 def test_rerun_keeps_only_what_the_next_run_continues_from(client, tmp_path):
-    """Continue keeps the checkpoint, the journals and the video crops the
-    journal's lines were written beside, and nothing else: the rest of the
-    cache describes the run being wiped."""
+    """Continue keeps the journals and the video crops their lines were
+    written beside, and nothing else: the rest of the cache describes the
+    run being wiped."""
     from app.ml.resume import KEEP_ON_CONTINUE
 
     folder = tmp_path / "run"
@@ -1271,152 +1310,88 @@ def test_rerun_keeps_only_what_the_next_run_continues_from(client, tmp_path):
 
 def test_lookup_reports_detection_resume_for_a_failed_run(client, db, tmp_path):
     """The re-run dialog's Continue button is fed by the lookup: how far
-    detection got, plus the saved detection settings the checkpoint is
-    valid for. Only a failed entry is asked, and only a checkpoint made
-    under the saved settings counts."""
-    from app.ml.detection_checkpoint import CheckpointMeta
-    from app.models import DeploymentQueue, Project
+    detection got, plus the saved settings the journal is valid for. Only
+    a failed entry is asked, and only a journal made under the saved
+    settings counts."""
+    from app.ml.resume import IMAGE_DETECTION_JOURNAL
 
     folder = tmp_path / "run"
     folder.mkdir()
-    resp = client.post(
-        "/api/folder-runs",
-        json={"source_folder": str(folder), "image_count": 4, "video_count": 0},
-    )
-    run_id = resp.json()["project"]["id"]
-    entry_id = resp.json()["queue_entry"]["id"]
-    project = db.get(Project, run_id)
-    project.detection_model_id = "MD5A-0-0"
-    entry = db.get(DeploymentQueue, entry_id)
-    entry.status = "failed"
-    db.commit()
+    run_id, project, entry = _failed_run(client, db, folder, images=4, videos=0)
+    path = _artifacts(folder, run_id) / IMAGE_DETECTION_JOURNAL
 
-    artifacts = _artifacts(folder, run_id)
-    matching = CheckpointMeta(
-        detection_model_id="MD5A-0-0",
-        image_size=project.detection_image_size,
-        augment=project.detection_augment,
-        image_count=4,
-    )
-    _write_checkpoint_files(artifacts, images_done=3, meta=matching)
-
+    _write_journal(path, _photo_settings(project), files=3)
     body = client.get("/api/folder-runs/lookup", params={"folder": str(folder)}).json()
     assert body["detection_resume"] == {"files_done": 3, "files_total": 4}
     assert body["detection_image_size"] == project.detection_image_size
     assert body["detection_augment"] == project.detection_augment
 
     # Made under other settings: nothing to continue from.
-    other = CheckpointMeta(
-        detection_model_id="MD5A-0-0",
-        image_size=1280,
-        augment=project.detection_augment,
-        image_count=4,
-    )
-    _write_checkpoint_files(artifacts, images_done=3, meta=other)
-    body = client.get("/api/folder-runs/lookup", params={"folder": str(folder)}).json()
-    assert body["detection_resume"] is None
+    _write_journal(path, _photo_settings(project, image_size=1280), files=3)
+    assert _lookup(client, folder) is None
 
     # A completed run is never asked, whatever sits in the cache.
-    _write_checkpoint_files(artifacts, images_done=3, meta=matching)
+    _write_journal(path, _photo_settings(project), files=3)
     entry.status = "completed"
     db.commit()
-    body = client.get("/api/folder-runs/lookup", params={"folder": str(folder)}).json()
-    assert body["detection_resume"] is None
+    assert _lookup(client, folder) is None
 
 
-def test_lookup_uses_the_live_image_count_when_given(client, db, tmp_path):
-    """The picker knows how many images the folder holds right now. A
-    folder that lost or gained files since the crash gets no Continue,
-    which is also what the worker will decide."""
-    from app.ml.detection_checkpoint import CheckpointMeta
-    from app.models import DeploymentQueue, Project
+def test_lookup_counts_against_the_folder_as_it_is_now(client, db, tmp_path):
+    """The picker's live counts are the total. A folder that gained a
+    photo since the crash still continues: the journal is kept per file,
+    so only the new photo is detected."""
+    from app.ml.resume import IMAGE_DETECTION_JOURNAL
 
     folder = tmp_path / "run"
     folder.mkdir()
-    resp = client.post(
-        "/api/folder-runs",
-        json={"source_folder": str(folder), "image_count": 4, "video_count": 0},
-    )
-    run_id = resp.json()["project"]["id"]
-    project = db.get(Project, run_id)
-    project.detection_model_id = "MD5A-0-0"
-    entry = db.get(DeploymentQueue, resp.json()["queue_entry"]["id"])
-    entry.status = "failed"
-    db.commit()
-    _write_checkpoint_files(
-        _artifacts(folder, run_id),
-        images_done=3,
-        meta=CheckpointMeta("MD5A-0-0", project.detection_image_size,
-                            project.detection_augment, 4),
+    run_id, project, _ = _failed_run(client, db, folder, images=4, videos=0)
+    _write_journal(
+        _artifacts(folder, run_id) / IMAGE_DETECTION_JOURNAL,
+        _photo_settings(project),
+        files=3,
     )
 
-    params = {"folder": str(folder)}
-    assert client.get("/api/folder-runs/lookup", params=params).json()[
-        "detection_resume"
-    ] == {"files_done": 3, "files_total": 4}
-    assert client.get(
-        "/api/folder-runs/lookup", params={**params, "image_count": 4}
-    ).json()["detection_resume"] == {"files_done": 3, "files_total": 4}
-    assert client.get(
-        "/api/folder-runs/lookup", params={**params, "image_count": 3}
-    ).json()["detection_resume"] is None
+    assert _lookup(client, folder) == {"files_done": 3, "files_total": 4}
+    assert _lookup(client, folder, image_count=5, video_count=0) == {
+        "files_done": 3,
+        "files_total": 5,
+    }
 
 
 def test_lookup_counts_the_videos_in_the_journal(client, db, tmp_path):
-    """Photos from the checkpoint and videos from the journal are one
-    count of files. Videos made at another frame rate do not count, and a
-    media filter that leaves videos out leaves them out of both numbers."""
+    """Photos and videos are one count of files. Videos made at another
+    frame rate do not count, and a media filter that leaves videos out
+    leaves them out of both numbers."""
     from app.ml import resume
-    from app.ml.detection_checkpoint import CheckpointMeta
-    from app.ml.inference import journal
-    from app.models import DeploymentQueue, Project
 
     folder = tmp_path / "run"
     folder.mkdir()
-    resp = client.post(
-        "/api/folder-runs",
-        json={"source_folder": str(folder), "image_count": 4, "video_count": 3},
-    )
-    run_id = resp.json()["project"]["id"]
-    project = db.get(Project, run_id)
-    project.detection_model_id = "MD5A-0-0"
-    entry = db.get(DeploymentQueue, resp.json()["queue_entry"]["id"])
-    entry.status = "failed"
-    db.commit()
+    run_id, project, _ = _failed_run(client, db, folder, images=4, videos=3)
     artifacts = _artifacts(folder, run_id)
-    _write_checkpoint_files(
-        artifacts,
-        images_done=1,
-        meta=CheckpointMeta("MD5A-0-0", project.detection_image_size,
-                            project.detection_augment, 4),
+    _write_journal(
+        artifacts / resume.IMAGE_DETECTION_JOURNAL, _photo_settings(project), files=1
     )
-    settings = resume.video_detection_settings(
-        "MD5A-0-0", project.detection_image_size, project.detection_augment,
-        project.video_fps,
+    _write_journal(
+        artifacts / resume.VIDEO_DETECTION_JOURNAL,
+        resume.video_detection_settings(
+            "MD5A-0-0", project.detection_image_size, project.detection_augment,
+            project.video_fps,
+        ),
+        files=2,
     )
-    path = artifacts / resume.VIDEO_DETECTION_JOURNAL
-    journal.prepare(path, settings)
-    _, writer = journal.resume(path)
-    with writer:
-        writer.write({"file": "a.mp4"})
-        writer.write({"file": "b.mp4"})
+    counts = {"image_count": 4, "video_count": 3}
 
-    def lookup() -> dict | None:
-        return client.get(
-            "/api/folder-runs/lookup",
-            params={"folder": str(folder), "image_count": 4, "video_count": 3},
-        ).json()["detection_resume"]
-
-    assert lookup() == {"files_done": 3, "files_total": 7}
+    assert _lookup(client, folder, **counts) == {"files_done": 3, "files_total": 7}
 
     project.media_filter = "images"
     db.commit()
-    assert lookup() == {"files_done": 1, "files_total": 4}
+    assert _lookup(client, folder, **counts) == {"files_done": 1, "files_total": 4}
 
     project.media_filter = "all"
     project.video_fps = project.video_fps + 1
     db.commit()
-    assert lookup() == {"files_done": 1, "files_total": 7}
+    assert _lookup(client, folder, **counts) == {"files_done": 1, "files_total": 7}
 
 
 def test_folder_run_paths_match_with_or_without_a_trailing_slash(client):

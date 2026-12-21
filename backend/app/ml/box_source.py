@@ -66,7 +66,7 @@ def box_model_id(project: Project, manifest_manager: ManifestManager | None = No
     """The id of the model that makes this project's boxes.
 
     The species model when it detects by itself, else the project's
-    detector: what a results file, a checkpoint and an export name as
+    detector: what a results file, a journal and an export name as
     the detection model.
     """
     if _project_box_source(project, manifest_manager) == SELF:

@@ -14,8 +14,9 @@
  * and the backups line sent a user into a loop of restores looking for
  * results that were never saved anywhere.
  *
- * What can survive is detection progress: MegaDetector saves a checkpoint
- * every few hundred photos, and every finished video is kept. When the
+ * What can survive is the work of the model steps: every finished photo
+ * and video is kept in a journal (see "Resuming an interrupted analysis"
+ * in DEVELOPERS.md). When the
  * lookup reports that (`detection_resume`) and the form still holds the
  * settings it was made under (`canContinue`), the failed dialog offers
  * Continue next to Start over. Classification continues the same way,
@@ -45,7 +46,7 @@ interface RerunConfirmDialogProps {
   /** True when the run's queue entry is "failed": the previous run was
    * interrupted and has no results to discard. */
   failed: boolean;
-  /** True when the failed run left a detection checkpoint that is valid
+  /** True when the failed run left finished detection work that is valid
    * for the detection settings currently in the form. Adds Continue. */
   canContinue: boolean;
   isBusy: boolean;

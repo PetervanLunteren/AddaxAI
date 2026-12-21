@@ -49,7 +49,6 @@ from app.core.confidence import DEFAULT_COUNTING_THRESHOLD
 from app.core.logging_config import get_logger
 from app.core.websocket_manager import ws_manager
 from app.db.base import get_db
-from app.ml import detection_checkpoint as ckpt
 from app.ml import resume
 from app.ml.box_source import box_model_id, uses_detector
 from app.ml.detection_visibility import on_visible_frame
@@ -280,7 +279,7 @@ class RerunRequest(BaseModel):
     """Body of ``POST /api/folder-runs/{id}/rerun``. Optional: an empty
     body is a plain re-run that clears everything."""
 
-    # Keep the interrupted run's detection checkpoint so the next run
+    # Keep what the interrupted run finished (its journals) so the next run
     # continues where detection stopped (the user chose Continue).
     keep_checkpoint: bool = False
 
@@ -654,9 +653,8 @@ def lookup_folder_run(
     run exists — that's the common case, the form just proceeds.
 
     ``image_count`` and ``video_count`` are the picker's live scan of the
-    folder. They decide whether an interrupted run's photo checkpoint
-    still applies and how many files there are to detect (see
-    ``_detection_resume``); without them the queue entry's stored counts
+    folder: how many files there are to detect (see
+    ``_detection_resume``). Without them the queue entry's stored counts
     are used, which is what the interrupted run saw.
 
     Declared above ``GET /{run_id}`` so the ``lookup`` literal is
@@ -774,12 +772,9 @@ def _detection_resume(
         videos = 0
     model_id = box_model_id(project)
     done = resume.detection_done(
-        ckpt.artifacts_dir(Path(entry.folder_path), project.id),
-        ckpt.CheckpointMeta(
-            detection_model_id=model_id,
-            image_size=project.detection_image_size,
-            augment=project.detection_augment,
-            image_count=images,
+        resume.artifacts_dir(Path(entry.folder_path), project.id),
+        resume.photo_detection_settings(
+            model_id, project.detection_image_size, project.detection_augment
         )
         if images
         else None,
@@ -818,8 +813,8 @@ def rerun_folder_run(
     queue entry back to ``status='pending'`` so the existing process
     endpoint picks it up. The project row and the queue entry id
     survive, so the URL stays valid and the persisted step stays put.
-    With ``keep_checkpoint`` the interrupted run's detection checkpoint
-    files stay in the cache so detection continues where it stopped.
+    With ``keep_checkpoint`` the journals of what the interrupted run
+    finished stay in the cache, so the next run continues where it stopped.
 
     This destroys human verifications. The caller surfaces a
     destructive confirm dialog before invoking it.

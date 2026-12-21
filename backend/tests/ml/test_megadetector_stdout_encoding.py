@@ -30,9 +30,10 @@ class _FakeEnvManager:
 
 class _FakeProcess:
     def __init__(self, cmd, stdout_text: str = ""):
-        file_list = json.loads(Path(cmd[-2]).read_text())
+        # Positional after the script: model, file list, output.
+        file_list = json.loads(Path(cmd[4]).read_text())
         results = [{"file": f, "detections": []} for f in file_list]
-        Path(cmd[-1]).write_text(json.dumps({"images": results}))
+        Path(cmd[5]).write_text(json.dumps({"images": results}))
         self.stdout = io.StringIO(stdout_text)
         self.returncode = 0
 
@@ -68,6 +69,7 @@ def test_the_pipe_is_utf8_on_both_ends(model, tmp_path, monkeypatch):
         deployment_folder=folder,
         confidence_threshold=0.01,
         output_path=folder / "detection_image.json",
+        journal=folder / "detection_image.jsonl",
     )
 
     assert captured["encoding"] == "utf-8"
@@ -99,6 +101,7 @@ def test_a_unicode_progress_bar_does_not_fail_the_run_on_a_cp1252_console(
             deployment_folder=folder,
             confidence_threshold=0.01,
             output_path=folder / "detection_image.json",
+            journal=folder / "detection_image.jsonl",
         )
 
     assert f"MegaDetector: {bar.strip()}" in caplog.text
@@ -132,6 +135,7 @@ def test_a_failing_run_says_why_in_the_error(model, tmp_path, monkeypatch):
             deployment_folder=folder,
             confidence_threshold=0.01,
             output_path=folder / "detection_image.json",
+            journal=folder / "detection_image.jsonl",
         )
 
     assert str(excinfo.value) == (

@@ -80,7 +80,11 @@ class Writer:
         self._synced = time.monotonic()
 
     def write(self, result: dict[str, Any]) -> None:
-        self._file.write(json.dumps(result) + "\n")
+        # A value JSON cannot hold is written as its text, which is what
+        # the megadetector package does with the EXIF it reads
+        # (`write_json(..., force_str=True)`), so a photo read back from the
+        # journal lands in the results file exactly as a new one would.
+        self._file.write(json.dumps(result, default=str) + "\n")
         self._file.flush()
         if time.monotonic() - self._synced >= SYNC_SECONDS:
             os.fsync(self._file.fileno())

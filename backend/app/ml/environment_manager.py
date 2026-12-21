@@ -1226,6 +1226,8 @@ class EnvironmentManager:
         python_path = self._get_python_path(env_path)
         if not python_path.exists():
             return False
+        if self._megadetector_differs_from_recipe(env_path):
+            return False
 
         failure = self._boot_probe_failure(python_path)
         if failure is None:
@@ -1238,6 +1240,43 @@ class EnvironmentManager:
             return True
         logger.warning(f"Boot probe at {env_path} {failure}; the env reads as broken")
         return False
+
+    def _megadetector_differs_from_recipe(self, env_path: Path) -> bool:
+        """True when the env's recipe pins megadetector and the env holds
+        another version.
+
+        The photo detection script calls parts of the package that change
+        between versions (see `detection_script.py`), so it supports the
+        pinned version only. An env on another version reads as not
+        usable, and every flow that checks an env (setup, model prepare,
+        an analysis's model gate) replaces it, the way a base env without
+        ffmpeg was replaced in 7.20.0. A rebuild is otherwise only offered
+        in a notice that can be closed. Read from the package's
+        `dist-info` folder, so nothing is started.
+        """
+        env_name = env_path.name.removeprefix("env-")
+        try:
+            recipe = self.get_env_yaml_path(env_name).read_text()
+        except (OSError, RuntimeError):
+            return False
+        pin = re.search(r"^\s*-\s*megadetector==([\w.]+)\s*$", recipe, re.MULTILINE)
+        if pin is None:
+            return False
+        installed = {
+            path.name.removeprefix("megadetector-").removesuffix(".dist-info")
+            for pattern in (
+                "lib/python3*/site-packages/megadetector-*.dist-info",
+                "Lib/site-packages/megadetector-*.dist-info",
+            )
+            for path in env_path.glob(pattern)
+        }
+        if pin.group(1) in installed:
+            return False
+        logger.warning(
+            f"{env_path.name} has megadetector {sorted(installed) or 'missing'}, "
+            f"its recipe pins {pin.group(1)}; the env reads as not usable"
+        )
+        return True
 
     def _boot_probe_failure(self, python_path: Path) -> str | None:
         """

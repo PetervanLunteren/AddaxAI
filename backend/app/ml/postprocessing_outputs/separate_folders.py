@@ -46,7 +46,7 @@ not parked: the worker wipes ``addaxai-media`` before every re-save,
 using the scan-skip marker as its proof of ownership, so a move would
 hand the user's only copy to that wipe. The output folder also
 defaults to the source folder itself, and the source tree is what the
-recognition JSON's relative paths, the detection checkpoint and the
+recognition JSON's relative paths, the resume journals and the
 video-frame cache all hang off. The app promises in the FAQ and on the
 Save step that originals are never moved. A user who wants the source
 gone deletes it themselves, once, after checking the copies.

@@ -183,8 +183,8 @@ def reconcile_interrupted_jobs(db: Session) -> int:
     blocked re-adding the same folder. It is exactly "same project,
     same folder, no File rows, entry still processing", so those rows
     are deleted here, database only. The artifacts folder is left
-    alone on purpose: it holds the detection checkpoint the next run
-    continues from. The one other way to get a zero-file deployment is
+    alone on purpose: it holds the journals the next run continues
+    from. The one other way to get a zero-file deployment is
     `POST /api/deployments`, which nothing in the app calls and which
     never pairs with a processing entry.
 

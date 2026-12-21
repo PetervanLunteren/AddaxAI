@@ -360,8 +360,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     yield
 
     # Shutdown: stop any analysis subprocess first. It lives in its own
-    # session, so it would otherwise outlive us, finish on its own, and
-    # delete the checkpoint the next run needs (see "Resuming an
+    # session, so it would otherwise outlive us and run on for hours on
+    # its own, writing results nothing reads (see "Resuming an
     # interrupted analysis" in DEVELOPERS.md).
     from app.core.job_cancellation import kill_all_tracked
     killed = kill_all_tracked()

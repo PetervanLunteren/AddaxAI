@@ -151,7 +151,7 @@ def test_reconcile_deletes_the_ghost_placeholder_of_a_stuck_entry(db, tmp_path):
     """A hard kill leaves the worker's placeholder deployment behind: same
     project, same folder, no files, entry still processing. Reconcile
     deletes exactly that row and leaves the artifacts folder alone, since
-    it holds the detection checkpoint the next run continues from."""
+    it holds the journals the next run continues from."""
     from app.api.crud.job import reconcile_interrupted_jobs
     from app.models import Deployment
     from tests.conftest import make_deployment, make_file
@@ -160,7 +160,7 @@ def test_reconcile_deletes_the_ghost_placeholder_of_a_stuck_entry(db, tmp_path):
     folder.mkdir()
     artifacts = folder / ".addaxai" / "projects"
     artifacts.mkdir(parents=True)
-    marker = artifacts / "md_checkpoint.json"
+    marker = artifacts / "detection_image.jsonl"
     marker.write_text("{}")
 
     project = make_project(db)

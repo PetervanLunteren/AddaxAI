@@ -32,11 +32,16 @@ def env_manager(tmp_path: Path) -> EnvironmentManager:
 
 @pytest.fixture
 def env_path(env_manager: EnvironmentManager) -> Path:
-    """A fake env directory whose python binary exists on disk."""
+    """A fake env directory whose python binary exists on disk, with the
+    megadetector version its recipe pins, so only the probe decides."""
+    from app.ml.inference.detection_script import TESTED_MEGADETECTOR
+
     path = env_manager.envs_dir / "env-addaxai-base"
     python_path = env_manager._get_python_path(path)
     python_path.parent.mkdir(parents=True, exist_ok=True)
     python_path.write_bytes(b"")
+    dist_info = f"megadetector-{TESTED_MEGADETECTOR}.dist-info"
+    (path / "lib" / "python3.11" / "site-packages" / dist_info).mkdir(parents=True)
     return path
 
 

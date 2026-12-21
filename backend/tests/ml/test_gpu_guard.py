@@ -274,8 +274,8 @@ def test_megadetector_spawn_env_carries_override(monkeypatch, tmp_path):
 
     def fake_popen_group(cmd, **kwargs):
         captured["env"] = kwargs["env"]
-        # temp output json is the last positional argument.
-        Path(cmd[-1]).write_text(json.dumps({"images": []}))
+        # The temp output json: positional after the script, model and list.
+        Path(cmd[5]).write_text(json.dumps({"images": []}))
         process = MagicMock()
         process.stdout = io.StringIO("")
         process.returncode = 0
@@ -294,6 +294,7 @@ def test_megadetector_spawn_env_carries_override(monkeypatch, tmp_path):
         deployment_folder=tmp_path,
         confidence_threshold=0.005,
         output_path=output_path,
+        journal=tmp_path / "detection_image.jsonl",
     )
 
     # The override must pass THROUGH clean_python_env, not around it.

@@ -437,7 +437,7 @@ export function FolderRunModelStep() {
   // A folder with a run already is that run: open it, whether a
   // brand-new run landed on it or the folder of an open run was changed
   // to it. Its own setup step knows whether it finished, failed or can
-  // continue from a checkpoint, so every entry path (this page and Show
+  // continue where it stopped, so every entry path (this page and Show
   // recent runs) shows one and the same notice and dialog. Staying here
   // used to delete that run on Start analysis, without a confirm.
   // Always a replace: this page stays mounted across the move and keeps
@@ -877,9 +877,9 @@ export function FolderRunModelStep() {
   const isTerminal =
     queueStatus === "completed" || queueStatus === "failed";
   // Continue is only honest while the form still holds the detection
-  // settings the checkpoint was made under: the lookup is keyed by folder
+  // settings the journals were made under: the lookup is keyed by folder
   // and not refetched on form edits, and a re-run persists the form first,
-  // so a changed image size would make the worker discard the checkpoint.
+  // so a changed image size would make the worker start them over.
   const canContinue =
     !!lookupRun?.detection_resume &&
     form.watch("detection_model_id") === lookupRun.detection_model_id &&

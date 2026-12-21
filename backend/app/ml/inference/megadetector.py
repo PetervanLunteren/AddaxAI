@@ -30,7 +30,6 @@ from app.ml.gpu_guard import cuda_guard_overrides
 from app.ml.inference.base import DetectionModel
 from app.ml.inference.class_mapping import write_class_mapping
 from app.ml.inference.verified_json import write_json_verified
-from app.utils.fs_hidden import mkdir_hidden_addaxai
 from app.utils.subprocess_env import clean_python_env
 
 logger = get_logger(__name__)
@@ -60,81 +59,57 @@ def _seconds_to_tqdm_time(seconds: float) -> str:
     return f"{m:02d}:{s:02d}"
 
 
-def _build_run_detector_batch_cmd(
+def _build_detection_cmd(
     *,
     python_path: Path,
     model_path: Path,
     file_list_json: Path,
     output_file: Path,
+    journal: Path,
     confidence_threshold: float,
     batch_size: int | None,
     image_size: int | None,
     augment: bool,
-    checkpoint_path: Path | None = None,
-    checkpoint_frequency: int | None = None,
-    resume: bool = False,
     class_mapping_path: Path | None = None,
 ) -> list[str]:
-    """Assemble the ``run_detector_batch`` command line.
+    """Assemble the ``detection_script`` command line.
 
     Pure and side-effect free so the flag logic is unit-testable without
-    spawning the subprocess. The three trailing entries (model, file list,
-    output) are positional; optional inference flags are inserted before them
-    with ``insert(-3)``. ``image_size`` and ``augment`` are only added when
-    set, mirroring the existing ``batch_size`` behaviour (None/False = let
-    MegaDetector use its own default). Note ``--include_image_size`` (below)
-    is a different flag: it adds image dimensions to the output, unrelated to
-    the ``--image_size`` inference-resize override.
+    spawning the subprocess. ``image_size`` and ``augment`` are only added
+    when set (None/False = the detector's own default), and so is
+    ``batch_size``, the user's Custom override.
 
-    ``checkpoint_path`` with ``checkpoint_frequency`` makes MegaDetector save
-    its results so far every N images; ``resume`` additionally loads that
-    file first and skips the images already in it. See "Resuming an
-    interrupted analysis" in DEVELOPERS.md.
+    ``-P`` keeps the script's own directory off ``sys.path``: it holds
+    this file, ``megadetector.py``, which Python would otherwise find
+    before the megadetector package.
 
     ``class_mapping_path`` is only set for a detector whose catalog entry
     declares a ``class_mapping`` (see ``inference/class_mapping.py``). It
-    must stay unset for the MegaDetectors: the flag switches the package to
-    the model's native, zero-based class indices, which would turn their
+    must stay unset for the MegaDetectors: the option switches the package
+    to the model's native, zero-based class indices, which would turn their
     output categories from ``1/2/3`` into ``0/1/2`` and disagree with every
     stored results.json and with Timelapse.
     """
     cmd = [
         str(python_path),
-        "-m",
-        "megadetector.detection.run_detector_batch",
-        "--include_image_size",
-        "--include_exif_tags",
-        # Kept per image as `exif_metadata` in results.json, stored verbatim
-        # in File.exif_data at ingest, and surfaced as the camera_* /
-        # ambient_temperature columns of the Files export. Read via PIL, so
-        # standard EXIF only: never "all", which would drag the stringified
-        # MakerNote byte blob into the JSON and the DB for nothing.
-        "datetimeoriginal,gpsinfo,make,model,ambienttemperature,bodyserialnumber",
-        "--threshold",
-        str(confidence_threshold),
+        "-P",
+        str(Path(__file__).parent / "detection_script.py"),
         str(model_path),
         str(file_list_json),
         str(output_file),
+        "--journal",
+        str(journal),
+        "--threshold",
+        str(confidence_threshold),
     ]
     if batch_size is not None:
-        cmd.insert(-3, "--batch_size")
-        cmd.insert(-3, str(batch_size))
+        cmd += ["--batch_size", str(batch_size)]
     if image_size is not None:
-        cmd.insert(-3, "--image_size")
-        cmd.insert(-3, str(image_size))
+        cmd += ["--image_size", str(image_size)]
     if augment:
-        cmd.insert(-3, "--augment")
+        cmd.append("--augment")
     if class_mapping_path is not None:
-        cmd.insert(-3, "--class_mapping_filename")
-        cmd.insert(-3, str(class_mapping_path))
-    if checkpoint_path is not None and checkpoint_frequency is not None:
-        cmd.insert(-3, "--checkpoint_frequency")
-        cmd.insert(-3, str(checkpoint_frequency))
-        cmd.insert(-3, "--checkpoint_path")
-        cmd.insert(-3, str(checkpoint_path))
-        if resume:
-            cmd.insert(-3, "--resume_from_checkpoint")
-            cmd.insert(-3, str(checkpoint_path))
+        cmd += ["--class_mapping_filename", str(class_mapping_path)]
     return cmd
 
 
@@ -142,16 +117,8 @@ class MegaDetectorV1000(DetectionModel):
     """
     MegaDetector v1000 implementation.
 
-    Uses official megadetector Python package via subprocess in isolated environment.
-    Command matches streamlit-AddaxAI exactly:
-
-    python -m megadetector.detection.run_detector_batch \\
-        --recursive \\
-        --output_relative_filenames \\
-        --include_image_size \\
-        --include_exif_tags "datetimeoriginal,gpsinfo,make,model,..." \\
-        --threshold 0.01 \\
-        model.pt folder/ output.json
+    Runs `detection_script.py`, the megadetector package's own per-photo
+    work behind a results journal, in the detector's environment.
     """
 
     # Category mapping from MegaDetector output to internal labels
@@ -307,148 +274,90 @@ class MegaDetectorV1000(DetectionModel):
         image_paths: list[Path],
         deployment_folder: Path,
         confidence_threshold: float,
+        *,
+        journal: Path,
         batch_size: int | None = None,
         image_size: int | None = None,
         augment: bool = False,
         progress_callback: Callable[[str, float], None] | None = None,
-        output_path: Path | None = None,
+        output_path: Path,
         job_id: str | None = None,
-        checkpoint_path: Path | None = None,
-        checkpoint_frequency: int | None = None,
-        images_done: int = 0,
         class_mapping: dict[str, str] | None = None,
     ) -> Path:
         """
-        Run MegaDetector and save results directly to JSON file (for JSON-based pipeline).
-
-        This method saves the MegaDetector output JSON to the deployment artifacts folder
-        instead of parsing it into DetectionResult objects.
+        Run the detector over ``image_paths`` and write the results JSON,
+        with paths relative to ``deployment_folder``.
 
         Args:
-            image_paths: List of absolute paths to image files
-            deployment_folder: Path to deployment folder (will create .addaxai subfolder)
-            confidence_threshold: Minimum confidence for detections (typically 0.1)
-            batch_size: Number of images processed in parallel. None means let
-                MegaDetector use its own default (1). A non-None integer is
-                the user's Custom override from the project settings.
-            image_size: Override the detector's long-edge resize size. None
-                means use MegaDetector's model-native default.
-            augment: Run detection with image augmentation (slower, may add
-                false positives). From the project's detection_augment setting.
-            progress_callback: Optional callback(message, progress)
-            output_path: Optional explicit output path. If provided, results are written
-                here instead of the default .addaxai/detection_results.json.
-            checkpoint_path: Where MegaDetector saves its results so far, every
-                ``checkpoint_frequency`` images. When the file already exists
-                the run resumes from it. None disables checkpointing.
-            images_done: How many of ``image_paths`` the checkpoint already
-                holds. MegaDetector's own progress counts only the remaining
-                images, so this offsets the progress shown to the user.
+            image_paths: Absolute paths of the photos.
+            deployment_folder: The folder the JSON paths are relative to.
+            confidence_threshold: Minimum confidence for detections.
+            journal: The step's results journal, prepared by the caller. The
+                photos in it are not analysed again.
+            batch_size: Photos per batch. None means the script's default
+                (1). A non-None integer is the user's Custom override.
+            image_size: Override the detector's long-edge resize size.
+            augment: Run detection with image augmentation.
+            progress_callback: Optional callback(message, progress[, metrics]).
+            output_path: Where the results JSON goes.
+            job_id: For cancellation.
             class_mapping: The detector's own class ids and names, from the
                 catalog, for a detector the package cannot name on its own
                 (SharkTrack). None for the MegaDetectors and the RF-DETR
                 fish detectors, which name themselves.
 
-        Returns:
-            Path to saved detection_results.json file
-
         Raises:
             RuntimeError: If detection fails
-            FileNotFoundError: If image files don't exist
+            FileNotFoundError: If an image file doesn't exist
         """
         if not image_paths:
             raise ValueError("No image paths provided")
 
-        # Verify all images exist
         for img_path in image_paths:
             if not img_path.exists():
                 raise FileNotFoundError(f"Image not found: {img_path}")
 
         logger.info(
-            f"Running MegaDetector on {len(image_paths)} images "
+            f"Running detection on {len(image_paths)} images "
             f"with threshold {confidence_threshold}, batch_size {batch_size}"
         )
-
         if progress_callback:
             progress_callback(
                 progress_text("detect.prepare", "Preparing MegaDetector..."), 0.0
             )
 
         try:
-            # Determine output file location
-            if output_path:
-                output_path.parent.mkdir(parents=True, exist_ok=True)
-                output_file = output_path
-            else:
-                artifacts_folder = deployment_folder / ".addaxai"
-                mkdir_hidden_addaxai(artifacts_folder)
-                output_file = artifacts_folder / "detection_results.json"
-
-            # Create temporary directory for working files
+            output_path.parent.mkdir(parents=True, exist_ok=True)
             with tempfile.TemporaryDirectory() as temp_dir:
                 temp_path = Path(temp_dir)
-
                 temp_output = temp_path / "temp_detection_results.json"
 
-                # Write file list JSON so MegaDetector processes only these
-                # files (avoids its own recursive scan picking up .addaxai frames)
+                # The explicit file list, so the script reads exactly the
+                # photos the worker's scan admitted.
                 file_list_json = temp_path / "image_file_list.json"
                 with open(file_list_json, "w") as f:
                     json.dump([str(p) for p in image_paths], f)
-
-                # Beside the file list, and cleaned up with it.
                 class_mapping_path = (
                     write_class_mapping(class_mapping, temp_path)
                     if class_mapping
                     else None
                 )
 
-                resume = checkpoint_path is not None and checkpoint_path.exists()
-                total_images = len(image_paths)
-                # What MegaDetector still has to do. Its tqdm counts these,
-                # so every count it reports is offset by ``images_done``
-                # below to read as progress over the whole folder.
-                remaining_images = max(total_images - images_done, 0)
-
-                # Build command — pass file list instead of folder
-                cmd = _build_run_detector_batch_cmd(
+                cmd = _build_detection_cmd(
                     python_path=self.python_path,
                     model_path=self.model_path,
                     file_list_json=file_list_json,
                     output_file=temp_output,
+                    journal=journal,
                     confidence_threshold=confidence_threshold,
                     batch_size=batch_size,
                     image_size=image_size,
                     augment=augment,
-                    checkpoint_path=checkpoint_path,
-                    checkpoint_frequency=checkpoint_frequency,
-                    resume=resume,
                     class_mapping_path=class_mapping_path,
                 )
-
                 logger.info(f"Running command: {' '.join(cmd)}")
 
-                if resume:
-                    logger.info(
-                        f"Resuming detection from {checkpoint_path}: "
-                        f"{images_done} of {total_images} images already done"
-                    )
-                    if progress_callback:
-                        try:
-                            progress_callback(
-                                progress_text(
-                                    "detect.resume",
-                                    "Continuing where detection stopped: "
-                                    "{done:,} of {total:,} images already done",
-                                    done=images_done,
-                                    total=total_images,
-                                ),
-                                0.1 + 0.8 * images_done / max(total_images, 1),
-                                {"current": images_done, "total": total_images},
-                            )
-                        except TypeError:
-                            pass
-                elif progress_callback:
+                if progress_callback:
                     progress_callback(
                         progress_text(
                             "detect.run",
@@ -458,8 +367,8 @@ class MegaDetectorV1000(DetectionModel):
                         0.1,
                     )
 
-                # Execute MegaDetector with streaming output in its own
-                # process group so cancel can take the whole tree down.
+                # In its own process group so cancel can take the whole
+                # tree down.
                 process = popen_group(
                     cmd,
                     stdout=subprocess.PIPE,
@@ -471,89 +380,19 @@ class MegaDetectorV1000(DetectionModel):
                     env=clean_python_env(**cuda_guard_overrides(self.env_manager)),
                 )
 
-                # Monitor progress from stdout. The last line is kept for
-                # the error: when the script dies, that is the line of its
-                # traceback that names what went wrong.
+                # The last line is kept for the error: when the script
+                # dies, that is the line of its traceback that names what
+                # went wrong.
                 last_line = ""
                 with track_subprocess(job_id, process):
                     for line in process.stdout:
                         line = line.strip()
-                        if line:
-                            last_line = line
-                            logger.info(f"MegaDetector: {line}")
-
-                            # Parse device from PTDetector output (appears once during init)
-                            if "PTDetector using device" in line:
-                                raw = line.split("PTDetector using device")[-1].strip()
-                                device_name = self._format_device_name(raw)
-                                logger.info(
-                                    f"MegaDetector device: {device_name} (raw: {raw})"
-                                )
-                                if progress_callback:
-                                    try:
-                                        progress_callback(
-                                            progress_text(
-                                                "detect.load", "Initializing detector..."
-                                            ),
-                                            0.0,
-                                            {"compute_device": device_name},
-                                        )
-                                    except TypeError:
-                                        pass
-
-                            # Parse tqdm progress and metrics if callback provided
-                            if progress_callback and ("Processing image" in line or "%" in line):
-                                progress = self._parse_progress_line(line)
-                                metrics = self._parse_tqdm_metrics(line)
-
-                                # When batch_size > 1, MegaDetector's tqdm
-                                # iterates over batches, not images. Remap
-                                # to image-level counts so the UI shows the
-                                # correct total and throughput.
-                                if (
-                                    batch_size is not None
-                                    and batch_size > 1
-                                    and metrics
-                                ):
-                                    total_batches = metrics.get("total", 0)
-                                    if total_batches > 0:
-                                        fraction = (
-                                            metrics.get("current", 0)
-                                            / total_batches
-                                        )
-                                        metrics["total"] = remaining_images
-                                        metrics["current"] = round(
-                                            fraction * remaining_images
-                                        )
-                                    if "rate" in metrics:
-                                        metrics["rate"] *= batch_size
-
-                                # On a resume MegaDetector counts only the
-                                # images it still has to do. Shift both the
-                                # count and the bar so they read over the
-                                # whole folder.
-                                if images_done:
-                                    if metrics and "current" in metrics:
-                                        metrics["current"] += images_done
-                                        metrics["total"] = total_images
-                                    if progress is not None:
-                                        progress = (
-                                            images_done + progress * remaining_images
-                                        ) / max(total_images, 1)
-
-                                if progress is not None:
-                                    # Try to send metrics if callback accepts
-                                    # 3 params, else fallback to 2
-                                    try:
-                                        progress_callback(
-                                            line if metrics else line[:80],
-                                            0.1 + progress * 0.8,
-                                            metrics,
-                                        )
-                                    except TypeError:
-                                        # Callback only accepts 2 params (backward compatibility)
-                                        progress_callback(line[:80], 0.1 + progress * 0.8)
-
+                        if not line:
+                            continue
+                        last_line = line
+                        logger.info(f"MegaDetector: {line}")
+                        if progress_callback:
+                            self._report_line(line, progress_callback)
                     process.stdout.close()
                     process.wait()
 
@@ -567,33 +406,11 @@ class MegaDetectorV1000(DetectionModel):
                         f"exited with code {process.returncode}: "
                         f"{last_line or 'no output'}"
                     )
-
-                # Verify temp output exists
                 if not temp_output.exists():
                     raise RuntimeError(f"Detection output file not found: {temp_output}")
 
-                # Post-process: convert absolute paths in output to relative paths
-                # MegaDetector outputs absolute paths when given a file list,
-                # but downstream consumers expect relative paths
                 with open(temp_output) as f:
                     md_results = json.load(f)
-
-                # A resumed run carries every entry of its checkpoint, also
-                # for files renamed or removed since. Keep only what was
-                # asked for, or a file that is gone gets a row in the
-                # database. Compared as paths: MegaDetector writes forward
-                # slashes on every platform.
-                wanted = {Path(p) for p in image_paths}
-                all_images = md_results.get("images", [])
-                md_results["images"] = [
-                    img for img in all_images if Path(img["file"]) in wanted
-                ]
-                dropped = len(all_images) - len(md_results["images"])
-                if dropped:
-                    logger.info(
-                        f"Dropped {dropped} checkpoint entr{'y' if dropped == 1 else 'ies'} "
-                        f"for files no longer in the folder"
-                    )
 
                 # Every consumer treats "file" as relative to the deployment
                 # folder (see DEVELOPERS.md "Paths to user media are never
@@ -610,19 +427,49 @@ class MegaDetectorV1000(DetectionModel):
                             f"under the deployment folder {deployment_folder}"
                         ) from e
 
-                write_json_verified(output_file, md_results)
-
-                logger.info(f"Detection complete: Results saved to {output_file}")
+                write_json_verified(output_path, md_results)
+                logger.info(f"Detection complete: Results saved to {output_path}")
 
                 if progress_callback:
                     progress_callback(
                         progress_text("detect.done", "Detection complete"), 1.0
                     )
-
-                return output_file
+                return output_path
 
         except JobCancelledError:
             raise
         except Exception as e:
             logger.error(f"Detection failed: {e}", exc_info=True)
             raise RuntimeError(f"MegaDetector execution failed: {e}") from e
+
+    def _report_line(
+        self, line: str, progress_callback: Callable[[str, float], None]
+    ) -> None:
+        """Forward the compute device and the tqdm bar of the script. The
+        bar counts photos over the whole run, finished ones included."""
+        if "PTDetector using device" in line:
+            raw = line.split("PTDetector using device")[-1].strip()
+            device_name = self._format_device_name(raw)
+            logger.info(f"MegaDetector device: {device_name} (raw: {raw})")
+            try:
+                progress_callback(
+                    progress_text("detect.load", "Initializing detector..."),
+                    0.0,
+                    {"compute_device": device_name},
+                )
+            except TypeError:
+                pass
+            return
+        if "%" not in line:
+            return
+        progress = self._parse_progress_line(line)
+        if progress is None:
+            return
+        metrics = self._parse_tqdm_metrics(line)
+        try:
+            progress_callback(
+                line if metrics else line[:80], 0.1 + progress * 0.8, metrics
+            )
+        except TypeError:
+            # Callback only accepts 2 params (backward compatibility)
+            progress_callback(line[:80], 0.1 + progress * 0.8)
