@@ -780,11 +780,18 @@
     },
     "delete": {
       "deployment": "Déploiement",
+      "deploymentCount": "Déploiements ({{number}})",
       "description": "Cette action est irréversible. Elle supprime définitivement le déploiement et toutes ses données.",
+      "descriptionMany": "Cette action est irréversible. Elle supprime définitivement ces déploiements et toutes leurs données.",
       "lossFiles": "Toutes les données des fichiers, observations et séquences",
       "lossMetadata": "Le déploiement et toutes ses métadonnées",
+      "lossMetadataMany": "Les déploiements et toutes leurs métadonnées",
       "lossVerifications": "Toutes les vérifications humaines de ces observations",
-      "title": "Supprimer le déploiement"
+      "selected": "Supprimer ({{number}})",
+      "title": "Supprimer le déploiement",
+      "titleMany_one": "Supprimer {{count}} déploiement",
+      "titleMany_many": "Supprimer {{count}} déploiements",
+      "titleMany_other": "Supprimer {{count}} déploiements"
     },
     "empty": {
       "noMatch": "Aucun déploiement ne correspond à vos filtres.",
@@ -1387,18 +1394,15 @@
       "clearing": "Suppression des résultats précédents…",
       "continue": "Continuer",
       "continueTitle": "Continuer l’analyse ?",
-      "detectionDone_one": "La détection était terminée pour la seule photo ({{total}}) quand l’analyse a été interrompue. Continuer saute la détection. Les étapes après la détection sont refaites.",
-      "detectionDone_many": "La détection était terminée pour les {{total}} photos quand l’analyse a été interrompue. Continuer saute la détection. Les étapes après la détection sont refaites.",
-      "detectionDone_other": "La détection était terminée pour les {{total}} photos quand l’analyse a été interrompue. Continuer saute la détection. Les étapes après la détection sont refaites.",
-      "detectionPartial_one": "La détection en était à {{done}} photo sur {{total}} quand l’analyse a été interrompue. Continuer reprend à cet endroit. Les étapes après la détection sont refaites.",
-      "detectionPartial_many": "La détection en était à {{done}} photos sur {{total}} quand l’analyse a été interrompue. Continuer reprend à cet endroit. Les étapes après la détection sont refaites.",
-      "detectionPartial_other": "La détection en était à {{done}} photos sur {{total}} quand l’analyse a été interrompue. Continuer reprend à cet endroit. Les étapes après la détection sont refaites.",
       "failedHelp": "L’analyse précédente a été interrompue. Ses résultats ne peuvent pas être récupérés, l’analyse recommence donc depuis le début.",
       "failedTitle": "Relancer l’analyse ?",
       "files_one": "{{number}} fichier",
       "files_many": "{{number}} fichiers",
       "files_other": "{{number}} fichiers",
       "help": "Relancer supprime les résultats de l’analyse existante et repart de zéro.",
+      "interrupted_one": "L’analyse a été interrompue après {{done}} fichier sur {{total}}. Continuer reprend à cet endroit.",
+      "interrupted_many": "L’analyse a été interrompue après {{done}} fichiers sur {{total}}. Continuer reprend à cet endroit.",
+      "interrupted_other": "L’analyse a été interrompue après {{done}} fichiers sur {{total}}. Continuer reprend à cet endroit.",
       "progressLost": "Votre progression de vérification et de confirmation des nombres sera perdue.",
       "run": "Lancer l’analyse",
       "someCountsConfirmed_one": "Nombres confirmés : {{done}} sur {{number}} ({{percent}})",
@@ -2218,7 +2222,6 @@
       "done": "Détection terminée",
       "load": "Initialisation du détecteur...",
       "prepare": "Préparation de MegaDetector...",
-      "resume": "Reprise là où la détection s’est arrêtée : {{done}} photos sur {{total}} déjà faites",
       "run": "Détection dans {{images}} photos..."
     },
     "distance": {
@@ -2296,7 +2299,6 @@
       "processed": "{{deployments}} déploiements traités",
       "refine": "Affinage des résultats...",
       "refineCount": "Affinage des résultats : {{done}}/{{total}}",
-      "reuse": "La détection était déjà terminée dans l’analyse interrompue, elle est réutilisée",
       "save": "Enregistrement dans la base de données : {{done}}/{{total}}",
       "start": "Tâche démarrée, préparation...",
       "videos": "Préparation des vidéos..."
@@ -2432,7 +2434,7 @@
       "retry": "Réessayer la préparation",
       "start": "Démarrer l’installation",
       "startFailed": "Impossible de démarrer la préparation du modèle",
-      "steps": "Nous allons télécharger le modèle et préparer l’environnement.",
+      "steps": "Nous allons télécharger ou mettre à jour ce dont il a besoin.",
       "title": "Préparation du modèle...",
       "unknownError": "Une erreur inconnue est survenue"
     },

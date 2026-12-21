@@ -36,16 +36,16 @@
     },
     "card": {
       "description": "Wähle einen Ordner, um ihn zur Warteschlange hinzuzufügen.",
-      "title": "Neuer Einsatz"
+      "title": "Neuer Kameraeinsatz"
     },
     "error": "Etwas ist schiefgelaufen. Versuche es noch einmal.",
-    "exists": "Dieser Ordner ist schon ein Einsatz in diesem Projekt.",
+    "exists": "Dieser Ordner ist schon ein Kameraeinsatz in diesem Projekt.",
     "missingDates": "AddaxAI detektiert und klassifiziert diese Dateien trotzdem, aber ohne Datum fehlen sie in zeitbezogenen Statistiken und Diagrammen und im Erfassungsaufwand in Fotofallentagen.",
     "options": {
       "notesExample": "z. B. Linse war voller Fingerabdrücke von Pavianen",
-      "notesHelp": "Freier Text für deine eigenen Unterlagen. Wird im Infobereich des Einsatzes angezeigt.",
+      "notesHelp": "Freier Text für deine eigenen Unterlagen. Wird im Infobereich des Kameraeinsatzes angezeigt.",
       "tagKey": "z. B. Jahreszeit",
-      "tagsHelp": "Schlagwörter, um Einsätze später zu gruppieren und zu filtern.",
+      "tagsHelp": "Schlagwörter, um Kameraeinsätze später zu gruppieren und zu filtern.",
       "tagValue": "z. B. Regenzeit",
       "title": "Optionen"
     },
@@ -153,7 +153,7 @@
       "unit": "Minuten"
     },
     "page": {
-      "subtitle": "Einsätze zur Analyse in die Warteschlange stellen",
+      "subtitle": "Kameraeinsätze zur Analyse in die Warteschlange stellen",
       "title": "Verarbeiten"
     },
     "paired": {
@@ -173,7 +173,7 @@
     },
     "progress": {
       "amount": "{{current}} von {{total}}",
-      "deployment": "Einsatz",
+      "deployment": "Kameraeinsatz",
       "device": "Läuft auf:",
       "elapsed": "Vergangene Zeit:",
       "finalizing": "Wird abgeschlossen...",
@@ -266,10 +266,10 @@
   },
   "bundle": {
     "done": {
-      "added_one": "{{number}} Einsatz hinzugefügt, {{replaced}} ersetzt, {{skipped}} unverändert",
-      "added_other": "{{number}} Einsätze hinzugefügt, {{replaced}} ersetzt, {{skipped}} unverändert",
-      "created_one": "Projekt mit {{number}} Einsatz angelegt",
-      "created_other": "Projekt mit {{number}} Einsätzen angelegt"
+      "added_one": "{{number}} Kameraeinsatz hinzugefügt, {{replaced}} ersetzt, {{skipped}} unverändert",
+      "added_other": "{{number}} Kameraeinsätze hinzugefügt, {{replaced}} ersetzt, {{skipped}} unverändert",
+      "created_one": "Projekt mit {{number}} Kameraeinsatz angelegt",
+      "created_other": "Projekt mit {{number}} Kameraeinsätzen angelegt"
     },
     "import": {
       "choose": "Wähle ein AddaxAI-Paket",
@@ -277,7 +277,7 @@
       "help": "Ein AddaxAI-Paket ist ein Ordner, der auf der Seite „Exportieren“ eines anderen AddaxAI erstellt wurde. Sein Name endet auf .addaxai-bundle. Es wird als neues Projekt geöffnet oder zum selben Projekt hinzugefügt, wenn dieses hier schon vorhanden ist.",
       "importing": "Paket wird importiert",
       "mediaInside": "Die Fotos bleiben im Paket. Lass es, wo es ist, oder verschiebe es vor dem Import an seinen endgültigen Platz.",
-      "nothing": "Nichts zu importieren: Alle Einsätze in diesem Paket sind schon hier. Wähle „Ersetzen“, um die Version aus dem Paket zu übernehmen.",
+      "nothing": "Nichts zu importieren: Alle Kameraeinsätze in diesem Paket sind schon hier. Wähle „Ersetzen“, um die Version aus dem Paket zu übernehmen.",
       "readFailed": "Das Paket konnte nicht gelesen werden.",
       "reading": "Paket wird gelesen...",
       "starting": "Wird gestartet...",
@@ -285,12 +285,12 @@
       "title": "Paket importieren"
     },
     "preview": {
-      "add_one": "Zu „{{project}}“ hinzufügen: {{number}} neuer Einsatz.",
-      "add_other": "Zu „{{project}}“ hinzufügen: {{number}} neue Einsätze.",
-      "addSome_one": "Zu „{{project}}“ hinzufügen: {{number}} neuer Einsatz, {{existing}} schon auf diesem Computer.",
-      "addSome_other": "Zu „{{project}}“ hinzufügen: {{number}} neue Einsätze, {{existing}} schon auf diesem Computer.",
-      "create_one": "Projekt „{{project}}“ mit {{number}} Einsatz anlegen.",
-      "create_other": "Projekt „{{project}}“ mit {{number}} Einsätzen anlegen.",
+      "add_one": "Zu „{{project}}“ hinzufügen: {{number}} neuer Kameraeinsatz.",
+      "add_other": "Zu „{{project}}“ hinzufügen: {{number}} neue Kameraeinsätze.",
+      "addSome_one": "Zu „{{project}}“ hinzufügen: {{number}} neuer Kameraeinsatz, {{existing}} schon auf diesem Computer.",
+      "addSome_other": "Zu „{{project}}“ hinzufügen: {{number}} neue Kameraeinsätze, {{existing}} schon auf diesem Computer.",
+      "create_one": "Projekt „{{project}}“ mit {{number}} Kameraeinsatz anlegen.",
+      "create_other": "Projekt „{{project}}“ mit {{number}} Kameraeinsätzen anlegen.",
       "dataOnly_one": "{{number}} Datei, nur Daten, keine Fotos.",
       "dataOnly_other": "{{number}} Dateien, nur Daten, keine Fotos.",
       "madeWith": "Erstellt mit AddaxAI {{version}}.",
@@ -298,15 +298,15 @@
       "withMedia_other": "{{number}} Dateien, einschließlich Fotos und Videos."
     },
     "replace": {
-      "help": "Für Arbeit, die aus dem Team zurückkommt. Die Labels, Korrekturen und Anzahlen aus dem Paket haben Vorrang. Was dieser Computer für diese Einsätze hatte, wird gelöscht.",
+      "help": "Für Arbeit, die aus dem Team zurückkommt. Die Labels, Korrekturen und Anzahlen aus dem Paket haben Vorrang. Was dieser Computer für diese Kameraeinsätze hatte, wird gelöscht.",
       "label": "Durch die Version aus dem Paket ersetzen",
       "submit": "Ersetzen und importieren",
-      "title": "Einsätze ersetzen?",
-      "warning_one": "Das ersetzt {{number}} Einsatz auf diesem Computer durch die Version aus dem Paket, samt allen Labels, Korrekturen und Anzahlen, die hier gemacht wurden. Vorher wird ein Backup der Datenbank erstellt.",
-      "warning_other": "Das ersetzt {{number}} Einsätze auf diesem Computer durch die Version aus dem Paket, samt allen Labels, Korrekturen und Anzahlen, die hier gemacht wurden. Vorher wird ein Backup der Datenbank erstellt."
+      "title": "Kameraeinsätze ersetzen?",
+      "warning_one": "Das ersetzt {{number}} Kameraeinsatz auf diesem Computer durch die Version aus dem Paket, samt allen Labels, Korrekturen und Anzahlen, die hier gemacht wurden. Vorher wird ein Backup der Datenbank erstellt.",
+      "warning_other": "Das ersetzt {{number}} Kameraeinsätze auf diesem Computer durch die Version aus dem Paket, samt allen Labels, Korrekturen und Anzahlen, die hier gemacht wurden. Vorher wird ein Backup der Datenbank erstellt."
     },
     "skip": {
-      "help": "Nur die Einsätze, die hier noch fehlen, werden hinzugefügt.",
+      "help": "Nur die Kameraeinsätze, die hier noch fehlen, werden hinzugefügt.",
       "label": "Unverändert lassen"
     }
   },
@@ -417,9 +417,9 @@
     "delete": "Löschen",
     "deleteWarning": "Achtung: Das wird endgültig gelöscht",
     "deleting": "Wird gelöscht...",
-    "deploymentCount_one": "{{count}} Einsatz",
-    "deploymentCount_other": "{{count}} Einsätze",
-    "deployments": "Einsätze",
+    "deploymentCount_one": "{{count}} Kameraeinsatz",
+    "deploymentCount_other": "{{count}} Kameraeinsätze",
+    "deployments": "Kameraeinsätze",
     "details": "Details",
     "dismiss": "Ausblenden",
     "edit": "Bearbeiten",
@@ -484,7 +484,7 @@
   "counts": {
     "page": {
       "check": "Prüfe die Anzahlen der KI und korrigiere falsche (optional)",
-      "empty": "Analysiere zuerst einen Einsatz, um loszulegen"
+      "empty": "Analysiere zuerst einen Kameraeinsatz, um loszulegen"
     }
   },
   "crash": {
@@ -552,7 +552,7 @@
       "caption": "Aktive Kameras pro Woche",
       "empty": "Keine Aufnahmedaten, um den Aufwand zu zeigen",
       "none": "Keine",
-      "open": "Zeitleiste der Einsätze öffnen",
+      "open": "Zeitleiste der Kameraeinsätze öffnen",
       "title": "Erfassungsaufwand",
       "week_one": "Woche vom {{date}}: {{count}} Kamera",
       "week_other": "Woche vom {{date}}: {{count}} Kameras"
@@ -573,8 +573,8 @@
       "empty": "Keine Standorte mit Koordinaten in dieser Auswahl",
       "open": "Karte öffnen",
       "title": "Wo",
-      "withoutSite_one": "{{count}} Einsatz hat keinen Standort und fehlt auf der Karte.",
-      "withoutSite_other": "{{count}} Einsätze haben keinen Standort und fehlen auf der Karte."
+      "withoutSite_one": "{{count}} Kameraeinsatz hat keinen Standort und fehlt auf der Karte.",
+      "withoutSite_other": "{{count}} Kameraeinsätze haben keinen Standort und fehlen auf der Karte."
     },
     "missingDates": {
       "excluded_one": "Ohne {{number}} Datei, die kein Aufnahmedatum hat.",
@@ -602,8 +602,8 @@
       "wallTitle": "Zufallsauswahl"
     },
     "tile": {
-      "deploymentCount_one": "{{number}} Einsatz",
-      "deploymentCount_other": "{{number}} Einsätze",
+      "deploymentCount_one": "{{number}} Kameraeinsatz",
+      "deploymentCount_other": "{{number}} Kameraeinsätze",
       "detectedAt_one": "Detektiert an {{detected}} von {{total}} Standort",
       "detectedAt_other": "Detektiert an {{detected}} von {{total}} Standorten",
       "events": "Ereignisse",
@@ -634,7 +634,7 @@
       "title": "Überprüfung"
     },
     "wideSpan": {
-      "text": "Die Aufnahmedaten reichen von {{first}} bis {{last}}. Das ist zu lang für ein Diagramm. Prüfe die Aufnahmedaten auf der Seite „Einsätze“."
+      "text": "Die Aufnahmedaten reichen von {{first}} bis {{last}}. Das ist zu lang für ein Diagramm. Prüfe die Aufnahmedaten auf der Seite „Kameraeinsätze“."
     },
     "wildlife": {
       "abundance": "Abundanz",
@@ -658,20 +658,20 @@
   },
   "deploymentEdit": {
     "dialog": {
-      "description": "Metadaten dieses Einsatzes ändern",
-      "title": "Einsatz bearbeiten"
+      "description": "Metadaten dieses Kameraeinsatzes ändern",
+      "title": "Kameraeinsatz bearbeiten"
     },
     "notes": {
       "example": "z. B. Linse war voller Fingerabdrücke von Pavianen",
-      "help": "Freier Text für deine eigenen Unterlagen. Wird im Infobereich des Einsatzes angezeigt."
+      "help": "Freier Text für deine eigenen Unterlagen. Wird im Infobereich des Kameraeinsatzes angezeigt."
     },
     "offset": {
       "label": "Zeitversatz",
       "relinkFirst": "Verknüpfe zuerst den Ordner neu, um das Datum anzupassen"
     },
     "paired": {
-      "regroup": "Beim Speichern werden die Sequenzen dieses Einsatzes neu gruppiert. Bestätigte Anzahlen bleiben nur bei Sequenzen erhalten, deren Dateien zusammenbleiben.",
-      "removesPoints": "Beim Speichern werden auch die Referenzpunkte und die Entfernungen dieses Einsatzes entfernt. Gekoppelte Kameras können keine haben."
+      "regroup": "Beim Speichern werden die Sequenzen dieses Kameraeinsatzes neu gruppiert. Bestätigte Anzahlen bleiben nur bei Sequenzen erhalten, deren Dateien zusammenbleiben.",
+      "removesPoints": "Beim Speichern werden auch die Referenzpunkte und die Entfernungen dieses Kameraeinsatzes entfernt. Gekoppelte Kameras können keine haben."
     },
     "save": {
       "busy": "Wird gespeichert...",
@@ -680,10 +680,10 @@
       "regrouping": "Wird neu gruppiert..."
     },
     "site": {
-      "splitHelp": "Enthält dieser Einsatz Dateien von mehreren Standorten, <split>teile</split> ihn zuerst auf und weise dann jedem Teil seinen Standort zu."
+      "splitHelp": "Enthält dieser Kameraeinsatz Dateien von mehreren Standorten, <split>teile</split> ihn zuerst auf und weise dann jedem Teil seinen Standort zu."
     },
     "tags": {
-      "help": "Schlagwörter, um Einsätze später zu gruppieren und zu filtern.",
+      "help": "Schlagwörter, um Kameraeinsätze später zu gruppieren und zu filtern.",
       "keyExample": "z. B. Jahreszeit",
       "valueExample": "z. B. Regenzeit"
     }
@@ -711,10 +711,10 @@
       "notRun": "Nicht ausgeführte Schritte"
     },
     "sheet": {
-      "description": "Überblick über die Daten dieses Einsatzes.",
-      "failed": "Die Einsatzinfo konnte nicht geladen werden.",
-      "id": "Einsatz-ID",
-      "title": "Einsatzinfo"
+      "description": "Überblick über die Daten dieses Kameraeinsatzes.",
+      "failed": "Die Infos zum Kameraeinsatz konnten nicht geladen werden.",
+      "id": "Kameraeinsatz-ID",
+      "title": "Infos zum Kameraeinsatz"
     },
     "skipped": {
       "count_one": "{{count}} Datei wurde bei der Analyse übersprungen.",
@@ -743,20 +743,26 @@
       "site": "Standort"
     },
     "delete": {
-      "deployment": "Einsatz",
-      "description": "Das lässt sich nicht rückgängig machen. Der Einsatz und alle zugehörigen Daten werden endgültig gelöscht.",
+      "deployment": "Kameraeinsatz",
+      "deploymentCount": "Kameraeinsätze ({{number}})",
+      "description": "Das lässt sich nicht rückgängig machen. Der Kameraeinsatz und alle zugehörigen Daten werden endgültig gelöscht.",
+      "descriptionMany": "Das lässt sich nicht rückgängig machen. Die Kameraeinsätze und alle zugehörigen Daten werden endgültig gelöscht.",
       "lossFiles": "Alle Dateieinträge, Beobachtungen und Sequenzen",
-      "lossMetadata": "Der Einsatz und alle seine Metadaten",
+      "lossMetadata": "Der Kameraeinsatz und alle seine Metadaten",
+      "lossMetadataMany": "Die Kameraeinsätze und alle ihre Metadaten",
       "lossVerifications": "Alle Überprüfungen dieser Beobachtungen durch Menschen",
-      "title": "Einsatz löschen"
+      "selected": "Löschen ({{number}})",
+      "title": "Kameraeinsatz löschen",
+      "titleMany_one": "{{count}} Kameraeinsatz löschen",
+      "titleMany_other": "{{count}} Kameraeinsätze löschen"
     },
     "empty": {
-      "noMatch": "Keine Einsätze passen zu deinen Filtern.",
-      "none": "Noch keine Einsätze. Füge Einsätze auf der Seite „Verarbeiten“ hinzu."
+      "noMatch": "Keine Kameraeinsätze passen zu deinen Filtern.",
+      "none": "Noch keine Kameraeinsätze. Füge Kameraeinsätze auf der Seite „Verarbeiten“ hinzu."
     },
     "estimate": {
       "failed": "Die Entfernungsschätzung konnte nicht gestartet werden",
-      "nothing": "Bei keinem der ausgewählten Einsätze gibt es Entfernungen zu schätzen",
+      "nothing": "Bei keinem der ausgewählten Kameraeinsätze gibt es Entfernungen zu schätzen",
       "selected": "Entfernungen schätzen ({{number}})"
     },
     "folder": {
@@ -764,15 +770,15 @@
       "notSet": "Kein Ordnerpfad festgelegt"
     },
     "noSite": {
-      "count_one": "{{count}} Einsatz hat keinen Kamerastandort.",
-      "count_other": "{{count}} Einsätze haben keinen Kamerastandort.",
-      "view": "Einsätze ansehen"
+      "count_one": "{{count}} Kameraeinsatz hat keinen Kamerastandort.",
+      "count_other": "{{count}} Kameraeinsätze haben keinen Kamerastandort.",
+      "view": "Kameraeinsätze ansehen"
     },
     "page": {
-      "loading": "Einsätze werden geladen...",
-      "new": "Neuer Einsatz",
+      "loading": "Kameraeinsätze werden geladen...",
+      "new": "Neuer Kameraeinsatz",
       "select": "{{folder}} auswählen",
-      "selectAll": "Alle Einsätze auswählen",
+      "selectAll": "Alle Kameraeinsätze auswählen",
       "subtitle": "Zeiträume der Kameraeinsätze an allen Standorten"
     },
     "period": {
@@ -780,32 +786,32 @@
       "days_other": "{{from}} - {{to}} ({{count}} Tage)",
       "sameDay": "{{date}} (1 Tag)"
     },
-    "selected_one": "{{selected}} von {{count}} Einsatz ausgewählt",
-    "selected_other": "{{selected}} von {{count}} Einsätzen ausgewählt",
+    "selected_one": "{{selected}} von {{count}} Kameraeinsatz ausgewählt",
+    "selected_other": "{{selected}} von {{count}} Kameraeinsätzen ausgewählt",
     "site": {
       "unknown": "Unbekannt"
     }
   },
   "deploymentsImport": {
-    "button": "Einsätze importieren",
-    "buttonCount_one": "{{count}} Einsatz importieren",
-    "buttonCount_other": "{{count}} Einsätze importieren",
+    "button": "Kameraeinsätze importieren",
+    "buttonCount_one": "{{count}} Kameraeinsatz importieren",
+    "buttonCount_other": "{{count}} Kameraeinsätze importieren",
     "columns": {
       "folder": "Vollständiger Pfad zum Ordner mit den Fotos oder Videos eines Kamerazeitraums, zum Beispiel /Volumes/Data/CAM01/deployment_001 oder D:\\Data\\CAM01\\deployment_001. Unterordner zählen mit.",
       "paired": "true, wenn der Ordner einen Unterordner pro Kamera enthält und die Kameras abhängig sind, also auf dieselben Tiere auslösen. Ihre Dateien bilden eine Sequenz und die Fotofallentage zählen einmal. Für false leer lassen.",
       "site": "Der Name eines Standorts, den es in diesem Projekt schon gibt. Leer lassen, um ihn später festzulegen.",
-      "tags": "Eine Spalte pro Schlagwort. Der Teil nach tag: ist der Name des Schlagworts und die Zelle ist sein Wert, zum Beispiel eine Spalte tag:camera mit dem Wert Reconyx. Lass die Zelle leer, wenn die Zeile kein Schlagwort bekommt. Schlagwörter erscheinen beim Einsatz und in den Exporten."
+      "tags": "Eine Spalte pro Schlagwort. Der Teil nach tag: ist der Name des Schlagworts und die Zelle ist sein Wert, zum Beispiel eine Spalte tag:camera mit dem Wert Reconyx. Lass die Zelle leer, wenn die Zeile kein Schlagwort bekommt. Schlagwörter erscheinen beim Kameraeinsatz und in den Exporten."
     },
     "description": "Füge viele Ordner auf einmal aus einer Tabelle zur Warteschlange hinzu. Speichere deine Tabelle als CSV-Datei und wähle sie hier aus. Du siehst, was hinzugefügt wird, bevor etwas gespeichert wird. Analysiert wird erst, wenn du die Warteschlange startest.",
-    "imported_one": "{{count}} Einsatz importiert",
-    "imported_other": "{{count}} Einsätze importiert",
-    "preview_one": "{{count}} Einsatz wird importiert:",
-    "preview_other": "{{count}} Einsätze werden importiert:",
+    "imported_one": "{{count}} Kameraeinsatz importiert",
+    "imported_other": "{{count}} Kameraeinsätze importiert",
+    "preview_one": "{{count}} Kameraeinsatz wird importiert:",
+    "preview_other": "{{count}} Kameraeinsätze werden importiert:",
     "row": {
       "noSite": "Kein Standort",
       "paired": "Gekoppelt"
     },
-    "title": "Einsätze aus CSV importieren"
+    "title": "Kameraeinsätze aus CSV importieren"
   },
   "diagnostics": {
     "building": "Diagnosebericht wird erstellt…",
@@ -814,7 +820,7 @@
       "busy": "Wird zurückgesetzt...",
       "cache": "Zwischengespeicherte Miniaturbilder und das mitgelieferte Programm micromamba",
       "database": "Auch die Projektdatenbank löschen (unwiderruflich)",
-      "databaseHelp": "Löscht addaxai.db. Alle Projekte, Standorte, Einsätze und Detektionen gehen endgültig verloren. Wähle das nur, wenn die Datenbank selbst beschädigt ist oder du ganz neu anfangen willst.",
+      "databaseHelp": "Löscht addaxai.db. Alle Projekte, Standorte, Kameraeinsätze und Detektionen gehen endgültig verloren. Wähle das nur, wenn die Datenbank selbst beschädigt ist oder du ganz neu anfangen willst.",
       "environments": "Installierte Analyseumgebungen",
       "help": "Löscht installierte Umgebungen, Modelle, Protokolle und andere Dateien von AddaxAI. Danach schließt sich die App. Öffne sie wieder, um neu anzufangen.",
       "logs": "Alle Protokolldateien und Absturzberichte",
@@ -837,7 +843,7 @@
     },
     "reset": {
       "confirm": "Datenbank löschen",
-      "help": "Deine Projekte, Einsätze und Überprüfungen sind in dieser Datenbank gespeichert und danach weg. Fotos und Videos auf dem Laufwerk werden nicht angerührt.\n\nVorher wird eine Kopie im Backup-Ordner gespeichert, du kannst das also noch rückgängig machen.",
+      "help": "Deine Projekte, Kameraeinsätze und Überprüfungen sind in dieser Datenbank gespeichert und danach weg. Fotos und Videos auf dem Laufwerk werden nicht angerührt.\n\nVorher wird eine Kopie im Backup-Ordner gespeichert, du kannst das also noch rückgängig machen.",
       "question": "AddaxAI-Datenbank löschen?",
       "title": "Datenbank löschen und neu anfangen"
     },
@@ -860,8 +866,8 @@
       "where": "Klicke auf die Mitte der Person, des Schilds oder eines anderen festen Objekts, nicht auf dünne Pfosten oder Büsche. Scrolle, um hineinzuzoomen."
     },
     "camera": {
-      "noSubfolders": "Dieser Einsatz hat keine Unterordner zum Aufteilen",
-      "split": "Diesen Einsatz aufteilen"
+      "noSubfolders": "Dieser Kameraeinsatz hat keine Unterordner zum Aufteilen",
+      "split": "Diesen Kameraeinsatz aufteilen"
     },
     "check": {
       "drawing": "Entfernungslinien werden gezeichnet...",
@@ -881,10 +887,10 @@
       "days_other": "{{count}} Tage",
       "first": "Erstes",
       "last": "Letztes",
-      "noFiles": "Dieser Einsatz hat keine Fotos oder Videos.",
+      "noFiles": "Dieser Kameraeinsatz hat keine Fotos oder Videos.",
       "noFolder": "Keiner",
       "pictures": "Bilder",
-      "title": "Einsatz"
+      "title": "Kameraeinsatz"
     },
     "depthMap": {
       "show": "Tiefenkarte zeigen",
@@ -906,7 +912,7 @@
       "noDistance": "Keine Entfernung",
       "otherShape_one": "{{count}} Datei hat ein anderes Seitenverhältnis als das Referenzbild",
       "otherShape_other": "{{count}} Dateien haben ein anderes Seitenverhältnis als das Referenzbild",
-      "paired": "Die Entfernungsschätzung braucht eine Kamera an einer Position. Teile diesen Einsatz auf, um Referenzpunkte pro Kamera zu setzen.",
+      "paired": "Die Entfernungsschätzung braucht eine Kamera an einer Position. Teile diesen Kameraeinsatz auf, um Referenzpunkte pro Kamera zu setzen.",
       "points": "Referenzpunkte",
       "pointsError": "{{points}}, mittlerer Fehler {{error}}",
       "setPoints": "Referenzpunkte setzen",
@@ -928,7 +934,7 @@
     },
     "reference": {
       "browse": "Durchsuchen",
-      "noneEmpty": "Dieser Einsatz hat kein leeres Bild. Wähle das Bild, das am wenigsten verdeckt ist.",
+      "noneEmpty": "Dieser Kameraeinsatz hat kein leeres Bild. Wähle das Bild, das am wenigsten verdeckt ist.",
       "notEmpty": "Das Referenzbild zeigt ein Tier, einen Menschen oder ein Fahrzeug. Wähle möglichst ein leeres Bild.",
       "onlyEmpty": "Nur leere Bilder um die Mittagszeit zeigen"
     },
@@ -938,14 +944,14 @@
       "confirm": "Entfernen",
       "done": "Referenzpunkte entfernt",
       "failed": "Die Referenzpunkte konnten nicht entfernt werden",
-      "help": "Das entfernt auch die Entfernungen dieses Einsatzes, weil sie mit diesen Punkten geschätzt wurden.",
+      "help": "Das entfernt auch die Entfernungen dieses Kameraeinsatzes, weil sie mit diesen Punkten geschätzt wurden.",
       "title": "Referenzpunkte entfernen?"
     },
     "run": {
       "cancelled": "Entfernungsschätzung abgebrochen",
       "cancelledHelp": "Die bisher gemessenen Entfernungen bleiben erhalten. Schätze noch einmal, um den Rest zu erledigen.",
       "cancelling": "Wird abgebrochen...",
-      "deployment": "Ein Einsatz",
+      "deployment": "Ein Kameraeinsatz",
       "done": "Entfernungen geschätzt",
       "failed": "Entfernungsschätzung fehlgeschlagen",
       "failedFiles_one": "{{count}} Datei konnte nicht gemessen werden und bleibt ohne Entfernung. Der nächste Durchlauf versucht es noch einmal.",
@@ -960,12 +966,12 @@
       "title": "Entfernungen werden geschätzt"
     },
     "save": {
-      "andNext": "Speichern und nächster Einsatz",
+      "andNext": "Speichern und nächster Kameraeinsatz",
       "busy": "Wird gespeichert...",
       "done": "Referenzpunkte gespeichert",
       "failed": "Die Referenzpunkte konnten nicht gespeichert werden",
-      "last": "Das ist der letzte Einsatz in der Tabelle",
-      "next": "Um die Entfernungen zu schätzen, wähle den Einsatz in der Tabelle aus.",
+      "last": "Das ist der letzte Kameraeinsatz in der Tabelle",
+      "next": "Um die Entfernungen zu schätzen, wähle den Kameraeinsatz in der Tabelle aus.",
       "removesOld": "Wenn du diese Punkte speicherst, werden die mit den alten Punkten geschätzten Entfernungen entfernt."
     },
     "status": {
@@ -975,8 +981,8 @@
     },
     "step": {
       "camera": "Kamera",
-      "cameraHeading": "Achte darauf, dass dieser Einsatz eine Kamera an einer Position ist",
-      "cameraText": "Ändert sich der Blickwinkel zwischen diesen Bildern, teile den Einsatz zuerst auf und komm für jeden Teil zurück.",
+      "cameraHeading": "Achte darauf, dass dieser Kameraeinsatz eine Kamera an einer Position ist",
+      "cameraText": "Ändert sich der Blickwinkel zwischen diesen Bildern, teile den Kameraeinsatz zuerst auf und komm für jeden Teil zurück.",
       "check": "Prüfen und speichern",
       "checkHeading": "Anpassung prüfen und speichern",
       "checkText": "Prüfe die Tiefenkarte und die Fehlertabelle und speichere, wenn alles gut aussieht. Ein großer Fehler kann auf einen Tippfehler oder einen falsch gesetzten Punkt hinweisen.",
@@ -1028,15 +1034,15 @@
     "bundle": {
       "data": "Nur Daten",
       "dataHelp": "Labels, Korrekturen und Anzahlen. Die Fotos und Videos müssen schon auf dem anderen Computer sein. Dort verknüpfst du jeden Ordner einmal neu.",
-      "deployments_one": "{{number}} Einsatz",
-      "deployments_other": "{{number}} Einsätze",
+      "deployments_one": "{{number}} Kameraeinsatz",
+      "deployments_other": "{{number}} Kameraeinsätze",
       "files_one": "{{number}} Datei",
       "files_other": "{{number}} Dateien",
       "folder": "Das Paket wird als neuer Ordner in dem Ordner angelegt, den du auswählst, und trägt den Namen des Projekts.",
-      "help": "Deine Labels und Korrekturen für die ausgewählten Einsätze oder das ganze Projekt, zum Öffnen in einem anderen AddaxAI. So kannst du auf einem anderen Computer weiterarbeiten oder sie im Team prüfen und zurückschicken lassen.",
+      "help": "Deine Labels und Korrekturen für die ausgewählten Kameraeinsätze oder das ganze Projekt, zum Öffnen in einem anderen AddaxAI. So kannst du auf einem anderen Computer weiterarbeiten oder sie im Team prüfen und zurückschicken lassen.",
       "media": "Mit Fotos und Videos",
-      "mediaHelp": "Eigenständig: Die Einsatzordner werden in das Paket kopiert. So groß wie diese Ordner. Lass das Paket nach dem Import, wo es ist.",
-      "next": "Wähle auf dem anderen Computer Datei > Paket importieren…. Ein späteres Paket desselben Projekts fügt neue Einsätze hinzu und kann die schon vorhandenen ersetzen.",
+      "mediaHelp": "Eigenständig: Die Kameraeinsatzordner werden in das Paket kopiert. So groß wie diese Ordner. Lass das Paket nach dem Import, wo es ist.",
+      "next": "Wähle auf dem anderen Computer Datei > Paket importieren…. Ein späteres Paket desselben Projekts fügt neue Kameraeinsätze hinzu und kann die schon vorhandenen ersetzen.",
       "size": "{{deployments}}, {{files}}, etwa {{size}}.",
       "title": "AddaxAI-Paket",
       "written": "Paket erstellt",
@@ -1046,9 +1052,9 @@
     "camtrap": {
       "help": "Ein standardisiertes, von der Community entwickeltes Austauschformat zum Teilen und Archivieren von Fotofallendaten.",
       "metadata": "Nur Metadaten",
-      "metadataHelp": "Einsätze, Medien und Beobachtungen als die drei Tabellen des Standards. Klein.",
+      "metadataHelp": "Kameraeinsätze, Medien und Beobachtungen als die drei Tabellen des Standards. Klein.",
       "noDate": "Dateien ohne Aufnahmedatum fehlen im Datenpaket.",
-      "oneCamera": "Camtrap DP erwartet, dass jeder Einsatz eine Kamera an einem Ort in einem Zeitraum ist, also die Fotos einer einzelnen SD-Karte. Prüfe deine <page>Einsätze</page>, bevor du das Datenpaket teilst.",
+      "oneCamera": "Camtrap DP erwartet, dass jeder Kameraeinsatz eine Kamera an einem Ort in einem Zeitraum ist, also die Fotos einer einzelnen SD-Karte. Prüfe deine <page>Kameraeinsätze</page>, bevor du das Datenpaket teilst.",
       "thumbnails": "Mit Miniaturbildern",
       "thumbnailsHelp": "Fügt ein kleines Bild jeder Datei hinzu, damit das Datenpaket für sich allein steht. Größer und langsamer."
     },
@@ -1056,7 +1062,7 @@
       "folder": "Die Kopien kommen in einen Ordner addaxai-media in dem Ordner, den du auswählst. Ein erneuter Export ersetzt ihn. Deine Originale werden nie angerührt.",
       "help": "Kopien deiner Fotos in Artordnern, mit deinen Labels in den Metadaten der Fotos. Die Originale werden nie angerührt.",
       "nothing": "Nichts kopiert",
-      "pickDeployment": "Wähle mindestens einen Einsatz aus, um die Vorschau zu sehen",
+      "pickDeployment": "Wähle mindestens einen Kameraeinsatz aus, um die Vorschau zu sehen",
       "title": "Fotokopien",
       "where": "Die Kopien sind im Ordner addaxai-media.",
       "written_one": "{{number}} Kopie erstellt",
@@ -1084,16 +1090,16 @@
       "label": "Frame-Tabelle mit exportieren"
     },
     "noSite": {
-      "layers_one": "{{count}} ausgewählter Einsatz hat keinen Kamerastandort, also keine Koordinaten, und fehlt in den räumlichen Ebenen. Füge Standorte auf der <page>Seite „Einsätze“</page> hinzu.",
-      "layers_other": "{{count}} ausgewählte Einsätze haben keinen Kamerastandort, also keine Koordinaten, und fehlen in den räumlichen Ebenen. Füge Standorte auf der <page>Seite „Einsätze“</page> hinzu.",
-      "package_one": "{{count}} ausgewählter Einsatz hat keinen Kamerastandort, also keine Koordinaten, und fehlt im Datenpaket. Füge Standorte auf der <page>Seite „Einsätze“</page> hinzu.",
-      "package_other": "{{count}} ausgewählte Einsätze haben keinen Kamerastandort, also keine Koordinaten, und fehlen im Datenpaket. Füge Standorte auf der <page>Seite „Einsätze“</page> hinzu."
+      "layers_one": "{{count}} ausgewählter Kameraeinsatz hat keinen Kamerastandort, also keine Koordinaten, und fehlt in den räumlichen Ebenen. Füge Standorte auf der <page>Seite „Kameraeinsätze“</page> hinzu.",
+      "layers_other": "{{count}} ausgewählte Kameraeinsätze haben keinen Kamerastandort, also keine Koordinaten, und fehlen in den räumlichen Ebenen. Füge Standorte auf der <page>Seite „Kameraeinsätze“</page> hinzu.",
+      "package_one": "{{count}} ausgewählter Kameraeinsatz hat keinen Kamerastandort, also keine Koordinaten, und fehlt im Datenpaket. Füge Standorte auf der <page>Seite „Kameraeinsätze“</page> hinzu.",
+      "package_other": "{{count}} ausgewählte Kameraeinsätze haben keinen Kamerastandort, also keine Koordinaten, und fehlen im Datenpaket. Füge Standorte auf der <page>Seite „Kameraeinsätze“</page> hinzu."
     },
     "page": {
       "copies": "Kopien deiner Fotos in Artordnern, mit deinen Labels in den Metadaten der Fotos. Auf Wunsch mit Rahmen und Unkenntlichmachung.",
       "export": "Exportieren…",
       "help": "Projektdaten in standardisierten Formaten exportieren",
-      "recognition": "Die Datei, die Timelapse liest, mit deinen Labels und Korrekturen, in jedem Einsatzordner.",
+      "recognition": "Die Datei, die Timelapse liest, mit deinen Labels und Korrekturen, in jedem Kameraeinsatzordner.",
       "spatial": "Geografische Punktebenen für GIS-Programme (QGIS, ArcGIS).",
       "title": "Exportieren"
     },
@@ -1105,16 +1111,16 @@
       "skipped_one": "{{number}} Ordner übersprungen:",
       "skipped_other": "{{number}} Ordner übersprungen:",
       "title": "Erkennungsdatei",
-      "where": "AddaxAI schreibt <file/> in den Ordner jedes ausgewählten Einsatzes, mit Pfaden relativ zu diesem Ordner. Eine schon vorhandene Datei wird ersetzt. Öffne Timelapse mit einem Einsatzordner, um sie zu importieren.",
+      "where": "AddaxAI schreibt <file/> in den Ordner jedes ausgewählten Kameraeinsatzes, mit Pfaden relativ zu diesem Ordner. Eine schon vorhandene Datei wird ersetzt. Öffne Timelapse mit einem Kameraeinsatzordner, um sie zu importieren.",
       "written_one": "In {{number}} Ordner geschrieben",
       "written_other": "In {{number}} Ordner geschrieben"
     },
     "scope": {
       "all": "Alle",
-      "deployments_one": "{{selected}} von {{count}} Einsatz",
-      "deployments_other": "{{selected}} von {{count}} Einsätzen",
+      "deployments_one": "{{selected}} von {{count}} Kameraeinsatz",
+      "deployments_other": "{{selected}} von {{count}} Kameraeinsätzen",
       "noFolder": "(kein Ordner)",
-      "none": "Keine Einsätze zur Auswahl.",
+      "none": "Keine Kameraeinsätze zur Auswahl.",
       "noSite": "Kein Standort",
       "nothing": "Nichts ausgewählt",
       "selected": "{{selected}} von {{total}} ausgewählt",
@@ -1133,7 +1139,7 @@
       "csvHelp": "Dieselben fünf Tabellen als fünf Dateien, für R, Python oder jedes Tabellenprogramm.",
       "excel": "Excel-Arbeitsmappe (XLSX)",
       "excelHelp": "Eine Datei mit einem Blatt pro Tabelle: Summary, Counts, Detections, Files und Deployments.",
-      "help": "Zusammenfassung, Anzahlen, Detektionen, Dateien und Einsätze, mit Artlabels und deinen Korrekturen.",
+      "help": "Zusammenfassung, Anzahlen, Detektionen, Dateien und Kameraeinsätze, mit Artlabels und deinen Korrekturen.",
       "title": "Tabelle",
       "tsvHelp": "Wie CSV, aber durch Tabulatoren getrennt."
     }
@@ -1318,15 +1324,13 @@
       "clearing": "Bisherige Ergebnisse werden gelöscht…",
       "continue": "Weiter",
       "continueTitle": "Analyse fortsetzen?",
-      "detectionDone_one": "Die Detektion war für das einzige Foto ({{total}}) fertig, bevor die Analyse unterbrochen wurde. „Weiter“ überspringt die Detektion. Die Schritte nach der Detektion laufen noch einmal.",
-      "detectionDone_other": "Die Detektion war für alle {{total}} Fotos fertig, bevor die Analyse unterbrochen wurde. „Weiter“ überspringt die Detektion. Die Schritte nach der Detektion laufen noch einmal.",
-      "detectionPartial_one": "Die Detektion kam bis {{done}} von {{total}} Foto, bevor die Analyse unterbrochen wurde. „Weiter“ macht dort weiter. Die Schritte nach der Detektion laufen noch einmal.",
-      "detectionPartial_other": "Die Detektion kam bis {{done}} von {{total}} Fotos, bevor die Analyse unterbrochen wurde. „Weiter“ macht dort weiter. Die Schritte nach der Detektion laufen noch einmal.",
       "failedHelp": "Die vorige Analyse wurde unterbrochen. Ihre Ergebnisse lassen sich nicht wiederherstellen, die Analyse beginnt also von vorn.",
       "failedTitle": "Analyse noch einmal ausführen?",
       "files_one": "{{number}} Datei",
       "files_other": "{{number}} Dateien",
       "help": "Beim erneuten Ausführen werden die vorhandenen Ergebnisse gelöscht und die Analyse beginnt von vorn.",
+      "interrupted_one": "Die Analyse wurde nach {{done}} von {{total}} Datei unterbrochen. „Weiter“ macht dort weiter.",
+      "interrupted_other": "Die Analyse wurde nach {{done}} von {{total}} Dateien unterbrochen. „Weiter“ macht dort weiter.",
       "progressLost": "Dein Fortschritt beim Überprüfen der Labels und Anzahlen geht verloren.",
       "run": "Analyse ausführen",
       "someCountsConfirmed_one": "{{done}} von {{number}} Anzahl bestätigt ({{percent}})",
@@ -1652,8 +1656,8 @@
   },
   "map": {
     "about": {
-      "how": "Rate = Beobachtungen / Fotofallentage, in der Einheit aus Ansicht > Einheit der Rate, pro Standort über seine Einsätze summiert und auf die aktiven Datums- und Labelfilter beschränkt. Ereignisse folgen dem Schwellenwert des Projekts für Detektionen, aber überprüfte Detektionen zählen immer mit, auch wenn sie unter dem Schwellenwert liegen. Die Farben der Sechsecke werden für jede Ansicht neu skaliert. Der Farbton zeigt also den Rang innerhalb der aktuellen Ansicht und lässt sich nicht zwischen Projekten vergleichen.",
-      "what": "Eine Markierung pro Standort, gefärbt nach seiner Beobachtungsrate. Ein Standort kann im Lauf der Zeit mehrere Einsätze haben. Jede Markierung fasst sie zusammen. Es gibt drei Ansichten: Sechsecke fassen nahe Standorte in einem Raster zusammen, Punkte zeigen jeden Standort einzeln, und Cluster gruppieren nahe Punkte in einem Kreis mit ihrer gemeinsamen Rate darin. Der Labelfilter beschränkt die Beobachtungen auf die ausgewählten Taxa.",
+      "how": "Rate = Beobachtungen / Fotofallentage, in der Einheit aus Ansicht > Einheit der Rate, pro Standort über seine Kameraeinsätze summiert und auf die aktiven Datums- und Labelfilter beschränkt. Ereignisse folgen dem Schwellenwert des Projekts für Detektionen, aber überprüfte Detektionen zählen immer mit, auch wenn sie unter dem Schwellenwert liegen. Die Farben der Sechsecke werden für jede Ansicht neu skaliert. Der Farbton zeigt also den Rang innerhalb der aktuellen Ansicht und lässt sich nicht zwischen Projekten vergleichen.",
+      "what": "Eine Markierung pro Standort, gefärbt nach seiner Beobachtungsrate. Ein Standort kann im Lauf der Zeit mehrere Kameraeinsätze haben. Jede Markierung fasst sie zusammen. Es gibt drei Ansichten: Sechsecke fassen nahe Standorte in einem Raster zusammen, Punkte zeigen jeden Standort einzeln, und Cluster gruppieren nahe Punkte in einem Kreis mit ihrer gemeinsamen Rate darin. Der Labelfilter beschränkt die Beobachtungen auf die ausgewählten Taxa.",
       "whatCounts": "Eine Beobachtung zählt Individuen: Pro Ereignis zählt die bestätigte Anzahl oder die Anzahl der KI, wenn noch nichts bestätigt ist. Das ist die höchste Zahl von Individuen, die in einem einzelnen Bild zu sehen ist, damit dieselben Tiere nicht doppelt gezählt werden. Ein Fotofallentag ist ein Tag, an dem eine Kamera aktiv war."
     },
     "background": {
@@ -1694,7 +1698,7 @@
   "matrix": {
     "about": {
       "how": "Nur überprüfte Detektionen zählen. Die Spalte der Vorhersage stammt aus der rohen KI-Ausgabe bei der Analyse und ändert sich nie durch taxonomische Zusammenfassung, Glättung oder geänderte Labels. Die Klassen sind auf dem gewählten taxonomischen Rang gruppiert. Der Top-N-Filter behält die größten Klassen und fasst den Rest in einer Zeile und Spalte „Andere“ zusammen, damit die Summen weiter stimmen.",
-      "what": "Eine Zelle pro Label-Paar, mit der Anzahl der Detektionen. Die Zeile ist das aktuelle Label nach der Überprüfung durch einen Menschen. Die Spalte ist, was die KI ursprünglich vorhergesagt hat. Zellen auf der Diagonale sind Übereinstimmungen. Die anderen Zellen zeigen, welche Klasse die KI mit welcher verwechselt hat. Eine Zelle ist dunkler, wenn sie ihre Zeile dominiert (oder im Precision-Modus ihre Spalte), sodass starke Paare auffallen."
+      "what": "Eine Zelle pro Label-Paar, mit der Anzahl der Detektionen. Die Zeile ist das aktuelle Label nach der Überprüfung durch einen Menschen. Die Spalte ist, was die KI ursprünglich vorhergesagt hat. Zellen auf der Diagonale sind Übereinstimmungen. Die anderen Zellen zeigen, welche Klasse die KI mit welcher verwechselt hat. Eine Zelle ist dunkler, wenn sie ihre Zeile dominiert (oder im Präzisionsmodus ihre Spalte), sodass starke Paare auffallen."
     },
     "axis": {
       "predicted": "Vorhergesagt (KI)",
@@ -1707,7 +1711,7 @@
     "empty": {
       "loading": "Matrix wird berechnet...",
       "predictions": "Keine gespeicherten Vorhersagen zum Vergleichen",
-      "predictionsHelp": "Dieses Projekt wurde analysiert, bevor AddaxAI den Verlauf der Vorhersagen gespeichert hat. Das rohe KI-Label ist deshalb nicht neben dem aktuellen erhalten. Führe die Analyse für die Einsätze neu aus, die du hier sehen willst. Neue Detektionen füllen diese Matrix dann von selbst.",
+      "predictionsHelp": "Dieses Projekt wurde analysiert, bevor AddaxAI den Verlauf der Vorhersagen gespeichert hat. Das rohe KI-Label ist deshalb nicht neben dem aktuellen erhalten. Führe die Analyse für die Kameraeinsätze neu aus, die du hier sehen willst. Neue Detektionen füllen diese Matrix dann von selbst.",
       "unverified": "Keine überprüften Beobachtungen zum Vergleichen",
       "unverifiedHelp": "Überprüfe einige Beobachtungen auf der Seite „Labels“. Beobachtungen mit einem KI-Label, das jemand bestätigt oder geändert hat, erscheinen dann hier."
     },
@@ -1798,8 +1802,8 @@
   },
   "missingFolders": {
     "help": "Vielleicht wurden sie verschoben oder umbenannt, oder das Laufwerk ist nicht verbunden. Wir helfen dir, sie neu zu verknüpfen.",
-    "title_one": "{{count}} Einsatzordner wurde nicht gefunden",
-    "title_other": "{{count}} Einsatzordner wurden nicht gefunden"
+    "title_one": "{{count}} Kameraeinsatzordner wurde nicht gefunden",
+    "title_other": "{{count}} Kameraeinsatzordner wurden nicht gefunden"
   },
   "models": {
     "info": {
@@ -1878,7 +1882,7 @@
     "process": "Verarbeiten",
     "settings": "Einstellungen",
     "speciesRates": "Raten pro Art",
-    "timeline": "Zeitleiste der Einsätze",
+    "timeline": "Zeitleiste der Kameraeinsätze",
     "trend": "Trend"
   },
   "offset": {
@@ -1911,12 +1915,12 @@
     "minute_one": "{{count}} Minute",
     "minute_other": "{{count}} Minuten",
     "modal": {
-      "allFiles": "Dieselbe Korrektur wird auf alle Dateien des Einsatzes angewendet.",
+      "allFiles": "Dieselbe Korrektur wird auf alle Dateien des Kameraeinsatzes angewendet.",
       "apply": "Versatz anwenden",
       "description": "Ein Fehler der Kamerauhr betrifft alle Dateien gleich. Scrolle, um hineinzuzoomen, und lies das eingeblendete Datum im Bild. Stimmt es nicht mit dem Datum aus der Datei überein, lege für ein Foto das richtige Datum fest, sieh dir noch ein paar an, um den Versatz zu prüfen, und klicke dann auf „Versatz anwenden“.",
       "noDates": "Keine Dateien mit Datum und Uhrzeit in den Metadaten in diesem Ordner gefunden.",
       "oneCamera": "Die Uhren gekoppelter Kameras laufen auseinander: Wähle eine Kamera, um nur diese zu korrigieren.",
-      "pairedHint": "Enthält dieser Einsatz mehrere abhängige Kameras? Wähle zuerst „Gekoppelte Kameras“ unter „Optionen“, dann kann jede Kamera ihren eigenen Zeitversatz bekommen.",
+      "pairedHint": "Enthält dieser Kameraeinsatz mehrere abhängige Kameras? Wähle zuerst „Gekoppelte Kameras“ unter „Optionen“, dann kann jede Kamera ihren eigenen Zeitversatz bekommen.",
       "position": "{{number}} von {{total}}",
       "title": "Datum anpassen"
     },
@@ -2014,7 +2018,7 @@
   "performance": {
     "about": {
       "how": "Dieselben überprüften Detektionen wie in der Konfusionsmatrix. Die Vorhersage der KI ist die rohe erste Wahl, die bei der Analyse gespeichert wurde, nicht das nachbearbeitete Label. Die Klassen sind auf dem gewählten taxonomischen Rang gruppiert. Der Top-N-Filter behält die größten Klassen und fasst den Rest in einer Zeile „Andere“ zusammen. Diese Zeile steht in der Tabelle, zählt aber nicht für das Makro-Mittel und das gewichtete Mittel.",
-      "what": "Eine Zeile pro Klasse. Support zählt die überprüften Detektionen jeder Klasse. Precision zeigt, wie oft die KI richtig lag, wenn sie die Klasse vorhergesagt hat. Recall zeigt, wie oft die KI die echten Detektionen der Klasse gefunden hat. F1 fasst Precision und Recall in einer Zahl zusammen. Beim Makro-Mittel zählt jede Klasse gleich viel. Beim gewichteten Mittel zählen größere Klassen mehr."
+      "what": "Eine Zeile pro Klasse. Support zählt die überprüften Detektionen jeder Klasse. Präzision zeigt, wie oft die KI richtig lag, wenn sie die Klasse vorhergesagt hat. Erkennungsrate zeigt, wie oft die KI die echten Detektionen der Klasse gefunden hat. F1 fasst Präzision und Erkennungsrate in einer Zahl zusammen. Beim Makro-Mittel zählt jede Klasse gleich viel. Beim gewichteten Mittel zählen größere Klassen mehr."
     },
     "class": {
       "higherLevel": "Taxa höheren Rangs",
@@ -2036,13 +2040,13 @@
     "mode": {
       "counts": "Anzahlen",
       "countsTitle": "Absolute Anzahlen",
-      "precision": "Precision",
-      "precisionTitle": "Precision: pro Spalte normiert (Diagonale = Precision pro Klasse)",
-      "recall": "Recall",
-      "recallTitle": "Recall: pro Zeile normiert (Diagonale = Recall pro Klasse)"
+      "precision": "Präzision",
+      "precisionTitle": "Präzision: pro Spalte normiert (Diagonale = Präzision pro Klasse)",
+      "recall": "Erkennungsrate",
+      "recallTitle": "Erkennungsrate: pro Zeile normiert (Diagonale = Erkennungsrate pro Klasse)"
     },
     "page": {
-      "subtitle": "Precision, Recall und F1-Score pro Klasse"
+      "subtitle": "Präzision, Erkennungsrate und F1-Score pro Klasse"
     },
     "show": {
       "all": "alle",
@@ -2055,13 +2059,13 @@
     "table": {
       "class": "Klasse",
       "empty": "Noch nichts zu bewerten",
-      "emptyHelp": "Precision, Recall und F1 brauchen überprüfte Detektionen. Überprüfe einige Detektionen auf der Seite „Labels“, um diese Tabelle zu füllen.",
+      "emptyHelp": "Präzision, Erkennungsrate und F1 brauchen überprüfte Detektionen. Überprüfe einige Detektionen auf der Seite „Labels“, um diese Tabelle zu füllen.",
       "f1": "F1",
       "loading": "Werte werden berechnet...",
       "macro": "Makro-Mittel",
       "notAveraged": "Zählt nicht für das Makro-Mittel und das gewichtete Mittel unten",
-      "precision": "Precision",
-      "recall": "Recall",
+      "precision": "Präzision",
+      "recall": "Erkennungsrate",
       "support": "Support",
       "weighted": "Gewichtetes Mittel"
     }
@@ -2093,7 +2097,7 @@
       "imported": "Paket importiert",
       "media": "Fotos und Videos werden kopiert",
       "prepare": "Paket wird vorbereitet",
-      "replace": "Ersetzte Einsätze werden entfernt",
+      "replace": "Ersetzte Kameraeinsätze werden entfernt",
       "table": "{{table}} wird kopiert",
       "written": "Paket erstellt"
     },
@@ -2111,7 +2115,6 @@
       "done": "Detektion fertig",
       "load": "Detektor wird vorbereitet...",
       "prepare": "MegaDetector wird vorbereitet...",
-      "resume": "Detektion wird fortgesetzt: {{done}} von {{total}} Fotos schon fertig",
       "run": "Detektion läuft für {{images}} Fotos..."
     },
     "distance": {
@@ -2134,7 +2137,7 @@
     "embedding": {
       "collect": "Detektionen für Embeddings werden gesammelt...",
       "compute": "Embeddings werden berechnet...",
-      "done": "Neue Embeddings für {{detections}} Detektionen in {{deployments}} Einsätzen erstellt",
+      "done": "Neue Embeddings für {{detections}} Detektionen in {{deployments}} Kameraeinsätzen erstellt",
       "doneWithErrors": "{{result}} ({{errors}} Fehler)",
       "load": "Embedding-Modell wird geladen...",
       "nothing": "Keine Detektionen für Embeddings",
@@ -2168,10 +2171,10 @@
     },
     "recognition": {
       "done": "Erkennungsdateien geschrieben",
-      "written": "{{done}}/{{total}} Einsatzordner geschrieben"
+      "written": "{{done}}/{{total}} Kameraeinsatzordner geschrieben"
     },
     "reprocess": {
-      "deployment": "Einsatz {{number}}/{{total}} wird verarbeitet...",
+      "deployment": "Kameraeinsatz {{number}}/{{total}} wird verarbeitet...",
       "done": "Einstellungen auf {{done}} von {{total}} Ordnern angewendet ({{updated}} Detektionen aktualisiert)",
       "doneWithSkipped": "{{result}}, {{skipped}} übersprungen",
       "none": "Die Einstellungen konnten auf keinen Ordner angewendet werden",
@@ -2180,16 +2183,15 @@
     },
     "run": {
       "complete": "Fertig",
-      "deployment": "Analyse des Einsatzes wird gestartet...",
+      "deployment": "Analyse des Kameraeinsatzes wird gestartet...",
       "frames": "Video-Frames werden ausgewählt: {{done}}/{{total}}",
       "images": "Fotos werden vorbereitet...",
       "load": "Wird in die Datenbank geladen...",
       "merge": "Ergebnisse werden zusammengeführt...",
       "models": "KI-Modelle werden vorbereitet...",
-      "processed": "{{deployments}} Einsätze erfolgreich verarbeitet",
+      "processed": "{{deployments}} Kameraeinsätze erfolgreich verarbeitet",
       "refine": "Ergebnisse werden verfeinert...",
       "refineCount": "Ergebnisse werden verfeinert: {{done}}/{{total}}",
-      "reuse": "Die Detektion war in der unterbrochenen Analyse schon fertig und wird wiederverwendet",
       "save": "Wird in der Datenbank gespeichert: {{done}}/{{total}}",
       "start": "Auftrag gestartet, wird vorbereitet...",
       "videos": "Videos werden vorbereitet..."
@@ -2233,9 +2235,9 @@
       "timePer": "Zeit pro Ausschnitt"
     },
     "deployment": {
-      "perSecond": "Einsätze pro Sekunde",
-      "processing": "Verarbeitete Einsätze:",
-      "timePer": "Zeit pro Einsatz"
+      "perSecond": "Kameraeinsätze pro Sekunde",
+      "processing": "Verarbeitete Kameraeinsätze:",
+      "timePer": "Zeit pro Kameraeinsatz"
     },
     "file": {
       "perSecond": "Dateien pro Sekunde",
@@ -2325,7 +2327,7 @@
       "retry": "Vorbereitung wiederholen",
       "start": "Einrichtung starten",
       "startFailed": "Die Modellvorbereitung konnte nicht gestartet werden",
-      "steps": "Wir laden das Modell herunter und bereiten die Umgebung vor.",
+      "steps": "Wir laden herunter oder aktualisieren, was es braucht.",
       "title": "Modell wird vorbereitet...",
       "unknownError": "Unbekannter Fehler aufgetreten"
     },
@@ -2336,8 +2338,8 @@
   },
   "projects": {
     "card": {
-      "deployments_one": "{{number}} Einsatz",
-      "deployments_other": "{{number}} Einsätze",
+      "deployments_one": "{{number}} Kameraeinsatz",
+      "deployments_other": "{{number}} Kameraeinsätze",
       "files_one": "{{number}} Datei",
       "files_other": "{{number}} Dateien",
       "observations_one": "{{number}} Beobachtung",
@@ -2354,8 +2356,8 @@
       "title": "Neues Projekt anlegen"
     },
     "delete": {
-      "deploymentCount_one": "{{number}} Einsatz",
-      "deploymentCount_other": "{{number}} Einsätze",
+      "deploymentCount_one": "{{number}} Kameraeinsatz",
+      "deploymentCount_other": "{{number}} Kameraeinsätze",
       "description": "Diese Aktion kann nicht rückgängig gemacht werden. Das Projekt und alle zugehörigen Daten werden endgültig gelöscht.",
       "files_one": "Die Daten von {{number}} Foto oder Video, mit allen Vorhersagen und Klassifikationen der KI",
       "files_other": "Die Daten von {{number}} Fotos und Videos, mit allen Vorhersagen und Klassifikationen der KI",
@@ -2371,7 +2373,7 @@
       "busy": "Wird dupliziert...",
       "carryOver": "Aus „{{name}}“ übernehmen",
       "created": "„{{name}}“ angelegt",
-      "deploymentsHelp": "Vorhandene Einsätze können nicht mit ihren Ergebnissen kopiert werden. Ihre Ordner kommen in die Warteschlange dieses Projekts, um neu verarbeitet zu werden.",
+      "deploymentsHelp": "Vorhandene Kameraeinsätze können nicht mit ihren Ergebnissen kopiert werden. Ihre Ordner kommen in die Warteschlange dieses Projekts, um neu verarbeitet zu werden.",
       "failed": "Das Projekt konnte nicht dupliziert werden",
       "help": "Lege ein neues Projekt auf Grundlage von „{{name}}“ an. Wähle, was übernommen wird.",
       "namePlaceholder": "{{name}} (Kopie)",
@@ -2404,10 +2406,10 @@
       "complete": "AddaxAI hat eingetragen, was es gefunden hat. Du kannst die Ergebnisse so übernehmen, aber die KI macht Fehler. Eine kurze Überprüfung ist deshalb zu empfehlen.",
       "completeFolder": "Dein Ordner wurde analysiert. Du kannst die Labels und Anzahlen überprüfen oder direkt zum Speichern gehen.",
       "failed": "Die Analyse hat gestoppt, bevor sie fertig war. Sieh dir die Details unten an.",
-      "preparing": "Warteschlange der Einsätze wird vorbereitet...",
+      "preparing": "Warteschlange der Kameraeinsätze wird vorbereitet...",
       "preparingFolder": "Analyse wird vorbereitet...",
       "running": "AddaxAI analysiert deine Dateien...",
-      "stopping": "Aktueller Einsatz wird gestoppt...",
+      "stopping": "Aktueller Kameraeinsatz wird gestoppt...",
       "stoppingFolder": "Analyse wird gestoppt..."
     },
     "button": {
@@ -2416,8 +2418,8 @@
     },
     "cancelled": {
       "before": "Die Analyse wurde gestoppt, bevor der Ordner fertig verarbeitet war.",
-      "completed_one": "{{done}} von {{count}} Einsatz abgeschlossen.",
-      "completed_other": "{{done}} von {{count}} Einsätzen abgeschlossen.",
+      "completed_one": "{{done}} von {{count}} Kameraeinsatz abgeschlossen.",
+      "completed_other": "{{done}} von {{count}} Kameraeinsätzen abgeschlossen.",
       "failed_one": "{{count}} fehlgeschlagen.",
       "failed_other": "{{count}} fehlgeschlagen.",
       "partly": "Der Ordner war teilweise verarbeitet, als die Analyse gestoppt wurde.",
@@ -2425,18 +2427,18 @@
       "returned_other": "{{count}} zurück in der Warteschlange."
     },
     "card": {
-      "empty": "Noch keine Einsätze in der Warteschlange",
+      "empty": "Noch keine Kameraeinsätze in der Warteschlange",
       "hide": "{{number}} ausblenden",
-      "pending_one": "{{count}} Einsatz ausstehend",
-      "pending_other": "{{count}} Einsätze ausstehend",
+      "pending_one": "{{count}} Kameraeinsatz ausstehend",
+      "pending_other": "{{count}} Kameraeinsätze ausstehend",
       "showMore": "{{number}} weitere zeigen",
       "title": "Warteschlange der Analysen"
     },
     "dateless_one": "{{count}} Datei hatte kein Aufnahmedatum. Sie wurde trotzdem analysiert und ist in deinen Daten, fehlt aber in zeitbezogenen Statistiken und Diagrammen.",
     "dateless_other": "{{count}} Dateien hatten kein Aufnahmedatum. Sie wurden trotzdem analysiert und sind in deinen Daten, fehlen aber in zeitbezogenen Statistiken und Diagrammen.",
     "done": {
-      "deploymentsFailed_one": "{{count}} Einsatz fehlgeschlagen",
-      "deploymentsFailed_other": "{{count}} Einsätze fehlgeschlagen",
+      "deploymentsFailed_one": "{{count}} Kameraeinsatz fehlgeschlagen",
+      "deploymentsFailed_other": "{{count}} Kameraeinsätze fehlgeschlagen",
       "images_one": "{{count}} Foto",
       "images_other": "{{count}} Fotos",
       "issues": "Details siehe unten: {{issues}}.",
@@ -2445,8 +2447,8 @@
       "processedMedia": "Verarbeitet: {{deployments}} mit {{media}}.",
       "skipped_one": "{{count}} Datei übersprungen",
       "skipped_other": "{{count}} Dateien übersprungen",
-      "someDeployments_one": "{{done}} von {{count}} Einsatz",
-      "someDeployments_other": "{{done}} von {{count}} Einsätzen",
+      "someDeployments_one": "{{done}} von {{count}} Kameraeinsatz",
+      "someDeployments_other": "{{done}} von {{count}} Kameraeinsätzen",
       "success": "Erfolgreich verarbeitet: {{items}}.",
       "successFolder": "Der Ordner wurde erfolgreich verarbeitet.",
       "successMedia": "Erfolgreich verarbeitet: {{deployments}} mit {{media}}.",
@@ -2460,7 +2462,7 @@
     },
     "issue": {
       "framesFailed": "Einige Frames nicht analysiert",
-      "jobFailed": "Einsatz fehlgeschlagen",
+      "jobFailed": "Kameraeinsatz fehlgeschlagen",
       "mediaFilter": "Übersprungen durch „Zu analysierende Medien“",
       "noTimestamp": "Keine Aufnahmezeit",
       "smoothingFailed": "Glättung nicht ausgeführt",
@@ -2489,11 +2491,11 @@
       "viewDetails": "Details ansehen"
     },
     "list": {
-      "empty": "Keine Einsätze in der Warteschlange",
-      "emptyHelp": "Füge Einsätze mit dem Formular links hinzu"
+      "empty": "Keine Kameraeinsätze in der Warteschlange",
+      "emptyHelp": "Füge Kameraeinsätze mit dem Formular links hinzu"
     },
     "log": {
-      "deployment": "Einsatz",
+      "deployment": "Kameraeinsatz",
       "detail": "Detail",
       "download": "Protokolle",
       "errorBadge": "Fehler",
@@ -2599,10 +2601,10 @@
       "confirm": "Ja, das stimmt",
       "nowAt": "Anscheinend sind sie jetzt hier:",
       "reject": "Nein, ich weiß, wo sie sind",
-      "title_one": "Dateien von {{count}} Einsatz nicht gefunden",
-      "title_other": "Dateien von {{count}} Einsätzen nicht gefunden",
-      "titleIn_one": "Dateien von {{count}} Einsatz in <folder/> nicht gefunden",
-      "titleIn_other": "Dateien von {{count}} Einsätzen in <folder/> nicht gefunden",
+      "title_one": "Dateien von {{count}} Kameraeinsatz nicht gefunden",
+      "title_other": "Dateien von {{count}} Kameraeinsätzen nicht gefunden",
+      "titleIn_one": "Dateien von {{count}} Kameraeinsatz in <folder/> nicht gefunden",
+      "titleIn_other": "Dateien von {{count}} Kameraeinsätzen in <folder/> nicht gefunden",
       "wasAt": "Die Daten waren hier:"
     },
     "dialog": {
@@ -2615,21 +2617,21 @@
       "title": "Ordner suchen",
       "titleFor": "Ordner für {{folder}} suchen",
       "was": "War",
-      "willUpdate_one": "{{selected}} von {{count}} Einsatz wird aktualisiert",
-      "willUpdate_other": "{{selected}} von {{count}} Einsätzen werden aktualisiert"
+      "willUpdate_one": "{{selected}} von {{count}} Kameraeinsatz wird aktualisiert",
+      "willUpdate_other": "{{selected}} von {{count}} Kameraeinsätzen werden aktualisiert"
     },
     "missing": {
       "button": "Neu verknüpfen",
-      "help_one": "{{count}} Einsatzordner wurde verschoben oder umbenannt oder ist nicht verbunden. Seine Fotos erscheinen hier deshalb leer. Deine Labels und Anzahlen sind sicher.",
-      "help_other": "{{count}} Einsatzordner wurden verschoben oder umbenannt oder sind nicht verbunden. Ihre Fotos erscheinen hier deshalb leer. Deine Labels und Anzahlen sind sicher.",
+      "help_one": "{{count}} Kameraeinsatzordner wurde verschoben oder umbenannt oder ist nicht verbunden. Seine Fotos erscheinen hier deshalb leer. Deine Labels und Anzahlen sind sicher.",
+      "help_other": "{{count}} Kameraeinsatzordner wurden verschoben oder umbenannt oder sind nicht verbunden. Ihre Fotos erscheinen hier deshalb leer. Deine Labels und Anzahlen sind sicher.",
       "title": "Einige Fotos können nicht gezeigt werden"
     },
     "result": {
       "chooseOther": "Anderen Ordner auswählen",
       "done": "Fertig",
-      "failed_one": "{{count}} Einsatz stimmte nicht überein",
-      "failed_other": "{{count}} Einsätze stimmten nicht überein",
-      "help": "Versuche es mit einem anderen Ordner. Wurden Fotos innerhalb des Ordners verschoben, funktioniert das Verknüpfen nicht. Dann ist es einfacher, den Ordner als neuen Einsatz hinzuzufügen.",
+      "failed_one": "{{count}} Kameraeinsatz stimmte nicht überein",
+      "failed_other": "{{count}} Kameraeinsätze stimmten nicht überein",
+      "help": "Versuche es mit einem anderen Ordner. Wurden Fotos innerhalb des Ordners verschoben, funktioniert das Verknüpfen nicht. Dann ist es einfacher, den Ordner als neuen Kameraeinsatz hinzuzufügen.",
       "notThere": "Dieser Ordner war nicht da",
       "sampleFiles_one": "{{count}} geprüfte Datei stimmte nicht überein",
       "sampleFiles_other": "{{count}} geprüfte Dateien stimmten nicht überein"
@@ -2638,8 +2640,8 @@
       "unknown": "Unbekannter Standort"
     },
     "toast": {
-      "done_one": "{{count}} Einsatz neu verknüpft",
-      "done_other": "{{count}} Einsätze neu verknüpft",
+      "done_one": "{{count}} Kameraeinsatz neu verknüpft",
+      "done_other": "{{count}} Kameraeinsätze neu verknüpft",
       "partly": "{{successes}} von {{total}} neu verknüpft. Einige stimmten nicht überein.",
       "seeWhy": "Diese Dateien stimmen nicht überein. Sieh dir an, was nicht passt.",
       "tryOther": "Diese Dateien stimmen nicht überein. Versuche es mit einem anderen Ordner."
@@ -2651,10 +2653,10 @@
       "title": "Gespeichert, aber nicht auf die Ergebnisse angewendet"
     },
     "skipped": {
-      "folderMissing_one": "AddaxAI findet diesen Ordner nicht:\n{{path}}\nVielleicht wurde er verschoben oder umbenannt, oder das Laufwerk wurde getrennt. Verknüpfe ihn auf der Seite „Einsätze“ neu und wende deine Einstellungen dann noch einmal an.",
-      "folderMissing_other": "AddaxAI findet {{count}} Ordner nicht, zum Beispiel:\n{{path}}\nVielleicht wurden sie verschoben oder umbenannt, oder das Laufwerk wurde getrennt. Verknüpfe sie auf der Seite „Einsätze“ neu und wende deine Einstellungen dann noch einmal an.",
-      "noFolder_one": "{{count}} Einsatz hat keinen Ordner, deshalb gibt es nichts neu zu verarbeiten. Öffne ihn auf der Seite „Einsätze“ und wähle seinen Ordner aus.",
-      "noFolder_other": "{{count}} Einsätze haben keinen Ordner, deshalb gibt es nichts neu zu verarbeiten. Öffne sie auf der Seite „Einsätze“ und wähle ihre Ordner aus.",
+      "folderMissing_one": "AddaxAI findet diesen Ordner nicht:\n{{path}}\nVielleicht wurde er verschoben oder umbenannt, oder das Laufwerk wurde getrennt. Verknüpfe ihn auf der Seite „Kameraeinsätze“ neu und wende deine Einstellungen dann noch einmal an.",
+      "folderMissing_other": "AddaxAI findet {{count}} Ordner nicht, zum Beispiel:\n{{path}}\nVielleicht wurden sie verschoben oder umbenannt, oder das Laufwerk wurde getrennt. Verknüpfe sie auf der Seite „Kameraeinsätze“ neu und wende deine Einstellungen dann noch einmal an.",
+      "noFolder_one": "{{count}} Kameraeinsatz hat keinen Ordner, deshalb gibt es nichts neu zu verarbeiten. Öffne ihn auf der Seite „Kameraeinsätze“ und wähle seinen Ordner aus.",
+      "noFolder_other": "{{count}} Kameraeinsätze haben keinen Ordner, deshalb gibt es nichts neu zu verarbeiten. Öffne sie auf der Seite „Kameraeinsätze“ und wähle ihre Ordner aus.",
       "noResults_one": "Die rohen KI-Ergebnisse dieses Ordners fehlen:\n{{path}}\nAddaxAI bewahrt sie in einem versteckten Unterordner .addaxai darin auf. Beim Kopieren oder Aufräumen eines Ordners bleiben versteckte Dateien oft zurück. Analysiere diesen Ordner noch einmal, um die neuen Einstellungen anzuwenden.",
       "noResults_other": "Die rohen KI-Ergebnisse von {{count}} Ordnern fehlen, zum Beispiel:\n{{path}}\nAddaxAI bewahrt sie in jedem Ordner in einem versteckten Unterordner .addaxai auf. Beim Kopieren oder Aufräumen eines Ordners bleiben versteckte Dateien oft zurück. Analysiere diese Ordner noch einmal, um die neuen Einstellungen anzuwenden.",
       "title_one": "Einstellungen nicht auf {{count}} Ordner angewendet",
@@ -2828,7 +2830,7 @@
       "noMatch": "Keine Sequenzen passen zu deinen Filtern",
       "noMatchHelp": "Passe deine Filter an oder setze sie zurück, um mehr Sequenzen zu sehen.",
       "none": "Noch keine Sequenzen",
-      "noneHelp": "Sequenzen entstehen automatisch, wenn du einen Einsatz analysierst. Sie gruppieren deine Fotofallenbilder nach Zeit."
+      "noneHelp": "Sequenzen entstehen automatisch, wenn du einen Kameraeinsatz analysierst. Sie gruppieren deine Fotofallenbilder nach Zeit."
     },
     "failed": {
       "addSpecies": "Die Art konnte nicht hinzugefügt werden",
@@ -3037,7 +3039,7 @@
     },
     "removeModel": {
       "confirm": "Modell entfernen",
-      "help": "Vorhandene Klassifikationen bleiben, aber für künftige Einsätze werden keine neuen erstellt. Du kannst die Klassifikation jederzeit wieder einschalten.",
+      "help": "Vorhandene Klassifikationen bleiben, aber für künftige Kameraeinsätze werden keine neuen erstellt. Du kannst die Klassifikation jederzeit wieder einschalten.",
       "title": "Klassifikationsmodell entfernen?"
     },
     "rollup": {
@@ -3176,12 +3178,12 @@
       "habitatType": "Habitattyp"
     },
     "delete": {
-      "blocked": "Dieser Standort kann nicht gelöscht werden, solange er Einsätze hat.",
-      "blockedHelp": "Damit keine Daten ohne Standort zurückbleiben, kümmere dich zuerst um die Einsätze. Du kannst sie auf der Seite „Einsätze“ einem anderen Standort zuweisen oder löschen.",
-      "deploymentCount_one": "Dieser Standort hat {{count}} Einsatz",
-      "deploymentCount_other": "Dieser Standort hat {{count}} Einsätze",
+      "blocked": "Dieser Standort kann nicht gelöscht werden, solange er Kameraeinsätze hat.",
+      "blockedHelp": "Damit keine Daten ohne Standort zurückbleiben, kümmere dich zuerst um die Kameraeinsätze. Du kannst sie auf der Seite „Kameraeinsätze“ einem anderen Standort zuweisen oder löschen.",
+      "deploymentCount_one": "Dieser Standort hat {{count}} Kameraeinsatz",
+      "deploymentCount_other": "Dieser Standort hat {{count}} Kameraeinsätze",
       "description": "Diese Aktion kann nicht rückgängig gemacht werden. Der Standort wird endgültig gelöscht.",
-      "goToDeployments": "Zu den Einsätzen",
+      "goToDeployments": "Zu den Kameraeinsätzen",
       "lossMetadata": "Der Standort und alle seine Metadaten",
       "lossTags": "Alle Schlagwörter und eigenen Felder",
       "title": "Standort löschen"
@@ -3208,8 +3210,8 @@
       "tagCount_one": "{{count}} Schlagwort",
       "tagCount_other": "{{count}} Schlagwörter",
       "tagKeys": "Schlagwortnamen",
-      "withDeployments": "Mit Einsätzen",
-      "withoutDeployments": "Ohne Einsätze"
+      "withDeployments": "Mit Kameraeinsätzen",
+      "withoutDeployments": "Ohne Kameraeinsätze"
     },
     "info": {
       "description": "Überblick über die Daten dieses Standorts.",
@@ -3256,7 +3258,7 @@
   },
   "speciesRates": {
     "about": {
-      "how": "Pro Standort gilt Rate = Beobachtungen / Fotofallentage, in der Einheit aus Ansicht > Einheit der Rate. Jeder Standort mit mindestens einem Fotofallentag im Zeitraum zählt, und ein Standort, an dem die Art nie gesehen wurde, hat die Rate null. Dann Mittelwert und Standardabweichung über die n Standorte und das 95-%-Konfidenzintervall = Mittelwert ± t × SD / √n, mit t aus der Student-Verteilung mit n − 1 Freiheitsgraden, die Methode des neuseeländischen Camera Trap Catch Index (Sweetapple & Hickling 2024). Die untere Grenze endet bei null. Mit einem Standort gibt es keine Streuung zu messen, SD und Intervall bleiben dann leer. Einsätze ohne Standort fehlen. Eine Beobachtung ohne Artlabel steht unter ihrer Klasse des Detektors.",
+      "how": "Pro Standort gilt Rate = Beobachtungen / Fotofallentage, in der Einheit aus Ansicht > Einheit der Rate. Jeder Standort mit mindestens einem Fotofallentag im Zeitraum zählt, und ein Standort, an dem die Art nie gesehen wurde, hat die Rate null. Dann Mittelwert und Standardabweichung über die n Standorte und das 95-%-Konfidenzintervall = Mittelwert ± t × SD / √n, mit t aus der Student-Verteilung mit n − 1 Freiheitsgraden, die Methode des neuseeländischen Camera Trap Catch Index (Sweetapple & Hickling 2024). Die untere Grenze endet bei null. Mit einem Standort gibt es keine Streuung zu messen, SD und Intervall bleiben dann leer. Kameraeinsätze ohne Standort fehlen. Eine Beobachtung ohne Artlabel steht unter ihrer Klasse des Detektors.",
       "what": "Eine Zeile pro Art, für die oben gewählten Standorte und Daten. Jeder Standort bekommt seine eigene Beobachtungsrate für die Art. „Mittelwert“ ist das Mittel dieser Standortraten, „SD“ zeigt, wie stark sich die Standorte unterscheiden, und das 95-%-Konfidenzintervall, wie sicher das Mittel ist. Der höchste Mittelwert steht oben. Vergleiche eine Art mit sich selbst, zwischen Zeiträumen oder Standorten, nicht mit anderen Arten: Die Rate hängt auch davon ab, wie leicht eine Art zu detektieren ist. Eine höhere Rate bedeutet also nicht mehr Tiere (Sollmann et al. 2013). Um zwei Zeiträume zu vergleichen, etwa vor und nach einer Bekämpfungsmaßnahme, stelle den ersten ein, lade die Tabelle herunter und stelle dann den anderen ein."
     },
     "page": {
@@ -3285,18 +3287,18 @@
       "label": "Tiefe der Aufteilung"
     },
     "dialog": {
-      "description": "Ein Einsatz ist eine Kamera an einer Position, die durchgehend aufnimmt, also im Grunde das, was du mit einer SD-Karte einsammelst. Enthält dein Ordner mehrere davon, teile ihn entlang der Ordnerstruktur auf, sodass jeder Teil ein sauberer einzelner Einsatz ist. Die originalen Fotos und Videos bleiben auf dem Laufwerk, wo sie sind. Referenzpunkte und Entfernungen der Entfernungsschätzung bleiben nicht erhalten.",
+      "description": "Ein Kameraeinsatz ist eine Kamera an einer Position, die durchgehend aufnimmt, also im Grunde das, was du mit einer SD-Karte einsammelst. Enthält dein Ordner mehrere davon, teile ihn entlang der Ordnerstruktur auf, sodass jeder Teil ein sauberer einzelner Kameraeinsatz ist. Die originalen Fotos und Videos bleiben auf dem Laufwerk, wo sie sind. Referenzpunkte und Entfernungen der Entfernungsschätzung bleiben nicht erhalten.",
       "original": "Ursprünglicher Ordner",
-      "title": "Einsatz aufteilen"
+      "title": "Kameraeinsatz aufteilen"
     },
-    "done_one": "In {{count}} Einsatz aufgeteilt",
-    "done_other": "In {{count}} Einsätze aufgeteilt",
+    "done_one": "In {{count}} Kameraeinsatz aufgeteilt",
+    "done_other": "In {{count}} Kameraeinsätze aufgeteilt",
     "preview": {
       "loading": "Vorschau wird geladen...",
       "none": "Keine Unterordner mit Medien in dieser Tiefe.",
       "onlyOne": "Hier enthält nur ein Ordner Dateien, es gibt also nichts aufzuteilen. Zum Aufteilen sind mindestens zwei Unterordner mit Dateien nötig.",
-      "willCreate_one": "Legt {{count}} Einsatz an:",
-      "willCreate_other": "Legt {{count}} Einsätze an:"
+      "willCreate_one": "Legt {{count}} Kameraeinsatz an:",
+      "willCreate_other": "Legt {{count}} Kameraeinsätze an:"
     },
     "toast": {
       "failed": "Aufteilen fehlgeschlagen"
@@ -3469,10 +3471,10 @@
     "about": {
       "how": "Jeder petrolfarbene Balken ist eine durchgehende Kamerasitzung: von der ersten bis zur letzten Aufnahme dieser Kamera. Ruhige Tage innerhalb einer Sitzung zählen trotzdem als aktive Fotofallentage, wie in der Fotofallenliteratur üblich. Freiraum zwischen den Balken einer Zeile heißt, dass der Standort nicht überwacht wurde.",
       "howHeatmap": "Eine Zelle der Heatmap zählt alle Fotos und Videos, die an diesem Tag an diesem Standort aufgenommen wurden, mit allen Kameras zusammen in einer Zeile. Das zeigt, wie oft die Kamera ausgelöst hat, nicht wie viele Wildtiere vorbeikamen: Eine Kamera, die auf bewegte Vegetation auslöst, wirkt genauso dunkel wie ein viel genutzter Wildwechsel. Die Farbe reicht von der niedrigsten Anzahl bis zum oberen Drittel des Bereichs, damit ein einzelner Ausnahmetag nicht alle anderen Standorte verblassen lässt. Ab mehr als einem Jahr im Bild werden die Zellen zu Wochenblöcken, damit alles lesbar bleibt. Dateien ohne Aufnahmezeit fehlen hier wie überall auf dieser Seite, zählen aber bei der Dateizahl mit, die beim Zeigen auf einen Balken erscheint.",
-      "howStacked": "Gestapelte Balken in einer Zeile bedeuten, dass der Einsatz Dateien von mehreren Kameras enthält, die gleichzeitig liefen. Das Diagramm „Gleichzeitige Kameras“ oben zählt, wie viele Kameras an jedem Kalendertag aufgenommen haben. Zeilen mit vielen Lücken oder Einsätze mit hohen Stapeln deuten meist auf ungleichen Erfassungsaufwand hin. Erwähne das im Methodenteil oder berücksichtige es in weiteren Auswertungen.",
+      "howStacked": "Gestapelte Balken in einer Zeile bedeuten, dass der Kameraeinsatz Dateien von mehreren Kameras enthält, die gleichzeitig liefen. Das Diagramm „Gleichzeitige Kameras“ oben zählt, wie viele Kameras an jedem Kalendertag aufgenommen haben. Zeilen mit vielen Lücken oder Kameraeinsätze mit hohen Stapeln deuten meist auf ungleichen Erfassungsaufwand hin. Erwähne das im Methodenteil oder berücksichtige es in weiteren Auswertungen.",
       "what": "Eine Zeile pro Standort. Das Flächendiagramm oben zeigt, wie viele Kameras an jedem Tag der gesamten Erhebung aktiv waren. Ziehe waagerecht über die Datumsachse oben, um in einen Zeitraum hineinzuzoomen.",
       "whatBars": "Die Ansicht „Balken“ zeigt, wann ein Standort überwacht wurde. Jeder petrolfarbene Balken ist ein Abschnitt von Fotofallentagen: von der ersten bis zur letzten Datei der Kamera in einem Unterordner. Freiraum zwischen den Balken derselben Zeile ist Zeit, in der der Standort nicht überwacht wurde.",
-      "whatHeatmap": "Die Ansicht „Heatmap“ zeigt, wie viel jeder Standort aufgenommen hat. Eine Zelle pro Tag, von Blassgelb für wenige Dateien bis Dunkelpetrol für viele. Das blasse Band hinter den Zellen ist der eingestellte Zeitraum des Einsatzes. Ein Stück Band ohne Zellen ist also eine Kamera, die im Einsatz war und nichts aufgenommen hat. Das können die Balken nicht zeigen."
+      "whatHeatmap": "Die Ansicht „Heatmap“ zeigt, wie viel jeder Standort aufgenommen hat. Eine Zelle pro Tag, von Blassgelb für wenige Dateien bis Dunkelpetrol für viele. Das blasse Band hinter den Zellen ist der eingestellte Zeitraum des Kameraeinsatzes. Ein Stück Band ohne Zellen ist also eine Kamera, die aufgestellt war und nichts aufgenommen hat. Das können die Balken nicht zeigen."
     },
     "bar": {
       "camera": "Kamera: {{model}}",
@@ -3484,13 +3486,13 @@
       "camerasOn_one": "{{date}}, {{count}} Kamera",
       "camerasOn_other": "{{date}}, {{count}} Kameras",
       "concurrent": "Gleichzeitige Kameras",
-      "empty": "Keine Einsätze zu zeigen",
-      "emptyHelp": "Analysiere auf der Seite „Verarbeiten“ einen Ordner, um die Zeitleiste zu füllen. Einsätze erscheinen hier, sobald ihre Dateien verarbeitet sind.",
+      "empty": "Keine Kameraeinsätze zu zeigen",
+      "emptyHelp": "Analysiere auf der Seite „Verarbeiten“ einen Ordner, um die Zeitleiste zu füllen. Kameraeinsätze erscheinen hier, sobald ihre Dateien verarbeitet sind.",
       "fileCount_one": "{{number}} Datei",
       "fileCount_other": "{{number}} Dateien",
       "loading": "Zeitleiste wird berechnet...",
-      "noDates": "Die Zeitleiste kann nicht gezeigt werden: Die Einsätze haben noch keinen Zeitraum.",
-      "openSite": "{{site}}: klicken, um „Einsätze“ gefiltert nach diesem Standort zu öffnen"
+      "noDates": "Die Zeitleiste kann nicht gezeigt werden: Die Kameraeinsätze haben noch keinen Zeitraum.",
+      "openSite": "{{site}}: klicken, um „Kameraeinsätze“ gefiltert nach diesem Standort zu öffnen"
     },
     "filter": {
       "bars": "Balken: wann jeder Standort überwacht wurde",
@@ -3512,7 +3514,7 @@
       "max": "Max. Kameras",
       "maxFull": "Höchste Zahl gleichzeitiger Kameras",
       "median": "Mediane Dauer",
-      "medianFull": "Mediane Dauer der Einsätze"
+      "medianFull": "Mediane Dauer der Kameraeinsätze"
     },
     "page": {
       "noSite": "Sie stehen in einer eigenen Zeile unten in der Zeitleiste.",
@@ -3520,8 +3522,8 @@
     },
     "sort": {
       "alpha": "Standort (A-Z)",
-      "chrono": "Erster Einsatz (ältester zuerst)",
-      "deployments": "Einsätze (meiste zuerst)",
+      "chrono": "Erster Kameraeinsatz (ältester zuerst)",
+      "deployments": "Kameraeinsätze (meiste zuerst)",
       "recent": "Letzte Aktivität",
       "trapNights": "Fotofallentage (meiste zuerst)"
     }
@@ -3536,7 +3538,7 @@
   },
   "trend": {
     "about": {
-      "how": "Pro Standort gilt Rate = Beobachtungen / Fotofallentage, in der Einheit aus Ansicht > Einheit der Rate. Ein Standort mit Aufwand und ohne Beobachtungen hat die Rate null. Dann Mittelwert und Standardabweichung über die n Standorte und das 95-%-Konfidenzintervall = Mittelwert ± t × SD / √n, mit t aus der Student-Verteilung mit n − 1 Freiheitsgraden, die Methode des neuseeländischen Camera Trap Catch Index (Sweetapple & Hickling 2024). Die untere Grenze endet bei null. Ein Standort zählt in einer Woche oder einem Monat, wenn er an mindestens 80 % der Tage aktiv war. So verzerrt eine Kamera, die mittendrin begann oder aufhörte, den Zeitraum nicht. Ein Zeitraum ohne solchen Standort ist eine Lücke, keine Null, und ebenso eine Woche oder ein Monat, die der gewählte Zeitraum abschneidet. Einsätze ohne Standort fehlen. Mit wenigen Standorten ist das Intervall breit und ungenau. Beachte deshalb die Zahl der Standorte daneben.",
+      "how": "Pro Standort gilt Rate = Beobachtungen / Fotofallentage, in der Einheit aus Ansicht > Einheit der Rate. Ein Standort mit Aufwand und ohne Beobachtungen hat die Rate null. Dann Mittelwert und Standardabweichung über die n Standorte und das 95-%-Konfidenzintervall = Mittelwert ± t × SD / √n, mit t aus der Student-Verteilung mit n − 1 Freiheitsgraden, die Methode des neuseeländischen Camera Trap Catch Index (Sweetapple & Hickling 2024). Die untere Grenze endet bei null. Ein Standort zählt in einer Woche oder einem Monat, wenn er an mindestens 80 % der Tage aktiv war. So verzerrt eine Kamera, die mittendrin begann oder aufhörte, den Zeitraum nicht. Ein Zeitraum ohne solchen Standort ist eine Lücke, keine Null, und ebenso eine Woche oder ein Monat, die der gewählte Zeitraum abschneidet. Kameraeinsätze ohne Standort fehlen. Mit wenigen Standorten ist das Intervall breit und ungenau. Beachte deshalb die Zahl der Standorte daneben.",
       "what": "Jeder Standort bekommt seine eigene Beobachtungsrate. Eine Linie ist das Mittel dieser Standortraten pro Woche oder Monat, und das Band zeigt, wie sicher dieses Mittel ist: Mit mehr Standorten oder ähnlichen Standorten ist das Band schmaler. Mit „Linien“ wählst du, was eine Linie ist: „Summiert“ zeichnet eine Linie für alle Labels im Filter zusammen, „Pro Art“ zeichnet je eine Linie für bis zu vier Arten, und „Ein Diagramm pro Art“ gibt jeder Art ein eigenes Diagramm mit eigener Skala, für eine seltene Art neben einer häufigen. Zeige auf einen Punkt, um seine Daten, sein 95-%-Konfidenzintervall und die Zahl der Standorte dahinter zu sehen. Eine Beobachtung zählt Individuen: Pro Ereignis zählt die bestätigte Anzahl oder die Anzahl der KI, wenn noch nichts bestätigt ist. Ein Fotofallentag ist ein Tag, an dem eine Kamera aktiv war. Das Mittel der Standortraten weicht von der einzelnen Rate im Dashboard ab, wenn Standorte unterschiedlich lange liefen: Hier zählt jeder Standort gleich viel. Die Rate ist ein Index dafür, wie viele Tiere es gibt, keine Zählung. Sie kann der Dichte gut folgen (Rovero & Marshall 2009), steigt und fällt aber auch mit der Aktivität der Tiere, zum Beispiel zwischen den Jahreszeiten."
     },
     "chart": {

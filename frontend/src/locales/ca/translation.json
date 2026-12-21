@@ -780,11 +780,18 @@
     },
     "delete": {
       "deployment": "Desplegament",
+      "deploymentCount": "Desplegaments ({{number}})",
       "description": "Aquesta acció no es pot desfer. Se suprimirà definitivament el desplegament i totes les dades associades.",
+      "descriptionMany": "Aquesta acció no es pot desfer. Se suprimiran definitivament aquests desplegaments i totes les dades associades.",
       "lossFiles": "Tots els registres de fitxers, les observacions i les seqüències",
       "lossMetadata": "El desplegament i totes les seves metadades",
+      "lossMetadataMany": "Els desplegaments i totes les seves metadades",
       "lossVerifications": "Totes les validacions fetes per persones en aquestes observacions",
-      "title": "Suprimeix el desplegament"
+      "selected": "Suprimeix ({{number}})",
+      "title": "Suprimeix el desplegament",
+      "titleMany_one": "Suprimeix {{count}} desplegament",
+      "titleMany_many": "Suprimeix {{count}} desplegaments",
+      "titleMany_other": "Suprimeix {{count}} desplegaments"
     },
     "empty": {
       "noMatch": "Cap desplegament no coincideix amb els filtres.",
@@ -1387,18 +1394,15 @@
       "clearing": "S’estan esborrant els resultats anteriors…",
       "continue": "Continua",
       "continueTitle": "Voleu continuar l’anàlisi?",
-      "detectionDone_one": "La detecció ja havia acabat per a l’única foto ({{total}}) quan es va interrompre l’anàlisi. Continua omet la detecció. Els passos posteriors a la detecció es tornen a executar.",
-      "detectionDone_many": "La detecció ja havia acabat per a les {{total}} fotos quan es va interrompre l’anàlisi. Continua omet la detecció. Els passos posteriors a la detecció es tornen a executar.",
-      "detectionDone_other": "La detecció ja havia acabat per a les {{total}} fotos quan es va interrompre l’anàlisi. Continua omet la detecció. Els passos posteriors a la detecció es tornen a executar.",
-      "detectionPartial_one": "La detecció havia arribat a {{done}} de {{total}} foto quan es va interrompre l’anàlisi. Continua la reprèn des d’allà. Els passos posteriors a la detecció es tornen a executar.",
-      "detectionPartial_many": "La detecció havia arribat a {{done}} de {{total}} fotos quan es va interrompre l’anàlisi. Continua la reprèn des d’allà. Els passos posteriors a la detecció es tornen a executar.",
-      "detectionPartial_other": "La detecció havia arribat a {{done}} de {{total}} fotos quan es va interrompre l’anàlisi. Continua la reprèn des d’allà. Els passos posteriors a la detecció es tornen a executar.",
       "failedHelp": "L’anàlisi anterior es va interrompre. Els seus resultats no es poden recuperar, de manera que l’anàlisi torna a començar des del principi.",
       "failedTitle": "Voleu tornar a executar l’anàlisi?",
       "files_one": "{{number}} fitxer",
       "files_many": "{{number}} fitxers",
       "files_other": "{{number}} fitxers",
       "help": "Si la torneu a executar, se suprimeixen els resultats actuals i es comença de zero.",
+      "interrupted_one": "L’anàlisi es va interrompre després de {{done}} de {{total}} fitxer. Continua la reprèn des d’allà.",
+      "interrupted_many": "L’anàlisi es va interrompre després de {{done}} de {{total}} fitxers. Continua la reprèn des d’allà.",
+      "interrupted_other": "L’anàlisi es va interrompre després de {{done}} de {{total}} fitxers. Continua la reprèn des d’allà.",
       "progressLost": "Perdreu el progrés de la validació i dels nombres.",
       "run": "Executa l’anàlisi",
       "someCountsConfirmed_one": "{{done}} de {{number}} nombre confirmat ({{percent}})",
@@ -2218,7 +2222,6 @@
       "done": "Detecció completada",
       "load": "S’està preparant el detector…",
       "prepare": "S’està preparant MegaDetector…",
-      "resume": "La detecció continua des d’on es va aturar: {{done}} de {{total}} fotos ja fetes",
       "run": "S’està fent la detecció en {{images}} fotos…"
     },
     "distance": {
@@ -2296,7 +2299,6 @@
       "processed": "S’han processat correctament {{deployments}} desplegaments",
       "refine": "S’estan refinant els resultats…",
       "refineCount": "S’estan refinant els resultats: {{done}}/{{total}}",
-      "reuse": "La detecció ja havia acabat en l’anàlisi interrompuda; es reutilitza",
       "save": "S’està desant a la base de dades: {{done}}/{{total}}",
       "start": "La tasca ha començat, s’està preparant…",
       "videos": "S’estan preparant els vídeos…"
@@ -2432,7 +2434,7 @@
       "retry": "Torna a provar la preparació",
       "start": "Comença la preparació",
       "startFailed": "No s’ha pogut iniciar la preparació del model",
-      "steps": "Es baixarà el model i es prepararà l’entorn.",
+      "steps": "Es baixarà o s’actualitzarà el que necessita.",
       "title": "S’està preparant el model…",
       "unknownError": "Hi ha hagut un error desconegut"
     },

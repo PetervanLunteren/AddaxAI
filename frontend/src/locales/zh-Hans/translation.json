@@ -708,11 +708,16 @@
     },
     "delete": {
       "deployment": "布设",
+      "deploymentCount": "布设（{{number}}）",
       "description": "此操作无法撤销。该布设及所有相关数据将被永久删除。",
+      "descriptionMany": "此操作无法撤销。这些布设及所有相关数据将被永久删除。",
       "lossFiles": "所有文件记录、观测记录和序列",
       "lossMetadata": "该布设及其所有元数据",
+      "lossMetadataMany": "这些布设及其所有元数据",
       "lossVerifications": "对这些观测记录的所有人工复核",
-      "title": "删除布设"
+      "selected": "删除（{{number}}）",
+      "title": "删除布设",
+      "titleMany_other": "删除 {{count}} 个布设"
     },
     "empty": {
       "noMatch": "没有符合筛选条件的布设。",
@@ -1249,12 +1254,11 @@
       "clearing": "正在清除之前的结果…",
       "continue": "继续",
       "continueTitle": "继续分析？",
-      "detectionDone_other": "运行中断前，全部 {{total}} 张照片的检测已完成。“继续”会跳过检测，检测之后的步骤将重新运行。",
-      "detectionPartial_other": "运行中断前，检测已完成 {{done}}/{{total}} 张照片。“继续”会从该处接着进行，检测之后的步骤将重新运行。",
       "failedHelp": "上次运行被中断。其结果无法恢复，因此分析将从头开始。",
       "failedTitle": "重新运行分析？",
       "files_other": "{{number}} 个文件",
       "help": "重新运行会删除现有的分析输出并重新开始。",
+      "interrupted_other": "运行在完成 {{done}}/{{total}} 个文件后中断。“继续”会从该处接着进行。",
       "progressLost": "您的复核和数量确认进度将丢失。",
       "run": "运行分析",
       "someCountsConfirmed_other": "已确认 {{done}}/{{number}} 个数量（{{percent}}）",
@@ -2004,7 +2008,6 @@
       "done": "检测完成",
       "load": "正在初始化检测器...",
       "prepare": "正在准备 MegaDetector...",
-      "resume": "从检测中断处继续：已完成 {{done}}/{{total}} 张照片",
       "run": "正在对 {{images}} 张照片进行检测..."
     },
     "distance": {
@@ -2082,7 +2085,6 @@
       "processed": "已成功处理 {{deployments}} 次布设",
       "refine": "正在优化结果...",
       "refineCount": "正在优化结果：{{done}}/{{total}}",
-      "reuse": "中断的运行中已完成检测，正在沿用其结果",
       "save": "正在保存到数据库：{{done}}/{{total}}",
       "start": "任务已开始，正在准备...",
       "videos": "正在准备视频..."
@@ -2218,7 +2220,7 @@
       "retry": "重新准备",
       "start": "开始准备",
       "startFailed": "无法开始准备模型",
-      "steps": "AddaxAI 将下载模型并准备环境。",
+      "steps": "AddaxAI 将下载或更新所需内容。",
       "title": "正在准备模型...",
       "unknownError": "发生未知错误"
     },

@@ -780,11 +780,18 @@
     },
     "delete": {
       "deployment": "Despliegue",
+      "deploymentCount": "Despliegues ({{number}})",
       "description": "Esta acción no se puede deshacer. Se eliminarán de forma permanente el despliegue y todos sus datos.",
+      "descriptionMany": "Esta acción no se puede deshacer. Se eliminarán de forma permanente estos despliegues y todos sus datos.",
       "lossFiles": "Todos los registros de archivos, observaciones y secuencias",
       "lossMetadata": "El despliegue y todos sus metadatos",
+      "lossMetadataMany": "Los despliegues y todos sus metadatos",
       "lossVerifications": "Todas las verificaciones humanas de esas observaciones",
-      "title": "Eliminar despliegue"
+      "selected": "Eliminar ({{number}})",
+      "title": "Eliminar despliegue",
+      "titleMany_one": "Eliminar {{count}} despliegue",
+      "titleMany_many": "Eliminar {{count}} despliegues",
+      "titleMany_other": "Eliminar {{count}} despliegues"
     },
     "empty": {
       "noMatch": "Ningún despliegue coincide con los filtros.",
@@ -1387,18 +1394,15 @@
       "clearing": "Borrando los resultados anteriores…",
       "continue": "Continuar",
       "continueTitle": "¿Continuar el análisis?",
-      "detectionDone_one": "La detección terminó para la única foto ({{total}}) antes de que se interrumpiera el análisis. Continuar omite la detección. Los pasos posteriores se ejecutan de nuevo.",
-      "detectionDone_many": "La detección terminó para las {{total}} fotos antes de que se interrumpiera el análisis. Continuar omite la detección. Los pasos posteriores se ejecutan de nuevo.",
-      "detectionDone_other": "La detección terminó para las {{total}} fotos antes de que se interrumpiera el análisis. Continuar omite la detección. Los pasos posteriores se ejecutan de nuevo.",
-      "detectionPartial_one": "La detección llegó a {{done}} de {{total}} foto antes de que se interrumpiera el análisis. Continuar sigue desde ahí. Los pasos posteriores a la detección se ejecutan de nuevo.",
-      "detectionPartial_many": "La detección llegó a {{done}} de {{total}} fotos antes de que se interrumpiera el análisis. Continuar sigue desde ahí. Los pasos posteriores a la detección se ejecutan de nuevo.",
-      "detectionPartial_other": "La detección llegó a {{done}} de {{total}} fotos antes de que se interrumpiera el análisis. Continuar sigue desde ahí. Los pasos posteriores a la detección se ejecutan de nuevo.",
       "failedHelp": "El análisis anterior se interrumpió. Sus resultados no se pueden recuperar, así que el análisis empieza desde el principio.",
       "failedTitle": "¿Ejecutar el análisis otra vez?",
       "files_one": "{{number}} archivo",
       "files_many": "{{number}} archivos",
       "files_other": "{{number}} archivos",
       "help": "Al repetir el análisis, se eliminan los resultados existentes y se empieza de cero.",
+      "interrupted_one": "El análisis se interrumpió tras {{done}} de {{total}} archivo. Continuar sigue desde ahí.",
+      "interrupted_many": "El análisis se interrumpió tras {{done}} de {{total}} archivos. Continuar sigue desde ahí.",
+      "interrupted_other": "El análisis se interrumpió tras {{done}} de {{total}} archivos. Continuar sigue desde ahí.",
       "progressLost": "Perderás tu progreso de verificación y de números.",
       "run": "Ejecutar análisis",
       "someCountsConfirmed_one": "{{done}} de {{number}} número confirmado ({{percent}})",
@@ -2218,7 +2222,6 @@
       "done": "Detección terminada",
       "load": "Preparando el detector...",
       "prepare": "Preparando MegaDetector...",
-      "resume": "La detección continúa donde se detuvo: {{done}} de {{total}} fotos ya hechas",
       "run": "Detectando en {{images}} fotos..."
     },
     "distance": {
@@ -2296,7 +2299,6 @@
       "processed": "{{deployments}} despliegues procesados correctamente",
       "refine": "Refinando resultados...",
       "refineCount": "Refinando resultados: {{done}}/{{total}}",
-      "reuse": "La detección ya terminó en el análisis interrumpido, se reutiliza",
       "save": "Guardando en la base de datos: {{done}}/{{total}}",
       "start": "Tarea iniciada, preparando...",
       "videos": "Preparando los videos..."
@@ -2432,7 +2434,7 @@
       "retry": "Reintentar la preparación",
       "start": "Iniciar configuración",
       "startFailed": "No se pudo iniciar la preparación del modelo",
-      "steps": "Descargaremos el modelo y prepararemos el entorno.",
+      "steps": "Descargaremos o actualizaremos lo que necesita.",
       "title": "Preparando el modelo...",
       "unknownError": "Se produjo un error desconocido"
     },

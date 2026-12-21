@@ -780,11 +780,18 @@
     },
     "delete": {
       "deployment": "Implantação",
+      "deploymentCount": "Implantações ({{number}})",
       "description": "Não é possível desfazer esta ação. Ela exclui para sempre a implantação e todos os dados associados.",
+      "descriptionMany": "Não é possível desfazer esta ação. Ela exclui para sempre estas implantações e todos os dados associados.",
       "lossFiles": "Todos os registros de arquivos, observações e sequências",
       "lossMetadata": "A implantação e todos os seus metadados",
+      "lossMetadataMany": "As implantações e todos os seus metadados",
       "lossVerifications": "Todas as validações feitas por pessoas nessas observações",
-      "title": "Excluir implantação"
+      "selected": "Excluir ({{number}})",
+      "title": "Excluir implantação",
+      "titleMany_one": "Excluir {{count}} implantação",
+      "titleMany_many": "Excluir {{count}} implantações",
+      "titleMany_other": "Excluir {{count}} implantações"
     },
     "empty": {
       "noMatch": "Nenhuma implantação corresponde aos filtros.",
@@ -1387,18 +1394,15 @@
       "clearing": "Limpando os resultados anteriores…",
       "continue": "Continuar",
       "continueTitle": "Continuar a análise?",
-      "detectionDone_one": "A detecção já tinha terminado para a única foto ({{total}}) quando a análise foi interrompida. Continuar pula a detecção. As etapas depois da detecção são executadas de novo.",
-      "detectionDone_many": "A detecção já tinha terminado para todas as {{total}} fotos quando a análise foi interrompida. Continuar pula a detecção. As etapas depois da detecção são executadas de novo.",
-      "detectionDone_other": "A detecção já tinha terminado para todas as {{total}} fotos quando a análise foi interrompida. Continuar pula a detecção. As etapas depois da detecção são executadas de novo.",
-      "detectionPartial_one": "A detecção chegou a {{done}} de {{total}} foto antes de a análise ser interrompida. Continuar retoma desse ponto. As etapas depois da detecção são executadas de novo.",
-      "detectionPartial_many": "A detecção chegou a {{done}} de {{total}} fotos antes de a análise ser interrompida. Continuar retoma desse ponto. As etapas depois da detecção são executadas de novo.",
-      "detectionPartial_other": "A detecção chegou a {{done}} de {{total}} fotos antes de a análise ser interrompida. Continuar retoma desse ponto. As etapas depois da detecção são executadas de novo.",
       "failedHelp": "A análise anterior foi interrompida. Não é possível recuperar os resultados, então a análise começa do início.",
       "failedTitle": "Executar a análise de novo?",
       "files_one": "{{number}} arquivo",
       "files_many": "{{number}} arquivos",
       "files_other": "{{number}} arquivos",
       "help": "Refazer exclui os resultados da análise existente e começa do zero.",
+      "interrupted_one": "A análise foi interrompida depois de {{done}} de {{total}} arquivo. Continuar retoma desse ponto.",
+      "interrupted_many": "A análise foi interrompida depois de {{done}} de {{total}} arquivos. Continuar retoma desse ponto.",
+      "interrupted_other": "A análise foi interrompida depois de {{done}} de {{total}} arquivos. Continuar retoma desse ponto.",
       "progressLost": "Seu andamento na validação e nas quantidades será perdido.",
       "run": "Executar análise",
       "someCountsConfirmed_one": "{{done}} de {{number}} quantidade confirmada ({{percent}})",
@@ -2218,7 +2222,6 @@
       "done": "Detecção concluída",
       "load": "Preparando o detector...",
       "prepare": "Preparando o MegaDetector...",
-      "resume": "Continuando de onde a detecção parou: {{done}} de {{total}} fotos já concluídas",
       "run": "Detectando em {{images}} fotos..."
     },
     "distance": {
@@ -2296,7 +2299,6 @@
       "processed": "{{deployments}} implantações processadas",
       "refine": "Refinando resultados...",
       "refineCount": "Refinando resultados: {{done}}/{{total}}",
-      "reuse": "A detecção já tinha terminado na análise interrompida, os resultados são reaproveitados",
       "save": "Salvando no banco de dados: {{done}}/{{total}}",
       "start": "Tarefa iniciada, preparando...",
       "videos": "Preparando vídeos..."
@@ -2432,7 +2434,7 @@
       "retry": "Tentar preparar de novo",
       "start": "Iniciar preparação",
       "startFailed": "Não foi possível iniciar a preparação do modelo",
-      "steps": "Vamos baixar o modelo e preparar o ambiente.",
+      "steps": "Vamos baixar ou atualizar o que ele precisa.",
       "title": "Preparando o modelo...",
       "unknownError": "Ocorreu um erro desconhecido"
     },

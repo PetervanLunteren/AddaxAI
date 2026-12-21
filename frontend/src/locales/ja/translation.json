@@ -708,11 +708,16 @@
     },
     "delete": {
       "deployment": "設置",
+      "deploymentCount": "設置（{{number}}）",
       "description": "この操作は元に戻せません。設置と関連するすべてのデータが完全に削除されます。",
+      "descriptionMany": "この操作は元に戻せません。これらの設置と関連するすべてのデータが完全に削除されます。",
       "lossFiles": "すべてのファイル記録、観察記録、シーケンス",
       "lossMetadata": "設置とそのすべてのメタデータ",
+      "lossMetadataMany": "設置とそのすべてのメタデータ",
       "lossVerifications": "これらの観察記録に対する人によるすべての確認",
-      "title": "設置を削除"
+      "selected": "削除（{{number}}）",
+      "title": "設置を削除",
+      "titleMany_other": "{{count}}件の設置を削除"
     },
     "empty": {
       "noMatch": "条件に一致する設置がありません。",
@@ -1249,12 +1254,11 @@
       "clearing": "以前の結果を消去中…",
       "continue": "続行",
       "continueTitle": "解析を続行しますか？",
-      "detectionDone_other": "中断される前に、写真{{total}}枚すべての検出が完了していました。続行すると検出は省略され、検出より後の手順がもう一度実行されます。",
-      "detectionPartial_other": "中断される前に、写真{{total}}枚中{{done}}枚の検出が完了していました。続行すると、その続きから始まります。検出より後の手順はもう一度実行されます。",
       "failedHelp": "前回の解析は中断されました。結果を復元できないため、最初から解析します。",
       "failedTitle": "解析をもう一度実行しますか？",
       "files_other": "ファイル{{number}}件",
       "help": "再実行すると、既存の解析結果が削除され、最初からやり直しになります。",
+      "interrupted_other": "ファイル{{total}}件中{{done}}件の時点で実行が中断されました。続行すると、その続きから始まります。",
       "progressLost": "ラベルの確認と個体数の確定の進み具合は失われます。",
       "run": "解析を実行",
       "someCountsConfirmed_other": "個体数{{number}}件中{{done}}件を確定済み（{{percent}}）",
@@ -2004,7 +2008,6 @@
       "done": "検出が完了しました",
       "load": "検出モデルを準備中...",
       "prepare": "MegaDetectorを準備中...",
-      "resume": "検出が中断したところから続行中：写真{{total}}枚中{{done}}枚が完了済み",
       "run": "写真{{images}}枚で検出を実行中..."
     },
     "distance": {
@@ -2082,7 +2085,6 @@
       "processed": "設置{{deployments}}件を処理しました",
       "refine": "結果を調整中...",
       "refineCount": "結果を調整中：{{done}}/{{total}}",
-      "reuse": "中断された解析で検出は完了しているため、その結果を使用します",
       "save": "データベースに保存中：{{done}}/{{total}}",
       "start": "処理を開始しました。準備中...",
       "videos": "動画を準備中..."
@@ -2218,7 +2220,7 @@
       "retry": "準備を再試行",
       "start": "準備を開始",
       "startFailed": "モデルの準備を開始できませんでした",
-      "steps": "モデルをダウンロードし、環境を準備します。",
+      "steps": "必要なものをダウンロードまたは更新します。",
       "title": "モデルを準備中...",
       "unknownError": "不明なエラーが発生しました"
     },

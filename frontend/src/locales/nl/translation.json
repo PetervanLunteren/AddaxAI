@@ -744,11 +744,17 @@
     },
     "delete": {
       "deployment": "Plaatsing",
+      "deploymentCount": "Plaatsingen ({{number}})",
       "description": "Dit kan niet ongedaan worden gemaakt. De plaatsing en alle bijbehorende gegevens worden definitief verwijderd.",
+      "descriptionMany": "Dit kan niet ongedaan worden gemaakt. De plaatsingen en alle bijbehorende gegevens worden definitief verwijderd.",
       "lossFiles": "Alle bestandsgegevens, waarnemingen en reeksen",
       "lossMetadata": "De plaatsing en alle metadata",
+      "lossMetadataMany": "De plaatsingen en al hun metadata",
       "lossVerifications": "Alle controles door mensen van die waarnemingen",
-      "title": "Plaatsing verwijderen"
+      "selected": "Verwijderen ({{number}})",
+      "title": "Plaatsing verwijderen",
+      "titleMany_one": "{{count}} plaatsing verwijderen",
+      "titleMany_other": "{{count}} plaatsingen verwijderen"
     },
     "empty": {
       "noMatch": "Geen plaatsingen die aan je filters voldoen.",
@@ -1318,15 +1324,13 @@
       "clearing": "Vorige resultaten wissen…",
       "continue": "Doorgaan",
       "continueTitle": "Doorgaan met de analyse?",
-      "detectionDone_one": "De detectie was klaar voor de enige foto ({{total}}) voordat de analyse werd onderbroken. Doorgaan slaat de detectie over. De stappen na de detectie worden opnieuw uitgevoerd.",
-      "detectionDone_other": "De detectie was klaar voor alle {{total}} foto's voordat de analyse werd onderbroken. Doorgaan slaat de detectie over. De stappen na de detectie worden opnieuw uitgevoerd.",
-      "detectionPartial_one": "De detectie was bij {{done}} van {{total}} foto toen de analyse werd onderbroken. Doorgaan gaat daar verder. De stappen na de detectie worden opnieuw uitgevoerd.",
-      "detectionPartial_other": "De detectie was bij {{done}} van {{total}} foto's toen de analyse werd onderbroken. Doorgaan gaat daar verder. De stappen na de detectie worden opnieuw uitgevoerd.",
       "failedHelp": "De vorige analyse is onderbroken. De resultaten zijn niet meer terug te halen, dus de analyse begint van voren af aan.",
       "failedTitle": "De analyse opnieuw uitvoeren?",
       "files_one": "{{number}} bestand",
       "files_other": "{{number}} bestanden",
       "help": "Als je de analyse opnieuw uitvoert, worden de bestaande resultaten verwijderd en begin je helemaal opnieuw.",
+      "interrupted_one": "De analyse werd onderbroken na {{done}} van {{total}} bestand. Doorgaan gaat daar verder.",
+      "interrupted_other": "De analyse werd onderbroken na {{done}} van {{total}} bestanden. Doorgaan gaat daar verder.",
       "progressLost": "Je voortgang bij het controleren van labels en aantallen gaat verloren.",
       "run": "Analyse uitvoeren",
       "someCountsConfirmed_one": "{{done}} van {{number}} aantal bevestigd ({{percent}})",
@@ -2111,7 +2115,6 @@
       "done": "Detectie klaar",
       "load": "Detector voorbereiden...",
       "prepare": "MegaDetector voorbereiden...",
-      "resume": "Verder waar de detectie stopte: {{done}} van {{total}} foto's al klaar",
       "run": "Detectie uitvoeren op {{images}} foto's..."
     },
     "distance": {
@@ -2189,7 +2192,6 @@
       "processed": "{{deployments}} plaatsingen verwerkt",
       "refine": "Resultaten verfijnen...",
       "refineCount": "Resultaten verfijnen: {{done}}/{{total}}",
-      "reuse": "De detectie was al klaar in de onderbroken analyse en wordt hergebruikt",
       "save": "Opslaan in de database: {{done}}/{{total}}",
       "start": "Taak gestart, voorbereiden...",
       "videos": "Video's voorbereiden..."
@@ -2325,7 +2327,7 @@
       "retry": "Voorbereiding opnieuw proberen",
       "start": "Installatie starten",
       "startFailed": "Kon de voorbereiding van het model niet starten",
-      "steps": "We downloaden het model en maken de omgeving klaar.",
+      "steps": "We downloaden of updaten wat het nodig heeft.",
       "title": "Model voorbereiden...",
       "unknownError": "Er is een onbekende fout opgetreden"
     },

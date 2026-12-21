@@ -744,11 +744,17 @@
     },
     "delete": {
       "deployment": "Deployment",
+      "deploymentCount": "Deployments ({{number}})",
       "description": "This action cannot be undone. This will permanently delete the deployment and all associated data.",
+      "descriptionMany": "This action cannot be undone. This will permanently delete these deployments and all associated data.",
       "lossFiles": "All file records, observations, and sequences",
       "lossMetadata": "The deployment and all its metadata",
+      "lossMetadataMany": "The deployments and all their metadata",
       "lossVerifications": "All human verifications on those observations",
-      "title": "Delete deployment"
+      "selected": "Delete ({{number}})",
+      "title": "Delete deployment",
+      "titleMany_one": "Delete {{count}} deployment",
+      "titleMany_other": "Delete {{count}} deployments"
     },
     "empty": {
       "noMatch": "No deployments match your filters.",
@@ -1318,15 +1324,13 @@
       "clearing": "Clearing previous results…",
       "continue": "Continue",
       "continueTitle": "Continue the analysis?",
-      "detectionDone_one": "Detection finished for all {{total}} images before the run was interrupted. Continue skips detection. The steps after detection run again.",
-      "detectionDone_other": "Detection finished for all {{total}} images before the run was interrupted. Continue skips detection. The steps after detection run again.",
-      "detectionPartial_one": "Detection got to {{done}} of {{total}} images before the run was interrupted. Continue picks up there. The steps after detection run again.",
-      "detectionPartial_other": "Detection got to {{done}} of {{total}} images before the run was interrupted. Continue picks up there. The steps after detection run again.",
       "failedHelp": "The previous run was interrupted. Its results cannot be recovered, so the analysis starts from the beginning.",
       "failedTitle": "Run the analysis again?",
       "files_one": "{{number}} file",
       "files_other": "{{number}} files",
       "help": "Re-running deletes the existing analysis output and starts fresh.",
+      "interrupted_one": "The run was interrupted after {{done}} of {{total}} file. Continue picks up there.",
+      "interrupted_other": "The run was interrupted after {{done}} of {{total}} files. Continue picks up there.",
       "progressLost": "Your verification and count progress will be lost.",
       "run": "Run analysis",
       "someCountsConfirmed_one": "{{done}} of {{number}} counts confirmed ({{percent}})",
@@ -2111,7 +2115,6 @@
       "done": "Detection complete",
       "load": "Initializing detector...",
       "prepare": "Preparing MegaDetector...",
-      "resume": "Continuing where detection stopped: {{done}} of {{total}} images already done",
       "run": "Running detection on {{images}} images..."
     },
     "distance": {
@@ -2189,7 +2192,6 @@
       "processed": "Successfully processed {{deployments}} deployments",
       "refine": "Refining results...",
       "refineCount": "Refining results: {{done}}/{{total}}",
-      "reuse": "Detection already finished in the interrupted run, reusing it",
       "save": "Saving to database: {{done}}/{{total}}",
       "start": "Job started, preparing...",
       "videos": "Preparing videos..."
@@ -2325,7 +2327,7 @@
       "retry": "Retry preparation",
       "start": "Start setup",
       "startFailed": "Failed to start model preparation",
-      "steps": "We'll download the model and prepare the environment.",
+      "steps": "We'll download or update what it needs.",
       "title": "Preparing model...",
       "unknownError": "Unknown error occurred"
     },
