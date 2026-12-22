@@ -254,7 +254,9 @@ class BulkRelinkItem(BaseModel):
 
     deployment_id: str = Field(..., description="Deployment to relink")
     new_folder_path: str = Field(
-        ..., min_length=1, description="New absolute folder path"
+        ...,
+        min_length=1,
+        description="The deployment's new folder, or any folder above it",
     )
 
 

@@ -447,7 +447,7 @@ def group_broken_deployments(
     each group, rank siblings of the surviving parent by name similarity
     to the deepest-missing-ancestor and return the best match as
     `suggested_path`. A candidate is only offered once
-    `verify_deployment_folder` says it really holds the deployment's
+    `verify_relink_folder` says it really holds the deployment's
     files, so the banner can never suggest a folder the relink will then
     refuse.
     """
@@ -541,8 +541,8 @@ def group_broken_deployments(
             # call) means nothing to verify against, so fall back to the
             # existence check rather than suppressing every suggestion.
             if sample_deployment is not None:
-                verdict = crud_deployment.verify_deployment_folder(
-                    sample_deployment, str(reconstructed)
+                verdict = crud_deployment.verify_relink_folder(
+                    db, sample_deployment, str(reconstructed)
                 )
                 if verdict.status != "valid":
                     continue

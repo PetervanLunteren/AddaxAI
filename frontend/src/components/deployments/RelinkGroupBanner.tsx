@@ -31,7 +31,6 @@ import type {
 import {
   diffPaths,
   leafName,
-  replacePrefix,
 } from "../../lib/path-utils";
 import type { PrefixGroup } from "../../lib/path-utils";
 import { Button } from "../ui/button";
@@ -75,9 +74,7 @@ export function RelinkGroupBanner({
 
   // Synthesize the legacy PrefixGroup shape the dialog expects. The
   // appended "/" is for the dialog's display slice (it trims the prefix
-  // plus one separator off each path); replacePrefix strips trailing
-  // separators of either style itself, so the "/" is safe on Windows
-  // paths too.
+  // plus one separator off each path).
   const dialogGroup = useMemo<PrefixGroup<DeploymentPathItem>>(
     () => ({
       prefix: missingPath + "/",
@@ -90,11 +87,7 @@ export function RelinkGroupBanner({
     mutationFn: (newParentPath: string) => {
       const replacements = group.items.map((item) => ({
         deployment_id: item.id,
-        new_folder_path: replacePrefix(
-          item.folder_path,
-          dialogGroup.prefix,
-          newParentPath
-        ),
+        new_folder_path: newParentPath,
       }));
       return deploymentsApi.bulkRelink({ replacements });
     },

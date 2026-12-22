@@ -3,6 +3,7 @@
 import io
 import os
 from datetime import date, datetime
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -770,28 +771,6 @@ def test_relink_refusal_names_a_missing_file(db, tmp_path, caplog):
     assert "Relink refused" in caplog.text
 
 
-def test_relink_to_the_folder_it_was_already_at_says_so(db, tmp_path):
-    """A candidate equal to the current folder means the caller sent the
-    old path back (a frontend substitution bug did, for 69 deployments at
-    once). The refusal must name that, and keep the "Folder not found"
-    prefix the dialog's headline keys on."""
-    import shutil
-
-    from app.api.crud.deployment import relink_deployment
-
-    old = tmp_path / "old"
-    deployment = _deployment_with_files_on_disk(db, old, [("a.jpg", 100)])
-    shutil.rmtree(old)
-
-    result = relink_deployment(db, deployment.id, str(old))
-
-    assert result.success is False
-    assert len(result.verify_result.mismatches) == 1
-    reason = result.verify_result.mismatches[0]
-    assert reason.startswith("Folder not found")
-    assert "already at" in reason
-
-
 def test_relink_refusal_changes_nothing_in_the_database(db, tmp_path):
     """The refusal path must not half-apply. Files keep their old paths and
     the deployment keeps its folder, so retrying with the right folder is
@@ -828,6 +807,134 @@ def test_relink_succeeds_when_the_folder_really_holds_the_files(db, tmp_path):
     assert result.files_rewritten == 1
     assert deployment.folder_path == str(moved)
     assert deployment.folder_status == "valid"
+
+
+# ---------------------------------------------------------------------------
+# The picked folder may be any level at or above the deployment.
+#
+# The front end used to glue the rest of the old path onto the picked folder,
+# so only the exact replacement of the missing ancestor worked. A user whose
+# photos moved from `Jan/Apr/<day>` to `Apr/<day>` picked `Apr`, and the app
+# looked in `Apr/Apr/<day>` (email, 2026-12-22).
+
+
+def _two_days_moved_out_of_january(db, tmp_path):
+    """`Jan/Apr/<day>` became `Apr/<day>`. Returns the drive and deployments."""
+    old = tmp_path / "Jan" / "Apr"
+    first = _deployment_with_files_on_disk(db, old / "20190410", [("a.jpg", 100)])
+    second = _deployment_with_files_on_disk(db, old / "20190409", [("a.jpg", 200)])
+    old.rename(tmp_path / "Apr")
+    old.parent.rmdir()
+    return tmp_path, [first, second]
+
+
+def _bulk_relink(client, deployments, folder):
+    body = client.post(
+        "/api/deployments/bulk-relink",
+        json={
+            "replacements": [
+                {"deployment_id": d.id, "new_folder_path": str(folder)}
+                for d in deployments
+            ]
+        },
+    ).json()
+    return [r["success"] for r in body["results"]]
+
+
+@pytest.mark.parametrize("picked", ["Apr", "."])
+def test_relink_accepts_the_photo_folder_and_the_one_above_it(
+    client, db, tmp_path, picked
+):
+    drive, deployments = _two_days_moved_out_of_january(db, tmp_path)
+
+    assert _bulk_relink(client, deployments, drive / picked) == [True, True]
+
+    for deployment, day in zip(deployments, ["20190410", "20190409"], strict=True):
+        db.refresh(deployment)
+        assert deployment.folder_path == str(drive / "Apr" / day)
+        assert deployment.files[0].file_path == str(drive / "Apr" / day / "a.jpg")
+        assert deployment.folder_status == "valid"
+
+
+def test_relink_with_one_deployments_own_folder_leaves_the_others(
+    client, db, tmp_path
+):
+    """The same file name in both days: the size tells them apart."""
+    drive, deployments = _two_days_moved_out_of_january(db, tmp_path)
+
+    assert _bulk_relink(client, deployments, drive / "Apr" / "20190410") == [True, False]
+
+    db.refresh(deployments[1])
+    assert deployments[1].folder_path == str(tmp_path / "Jan" / "Apr" / "20190409")
+
+
+def test_relink_refusal_names_the_closest_folder(db, tmp_path):
+    """The folder with the right name but other photos, not the picked one."""
+    from app.api.crud.deployment import relink_deployment
+
+    deployment = _deployment_with_files_on_disk(
+        db, tmp_path / "old" / "cam1", [("a.jpg", 100)]
+    )
+    close = tmp_path / "new" / "cam1"
+    close.mkdir(parents=True)
+    (close / "a.jpg").write_bytes(b"y" * 999)
+
+    result = relink_deployment(db, deployment.id, str(close.parent))
+
+    assert result.success is False
+    assert result.verify_result.mismatches == [
+        f"Size mismatch at {close / 'a.jpg'}: expected 100, got 999"
+    ]
+
+
+def test_relink_drops_the_old_drive_letter(db, tmp_path):
+    """Joining `H:/` onto the picked folder would replace it on Windows."""
+    from app.api.crud.deployment import relink_deployment
+
+    deployment = _deployment_with_files_on_disk(
+        db, tmp_path / "Apr" / "cam1", [("a.jpg", 100)]
+    )
+    old = "H:\\Jan\\Apr\\cam1"
+    deployment.folder_path = old
+    deployment.files[0].file_path = str(Path(old) / "a.jpg")
+    db.commit()
+
+    result = relink_deployment(db, deployment.id, str(tmp_path))
+
+    assert result.success is True
+    assert deployment.folder_path == str(tmp_path / "Apr" / "cam1")
+    assert deployment.files[0].file_path == str(tmp_path / "Apr" / "cam1" / "a.jpg")
+
+
+def test_relink_refuses_when_no_file_can_be_compared(client, db, tmp_path):
+    """File rows outside the deployment folder leave nothing to compare. That
+    used to pass as valid: any folder was accepted and no path rewritten."""
+    old = tmp_path / "S5 - Ridge camp waterhole"
+    deployment = _deployment_with_files_on_disk(db, old, [("a.jpg", 100)])
+    stored = str(tmp_path / "elsewhere" / "a.jpg")
+    deployment.files[0].file_path = stored
+    db.commit()
+    renamed = tmp_path / "S5 - Ridge camp waterhole 2025"
+    old.rename(renamed)
+
+    # Not offered either, or the banner would suggest what the relink refuses.
+    groups = client.post("/api/deployments/group-broken", json=_broken(deployment)).json()
+    assert groups["groups"][0]["suggested_path"] is None
+    assert _bulk_relink(client, [deployment], renamed) == [False]
+
+    db.refresh(deployment)
+    assert deployment.folder_path == str(old)
+    assert deployment.files[0].file_path == stored
+
+
+def test_relink_accepts_a_folder_for_a_deployment_without_files(db, tmp_path):
+    from app.api.crud.deployment import relink_deployment
+
+    deployment = _deployment_with_files_on_disk(db, tmp_path / "old", [])
+    moved = tmp_path / "moved"
+    moved.mkdir()
+
+    assert relink_deployment(db, deployment.id, str(moved)).success is True
 
 
 # ---------------------------------------------------------------------------

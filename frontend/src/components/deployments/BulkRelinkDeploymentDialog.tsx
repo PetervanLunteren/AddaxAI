@@ -11,17 +11,16 @@
 import { t } from "i18next";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { deploymentsApi } from "../../api/deployments";
 import type { BulkRelinkResponse, DeploymentResponse } from "../../api/types";
 import {
   leafName,
-  replacePrefix,
   type PathItem,
   type PrefixGroup,
 } from "../../lib/path-utils";
 import { Button } from "../ui/button";
+import { Callout } from "../ui/callout";
 import { Checkbox } from "../ui/checkbox";
 import {
   Dialog,
@@ -85,18 +84,15 @@ export function BulkRelinkDeploymentDialog({
 
   const missingLeaf = group ? leafName(group.prefix) : "";
 
-  // Build the replacements for this group, applying exclusions.
+  // Every deployment gets the picked folder as is. The backend finds each
+  // one's own folder at or below it.
   const replacements = useMemo(() => {
     if (!group || !newParentPath || !newParentPath.trim()) return [];
     return group.items
       .filter((item) => !excluded.has(item.id))
       .map((item) => ({
         deployment_id: item.id,
-        new_folder_path: replacePrefix(
-          item.folder_path,
-          group.prefix,
-          newParentPath
-        ),
+        new_folder_path: newParentPath,
       }));
   }, [group, newParentPath, excluded]);
 
@@ -159,7 +155,7 @@ export function BulkRelinkDeploymentDialog({
               : t("relink.dialog.title", "Find folder")}
           </DialogTitle>
           <DialogDescription>
-            {t("relink.dialog.description", "Tell us where these files are now. AddaxAI will check a few sample files to make sure it's the right folder before updating anything.")}
+            {t("relink.dialog.description", "Pick the folder where these photos are now, or a folder above it. AddaxAI checks a few files before it changes anything.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -323,37 +319,26 @@ function ResultPanel({ results, deploymentsById, siteNames }: ResultPanelProps) 
   return (
     <div className="space-y-4">
       {successes.length > 0 && (
-        <div
-          className="rounded-lg border p-3"
-          style={{
-            color: "#0f6064",
-            backgroundColor: "#0f60641a",
-            borderColor: "#0f606433",
-          }}
-        >
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <CheckCircle2 className="h-4 w-4" />
-            {t("relink.toast.done", {
-              count: successes.length,
-              defaultValue_one: "Reconnected {{count}} deployment",
-              defaultValue_other: "Reconnected {{count}} deployments",
-            })}
-          </div>
-        </div>
+        <Callout variant="success">
+          {t("relink.toast.done", {
+            count: successes.length,
+            defaultValue_one: "Reconnected {{count}} deployment",
+            defaultValue_other: "Reconnected {{count}} deployments",
+          })}
+        </Callout>
       )}
 
       {failures.length > 0 && (
-        <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 space-y-2">
-          <div className="flex items-center gap-2 text-sm font-medium text-destructive">
-            <XCircle className="h-4 w-4" />
-            {t("relink.result.failed", {
-              count: failures.length,
-              defaultValue_one: "{{count}} deployment didn't match",
-              defaultValue_other: "{{count}} deployments didn't match",
-            })}
-          </div>
+        <Callout
+          variant="error"
+          title={t("relink.result.failed", {
+            count: failures.length,
+            defaultValue_one: "{{count}} deployment didn't match",
+            defaultValue_other: "{{count}} deployments didn't match",
+          })}
+        >
           <ScrollArea className="max-h-48">
-            <div className="space-y-2 text-xs text-destructive/90">
+            <div className="space-y-2 text-xs">
               {failures.map((r) => {
                 const dep = deploymentsById.get(r.deployment_id);
                 const siteName = dep?.site_id
@@ -372,7 +357,7 @@ function ResultPanel({ results, deploymentsById, siteNames }: ResultPanelProps) 
                             checked, and the backend logs that case as
                             "1 of 0 sampled file(s)". Name what actually
                             happened instead of counting non-checks. */}
-                        <div className="opacity-80">
+                        <div>
                           {/* eslint-disable-next-line i18next/no-literal-string -- an error of the backend, always English */}
                           {r.mismatches[0].startsWith("Folder not found")
                             ? t("relink.result.notThere", "That folder wasn't there")
@@ -388,7 +373,7 @@ function ResultPanel({ results, deploymentsById, siteNames }: ResultPanelProps) 
                             wrong folder from a folder whose contents
                             changed. `break-all` because these are absolute
                             paths and the dialog is narrow. */}
-                        <ul className="mt-0.5 space-y-0.5 font-mono text-[10px] opacity-80">
+                        <ul className="mt-0.5 space-y-0.5 font-mono">
                           {r.mismatches.map((m, i) => (
                             <li key={i} className="break-all">
                               {m}
@@ -408,10 +393,10 @@ function ResultPanel({ results, deploymentsById, siteNames }: ResultPanelProps) 
               insides were rearranged can never match. Without saying so,
               the reasons above just read as "wrong folder" and the user
               keeps trying folders that cannot work. */}
-          <p className="text-xs text-destructive/90">
+          <p className="mt-2 text-xs">
             {t("relink.result.help", "Try choosing a different folder. If photos have been moved around inside the folder, reconnecting cannot work, and it is easier to add the folder again as a new deployment.")}
           </p>
-        </div>
+        </Callout>
       )}
 
     </div>

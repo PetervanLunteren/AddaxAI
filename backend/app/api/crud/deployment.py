@@ -12,7 +12,7 @@ import shutil
 import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from sqlalchemy import Select, delete, func, select
 from sqlalchemy.orm import Session, object_session
@@ -1096,16 +1096,76 @@ def check_all_deployment_folders(
     return {"checked": checked, "changed": changed, "skipped": skipped}
 
 
+def verify_relink_folder(
+    db: Session, deployment: Deployment, folder_path: str
+) -> VerifyResult:
+    """
+    `verify_deployment_folder`, but refuse a folder when the deployment has
+    files and none could be compared.
+
+    That happens when no stored file path lies under the deployment folder,
+    e.g. a Windows database restored on a Mac. A relink would then accept
+    any folder and rewrite nothing. The regular check stays lenient: such a
+    deployment can still show its photos through the stored paths.
+    """
+    result = verify_deployment_folder(deployment, folder_path)
+    if result.status != "valid" or result.checked_count > 0:
+        return result
+    has_files = db.scalar(
+        select(File.id).where(File.deployment_id == deployment.id).limit(1)
+    )
+    if has_files is None:
+        return result
+    return VerifyResult(
+        status="needs_relink",
+        checked_count=0,
+        mismatches=[
+            f"Nothing to compare: the stored file paths are not under "
+            f"{deployment.folder_path}"
+        ],
+    )
+
+
+def _find_relink_folder(
+    db: Session, deployment: Deployment, picked: str
+) -> tuple[str, VerifyResult]:
+    """
+    Find the deployment's folder at or below the folder the user picked.
+
+    Users pick the folder they know, which can be any level above the
+    deployment. So try `picked` plus every ending of the old path, longest
+    first, down to `picked` itself: for `H:/2019/Apr/cam1` that is
+    `2019/Apr/cam1`, `Apr/cam1`, `cam1`, nothing. The file check decides.
+
+    When nothing matches, the result is that of the closest folder that
+    exists, so the reasons name the most likely place.
+    """
+    # PureWindowsPath splits on both separators on every system. The first
+    # part is the drive or root, which would replace `picked` in a join.
+    tail = PureWindowsPath(deployment.folder_path or "").parts[1:]
+    refused: tuple[str, VerifyResult] | None = None
+    for start in range(len(tail) + 1):
+        candidate = str(Path(picked, *tail[start:]))
+        if not os.path.isdir(candidate):
+            continue
+        result = verify_relink_folder(db, deployment, candidate)
+        if result.status == "valid":
+            return candidate, result
+        refused = refused or (candidate, result)
+    return refused or (picked, verify_deployment_folder(deployment, picked))
+
+
 def relink_deployment(
     db: Session, deployment_id: str, new_folder_path: str
 ) -> RelinkResult:
     """
     Point a deployment at a new folder on disk.
 
-    Verifies the new folder holds the expected files (sample exists +
-    size match) and, if so, rewrites every File.file_path and
-    File.best_frame_path for the deployment to point at the new
-    location. Atomic: either all files are rewritten or none are.
+    `new_folder_path` is the deployment's folder or any folder above it
+    (`_find_relink_folder`). Verifies that the folder holds the expected
+    files (sample exists + size match) and, if so, rewrites every
+    File.file_path and File.best_frame_path for the deployment to point at
+    the new location. Atomic: either all files are rewritten or none are.
 
     Returns:
         RelinkResult with success=False and verify_result if verification
@@ -1128,21 +1188,8 @@ def relink_deployment(
 
     # Preflight: make sure the new location actually holds this deployment's
     # files. Uses the same sampling logic as the startup/modal check.
-    result = verify_deployment_folder(deployment, new_folder_path)
+    folder, result = _find_relink_folder(db, deployment, new_folder_path)
     if result.status != "valid":
-        # A candidate equal to the folder the deployment already points at
-        # means the caller sent the old path back, not that the user picked
-        # a wrong folder. A frontend path-substitution bug did exactly that
-        # for every deployment at once, and the plain "Folder not found:
-        # <old path>" it produced sent the diagnosis in circles. Keep the
-        # "Folder not found" prefix: the dialog's headline logic keys on it.
-        if os.path.normcase(os.path.normpath(new_folder_path)) == os.path.normcase(
-            os.path.normpath(deployment.folder_path)
-        ):
-            result.mismatches = [
-                f"Folder not found: {new_folder_path} "
-                f"(this is the folder it was already at)"
-            ]
         # Log every reason. The refusal is otherwise unactionable: the
         # endpoint answers 200 with the mismatch list, so a rejected relink
         # left no trace at all on the server and the user was told only how
@@ -1150,14 +1197,14 @@ def relink_deployment(
         logger.warning(
             f"Relink refused for deployment {deployment_id}: "
             f"{len(result.mismatches)} of {result.checked_count} sampled "
-            f"file(s) did not match at {new_folder_path}"
+            f"file(s) did not match at {folder} (picked: {new_folder_path})"
         )
         for mismatch in result.mismatches:
             logger.warning(f"  relink mismatch: {mismatch}")
         return RelinkResult(success=False, verify_result=result)
 
     old_folder = Path(deployment.folder_path)
-    new_folder = Path(new_folder_path)
+    new_folder = Path(folder)
     files_rewritten = 0
 
     def _rewrite(old: str | None) -> str | None:
