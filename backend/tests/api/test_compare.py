@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 from PIL import Image
@@ -106,6 +107,19 @@ def test_starting_removes_the_comparison_before(client, db, tmp_path, started):
     assert client.get(f"/api/comparisons/{last.id}").status_code == 404
 
 
+def test_a_job_started_during_the_checks_refuses_the_start(
+    client, db, tmp_path, started, monkeypatch
+):
+    """Two starts at once: the later one must not remove the folder the
+    first one works in."""
+    last = _finished(db, tmp_path)
+    monkeypatch.setattr(router.job_crud, "has_active_jobs", Mock(side_effect=[False, True]))
+    body = {"folder": str(tmp_path), "model_a": SIDE, "model_b": SIDE}
+
+    assert client.post("/api/comparisons", json=body).status_code == 409
+    assert client.get(f"/api/comparisons/{last.id}").status_code == 200
+
+
 def test_the_taxa_rows_are_normalized_at_the_start(client, db, tmp_path, started, monkeypatch):
     taxa = {"vulpes vulpes": {"species": "vulpes vulpes"}}
     monkeypatch.setattr(router, "taxa_for_model", lambda model_id: taxa)
@@ -204,6 +218,14 @@ def test_a_linked_photo_has_a_crop(client, db, tmp_path):
 
 def test_a_photo_moved_since_the_run_has_no_crop(client, db, tmp_path):
     job = _finished(db, tmp_path)
+
+    assert client.get(f"/api/comparisons/{job.id}/crops/0/0").status_code == 404
+
+
+def test_a_photo_too_large_to_open_has_no_crop(client, db, tmp_path, monkeypatch):
+    Image.new("RGB", (400, 300), "red").save(tmp_path / "a.jpg")
+    job = _finished(db, tmp_path)
+    monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 1)
 
     assert client.get(f"/api/comparisons/{job.id}/crops/0/0").status_code == 404
 

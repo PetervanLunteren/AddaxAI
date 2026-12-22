@@ -88,8 +88,11 @@ def run(db, tmp_path, monkeypatch):
             assert kw["journal"].is_file()
             step("detect videos")
             kw["progress_callback"]("1/1", 1.0, {"current": 1, "total": 1})
-            broken = {"file": "broken.mp4", "failure": "no frames", "detections": None}
-            kw["output_json"].write_text(json.dumps({**DETECTED, "images": [broken]}))
+            images = [
+                {"file": "broken.mp4", "failure": "no frames", "detections": None},
+                {"file": "b.mp4", "frames_failed": 2, "frames_processed": [0], "detections": []},
+            ]
+            kw["output_json"].write_text(json.dumps({**DETECTED, "images": images}))
 
     def resolve(project, *_):
         state.projects.append(project)
@@ -165,6 +168,8 @@ def test_detection_runs_once_then_each_model(run, db):
     assert result["pairs"][0]["a"]["label"] == "red fox"
     assert result["pairs"][0]["b"]["label"] == "wild cat"
     assert result["pairs"][0]["lowest_agreeing_level"] == "order"
+    # The window gets live what the job row keeps.
+    assert compare_worker.ws_manager.send_complete.call_args.kwargs["data"] == job.result
     # Nothing in the user's folder, nothing in the database but the job.
     assert sorted(p.name for p in run.folder.iterdir()) == ["a.jpg"]
     assert db.query(Job).count() == 1
@@ -254,7 +259,12 @@ def test_a_file_the_detector_could_not_read_is_a_warning(run):
 
     result = json.loads((compare_worker.comparison_dir(job.id) / "compare.json").read_text())
     assert result["warnings"] == [
-        {"type": "video_processing_failure", "path": "broken.mp4", "reason": "no frames"}
+        {"type": "video_processing_failure", "path": "broken.mp4", "reason": "no frames"},
+        {
+            "type": "video_frames_failed",
+            "path": "b.mp4",
+            "reason": "2 of 3 frames could not be analysed",
+        },
     ]
     assert result["boxes"] == 1
 
@@ -285,3 +295,11 @@ def test_startup_keeps_only_finished_comparisons(run, db, data_dir):
 
     assert [p.name for p in (data_dir / "comparisons").iterdir()] == [ids["completed"]]
     assert (data_dir / "thumbnails").is_dir()
+
+
+@pytest.mark.parametrize("job_id", ["..", "../../photos", "..\\..\\photos", "/photos", ""])
+def test_a_job_id_that_is_a_path_has_no_folder(job_id):
+    """An imported project package brings its job ids along, and closing
+    a comparison deletes its folder."""
+    with pytest.raises(ValueError):
+        compare_worker.comparison_dir(job_id)

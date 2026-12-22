@@ -36,7 +36,9 @@ Ranks = dict[str, str]
 def _describe(label: str, ranks: Ranks, *, listed: bool = False) -> dict[str, Any]:
     """A label with its names, written as the app's label rows have them,
     and its ranks. The kingdom is "Animalia" there, for the rollup's
-    "animal" and for a taxa list label whose rows share no class."""
+    "animal" and for a taxa list label whose rows share no class. A
+    results file does not carry the variant ("adult"), so classes that
+    differ only in it share a scientific name; the common name has it."""
     if not ranks and (listed or label == "animal"):
         scientific_name = "Animalia"
     else:

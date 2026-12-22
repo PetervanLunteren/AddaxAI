@@ -10,8 +10,10 @@ folder.
 
 import json
 from pathlib import Path
+from threading import Lock
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
+from PIL import Image
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -39,6 +41,10 @@ from app.workers.compare_worker import (
 
 router = APIRouter(prefix="/api/comparisons", tags=["comparisons"])
 
+# A start removes the folder of the comparison before it, so two at once
+# must not both see that no job runs.
+_start_lock = Lock()
+
 CROP_SIZE = 256
 
 
@@ -61,6 +67,13 @@ class CompareRequest(BaseModel):
 
 class CompareStarted(BaseModel):
     job_id: str
+
+
+def _check_no_job_runs(db: Session) -> None:
+    if job_crud.has_active_jobs(db):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Another job is running. Wait for it to finish."
+        )
 
 
 def _check_model(model_id: str, *, species: bool) -> None:
@@ -105,10 +118,7 @@ def _check_taxa_list(side: Side) -> None:
 def start_comparison(body: CompareRequest, db: Session = Depends(get_db)) -> CompareStarted:
     """Start a comparison, which removes the one before it. 409 while
     another job runs."""
-    if job_crud.has_active_jobs(db):
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "Another job is running. Wait for it to finish."
-        )
+    _check_no_job_runs(db)
     if not Path(body.folder).is_dir():
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_ENTITY, f"Folder not found: {body.folder}"
@@ -120,9 +130,10 @@ def start_comparison(body: CompareRequest, db: Session = Depends(get_db)) -> Com
     _check_taxa_list(body.model_a)
     _check_taxa_list(body.model_b)
 
-    # No job is active, so no folder here belongs to a running comparison.
-    compare_worker.remove_comparisons()
-    job = job_crud.create_job(db, JobCreate(type=JOB_TYPE, payload=body.model_dump()))
+    with _start_lock:
+        _check_no_job_runs(db)
+        compare_worker.remove_comparisons()
+        job = job_crud.create_job(db, JobCreate(type=JOB_TYPE, payload=body.model_dump()))
     ws_manager.register_start(job.id, lambda jid=job.id: compare_worker.process_comparison_job(jid))
     return CompareStarted(job_id=job.id)
 
@@ -171,7 +182,7 @@ def get_comparison_crop(
         picture, bbox = Path(job.payload["folder"]) / entry["file"], det["bbox"]
     try:
         crop = cut_crop(picture, bbox, CROP_SIZE)
-    except OSError:
+    except (OSError, Image.DecompressionBombError):
         crop = None  # moved, deleted or unreadable since the run
     if crop is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "The picture of this box is not there")

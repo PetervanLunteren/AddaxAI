@@ -16,6 +16,7 @@ from __future__ import annotations
 import asyncio
 import json
 import shutil
+import uuid
 from collections.abc import Collection
 from pathlib import Path
 from typing import Any
@@ -33,7 +34,7 @@ from app.ml.detection import MD_OUTPUT_CONFIDENCE_THRESHOLD
 from app.ml.environment_manager import EnvironmentManager
 from app.ml.inference.verified_json import write_json_verified
 from app.ml.json_pipeline import merge_json_files, run_classification_on_json
-from app.ml.json_utils import collect_md_failures
+from app.ml.json_utils import collect_md_failures, video_frame_failure
 from app.ml.manifest_manager import ManifestManager
 from app.ml.model_compare import compare_results, describe_labels
 from app.ml.model_storage import ModelStorage
@@ -47,6 +48,7 @@ from app.workers.detection_worker import (
     _resolve_run_models,
     processing_failure_warnings,
     scan_folder_for_media,
+    video_frame_failure_warnings,
 )
 
 logger = get_logger(__name__)
@@ -63,6 +65,11 @@ def _comparisons_dir() -> Path:
 
 
 def comparison_dir(job_id: str) -> Path:
+    """The job's folder. Only for an id this app made: an imported project
+    package brings job rows with ids of its own, and closing a comparison
+    deletes this folder."""
+    if str(uuid.UUID(job_id)) != job_id:
+        raise ValueError(f"Not a job id: {job_id!r}")
     return _comparisons_dir() / job_id
 
 
@@ -88,7 +95,9 @@ def remove_unfinished_comparisons() -> None:
 
 def side_project(settings: dict[str, Any]) -> ProjectBase:
     """One side as a new project with its model and label settings: the
-    detector, the frame rate, the gate and the rest are the defaults."""
+    detector, the frame rate, the gate and the rest are the defaults. The
+    labels are compared before smoothing, which works on the sequences of
+    a stored deployment."""
     return ProjectBase(
         name="Model comparison",
         classification_model_id=settings["model_id"],
@@ -107,17 +116,18 @@ async def process_comparison_job(job_id: str) -> None:
             return
         job_crud.update_job_status(db, job_id, "running")
         result = await _run(job_id, job.payload, work)
-        job_crud.update_job(
-            db, job_id, JobUpdate(status="completed", result={"boxes": result["boxes"]})
+        counts = {"boxes": result["boxes"]}
+        job_crud.update_job(db, job_id, JobUpdate(status="completed", result=counts))
+        await ws_manager.send_complete(
+            job_id, success=True, message="Comparison ready", data=counts
         )
-        await ws_manager.send_complete(job_id, success=True, message="Comparison ready")
     except JobCancelledError:
-        safe_rmtree(work)
+        await asyncio.to_thread(safe_rmtree, work)
         job_crud.update_job_status(db, job_id, "cancelled")
         await ws_manager.send_cancelled(job_id, "Comparison cancelled")
     except Exception as e:
         logger.error(f"Comparison job {job_id} failed: {e}", exc_info=True)
-        safe_rmtree(work)
+        await asyncio.to_thread(safe_rmtree, work)
         job_crud.fail_job(db, job_id, str(e))
         await ws_manager.send_error(job_id, str(e))
     finally:
@@ -248,7 +258,15 @@ async def _run(job_id: str, payload: dict[str, Any], work: Path) -> dict:
         )
         detected.append(image_json)
     detections = work / DETECTIONS_FILE
-    merge_json_files(detected, detections, job_id, detection_model_id=detector.manifest.model_id)
+    # In a thread, like every step that reads or copies a whole results
+    # file: on a large folder it would hold up the backend.
+    await asyncio.to_thread(
+        merge_json_files,
+        detected,
+        detections,
+        job_id,
+        detection_model_id=detector.manifest.model_id,
+    )
 
     # --- Each model on its own copy; the same model twice runs once ---
     classified: dict[str, Path] = {}
@@ -259,7 +277,7 @@ async def _run(job_id: str, payload: dict[str, Any], work: Path) -> dict:
         model_id = settings["model_id"]
         if model_id not in classified:
             path = work / f"classified-{side}.json"
-            shutil.copyfile(detections, path)
+            await asyncio.to_thread(shutil.copyfile, detections, path)
 
             async def on_progress(message, phase_progress, metrics=None, _side=side):
                 if metrics:
@@ -301,12 +319,23 @@ async def _run(job_id: str, payload: dict[str, Any], work: Path) -> dict:
         results["model_b"],
         labels["model_b"],
     )
-    failures = collect_md_failures(json.loads(detections.read_text(encoding="utf-8")))
-    result["warnings"] = processing_failure_warnings(failures)
+    result["warnings"] = await asyncio.to_thread(_warnings, detections)
+    # Nothing is awaited from here to the "completed" status, so a cancel
+    # is either seen here or comes too late.
     if is_cancel_requested(job_id):
         raise JobCancelledError()
     write_json_verified(work / RESULT_FILE, result)
     return result
+
+
+def _warnings(detections: Path) -> list[dict]:
+    """The files an analysis warns about: unreadable, or a video some of
+    whose frames failed."""
+    md = json.loads(detections.read_text(encoding="utf-8"))
+    frames = [failure for img in md["images"] if (failure := video_frame_failure(img))]
+    return processing_failure_warnings(collect_md_failures(md)) + video_frame_failure_warnings(
+        frames
+    )
 
 
 def _label(
