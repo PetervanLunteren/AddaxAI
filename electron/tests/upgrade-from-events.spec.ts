@@ -15,7 +15,7 @@ import { execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { launch, makeDbBeforeSequences, appWindow } from './app-harness';
+import { launch, makeDbBeforeSequences, appWindow, skipSetup } from './app-harness';
 
 // Its own port, distinct from the other suites'.
 const PORT = '8975';
@@ -51,15 +51,7 @@ test('a project from before sequences opens with its counts after the update', a
 
   const app = await launch({ userDataDir, port: PORT });
   const win = await appWindow(app);
-  // A throwaway data dir has no models, and the setup page would stand in
-  // front of every other page. Answer its one question for it.
-  await win.route('**/api/setup/status*', async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({
-      response,
-      json: { ...(await response.json()), ready: true, models_installed: true, env_installed: true },
-    });
-  });
+  await skipSetup(win);
   await expect
     .poll(() => win.url(), { timeout: 150_000 })
     .toContain(`localhost:${PORT}`);

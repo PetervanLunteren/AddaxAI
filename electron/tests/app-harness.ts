@@ -109,3 +109,19 @@ export async function appWindow(app: ElectronApplication): Promise<Page> {
   }
   throw new Error('Only DevTools appeared, never the app window');
 }
+
+/**
+ * Let the app past the setup page.
+ *
+ * A throwaway data dir has no models, and the setup page would stand in
+ * front of every other page. This answers its one question for it.
+ */
+export async function skipSetup(win: Page): Promise<void> {
+  await win.route('**/api/setup/status*', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      json: { ...(await response.json()), ready: true, models_installed: true, env_installed: true },
+    });
+  });
+}

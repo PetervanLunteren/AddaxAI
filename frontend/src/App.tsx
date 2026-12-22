@@ -458,7 +458,11 @@ function DownloadCompleteToasts() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
+      {/* useTransitions off: filters and search text live in the URL, and
+          React Router 7 would otherwise update it at low priority, which
+          React advises against for a text field (typed letters can drop).
+          This is the timing of React Router 6. */}
+      <BrowserRouter useTransitions={false}>
         <SetupGate>
           <RouteErrorBoundary>
           <Routes>
@@ -509,8 +513,11 @@ function App() {
               <Route path="export" element={<ExportPage />} />
               <Route path="settings" element={<SettingsPage />} />
               {/* A mistyped or outdated project URL lands on the
-                  dashboard instead of a blank window. */}
-              <Route path="*" element={<Navigate to="dashboard" replace />} />
+                  dashboard instead of a blank window. "../": since
+                  React Router 7 a link in a "*" route starts from the
+                  unknown address itself, so "dashboard" alone would
+                  redirect to an unknown address again, without end. */}
+              <Route path="*" element={<Navigate to="../dashboard" replace />} />
             </Route>
 
             {/* Same safety net outside a project. */}
