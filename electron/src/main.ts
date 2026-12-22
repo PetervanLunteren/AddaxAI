@@ -22,7 +22,10 @@ import { currentLanguage, ENGLISH, LANGUAGES, setLanguage, t } from './language'
 // it, a dark launch flashes white between the splash and the SPA.
 // Updated on every 'menu:theme-mode' message.
 type ThemePref = 'system' | 'light' | 'dark';
-const prefsStore = new Store<{ themePref: ThemePref; language: string }>({ name: 'prefs' });
+// lastPickDir: where the next picker starts (see pickPath).
+const prefsStore = new Store<{ themePref: ThemePref; language: string; lastPickDir: string }>({
+  name: 'prefs',
+});
 
 // The same kind of mirror for the language: the page picks it and reports
 // it ('menu:language'), and the splash and the startup error page show
@@ -1587,61 +1590,62 @@ function setupApplicationMenu(): void {
  * IPC handlers
  */
 
-// Handle folder selection dialog. The dialog is made window-modal to the
-// calling window so users cannot click around the form while the picker
-// is open, nor open two pickers in parallel by double-clicking the
-// drop zone. Resolves the sender's window via event.sender so the
-// handler attaches to whichever window made the call.
+/**
+ * Show a picker for the page and return the picked path, or null on cancel.
+ *
+ * Window-modal to the calling window, so users cannot click around the
+ * form while the picker is open, nor open two pickers by double-clicking
+ * the drop zone.
+ *
+ * A picker without a `defaultPath` starts in the folder of the last pick.
+ * Since Electron 43 it would open in Downloads, and the system no longer
+ * remembers the last folder: someone analysing ten folders on a drive
+ * started from Downloads ten times. One remembered folder serves every
+ * picker. For a picked folder that is its parent, where the next
+ * deployment folder usually is.
+ */
+async function pickPath(
+  event: Electron.IpcMainInvokeEvent,
+  options: Electron.OpenDialogOptions,
+): Promise<string | null> {
+  const last = prefsStore.get('lastPickDir');
+  const startIn = { ...options };
+  if (!startIn.defaultPath && last && fs.existsSync(last)) startIn.defaultPath = last;
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const result = win
+    ? await dialog.showOpenDialog(win, startIn)
+    : await dialog.showOpenDialog(startIn);
+  const picked = result.canceled ? null : result.filePaths[0] ?? null;
+  if (picked) prefsStore.set('lastPickDir', path.dirname(picked));
+  return picked;
+}
+
 // Folder picker. `opts.title` names what the folder is for; the
-// default is the analysis case. Window-modal to the calling window.
+// default is the analysis case.
 ipcMain.handle(
   'dialog:selectFolder',
-  async (event, opts?: { title?: string; defaultPath?: string }) => {
-  const win = BrowserWindow.fromWebContents(event.sender);
-  const options: Electron.OpenDialogOptions = {
-    properties: ['openDirectory'],
-    title: opts?.title ?? t('dialog.folder', 'Select folder with camera trap images'),
-    defaultPath: opts?.defaultPath,
-  };
-  const result = win
-    ? await dialog.showOpenDialog(win, options)
-    : await dialog.showOpenDialog(options);
-
-  if (result.canceled) {
-    return null;
-  }
-
-  return result.filePaths[0] || null;
-  },
+  (event, opts?: { title?: string; defaultPath?: string }) =>
+    pickPath(event, {
+      properties: ['openDirectory'],
+      title: opts?.title ?? t('dialog.folder', 'Select folder with camera trap images'),
+      defaultPath: opts?.defaultPath,
+    }),
 );
 
-// Handle single-file selection dialog. Caller can pass `filters` to
-// constrain the picker (e.g. .db files for the Restore-from-backup flow).
-// Window-modal to the calling window for the same reason as selectFolder.
-// Returns the selected path or null when the user cancels.
+// File picker. Caller can pass `filters` to constrain it (e.g. .db files
+// for the Restore-from-backup flow).
 ipcMain.handle(
   'dialog:openFile',
-  async (
+  (
     event,
-    opts?: {
-      title?: string;
-      filters?: Electron.FileFilter[];
-      defaultPath?: string;
-    },
-  ) => {
-    const win = BrowserWindow.fromWebContents(event.sender);
-    const options: Electron.OpenDialogOptions = {
+    opts?: { title?: string; filters?: Electron.FileFilter[]; defaultPath?: string },
+  ) =>
+    pickPath(event, {
       properties: ['openFile'],
       title: opts?.title ?? t('dialog.file', 'Select file'),
       filters: opts?.filters,
       defaultPath: opts?.defaultPath,
-    };
-    const result = win
-      ? await dialog.showOpenDialog(win, options)
-      : await dialog.showOpenDialog(options);
-    if (result.canceled) return null;
-    return result.filePaths[0] ?? null;
-  },
+    }),
 );
 
 // Reveal a file in the native file explorer
