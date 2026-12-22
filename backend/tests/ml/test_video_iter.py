@@ -207,7 +207,7 @@ def test_read_frame_by_seek_returns_the_frame_the_walk_would_have(
         # A refused seek is allowed (the caller falls back), a wrong one
         # is not.
         if seeked is not None:
-            assert list(seeked.getdata()) == list(walked.getdata()), (
+            assert seeked.tobytes() == walked.tobytes(), (
                 f"{codec}: seek to frame {target} returned different pixels "
                 f"than walking to it"
             )

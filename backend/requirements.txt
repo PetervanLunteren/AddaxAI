@@ -1,7 +1,7 @@
 # Web Framework
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
-python-multipart==0.0.20
+python-multipart==0.0.37
 
 # Database
 sqlalchemy==2.0.36
@@ -24,7 +24,7 @@ astral>=3.2
 timezonefinder>=8.2,<9
 
 # Image Processing
-Pillow==11.0.0
+Pillow==13.0.0
 
 # Numerical computing - used by best_frame, scoring, activity_analysis,
 # embedding_utils, and statistics. Imported in the bundled backend, not
