@@ -34,6 +34,7 @@ from app.ml.inference.verified_json import write_json_verified
 from app.ml.json_utils import (
     build_classification_category_descriptions,
     extract_wildlife_detections,
+    video_frame_failure,
 )
 from app.ml.observation_type import derive_observation_type
 from app.ml.progress import ProgressTicker
@@ -296,15 +297,8 @@ def load_json_to_database(
                 )
                 continue
             relative_file = img["file"]
-            if img.get("frames_failed"):
-                video_frame_failures.append(
-                    {
-                        "file": relative_file,
-                        "failed": img["frames_failed"],
-                        "sampled": img["frames_failed"]
-                        + len(img.get("frames_processed") or []),
-                    }
-                )
+            if frame_failure := video_frame_failure(img):
+                video_frame_failures.append(frame_failure)
             # Never resolve(): on Windows that rewrites a mapped drive to
             # its UNC form, and this is the path every File row stores.
             # See DEVELOPERS.md "Paths to user media are never resolved".

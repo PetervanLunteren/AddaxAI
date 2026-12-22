@@ -2,6 +2,7 @@
 
 from .backup import router as backup_router
 from .calibration import router as calibration_router
+from .compare import router as compare_router
 from .deployment_queue import router as deployment_queue_router
 from .deployments import router as deployments_router
 from .detections import router as detections_router
@@ -30,6 +31,7 @@ __all__ = [
     "deployment_queue_router",
     "deployments_router",
     "detections_router",
+    "compare_router",
     "distance_estimate_router",
     "distance_router",
     "sequences_router",

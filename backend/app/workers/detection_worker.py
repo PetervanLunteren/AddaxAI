@@ -101,6 +101,19 @@ def _failure_message(error: Exception, folder: Path | None, work_kept: bool) -> 
     return with_smart_app_control_hint(message)
 
 
+def processing_failure_warnings(failures: list[dict]) -> list[dict]:
+    """One warning per file the detector could not read
+    (`collect_md_failures`). The model comparison reports them too."""
+    return [
+        {
+            "type": "video_processing_failure",
+            "path": f["file"],
+            "reason": f["reason"],
+        }
+        for f in failures
+    ]
+
+
 def video_frame_failure_warnings(failures: list[dict]) -> list[dict]:
     """One deployment warning per video that was analysed with frames the
     detector failed on (`PipelineResult.video_frame_failures`). The video
@@ -1127,12 +1140,7 @@ async def _process_batch_job(job_id: str, project_id: str, queue_entry_ids: list
                             "file(s) that the detector could not read"
                         )
                         warning_entries.extend(
-                            {
-                                "type": "video_processing_failure",
-                                "path": f["file"],
-                                "reason": f["reason"],
-                            }
-                            for f in result.skipped_video_failures
+                            processing_failure_warnings(result.skipped_video_failures)
                         )
                     if result.video_frame_failures:
                         logger.warning(

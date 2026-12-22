@@ -35,6 +35,19 @@ def collect_md_failures(md_results: dict) -> list[dict]:
     ]
 
 
+def video_frame_failure(img: dict) -> dict | None:
+    """How many of a video's frames the detector failed on, for a video
+    that was analysed without them. None when there are none."""
+    failed = img.get("frames_failed")
+    if not failed:
+        return None
+    return {
+        "file": img["file"],
+        "failed": failed,
+        "sampled": failed + len(img.get("frames_processed") or []),
+    }
+
+
 def extract_wildlife_detections(
     md_results: dict, *, min_confidence: float
 ) -> list[tuple[int, int, dict]]:

@@ -1779,6 +1779,18 @@ Every classification model answers one question in the catalog, `boxes_from`, an
 
 Pinned by `tests/ml/test_species_detections.py`, `tests/ml/test_box_source.py`, `tests/integration/test_species_detections_ingest.py`, `tests/test_detection_worker_isolation.py`, `tests/api/test_project_model_readiness.py` and `tests/ml/test_catalog_schema.py`.
 
+## Comparing two species models
+
+`POST /api/comparisons` runs two species models on one folder without a project. `workers/compare_worker.py` detects once, classifies a copy of the results per model, and `ml/model_compare.py` compares the two files. The same model on both sides is classified once.
+
+**It is an analysis up to the results file.** The detector, the frame rate, the gate and the rollup come from a `ProjectBase` per side, so from the defaults of a new project. The label steps, the progress context and the warnings are the functions an analysis calls. Smoothing is left out, because it works on the sequences of a stored deployment.
+
+**Nothing is stored but the job row.** The files live in `comparisons/<job id>` in the data folder. A finished comparison stays until the user closes it or starts another one. Cancel and failure remove the folder, and startup removes every folder without a completed job.
+
+**`comparison_dir` accepts only a uuid.** Importing a project package copies its job rows with their ids, and closing a comparison deletes the folder of that id.
+
+Pinned by `tests/ml/test_model_compare.py`, `tests/test_compare_worker.py` and `tests/api/test_compare.py`.
+
 ## Creating a custom classification model
 
 To add a new classification model to AddaxAI, create an `inference.py` file in your model's directory that implements the `ModelInference` class.
