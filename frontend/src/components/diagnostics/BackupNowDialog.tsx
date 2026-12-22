@@ -95,7 +95,9 @@ export function BackupNowDialog({ open, onOpenChange }: BackupNowDialogProps) {
       if (!window.electronAPI?.selectFolder) {
         throw new Error("Folder picker only available in the desktop app.");
       }
-      const dir = await window.electronAPI.selectFolder();
+      const dir = await window.electronAPI.selectFolder({
+        title: t("backup.folder.pick", "Save the backup in"),
+      });
       if (!dir) return null; // user cancelled
       return await backupApi.snapshotToFolder(dir, note);
     },
