@@ -440,6 +440,12 @@ electron-builder's uninstaller ends with `RMDir /r $INSTDIR`, and an update runs
 
 **Testing.** There is no test harness for NSIS. `electron-builder --win nsis` compiles the script with `-WX` (it also runs on macOS and fetches its own tools for an unsigned build), which catches syntax and reference errors. Behaviour is checked by hand on Windows: a fresh install into the data folder, an update of a 7.15.0 install that sits in it (interactive and `/S`), a normal update, an uninstall, and a fresh install on an account whose name has an accent, which must land in `C:\AddaxAI-data`.
 
+## Linux runs under Xwayland
+
+The menu entry starts the app with `--ozone-platform=x11` (`executableArgs` under `build.linux` in `electron/package.json`, written into the Exec line of the `.desktop` file). Since Electron 38 the app would otherwise run as a native Wayland client on a Wayland desktop. There the window sizes itself from `screen.getPrimaryDisplay().workAreaSize`, and a Wayland client is not told where the panels and dock are, so on a screen narrower than about 1100 px the window did not fit beside the dock: the File menu and the close button were out of reach and Maximise made it wider (found 2026-12-21 on Ubuntu 26.04). Under Xwayland the work area is known and the window fits, as it did on Electron 34.
+
+The flag is in the launcher because that is where it was tested. Setting it in code with `app.commandLine.appendSwitch` was not tried: it only works if Electron reads it after the main script has run. A start from a terminal without the flag still runs on native Wayland. Drop the flag only together with a window size that does not depend on the work area.
+
 ## Background photos
 
 Two screens sit on a full-bleed photo, the home screen and the setup screen, and both take it from `PhotoBackdrop` (`components/layout/`): one photo per data type, not per screen. `home-background.webp` for camera trap, `underwater-background.webp`, a BRUV frame, for underwater, both in `frontend/public/`. The two screens used to have a photo each and they were the same picture twice, so the second one went; if they ever need to feel different, the scrim is the cheap lever. Both are heavily blurred, which is what keeps them cheap: there is no fine detail left for the encoder to spend bits on, and because the result is soft, the browser stretching the image across a much wider window is invisible. That is why these land in the tens of KB while the phone photos they came from are several hundred.

@@ -106,6 +106,9 @@
       ],
       "icon": "build/icons",
       "artifactName": "${productName}-${arch}.${ext}",
+      "executableArgs": [
+        "--ozone-platform=x11"
+      ],
       "category": "Science",
       "maintainer": "Addax Data Science <peter@addaxdatascience.com>"
     },
