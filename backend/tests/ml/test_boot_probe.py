@@ -20,14 +20,8 @@ from app.ml.environment_manager import (
 
 @pytest.fixture
 def env_manager(tmp_path: Path) -> EnvironmentManager:
-    """
-    EnvironmentManager pointed at a temp envs dir. _ensure_runtime_dirs
-    is patched out to avoid the real micromamba download.
-    """
-    with patch.object(
-        EnvironmentManager, "_ensure_runtime_dirs", lambda self: None
-    ):
-        return EnvironmentManager(envs_dir=tmp_path / "envs")
+    """EnvironmentManager pointed at a temp envs dir."""
+    return EnvironmentManager(envs_dir=tmp_path / "envs")
 
 
 @pytest.fixture

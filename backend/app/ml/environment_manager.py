@@ -479,10 +479,11 @@ def parse_micromamba_progress(
 # build once. The version goes in the directory, never the filename:
 # micromamba's activation hook only works when the binary is called exactly
 # micromamba (see MICROMAMBA_FILENAME). Each hash is the sha256 of the
-# conda-forge archive that micro.mamba.pm redirects to (listed per platform
-# at https://api.anaconda.org/package/conda-forge/micromamba/files). To
-# bump: change the version and replace all five hashes.
+# conda-forge archive (listed per platform at
+# https://api.anaconda.org/package/conda-forge/micromamba/files). To bump:
+# change the version and the build number, and replace all five hashes.
 MICROMAMBA_VERSION = "2.9.0"
+_MICROMAMBA_BUILD = "0"
 _MICROMAMBA_SHA256 = {
     "win-64": "97a336f4ab794bd96a6a4da5e6ed63e75a1d31830414a182419b23d3b36f3fe0",
     "osx-arm64": "500f5074feb8d02c4296ef9921c3650ed2874171805a9fbb8fbb53896433646b",
@@ -538,10 +539,9 @@ class EnvironmentManager:
     _env_locks: ClassVar[dict[str, threading.Lock]] = {}
     _env_locks_registry_lock: ClassVar[threading.Lock] = threading.Lock()
 
-    # Opening the setup screen constructs several managers within a second
-    # (startup sync, setup status, model updates). Each used to find the
-    # binary missing and download it to the same path; the late ones then
-    # failed with a 500, unable to overwrite the copy already running.
+    # Builds of two different envs can run at the same time, and both need
+    # micromamba. Without the lock both download it to the same path, and
+    # the late one fails, unable to overwrite the copy already running.
     _micromamba_lock: ClassVar[threading.Lock] = threading.Lock()
 
     @classmethod
@@ -573,16 +573,16 @@ class EnvironmentManager:
         # MAMBA_ROOT_PREFIX in _create_env.
         self.mamba_root_prefix = user_data_dir / "mamba"
 
-        self._ensure_runtime_dirs()
-
     def _ensure_runtime_dirs(self) -> None:
         """
-        Make sure the on-disk state this manager depends on actually exists.
-        Called at construction time and again before any micromamba invocation
-        so the manager self-heals if `~/AddaxAI/bin` or `~/AddaxAI/envs` got
-        wiped underneath us (Reset application, antivirus quarantine, manual
-        rm). Without this we hit ENOENT inside subprocess.Popen and there is
-        no recovery without a server restart.
+        Make sure everything an env build needs on disk actually exists,
+        micromamba included. Called before every build, so it also heals a
+        `~/AddaxAI/bin` or `~/AddaxAI/envs` that got wiped underneath us
+        (Reset application, antivirus quarantine, manual rm).
+
+        Never call it from the constructor: a manager is also made to only
+        look at envs, and a network that blocks the download then broke the
+        setup status, so the setup screen never opened (2026-12-21).
         """
         self.envs_dir.mkdir(parents=True, exist_ok=True)
         self.micromamba_path.parent.mkdir(parents=True, exist_ok=True)
@@ -614,7 +614,12 @@ class EnvironmentManager:
         never leaves a file that counts as installed.
         """
         subdir = _micromamba_subdir()
-        url = f"https://micro.mamba.pm/api/micromamba/{subdir}/{MICROMAMBA_VERSION}"
+        # Straight from the host the packages come from too, so a locked-down
+        # network has one address less to allow.
+        url = (
+            f"https://conda.anaconda.org/conda-forge/{subdir}/"
+            f"micromamba-{MICROMAMBA_VERSION}-{_MICROMAMBA_BUILD}.tar.bz2"
+        )
         member = "Library/bin/micromamba.exe" if subdir.startswith("win") else "bin/micromamba"
         partial = self.micromamba_path.with_name(self.micromamba_path.name + ".download")
         logger.info(f"Downloading micromamba {MICROMAMBA_VERSION} from {url}")
@@ -644,7 +649,7 @@ class EnvironmentManager:
 
         except Exception as e:
             partial.unlink(missing_ok=True)
-            raise RuntimeError(f"Failed to download micromamba: {e}") from e
+            raise RuntimeError(f"Failed to download micromamba from {url}: {e}") from e
 
     def get_env_yaml_path(self, env_name: str) -> Path:
         """

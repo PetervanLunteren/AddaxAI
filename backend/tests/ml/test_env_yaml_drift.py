@@ -19,16 +19,8 @@ def envs_dir(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def env_manager(envs_dir: Path) -> EnvironmentManager:
-    """
-    EnvironmentManager pointed at a temp envs dir. micromamba isn't
-    actually used in these tests because we're poking at the hash
-    sentinel directly, so we patch out _ensure_runtime_dirs to avoid
-    the real micromamba download.
-    """
-    with patch.object(
-        EnvironmentManager, "_ensure_runtime_dirs", lambda self: None
-    ):
-        return EnvironmentManager(envs_dir=envs_dir)
+    """EnvironmentManager pointed at a temp envs dir."""
+    return EnvironmentManager(envs_dir=envs_dir)
 
 
 def test_hash_yaml_file_is_deterministic(tmp_path: Path) -> None:

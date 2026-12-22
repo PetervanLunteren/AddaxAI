@@ -20,10 +20,8 @@ BUILD_ERROR = (
 
 
 @pytest.fixture(autouse=True)
-def clean_install_state(monkeypatch):
-    """Module-level state leaks between tests otherwise. The env check is
-    stubbed so the status route never downloads micromamba."""
-    monkeypatch.setattr(setup_router, "_env_present", lambda name=None: False)
+def clean_install_state():
+    """Module-level state leaks between tests otherwise."""
     setup_router._install_state.finish(None)
     yield
     setup_router._install_state.finish(None)

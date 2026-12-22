@@ -31,12 +31,15 @@ SHIPPED_SHA256 = {
 
 
 def _manager(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, system: str) -> EnvironmentManager:
-    """A manager on `system` whose micromamba already exists (no download)."""
+    """A manager on `system`, ready to build. Its micromamba already
+    exists, so nothing is downloaded."""
     monkeypatch.setattr(environment_manager.platform, "system", lambda: system)
     micromamba = tmp_path / "bin" / "2.9.0" / "micromamba.exe"
     micromamba.parent.mkdir(parents=True)
     micromamba.touch()
-    return EnvironmentManager(envs_dir=tmp_path / "envs", micromamba_path=micromamba)
+    mgr = EnvironmentManager(envs_dir=tmp_path / "envs", micromamba_path=micromamba)
+    mgr._ensure_runtime_dirs()
+    return mgr
 
 
 def test_the_shipped_runtime_is_the_pinned_build() -> None:

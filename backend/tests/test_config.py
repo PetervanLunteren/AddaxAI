@@ -138,16 +138,13 @@ def test_environment_manager_paths_follow_user_data_dir(
     )
 
     clean_env.setenv("ADDAXAI_USER_DATA_DIR", str(tmp_path))
-    # Pre-create the micromamba binary; a missing one triggers a real
-    # network download at construction time.
-    binary = tmp_path / "bin" / MICROMAMBA_VERSION / MICROMAMBA_FILENAME
-    binary.parent.mkdir(parents=True)
-    binary.touch()
     manager = EnvironmentManager()
     assert manager.envs_dir == tmp_path / "envs"
     # The version is in the path, so a version bump reaches existing
     # installs as a missing binary rather than leaving the old one in use.
-    assert manager.micromamba_path == binary
+    assert manager.micromamba_path == (
+        tmp_path / "bin" / MICROMAMBA_VERSION / MICROMAMBA_FILENAME
+    )
 
 
 def test_model_managers_follow_models_dir(

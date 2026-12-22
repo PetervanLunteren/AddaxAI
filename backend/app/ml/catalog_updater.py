@@ -422,9 +422,10 @@ class ModelCatalogUpdater:
             local_models = self.get_local_models()
             total_local = sum(len(s) for s in local_models.values())
             is_fresh_install = total_local == 0
-            # Both checks below ask the outside world: HuggingFace for the
-            # files, the env check can fetch micromamba. Nothing to compare
-            # on a fresh install, and not allowed offline.
+            # Both checks below look for updates to what is installed: the
+            # model files against HuggingFace, the envs against the shipped
+            # recipes. Nothing to compare on a fresh install, and offline
+            # the update notice stays off.
             check_upstream = not is_fresh_install and not self.offline
 
             for model_type in CATEGORY_DIRS.values():

@@ -1,15 +1,16 @@
 """Tests for how the app obtains its micromamba binary.
 
-Three things are pinned here, each the cure for something that went
+Four things are pinned here, each the cure for something that went
 wrong in the field:
 
-- One download, however many managers ask at once. Opening the setup
-  screen constructs three managers within a second; each downloaded
-  micromamba to the same path, and the two late ones failed with a
-  500 when they could not overwrite the copy that was already running.
+- Only a build downloads it. Making a manager did too, so a network that
+  blocks the download broke the setup status and the setup screen never
+  opened.
+- One download, however many builds ask at once. They download to the
+  same path, and a late one cannot overwrite the copy already running.
 - An exact version, verified by checksum. `latest` let an upstream
   release reach users untested, and nothing checked the bytes.
-- The version is in the filename, so a bump reaches existing installs
+- The version is in the path, so a bump reaches existing installs
   too: they download the new build once instead of keeping the old.
 """
 
@@ -19,10 +20,13 @@ import os
 import tarfile
 import threading
 import time
+import urllib.error
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
+from app.api.routers import setup as setup_router
 from app.ml import environment_manager
 from app.ml.environment_manager import (
     MICROMAMBA_FILENAME,
@@ -48,13 +52,10 @@ def _archive_with_binary(content: bytes) -> bytes:
 
 
 def _manager_without_binary(tmp_path: Path) -> EnvironmentManager:
-    """A manager whose binary is missing, built without a real download."""
+    """A manager whose binary is missing."""
     binary = tmp_path / "bin" / MICROMAMBA_FILENAME
     binary.parent.mkdir(parents=True)
-    binary.touch()
-    mgr = EnvironmentManager(envs_dir=tmp_path / "envs", micromamba_path=binary)
-    binary.unlink()
-    return mgr
+    return EnvironmentManager(envs_dir=tmp_path / "envs", micromamba_path=binary)
 
 
 def _serve(monkeypatch: pytest.MonkeyPatch, payload: bytes) -> list[str]:
@@ -69,7 +70,28 @@ def _serve(monkeypatch: pytest.MonkeyPatch, payload: bytes) -> list[str]:
     return requested
 
 
-def test_concurrent_managers_download_micromamba_once(
+def test_a_blocked_download_does_not_break_the_setup_status(
+    client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The setup screen has to open before it can show what is blocked."""
+    requested: list[str] = []
+
+    def blocked(url: str, timeout: float) -> io.BytesIO:
+        requested.append(url)
+        raise urllib.error.URLError("blocked")
+
+    monkeypatch.setenv("ADDAXAI_USER_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(setup_router, "_env_manager", None)
+    monkeypatch.setattr(environment_manager.urllib.request, "urlopen", blocked)
+
+    response = client.get("/api/setup/status")
+
+    assert response.status_code == 200
+    assert response.json()["env_installed"] is False
+    assert requested == []
+
+
+def test_concurrent_builds_download_micromamba_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     binary = tmp_path / "bin" / MICROMAMBA_FILENAME
@@ -83,10 +105,12 @@ def test_concurrent_managers_download_micromamba_once(
 
     monkeypatch.setattr(EnvironmentManager, "_download_micromamba", slow_download)
 
-    def construct() -> None:
-        EnvironmentManager(envs_dir=tmp_path / "envs", micromamba_path=binary)
+    def prepare_build() -> None:
+        EnvironmentManager(
+            envs_dir=tmp_path / "envs", micromamba_path=binary
+        )._ensure_runtime_dirs()
 
-    threads = [threading.Thread(target=construct) for _ in range(3)]
+    threads = [threading.Thread(target=prepare_build) for _ in range(3)]
     for t in threads:
         t.start()
     for t in threads:
@@ -114,7 +138,8 @@ def test_a_verified_archive_installs_the_pinned_build(
     if os.name == "posix":
         assert os.access(mgr.micromamba_path, os.X_OK)
     assert requested == [
-        f"https://micro.mamba.pm/api/micromamba/{_micromamba_subdir()}/{MICROMAMBA_VERSION}"
+        f"https://conda.anaconda.org/conda-forge/{_micromamba_subdir()}/"
+        f"micromamba-{MICROMAMBA_VERSION}-0.tar.bz2"
     ]
     assert list(mgr.micromamba_path.parent.iterdir()) == [mgr.micromamba_path]
 

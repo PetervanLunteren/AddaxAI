@@ -53,8 +53,7 @@ def test_the_camera_exif_tags_are_extracted():
 
 @pytest.fixture
 def env_manager(tmp_path: Path) -> EnvironmentManager:
-    with patch.object(EnvironmentManager, "_ensure_runtime_dirs", lambda self: None):
-        return EnvironmentManager(envs_dir=tmp_path / "envs")
+    return EnvironmentManager(envs_dir=tmp_path / "envs")
 
 
 def _env(env_manager: EnvironmentManager, name: str, version: str | None) -> Path:
