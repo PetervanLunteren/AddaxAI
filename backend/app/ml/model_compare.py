@@ -21,7 +21,11 @@ from typing import Any
 
 from app.core.confidence import DEFAULT_COUNTING_THRESHOLD
 from app.ml.json_utils import extract_wildlife_detections
-from app.ml.taxonomic_rollup import TAXONOMY_LEVELS
+from app.ml.taxonomic_rollup import (
+    TAXONOMY_LEVELS,
+    format_common_name,
+    format_scientific_name_from_taxonomy_row,
+)
 
 # How many boxes per label pair the result names, for the crops.
 EXAMPLES_PER_PAIR = 3
@@ -29,8 +33,34 @@ EXAMPLES_PER_PAIR = 3
 Ranks = dict[str, str]
 
 
-def label_ranks(md_results: dict, list_ranks: dict[str, Ranks] | None = None) -> dict[str, Ranks]:
-    """The taxonomy of every label in a results file, by label name.
+def _describe(label: str, ranks: Ranks, *, listed: bool = False) -> dict[str, Any]:
+    """A label with its names, written as the app's label rows have them,
+    and its ranks. The kingdom is "Animalia" there, for the rollup's
+    "animal" and for a taxa list label whose rows share no class."""
+    if not ranks and (listed or label == "animal"):
+        scientific_name = "Animalia"
+    else:
+        scientific_name = format_scientific_name_from_taxonomy_row(
+            label,
+            ranks.get("genus"),
+            ranks.get("species"),
+            ranks.get("family"),
+            ranks.get("order"),
+            ranks.get("class"),
+        )
+    return {
+        "label": label,
+        "common_name": format_common_name(label),
+        "scientific_name": scientific_name,
+        "ranks": ranks,
+    }
+
+
+def describe_labels(
+    md_results: dict, list_ranks: dict[str, Ranks] | None = None
+) -> dict[str, dict[str, Any]]:
+    """Every label in a results file by name: ``label``, ``common_name``,
+    ``scientific_name`` and ``ranks`` (only the levels it names).
 
     A model's own class and a rolled-up label carry it in their
     description (``name;class;order;family;genus;species;name``, from
@@ -39,17 +69,17 @@ def label_ranks(md_results: dict, list_ranks: dict[str, Ranks] | None = None) ->
     with no ranks (blank, "animal") names no level.
     """
     descriptions = md_results.get("classification_category_descriptions") or {}
-    result: dict[str, Ranks] = {}
+    result: dict[str, dict[str, Any]] = {}
     for cid, name in (md_results.get("classification_categories") or {}).items():
         if list_ranks and name in list_ranks:
-            result[name] = dict(list_ranks[name])
+            result[name] = _describe(name, dict(list_ranks[name]), listed=True)
             continue
         # Merged categories join their taxa with "|"; one is enough here,
         # as in `add_taxa_list_ancestor_rows`.
         tokens = (descriptions.get(cid) or "").split("|")[0].split(";")
         ranks = tokens[1:6] if len(tokens) == 7 else []
         pairs = zip(TAXONOMY_LEVELS, ranks, strict=False)
-        result[name] = {lvl: value.lower() for lvl, value in pairs if value}
+        result[name] = _describe(name, {lvl: value.lower() for lvl, value in pairs if value})
     return result
 
 
@@ -98,18 +128,19 @@ def lowest_agreeing_level(a: Ranks, b: Ranks) -> str | None:
 
 def compare_results(
     results_a: dict,
-    ranks_a: dict[str, Ranks],
+    labels_a: dict[str, dict[str, Any]],
     results_b: dict,
-    ranks_b: dict[str, Ranks],
+    labels_b: dict[str, dict[str, Any]],
     *,
     threshold: float = DEFAULT_COUNTING_THRESHOLD,
 ) -> dict[str, Any]:
     """Compare two results files of the same detection run.
 
-    ``ranks_a`` / ``ranks_b`` are each side's `label_ranks`. Returns
+    ``labels_a`` / ``labels_b`` are each side's `describe_labels`. Returns
     ``boxes`` (how many were compared), ``levels`` (per level: named by
     A, by B, by both, and agreeing) and ``pairs`` (per label pair, most
-    frequent first: both labels, None for an unnamed box, the count, the
+    frequent first: ``a`` and ``b``, each side's label as
+    `describe_labels` has it or None for an unnamed box, the count, the
     lowest agreeing level, and up to EXAMPLES_PER_PAIR boxes, the most
     confident first, by image and box index for the crop endpoint).
 
@@ -137,8 +168,8 @@ def compare_results(
         det_b = images_b[img_idx]["detections"][det_idx]
         label_a = _top_label(det_a, categories_a)
         label_b = _top_label(det_b, categories_b)
-        a = ranks_a.get(label_a, {}) if label_a else {}
-        b = ranks_b.get(label_b, {}) if label_b else {}
+        a = labels_a[label_a]["ranks"] if label_a else {}
+        b = labels_b[label_b]["ranks"] if label_b else {}
         agreeing = True
         for lvl in TAXONOMY_LEVELS:
             counts = levels[lvl]
@@ -151,16 +182,19 @@ def compare_results(
         pairs[(label_a, label_b)].append((float(det_a["conf"]), img_idx, det_idx))
 
     pair_rows = []
-    for (label_a, label_b), boxes in pairs.items():
+    for (label_a, label_b), boxes in sorted(
+        pairs.items(), key=lambda pair: (-len(pair[1]), pair[0][0] or "", pair[0][1] or "")
+    ):
         boxes.sort(key=lambda box: (-box[0], box[1], box[2]))
+        side_a = labels_a[label_a] if label_a else None
+        side_b = labels_b[label_b] if label_b else None
         pair_rows.append(
             {
-                "label_a": label_a,
-                "label_b": label_b,
+                "a": side_a,
+                "b": side_b,
                 "count": len(boxes),
                 "lowest_agreeing_level": lowest_agreeing_level(
-                    ranks_a.get(label_a, {}) if label_a else {},
-                    ranks_b.get(label_b, {}) if label_b else {},
+                    side_a["ranks"] if side_a else {}, side_b["ranks"] if side_b else {}
                 ),
                 "examples": [
                     {"image": img_idx, "box": det_idx, "file": images_a[img_idx]["file"]}
@@ -168,7 +202,6 @@ def compare_results(
                 ],
             }
         )
-    pair_rows.sort(key=lambda row: (-row["count"], row["label_a"] or "", row["label_b"] or ""))
 
     return {
         "boxes": len(items),

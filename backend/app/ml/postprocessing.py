@@ -432,10 +432,10 @@ def apply_label_steps(
 ) -> tuple[dict, list[dict]]:
     """Label exclusion, track vote and taxonomic rollup, in that order.
 
-    ``labels`` is anything with the project's label settings as
-    attributes (``excluded_classes``, ``country_code``, ``state_code``,
-    ``taxonomic_rollup``): a Project, or one side of a model comparison
-    (#151), which has no project. Touches no database: returns the
+    ``labels`` has the project's label settings (``excluded_classes``,
+    ``country_code``, ``state_code``, ``taxonomic_rollup``): a Project,
+    or the ProjectBase of one side of a model comparison (#151), which
+    has no stored project. Touches no database: returns the
     results and the rollup's new label entries for the caller to keep.
     The taxa list comes after this, run by the caller.
     """

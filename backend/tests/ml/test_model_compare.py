@@ -7,15 +7,15 @@ counts and the label pairs.
 
 import pytest
 
-from app.ml.model_compare import compare_results, label_ranks
+from app.ml.model_compare import compare_results, describe_labels
 
 # name -> 7-token description, as taxonomy.csv or the rollup writes it.
 TAXONOMY = {
-    "red fox": "red fox;mammalia;carnivora;canidae;vulpes;vulpes vulpes;red fox",
+    "red fox": "red fox;mammalia;carnivora;canidae;vulpes;vulpes;red fox",
     "vulpes species": "vulpes species;mammalia;carnivora;canidae;vulpes;;vulpes species",
     "canidae": "canidae;mammalia;carnivora;canidae;;;canidae",
-    "wild cat": "wild cat;mammalia;carnivora;felidae;felis;felis silvestris;wild cat",
-    "roe deer": "roe deer;mammalia;cetartiodactyla;cervidae;capreolus;capreolus capreolus;roe deer",
+    "wild cat": "wild cat;mammalia;carnivora;felidae;felis;silvestris;wild cat",
+    "roe deer": "roe deer;mammalia;cetartiodactyla;cervidae;capreolus;capreolus;roe deer",
     "animal": "animal;;;;;;animal",
 }
 LEVELS = ["class", "order", "family", "genus", "species"]
@@ -49,7 +49,7 @@ def results(boxes_per_image, labels=TAXONOMY):
 
 def compare(a_boxes, b_boxes, list_ranks_b=None, labels_b=TAXONOMY):
     a, b = results(a_boxes), results(b_boxes, labels_b)
-    return compare_results(a, label_ranks(a), b, label_ranks(b, list_ranks_b))
+    return compare_results(a, describe_labels(a), b, describe_labels(b, list_ranks_b))
 
 
 def levels(result):
@@ -60,9 +60,13 @@ def levels(result):
     }
 
 
+def label(side):
+    return side and side["label"]
+
+
 def pairs(result):
     return {
-        (p["label_a"], p["label_b"]): (p["count"], p["lowest_agreeing_level"])
+        (label(p["a"]), label(p["b"])): (p["count"], p["lowest_agreeing_level"])
         for p in result["pairs"]
     }
 
@@ -102,7 +106,7 @@ def test_a_different_order_breaks_agreement_on_every_level_below():
 def test_an_equal_genus_under_a_different_family_does_not_agree():
     """Two taxonomies can file one genus under different families; the
     genus name alone is not agreement."""
-    other = {"red fox": "red fox;mammalia;carnivora;vulpidae;vulpes;vulpes vulpes;red fox"}
+    other = {"red fox": "red fox;mammalia;carnivora;vulpidae;vulpes;vulpes;red fox"}
     result = compare([[("red fox", 0.9)]], [[("red fox", 0.9)]], labels_b=other)
 
     assert [levels(result)[lvl][3] for lvl in LEVELS] == [1, 1, 0, 0, 0]
@@ -145,6 +149,47 @@ def test_a_taxa_list_label_takes_the_taxon_its_rows_share():
     assert pairs(result) == {("red fox", "fox"): (1, "genus")}
 
 
+def test_each_side_of_a_pair_has_its_names_and_ranks():
+    labels_b = {"red_fox": "red_fox;mammalia;carnivora;canidae;vulpes;vulpes;red_fox"}
+
+    pair = compare([[("canidae", 0.9)]], [[("red_fox", 0.9)]], labels_b=labels_b)["pairs"][0]
+
+    assert pair["a"] == {
+        "label": "canidae",
+        "common_name": "Canidae",
+        "scientific_name": "Canidae",
+        "ranks": {"class": "mammalia", "order": "carnivora", "family": "canidae"},
+    }
+    assert pair["b"] == {
+        "label": "red_fox",
+        "common_name": "Red fox",
+        "scientific_name": "V. vulpes",
+        "ranks": {
+            "class": "mammalia",
+            "order": "carnivora",
+            "family": "canidae",
+            "genus": "vulpes",
+            "species": "vulpes",
+        },
+    }
+
+
+def test_a_label_of_the_kingdom_is_animalia_as_in_the_app():
+    """The rollup's "animal", and a taxa list label over a mammal and a
+    bird. A blank is no animal and keeps its own name."""
+    labels_b = {"mammal or bird": "mammal or bird;;;;;;mammal or bird"}
+    list_ranks = {"mammal or bird": {}}
+
+    pair = compare([[("animal", 0.9)]], [[("mammal or bird", 0.9)]], list_ranks, labels_b)["pairs"][
+        0
+    ]
+    blank = describe_labels(results([], {"blank": "blank;;;;;;blank"}))["blank"]
+
+    assert pair["a"]["scientific_name"] == "Animalia"
+    assert pair["b"]["scientific_name"] == "Animalia"
+    assert blank["scientific_name"] == "Blank"
+
+
 def test_a_video_counts_one_box_per_track_at_its_card():
     """Two tracks in one clip, three frames each: two compared boxes,
     each the track's most confident frame (its card)."""
@@ -160,7 +205,7 @@ def test_a_video_counts_one_box_per_track_at_its_card():
 
     assert result["boxes"] == 2
     assert levels(result)["species"] == (2, 2, 2, 2)
-    examples = {p["label_a"]: p["examples"] for p in result["pairs"]}
+    examples = {label(p["a"]): p["examples"] for p in result["pairs"]}
     # Fox: the 0.95 frame. Deer: a tie, the earliest frame.
     assert examples["red fox"] == [{"image": 0, "box": 1, "file": "img0.jpg"}]
     assert examples["roe deer"] == [{"image": 0, "box": 3, "file": "img0.jpg"}]
@@ -187,4 +232,4 @@ def test_files_from_two_detections_are_refused():
     b = results([[("red fox", 0.9), ("red fox", 0.8)]])
 
     with pytest.raises(ValueError):
-        compare_results(a, label_ranks(a), b, label_ranks(b))
+        compare_results(a, describe_labels(a), b, describe_labels(b))

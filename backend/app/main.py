@@ -342,11 +342,12 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     except Exception as e:
         logger.error(f"Removing unfinished backups failed: {e}", exc_info=True)
 
-    # Model comparisons (#151) a previous process left in the temp folder.
+    # Model comparisons (#151) a previous process did not finish. After the
+    # interrupted jobs above are failed, so what is completed is finished.
     try:
-        from app.workers.compare_worker import remove_comparisons
+        from app.workers.compare_worker import remove_unfinished_comparisons
 
-        remove_comparisons()
+        remove_unfinished_comparisons()
     except Exception as e:
         logger.error(f"Removing old model comparisons failed: {e}", exc_info=True)
 

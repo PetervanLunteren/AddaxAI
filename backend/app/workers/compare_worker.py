@@ -4,10 +4,11 @@ Compare two species models on a folder (#151).
 Runs detection once, then each model on a copy of the results, with that
 side's label steps (exclusion, track vote, rollup, taxa list), and
 compares the two with `app.ml.model_compare`. Everything it writes goes
-into one temp folder per job (`comparison_dir`), nothing into the user's
-folder and nothing into the database but the job row. The folder is
-removed when the user closes the comparison, when the run is cancelled
-or fails, and at startup for anything a previous process left behind.
+into one folder per job in the data folder (`comparison_dir`), nothing
+into the user's folder and nothing into the database but the job row. A
+finished comparison stays until the user closes it or starts another. A
+run that is cancelled or fails removes its own folder, and startup
+removes what a run that never ended left behind.
 """
 
 from __future__ import annotations
@@ -15,54 +16,86 @@ from __future__ import annotations
 import asyncio
 import json
 import shutil
-import tempfile
+from collections.abc import Collection
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
 
 from app.api.crud import job as job_crud
 from app.api.schemas.job import JobUpdate
-from app.core.confidence import DEFAULT_CLASSIFICATION_GATE
-from app.core.job_cancellation import JobCancelledError, clear_cancel
+from app.api.schemas.project import ProjectBase
+from app.core.config import get_settings
+from app.core.job_cancellation import JobCancelledError, clear_cancel, is_cancel_requested
 from app.core.logging_config import get_logger
 from app.core.websocket_manager import ws_manager
 from app.db.base import get_db
+from app.ml import resume
 from app.ml.detection import MD_OUTPUT_CONFIDENCE_THRESHOLD
 from app.ml.environment_manager import EnvironmentManager
 from app.ml.inference.verified_json import write_json_verified
 from app.ml.json_pipeline import merge_json_files, run_classification_on_json
+from app.ml.json_utils import collect_md_failures
 from app.ml.manifest_manager import ManifestManager
-from app.ml.model_compare import compare_results, label_ranks
+from app.ml.model_compare import compare_results, describe_labels
 from app.ml.model_storage import ModelStorage
 from app.ml.postprocessing import apply_label_steps, run_taxa_list, taxa_list_taxa
 from app.ml.taxa_mapping import shared_taxa
 from app.ml.track_filter import track_filter_for
-from app.workers.detection_worker import _resolve_run_models, scan_folder_for_media
+from app.utils.fs_remove import safe_rmtree
+from app.workers.detection_worker import (
+    _deployment_context,
+    _prepare_journal,
+    _resolve_run_models,
+    processing_failure_warnings,
+    scan_folder_for_media,
+)
 
 logger = get_logger(__name__)
 
 JOB_TYPE = "model_comparison"
-DIR_PREFIX = "addaxai-compare-"
 RESULT_FILE = "compare.json"
+DETECTIONS_FILE = "detections.json"
 TRACK_CROPS = "track_crops"
 SIDES = ("model_a", "model_b")
 
-# The project defaults: a comparison has no project to read them from.
-VIDEO_FPS = 3.0
+
+def _comparisons_dir() -> Path:
+    return get_settings().user_data_dir / "comparisons"
 
 
 def comparison_dir(job_id: str) -> Path:
-    return Path(tempfile.gettempdir()) / f"{DIR_PREFIX}{job_id}"
+    return _comparisons_dir() / job_id
 
 
-def remove_comparisons(job_id: str | None = None) -> None:
-    """Remove one comparison's folder, or with no job, every one: at
-    startup nothing can still be running, so any folder is a leftover."""
-    folders = (
-        [comparison_dir(job_id)] if job_id else Path(tempfile.gettempdir()).glob(f"{DIR_PREFIX}*")
+def remove_comparisons(keep: Collection[str] = ()) -> None:
+    """Remove every comparison's folder but those of the jobs in ``keep``.
+    Only for when no comparison is running."""
+    root = _comparisons_dir()
+    for folder in root.iterdir() if root.is_dir() else ():
+        if folder.name not in keep:
+            safe_rmtree(folder)
+
+
+def remove_unfinished_comparisons() -> None:
+    """At startup: remove what a run left that did not finish. Nothing
+    can be running yet, so that is every folder without a completed job."""
+    db = next(get_db())
+    try:
+        finished = {job.id for job in job_crud.get_jobs(db, JOB_TYPE, "completed")}
+    finally:
+        db.close()
+    remove_comparisons(keep=finished)
+
+
+def side_project(settings: dict[str, Any]) -> ProjectBase:
+    """One side as a new project with its model and label settings: the
+    detector, the frame rate, the gate and the rest are the defaults."""
+    return ProjectBase(
+        name="Model comparison",
+        classification_model_id=settings["model_id"],
+        excluded_classes=settings["excluded_classes"],
+        country_code=settings["country_code"],
+        state_code=settings["state_code"],
     )
-    for folder in folders:
-        shutil.rmtree(folder, ignore_errors=True)
 
 
 async def process_comparison_job(job_id: str) -> None:
@@ -79,12 +112,12 @@ async def process_comparison_job(job_id: str) -> None:
         )
         await ws_manager.send_complete(job_id, success=True, message="Comparison ready")
     except JobCancelledError:
-        remove_comparisons(job_id)
+        safe_rmtree(work)
         job_crud.update_job_status(db, job_id, "cancelled")
         await ws_manager.send_cancelled(job_id, "Comparison cancelled")
     except Exception as e:
         logger.error(f"Comparison job {job_id} failed: {e}", exc_info=True)
-        remove_comparisons(job_id)
+        safe_rmtree(work)
         job_crud.fail_job(db, job_id, str(e))
         await ws_manager.send_error(job_id, str(e))
     finally:
@@ -92,59 +125,87 @@ async def process_comparison_job(job_id: str) -> None:
         db.close()
 
 
-def _progress(job_id: str, phase: str, start: float, span: float):
-    """A sync callback for executor threads, reporting one phase."""
-    loop = asyncio.get_running_loop()
-
-    def report(message: str, phase_progress: float, metrics: dict | None = None) -> None:
-        asyncio.run_coroutine_threadsafe(
-            ws_manager.send_progress(
-                job_id,
-                message,
-                start + span * phase_progress,
-                phase=phase,
-                phase_progress=phase_progress,
-                data=metrics,
-            ),
-            loop,
-        )
-
-    return report
-
-
 async def _run(job_id: str, payload: dict[str, Any], work: Path) -> dict:
     folder = Path(payload["folder"])
     sides = {side: payload[side] for side in SIDES}
+    projects = {side: side_project(settings) for side, settings in sides.items()}
     manifests, envs, storage = ManifestManager(), EnvironmentManager(), ModelStorage()
     models = {
-        side: _resolve_run_models(
-            SimpleNamespace(
-                classification_model_id=settings["model_id"],
-                detection_model_id=payload["detection_model_id"],
-            ),
-            manifests,
-            envs,
-            storage,
-        )
-        for side, settings in sides.items()
+        side: _resolve_run_models(project, manifests, envs, storage)
+        for side, project in projects.items()
     }
-    work.mkdir(mode=0o700)  # private, and never one that is already there
+    work.mkdir(parents=True)
     loop = asyncio.get_running_loop()
 
-    # --- Detection, once, for both models ---
     images, videos = scan_folder_for_media(folder)
     if not images and not videos:
         raise ValueError(f"No images or videos found in {folder}")
-    detector = models["model_a"].detector
+
+    # Where each phase starts in the whole run, and its share: half for
+    # detection, by file count, and half for the models.
+    video_share = 0.5 * len(videos) / (len(videos) + len(images))
+    model_share = 0.5 / len({project.classification_model_id for project in projects.values()})
+    phases = {
+        "init": (0.0, 0.0),
+        "video_detection": (0.0, video_share),
+        "image_detection": (video_share, 0.5 - video_share),
+        "model_a": (0.5, model_share),
+        "model_b": (0.5 + model_share, model_share),
+    }
+
+    async def send(
+        phase: str, message: str, phase_progress: float, metrics: dict | None = None
+    ) -> None:
+        """One progress message, in the shape an analysis sends: the run's
+        context with every one, the counts under ``metrics``."""
+        data = _deployment_context(
+            1, 1, len(videos), len(images), has_classifier=True, has_embedding=False
+        )
+        if metrics and "compute_device" in metrics:
+            data["compute_device"] = metrics.pop("compute_device")
+        if metrics:
+            data["metrics"] = metrics
+        start, share = phases[phase]
+        await ws_manager.send_progress(
+            job_id, message, start + share * phase_progress, phase, phase_progress, data
+        )
+
+    def reporter(phase: str, unit: str | None = None):
+        """A progress callback for executor threads."""
+
+        def report(message: str, phase_progress: float, metrics: dict | None = None) -> None:
+            if metrics and unit:
+                metrics["unit"] = unit
+            asyncio.run_coroutine_threadsafe(send(phase, message, phase_progress, metrics), loop)
+
+        return report
+
+    await send("init", "", 0.0)
+
+    # --- Detection, once, for both models: both sides have the same
+    # defaults, so model A's stand for the two ---
+    detector, project = models["model_a"].detector, projects["model_a"]
+    assert detector is not None  # the start endpoint checked (box_source_of)
+    photo_settings = resume.photo_detection_settings(
+        detector.manifest.model_id, project.detection_image_size, project.detection_augment
+    )
     detected = []
     if videos:
         from app.ml.inference.video_detector import VideoDetectionModel
 
         video_json = work / "videos.json"
         model = VideoDetectionModel(detector.weights, envs, env_name=detector.manifest.env)
-        report = _progress(
-            job_id, "detection", 0.0, 0.5 * len(videos) / (len(videos) + len(images))
+        video_journal = _prepare_journal(
+            work / resume.VIDEO_DETECTION_JOURNAL,
+            resume.video_detection_settings(
+                detector.manifest.model_id,
+                project.detection_image_size,
+                project.detection_augment,
+                project.video_fps,
+            ),
+            "video detection",
         )
+        report_video = reporter("video_detection")
         await loop.run_in_executor(
             None,
             lambda: model.detect_videos_to_json(
@@ -152,95 +213,117 @@ async def _run(job_id: str, payload: dict[str, Any], work: Path) -> dict:
                 video_files=videos,
                 output_json=video_json,
                 crops_dir=work / TRACK_CROPS,
-                fps=VIDEO_FPS,
+                fps=project.video_fps,
                 class_mapping=detector.manifest.class_mapping,
                 track_filter=track_filter_for(detector.manifest),
-                image_size=None,
-                augment=False,
-                progress_callback=report,
+                journal=video_journal,
+                image_size=project.detection_image_size,
+                augment=project.detection_augment,
+                progress_callback=report_video,
                 job_id=job_id,
             ),
         )
         detected.append(video_json)
     if images:
         image_json = work / "images.json"
-        done = 0.5 * len(videos) / (len(videos) + len(images))
-        report = _progress(job_id, "detection", done, 0.5 - done)
+        image_journal = _prepare_journal(
+            work / resume.IMAGE_DETECTION_JOURNAL, photo_settings, "photo detection"
+        )
+        report_image = reporter("image_detection", "image")
         await loop.run_in_executor(
             None,
             lambda: detector.images.detect_to_json(
                 image_paths=images,
                 deployment_folder=folder,
                 confidence_threshold=MD_OUTPUT_CONFIDENCE_THRESHOLD,
-                progress_callback=report,
+                batch_size=project.detection_batch_size,
+                image_size=project.detection_image_size,
+                augment=project.detection_augment,
+                progress_callback=report_image,
                 output_path=image_json,
+                journal=image_journal,
                 job_id=job_id,
                 class_mapping=detector.manifest.class_mapping,
             ),
         )
         detected.append(image_json)
-    detections = work / "detections.json"
+    detections = work / DETECTIONS_FILE
     merge_json_files(detected, detections, job_id, detection_model_id=detector.manifest.model_id)
 
     # --- Each model on its own copy; the same model twice runs once ---
     classified: dict[str, Path] = {}
     results: dict[str, dict] = {}
-    ranks: dict[str, dict] = {}
-    for n, (side, settings) in enumerate(sides.items()):
-        run = models[side]
+    labels: dict[str, dict] = {}
+    for side, settings in sides.items():
+        run, project = models[side], projects[side]
         model_id = settings["model_id"]
         if model_id not in classified:
             path = work / f"classified-{side}.json"
             shutil.copyfile(detections, path)
-            start = 0.5 + 0.25 * n
 
-            async def on_progress(message, phase_progress, metrics=None, _side=side, _start=start):
-                await ws_manager.send_progress(
-                    job_id,
-                    message,
-                    _start + 0.25 * phase_progress,
-                    phase=_side,
-                    phase_progress=phase_progress,
-                    data=metrics,
-                )
+            async def on_progress(message, phase_progress, metrics=None, _side=side):
+                if metrics:
+                    metrics["unit"] = "animal"
+                await send(_side, message, phase_progress, metrics)
 
             await run_classification_on_json(
                 path,
                 run.crop_classifier,
                 folder,
-                None,
-                classification_gate=DEFAULT_CLASSIFICATION_GATE,
+                project.classification_batch_size,
+                classification_gate=project.classification_gate,
+                journal=_prepare_journal(
+                    work / f"classification-{side}.jsonl",
+                    resume.classification_settings(model_id, photo_settings),
+                    "classification",
+                ),
                 progress_callback=on_progress,
                 classification_model_dir=run.species_model_dir,
                 best_frame_output_base=work / f"frames-{side}",
                 job_id=job_id,
             )
             classified[model_id] = path
-        md = json.loads(classified[model_id].read_text(encoding="utf-8"))
-        results[side], ranks[side] = _label(md, settings, run.species_model_dir, job_id)
+        # In a thread: the taxa list is a subprocess, and a cancel can
+        # only arrive while the event loop is free.
+        results[side], labels[side] = await asyncio.to_thread(
+            _label,
+            classified[model_id],
+            project,
+            settings["taxa_rows"],
+            run.species_model_dir,
+            job_id,
+        )
 
-    result = compare_results(
-        results["model_a"], ranks["model_a"], results["model_b"], ranks["model_b"]
+    result = await asyncio.to_thread(
+        compare_results,
+        results["model_a"],
+        labels["model_a"],
+        results["model_b"],
+        labels["model_b"],
     )
+    failures = collect_md_failures(json.loads(detections.read_text(encoding="utf-8")))
+    result["warnings"] = processing_failure_warnings(failures)
+    if is_cancel_requested(job_id):
+        raise JobCancelledError()
     write_json_verified(work / RESULT_FILE, result)
     return result
 
 
-def _label(md: dict, settings: dict, model_dir: Path | None, job_id: str) -> tuple[dict, dict]:
+def _label(
+    path: Path,
+    project: ProjectBase,
+    rows: list[dict[str, str]],
+    model_dir: Path | None,
+    job_id: str,
+) -> tuple[dict, dict]:
     """One side's label steps, as a project with these settings runs
-    them, and the taxonomy of every label the side can give. Writes no
-    label rows: `sync_taxa_mapping_rows` is a project's, not ours."""
-    labels = SimpleNamespace(
-        excluded_classes=settings.get("excluded_classes") or [],
-        country_code=settings.get("country_code"),
-        state_code=settings.get("state_code"),
-        taxonomic_rollup=settings.get("taxonomic_rollup", True),
-    )
-    md, _ = apply_label_steps(md, labels, model_dir)
-    rows = settings.get("taxa_rows") or []
+    them, and every label the side can give (`describe_labels`). Writes
+    no label rows: `sync_taxa_mapping_rows` is a stored project's."""
+    md = json.loads(path.read_text(encoding="utf-8"))
+    md, _ = apply_label_steps(md, project, model_dir)
     list_ranks = None
     if rows:
         taxa, taxonomy_file = taxa_list_taxa(rows, model_dir)
         md = run_taxa_list(md, rows, taxonomy_file, job_id)
         list_ranks = {label: dict(taxon.ranks) for label, taxon in shared_taxa(rows, taxa).items()}
-    return md, label_ranks(md, list_ranks)
+    return md, describe_labels(md, list_ranks)

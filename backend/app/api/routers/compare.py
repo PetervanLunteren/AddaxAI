@@ -3,16 +3,15 @@ Compare two species models on a folder (#151): start, read, crop, close.
 
 The run is a job like an analysis (progress over its WebSocket, started
 when the window sends "ready"). Its result and crops live in the job's
-temp folder (`compare_worker.comparison_dir`) until the user closes the
-comparison; nothing goes into the project or the user's folder.
+folder (`compare_worker.comparison_dir`) until the user closes the
+comparison or starts another; nothing goes into a project or the user's
+folder.
 """
 
-import io
 import json
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
-from PIL import Image
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -22,14 +21,21 @@ from app.api.schemas.project import TaxaRow
 from app.core.websocket_manager import ws_manager
 from app.db.base import get_db
 from app.ml.box_source import DETECTOR, box_source_of
-from app.ml.inference.crop_box import compute_expanded_crop_region, crop_with_blur_fill
-from app.ml.inference.image_io import open_image_rgb
 from app.ml.inference.scoring import track_crop_filename
 from app.ml.manifest_manager import ManifestManager
 from app.ml.model_storage import ModelStorage
-from app.ml.taxa_mapping import TaxaListError, check_rows, taxa_for_model
+from app.ml.taxa_mapping import TaxaListError, check_rows, normalize_rows, taxa_for_model
+from app.services.crop_service import cut_crop
+from app.utils.fs_remove import safe_rmtree
 from app.workers import compare_worker
-from app.workers.compare_worker import JOB_TYPE, RESULT_FILE, TRACK_CROPS, comparison_dir
+from app.workers.compare_worker import (
+    DETECTIONS_FILE,
+    JOB_TYPE,
+    RESULT_FILE,
+    TRACK_CROPS,
+    comparison_dir,
+    side_project,
+)
 
 router = APIRouter(prefix="/api/comparisons", tags=["comparisons"])
 
@@ -37,19 +43,18 @@ CROP_SIZE = 256
 
 
 class Side(BaseModel):
-    """One model and its label settings, as a project would have them."""
+    """One model and its label settings, as a project would have them.
+    Everything else is a new project's default (`side_project`)."""
 
     model_id: str
     excluded_classes: list[str] = Field(default_factory=list)
     country_code: str | None = Field(default=None, min_length=3, max_length=3)
     state_code: str | None = Field(default=None, min_length=2, max_length=2)
-    taxonomic_rollup: bool = True
     taxa_rows: list[TaxaRow] = Field(default_factory=list)
 
 
 class CompareRequest(BaseModel):
     folder: str
-    detection_model_id: str = "MD5A-0-0"
     model_a: Side
     model_b: Side
 
@@ -79,7 +84,8 @@ def _check_model(model_id: str, *, species: bool) -> None:
 
 def _check_taxa_list(side: Side) -> None:
     """Refuse a taxa list the run would only refuse at its end, and one
-    mixed with a country or exclusions, which a project never has."""
+    mixed with a country or exclusions, which a project never has. Leaves
+    the rows normalized, as saving a project's list does."""
     if not side.taxa_rows:
         return
     if side.country_code or side.state_code or side.excluded_classes:
@@ -87,15 +93,18 @@ def _check_taxa_list(side: Side) -> None:
             status.HTTP_422_UNPROCESSABLE_ENTITY,
             "A taxa list replaces the country and the excluded classes",
         )
+    rows = normalize_rows(row.model_dump() for row in side.taxa_rows)
+    side.taxa_rows = [TaxaRow(**row) for row in rows]
     try:
-        check_rows([row.model_dump() for row in side.taxa_rows], taxa_for_model(side.model_id))
+        check_rows(rows, taxa_for_model(side.model_id))
     except TaxaListError as e:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(e)) from None
 
 
 @router.post("", response_model=CompareStarted)
 def start_comparison(body: CompareRequest, db: Session = Depends(get_db)) -> CompareStarted:
-    """Start a comparison. 409 while another job runs."""
+    """Start a comparison, which removes the one before it. 409 while
+    another job runs."""
     if job_crud.has_active_jobs(db):
         raise HTTPException(
             status.HTTP_409_CONFLICT, "Another job is running. Wait for it to finish."
@@ -104,12 +113,15 @@ def start_comparison(body: CompareRequest, db: Session = Depends(get_db)) -> Com
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_ENTITY, f"Folder not found: {body.folder}"
         )
-    _check_model(body.detection_model_id, species=False)
+    # The same detector for both sides: a new project's.
+    _check_model(side_project(body.model_a.model_dump()).detection_model_id, species=False)
     _check_model(body.model_a.model_id, species=True)
     _check_model(body.model_b.model_id, species=True)
     _check_taxa_list(body.model_a)
     _check_taxa_list(body.model_b)
 
+    # No job is active, so no folder here belongs to a running comparison.
+    compare_worker.remove_comparisons()
     job = job_crud.create_job(db, JobCreate(type=JOB_TYPE, payload=body.model_dump()))
     ws_manager.register_start(job.id, lambda jid=job.id: compare_worker.process_comparison_job(jid))
     return CompareStarted(job_id=job.id)
@@ -143,7 +155,7 @@ def get_comparison_crop(
     detections: a photo is cut from the user's file, a video track
     answers with the crop the tracker kept of it."""
     job = _job(db, job_id)
-    detections = _read(job_id, "detections.json")["images"]
+    detections = _read(job_id, DETECTIONS_FILE)["images"]
     try:
         if image < 0 or box < 0:
             raise IndexError
@@ -151,29 +163,19 @@ def get_comparison_crop(
         det = entry["detections"][box]
     except (IndexError, KeyError, TypeError):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No such box") from None
-    folder = Path(job.payload["folder"]).resolve()
-    source = (folder / entry["file"]).resolve()
-    if not source.is_relative_to(folder):
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "File path is outside the folder")
-
     if det.get("track_id") is not None:
-        path = (
-            comparison_dir(job_id)
-            / TRACK_CROPS
-            / entry["file"]
-            / track_crop_filename(int(det["track_id"]))
-        )
-        if not path.is_file():
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "No crop for this track")
-        crop = Image.open(path).convert("RGB")
+        crops = comparison_dir(job_id) / TRACK_CROPS / entry["file"]
+        picture, bbox = crops / track_crop_filename(int(det["track_id"])), None
     else:
-        img = open_image_rgb(source)
-        left, top, right, bottom = compute_expanded_crop_region(*det["bbox"], *img.size)
-        crop = crop_with_blur_fill(img, left, top, right, bottom)
-    crop = crop.resize((CROP_SIZE, CROP_SIZE), Image.LANCZOS)
-    buf = io.BytesIO()
-    crop.save(buf, "JPEG", quality=85)
-    return Response(buf.getvalue(), media_type="image/jpeg")
+        # Never resolved (DEVELOPERS.md): a linked photo is the user's too.
+        picture, bbox = Path(job.payload["folder"]) / entry["file"], det["bbox"]
+    try:
+        crop = cut_crop(picture, bbox, CROP_SIZE)
+    except OSError:
+        crop = None  # moved, deleted or unreadable since the run
+    if crop is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "The picture of this box is not there")
+    return Response(crop, media_type="image/jpeg")
 
 
 @router.delete("/{job_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -183,4 +185,4 @@ def close_comparison(job_id: str, db: Session = Depends(get_db)) -> None:
     job = _job(db, job_id)
     if job.status in ("pending", "running"):
         raise HTTPException(status.HTTP_409_CONFLICT, "The comparison is still running")
-    compare_worker.remove_comparisons(job_id)
+    safe_rmtree(comparison_dir(job_id))

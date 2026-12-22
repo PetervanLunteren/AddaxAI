@@ -691,7 +691,9 @@ def _legacy_disk_hint() -> str:
 # Items wiped inline on POST /reset. None of these conflict with the
 # running backend process: even if a worker is mid-write into a log or
 # env, we're about to shut down anyway.
-_WIPE_DIRS = ("logs", "envs", "models", "bin", "mamba", "thumbnails", "crash-dumps")
+_WIPE_DIRS = (
+    "logs", "envs", "models", "bin", "mamba", "thumbnails", "crash-dumps", "comparisons",
+)
 # The licence acceptance goes too: reset means a fresh install, and a
 # fresh install asks again (app/ml/agpl_acceptance.py).
 _WIPE_FILES = (".last-shutdown-clean", ".last-launch-status.json", AGPL_MARKER_FILENAME)

@@ -40,7 +40,6 @@ _MAX_CACHE_ENTRIES = 2000
 _cache: OrderedDict[str, bytes] = OrderedDict()
 
 
-
 def _resolve_source(
     file: File,
     detection: Detection,
@@ -131,6 +130,53 @@ def _track_frames_of(db: Session, file: File, detection: Detection) -> list[int]
     return [r[0] for r in rows]
 
 
+def cut_crop(
+    picture: Path | bytes,
+    bbox: list[float] | None,
+    size: int,
+    aspect: float | None = None,
+) -> bytes | None:
+    """
+    Cut a box out of a picture and return it as JPEG bytes.
+
+    ``picture`` and ``bbox`` are what `_resolve_source` answers: a file or
+    a decoded frame, and the box in it, None when the picture is the crop
+    already. ``size`` and ``aspect`` as in `get_or_create_crop`. Returns
+    None for a box without an area. Raises OSError when the picture is
+    missing or cannot be read.
+    """
+    if isinstance(picture, Path):
+        # Rotated per EXIF and RGB, as MegaDetector saw the photo: the
+        # bbox fractions refer to that frame (see image_io).
+        img = open_image_rgb(picture)
+    else:
+        # A frame decoded from the clip: no EXIF to honour.
+        img = Image.open(io.BytesIO(picture)).convert("RGB")
+
+    if bbox is None:
+        # A stored track crop is already the padded square, and only
+        # a square request is handed one (`_resolve_source`).
+        crop = img
+    else:
+        left, top, right, bottom = compute_expanded_crop_region(
+            *bbox, *img.size, aspect=aspect
+        )
+        if right - left <= 0 or bottom - top <= 0:
+            return None
+        crop = crop_with_blur_fill(img, left, top, right, bottom)
+    if aspect is None or aspect == 1:
+        out_size = (size, size)
+    elif aspect > 1:
+        out_size = (size, max(1, round(size / aspect)))
+    else:
+        out_size = (max(1, round(size * aspect)), size)
+    crop = crop.resize(out_size, Image.LANCZOS)
+
+    buf = io.BytesIO()
+    crop.save(buf, "JPEG", quality=85)
+    return buf.getvalue()
+
+
 def get_or_create_crop(
     detection_id: str, size: int, db: Session, aspect: float | None = None
 ) -> bytes | None:
@@ -170,40 +216,10 @@ def get_or_create_crop(
     picture, bbox = source
 
     try:
-        if isinstance(picture, Path):
-            # Rotated per EXIF and RGB, as MegaDetector saw the photo: the
-            # bbox fractions refer to that frame (see image_io).
-            img = open_image_rgb(picture)
-        else:
-            # A frame decoded from the clip: no EXIF to honour.
-            img = Image.open(io.BytesIO(picture)).convert("RGB")
-        w, h = img.size
-
-        if bbox is None:
-            # A stored track crop is already the padded square, and only
-            # a square request is handed one (`_resolve_source`).
-            crop = img
-        else:
-            left, top, right, bottom = compute_expanded_crop_region(
-                *bbox, w, h, aspect=aspect
-            )
-            crop_w = right - left
-            crop_h = bottom - top
-            if crop_w <= 0 or crop_h <= 0:
-                logger.warning(f"Invalid crop bbox for detection {detection_id}")
-                return None
-            crop = crop_with_blur_fill(img, left, top, right, bottom)
-        if aspect is None or aspect == 1:
-            out_size = (size, size)
-        elif aspect > 1:
-            out_size = (size, max(1, round(size / aspect)))
-        else:
-            out_size = (max(1, round(size * aspect)), size)
-        crop = crop.resize(out_size, Image.LANCZOS)
-
-        buf = io.BytesIO()
-        crop.save(buf, "JPEG", quality=85)
-        jpeg_bytes = buf.getvalue()
+        jpeg_bytes = cut_crop(picture, bbox, size, aspect)
+        if jpeg_bytes is None:
+            logger.warning(f"Invalid crop bbox for detection {detection_id}")
+            return None
 
         # LRU eviction
         _cache[cache_key] = jpeg_bytes
