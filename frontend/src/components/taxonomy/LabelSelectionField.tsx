@@ -23,7 +23,7 @@
 import { t } from "i18next";
 import { useState, useMemo, useCallback, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Check, ChevronsUpDown, Loader2, SlidersHorizontal } from "lucide-react";
+import { Check, ChevronsUpDown, ExternalLink, Loader2, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
 import { Callout } from "../ui/callout";
@@ -328,9 +328,10 @@ export function LabelSelectionField({
       href={TAXA_LIST_GUIDE_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className={linkClass}
+      className={cn(linkClass, "inline-flex items-center gap-1")}
     >
       · {t("taxonomy.field.howTo", "How to make one")}
+      <ExternalLink className="h-3 w-3" />
     </a>
   );
   const labelCount = taxaMapping ? mappedLabels(taxaMapping).length : 0;

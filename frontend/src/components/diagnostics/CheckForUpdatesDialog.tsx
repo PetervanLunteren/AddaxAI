@@ -13,7 +13,7 @@
  */
 
 import { t } from "i18next";
-import { ArrowUpRight } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { Button } from "../ui/button";
 import { Callout } from "../ui/callout";
 import { formatVersion } from "@/lib/version";
@@ -122,7 +122,7 @@ export function CheckForUpdatesDialog({
                         className="inline-flex items-center gap-1 text-blue-900 dark:text-info-ink underline hover:no-underline"
                       >
                         {t("updates.check.download", "Download the latest version")}
-                        <ArrowUpRight className="h-3.5 w-3.5" />
+                        <ExternalLink className="h-3 w-3" />
                       </a>
                       <a
                         href={ALL_RELEASE_NOTES_URL}
@@ -131,7 +131,7 @@ export function CheckForUpdatesDialog({
                         className="inline-flex items-center gap-1 text-blue-900 dark:text-info-ink underline hover:no-underline"
                       >
                         {t("updates.check.allNotes", "All release notes")}
-                        <ArrowUpRight className="h-3.5 w-3.5" />
+                        <ExternalLink className="h-3 w-3" />
                       </a>
                     </div>
                   </div>
