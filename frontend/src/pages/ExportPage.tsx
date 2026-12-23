@@ -11,10 +11,12 @@
 import { t } from "i18next";
 import { Fragment, useState, type ComponentType } from "react";
 import { useParams } from "react-router-dom";
-import { Download } from "lucide-react";
+import { Trans } from "react-i18next";
+import { Download, ExternalLink } from "lucide-react";
 
 import { Card, CardContent } from "../components/ui/card";
 import { Button } from "../components/ui/button";
+import { Callout } from "../components/ui/callout";
 import {
   CamtrapDPExportDialog,
   SpatialExportDialog,
@@ -24,6 +26,9 @@ import {
 import { RecognitionJsonExportDialog } from "../components/export/RecognitionJsonExportDialog";
 import { ImageCopiesDialog } from "../components/export/ImageCopiesDialog";
 import { ProjectPackageDialog } from "../components/export/ProjectPackageDialog";
+
+/** How to share a dataset with model developers, on docs.addaxai.com. */
+const SHARE_DATA_GUIDE_URL = "https://docs.addaxai.com/docs/guides/share-your-data/";
 
 interface ExportKind {
   id: string;
@@ -93,7 +98,7 @@ export default function ExportPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
         <Card>
           <CardContent className="pt-6">
             {EXPORTS.map((kind, i) => (
@@ -119,6 +124,24 @@ export default function ExportPage() {
             ))}
           </CardContent>
         </Card>
+
+        <Callout variant="info">
+          <Trans
+            i18nKey="export.share.nudge"
+            defaults="Want to help make the AI better on your own photos? Consider sharing your verified labels with model developers. <guide>How to share your data<icon/></guide>"
+            components={{
+              guide: (
+                <a
+                  href={SHARE_DATA_GUIDE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 underline hover:opacity-80"
+                />
+              ),
+              icon: <ExternalLink className="h-3 w-3" />,
+            }}
+          />
+        </Callout>
       </main>
 
       {projectId && open && (
