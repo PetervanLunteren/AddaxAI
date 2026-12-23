@@ -407,7 +407,7 @@
   },
   "class": {
     "animal": "Animal",
-    "blank": "Em branco",
+    "blank": "Vazio",
     "elasmobranch": "Elasmobrânquio",
     "falseDetection": "Detecção falsa",
     "fish": "Peixe",
@@ -439,7 +439,7 @@
     "details": "Detalhes",
     "dismiss": "Dispensar",
     "edit": "Editar",
-    "empty": "Em branco",
+    "empty": "Vazio",
     "fileCounts": "{{total}} no total ({{images}} fotos, {{videos}} vídeos)",
     "files": "Arquivos",
     "firstLastFile": "Primeiro / último arquivo",
@@ -676,7 +676,7 @@
       "byObservations": "Os 10 com mais observações",
       "countBy": "Contar por",
       "frequency": "Frequência",
-      "info": "Os 10 principais táxons de fauna. Pessoas, veículos e rótulos como “em branco” ou “detecção falsa” ficam de fora. A frequência conta os registros independentes que contêm o táxon (a base do RAI). A abundância conta indivíduos, com a quantidade confirmada de cada registro, ou a da IA quando ainda não foi confirmada.",
+      "info": "Os 10 principais táxons de fauna. Pessoas, veículos e rótulos como “vazio” ou “detecção falsa” ficam de fora. A frequência conta os registros independentes que contêm o táxon (a base do RAI). A abundância conta indivíduos, com a quantidade confirmada de cada registro, ou a da IA quando ainda não foi confirmada.",
       "infoCount": "A quantidade da IA é o maior número de indivíduos visíveis em um único quadro, para que os mesmos animais não sejam contados duas vezes de um quadro para outro. Clique em uma barra para explorar esse táxon. Escolha um nível mais alto para comparar grupos, como mamíferos e aves no nível de classe.",
       "none": "Nenhum animal silvestre detectado",
       "rank": "Nível taxonômico",
@@ -964,8 +964,8 @@
       "title": "Distância"
     },
     "picture": {
-      "empty": "Em branco",
-      "notEmpty": "Não está em branco",
+      "empty": "Vazia",
+      "notEmpty": "Não está vazia",
       "noTime": "Sem hora de captura"
     },
     "points": {
@@ -979,9 +979,9 @@
     },
     "reference": {
       "browse": "Procurar",
-      "noneEmpty": "Esta implantação não tem nenhuma imagem em branco. Escolha a que tem menos coisas na frente da cena.",
-      "notEmpty": "A imagem de referência mostra um animal, uma pessoa ou um veículo. Se puder, escolha uma imagem em branco.",
-      "onlyEmpty": "Mostrar só imagens em branco por volta do meio-dia"
+      "noneEmpty": "Esta implantação não tem nenhuma imagem vazia. Escolha a que tem menos coisas na frente da cena.",
+      "notEmpty": "A imagem de referência mostra um animal, uma pessoa ou um veículo. Se puder, escolha uma imagem vazia.",
+      "onlyEmpty": "Mostrar só imagens vazias por volta do meio-dia"
     },
     "remove": {
       "busy": "Removendo...",
@@ -1249,7 +1249,7 @@
       "title": "Marcar todas as detecções como corretas?"
     },
     "threshold": {
-      "empty": "Um arquivo conta como em branco quando nada foi encontrado com confiança da detecção acima de {{confidence}}, o limiar definido em <setting/>.",
+      "empty": "Um arquivo conta como vazio quando nada foi encontrado com confiança da detecção acima de {{confidence}}, o limiar definido em <setting/>.",
       "minimum": "O mínimo é a sua configuração <setting/> ({{confidence}})."
     },
     "toast": {
@@ -2851,7 +2851,7 @@
       "dates": "Datas de captura",
       "datesHelp": "Quando há uma data definida, arquivos sem hora de captura ficam de fora",
       "deployments": "De quais câmeras copiar",
-      "empty": "Copiar arquivos em branco",
+      "empty": "Copiar arquivos vazios",
       "emptyHelp": "Fotos e vídeos sem animais, pessoas ou veículos",
       "labels": "Quais rótulos copiar e marcar com caixas",
       "liked": "Só arquivos curtidos",
@@ -2906,9 +2906,9 @@
       "title": "Salvar resultados"
     },
     "preview": {
-      "empty_one": "{{number}} em branco",
-      "empty_many": "{{number}} em branco",
-      "empty_other": "{{number}} em branco",
+      "empty_one": "{{number}} vazio",
+      "empty_many": "{{number}} vazios",
+      "empty_other": "{{number}} vazios",
       "failed": "Não foi possível carregar as quantidades de arquivos.",
       "filtered_one": "{{number}} filtrado",
       "filtered_many": "{{number}} filtrados",
@@ -3129,7 +3129,7 @@
       "rollup": "Quando o modelo não consegue indicar com confiança a espécie exata, ele dá ao animal um grupo mais amplo, como gênero ou família. Exemplo: em dúvida entre duas espécies de veado, ele rotula o animal como “veado” em vez de arriscar uma delas. Ativado por padrão.",
       "selfDetecting": "Este modelo identifica a espécie enquanto detecta, então esta configuração não se aplica.",
       "smoothing": "Examina todas as fotos agrupadas em uma sequência e muda um rótulo destoante para combinar com os outros. Exemplo: em uma série quase toda de cervos-vermelhos com um corço isolado, o corço é corrigido para cervo-vermelho.",
-      "threshold": "Detecções abaixo desta pontuação são tratadas como ruído: ficam ocultas nas grades e fora dos resultados que o aplicativo mostra e salva. Um arquivo sem nenhuma detecção acima desta pontuação conta como em branco. As validadas sempre contam. O padrão é {{percent}}."
+      "threshold": "Detecções abaixo desta pontuação são tratadas como ruído: ficam ocultas nas grades e fora dos resultados que o aplicativo mostra e salva. Um arquivo sem nenhuma detecção acima desta pontuação conta como vazio. As validadas sempre contam. O padrão é {{percent}}."
     },
     "embedding": {
       "label": "Modelo de embedding",
@@ -3799,9 +3799,9 @@
       "detectionFrom": "Det: ≥ {{percent}}",
       "detectionRange": "Det: {{from}} – {{to}}",
       "detectionTo": "Det: ≤ {{percent}}",
-      "emptyOnly": "Só em branco",
-      "withEmpty": "Incluindo em branco",
-      "withoutEmpty": "Sem em branco"
+      "emptyOnly": "Só vazios",
+      "withEmpty": "Incluindo vazios",
+      "withoutEmpty": "Sem vazios"
     },
     "confidence": {
       "classification": "Confiança da classificação",
@@ -3824,11 +3824,11 @@
       "all": "Todos",
       "confirmed": "Confirmado",
       "flagged": "Marcado",
-      "hideEmpty": "Ocultar em branco",
+      "hideEmpty": "Ocultar vazios",
       "liked": "Curtido",
       "notFlagged": "Não marcado",
       "notLiked": "Não curtido",
-      "showEmpty": "Mostrar só em branco",
+      "showEmpty": "Mostrar só vazios",
       "unconfirmed": "Não confirmado",
       "unverified": "Não validado"
     }
@@ -4027,8 +4027,8 @@
       "all_other": "Validar todas as {{count}} caixas",
       "clip": "Validar o clipe inteiro",
       "clipTitle": "Validar todas as detecções deste clipe, também as que você não olhou, e ir para o próximo arquivo. Pede confirmação antes.",
-      "emptyClip": "Validar clipe em branco",
-      "emptyPhoto": "Validar foto em branco",
+      "emptyClip": "Validar clipe vazio",
+      "emptyPhoto": "Validar foto vazia",
       "frame_one": "Validar {{count}} caixa deste quadro",
       "frame_many": "Validar as {{count}} caixas deste quadro",
       "frame_other": "Validar as {{count}} caixas deste quadro",

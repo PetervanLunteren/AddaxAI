@@ -23,7 +23,7 @@ label,"The name a detection is shown with: a species, person, vehicle or unknown
 unknown animal,An animal the AI found but could not name.,onbekend dier,animal desconocido,animal non identifié,unbekanntes Tier,種不明の動物,未识别动物,animal não identificado,animal no identificat
 person,"A human in a photo, found by the AI.",persoon,persona,personne,Mensch,人,人员,pessoa,persona
 vehicle,"A car, bike or other vehicle in a photo, found by the AI.",voertuig,vehículo,véhicule,Fahrzeug,車両,车辆,veículo,vehicle
-empty,A photo in which the AI found nothing.,leeg,en blanco,vide,leer,何も写っていない,空拍,em branco,buida
+empty,A photo in which the AI found nothing.,leeg,en blanco,vide,leer,何も写っていない,空拍,vazio,buida
 bounding box,The rectangle the AI draws around what it found.,kader,cuadro delimitador,cadre,Begrenzungsrahmen,バウンディングボックス,边界框,caixa delimitadora,caixa delimitadora
 confidence,"How sure the AI is, as a percentage.",zekerheid,confianza,confiance,Konfidenz,信頼度,置信度,confiança,confiança
 detection confidence,How sure the AI is that something is there.,detectiezekerheid,confianza de la detección,confiance de la détection,Detektionskonfidenz,検出の信頼度,检测置信度,confiança da detecção,confiança de la detecció
