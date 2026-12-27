@@ -86,7 +86,7 @@ const IMAGE_VIDEO_RE = {
   video: /\.(mp4|mov|avi|mkv|m4v|wmv|flv|webm|mts|m2ts|3gp)$/i,
 };
 
-function labelForType(type: string): string {
+export function labelForType(type: string): string {
   return TYPE_LABELS[type] ?? type;
 }
 
@@ -179,7 +179,7 @@ function severityBadge(severity: Severity) {
   );
 }
 
-function LogTable({ rows }: LogTableProps) {
+export function LogTable({ rows }: LogTableProps) {
   const warningCount = rows.filter((r) => r.severity === "warning").length;
   const errorCount = rows.filter((r) => r.severity === "error").length;
 

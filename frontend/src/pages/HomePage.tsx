@@ -2,7 +2,8 @@
  * Home screen.
  *
  * Task-based chooser: pick what you want AddaxAI to do, not which mode
- * you are in. Two equal-weight paths:
+ * you are in. Two equal-weight paths, with a small link below them to
+ * compare two species models, which few users need:
  *
  * 1. Analyse a folder: a quick one-off run, results out, no setup.
  * 2. Build a project: the stored, revisitable project workspace.
@@ -38,11 +39,12 @@
  */
 
 import { t } from "i18next";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ExternalLink, LayoutDashboard, FolderOpen } from "lucide-react";
 import { buttonVariants } from "../components/ui/button";
 import { PhotoBackdrop } from "../components/layout/PhotoBackdrop";
 import { LogoPlate } from "../components/layout/LogoPlate";
+import { useDataType } from "../lib/data-type";
 import { cn } from "../lib/utils";
 
 // The guides index: every guide carries its video tutorial at the top,
@@ -60,6 +62,7 @@ const GLASS: React.CSSProperties = {
 
 export function HomePage() {
   const navigate = useNavigate();
+  const dataType = useDataType();
 
   return (
     <div className="relative min-h-screen overflow-hidden text-white" data-full-bleed>
@@ -97,18 +100,32 @@ export function HomePage() {
             />
           </div>
 
-          <p className="mt-6 text-sm text-white/70">
-            {t("home.page.newHere", "New here?")}{" "}
-            <a
-              href={TUTORIALS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-white underline underline-offset-2 hover:text-white/85"
-            >
-              {t("home.page.tutorials", "Watch the video tutorials")}
-              <ExternalLink className="h-3 w-3" />
-            </a>
-          </p>
+          <div className="mt-6 space-y-2 text-sm text-white/70">
+            {/* Only camera trap models can be compared. */}
+            {dataType === "camera_trap" && (
+              <p>
+                {t("home.compare.question", "Not sure which species model to use?")}{" "}
+                <Link
+                  to="/compare-models"
+                  className="text-white underline underline-offset-2 hover:text-white/85"
+                >
+                  {t("home.compare.link", "Compare models")}
+                </Link>
+              </p>
+            )}
+            <p>
+              {t("home.page.newHere", "New here?")}{" "}
+              <a
+                href={TUTORIALS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-white underline underline-offset-2 hover:text-white/85"
+              >
+                {t("home.page.tutorials", "Watch the video tutorials")}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </p>
+          </div>
         </main>
       </div>
     </div>
