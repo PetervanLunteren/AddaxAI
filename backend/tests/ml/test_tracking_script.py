@@ -294,7 +294,7 @@ def test_ffmpeg_command_selects_by_source_index_and_scales():
 
     cmd = ts.ffmpeg_decode_cmd("/env/bin/ffmpeg", Path("/v/clip.mp4"), 10, 1920, 1080)
     assert cmd[0] == "/env/bin/ffmpeg"
-    assert cmd[cmd.index("-i") + 1] == "/v/clip.mp4"
+    assert Path(cmd[cmd.index("-i") + 1]) == Path("/v/clip.mp4")
     assert cmd[cmd.index("-vf") + 1] == "select=not(mod(n\\,10)),scale=1920:1080"
     assert cmd[cmd.index("-fps_mode") + 1] == "passthrough"
     assert cmd[cmd.index("-hwaccel") + 1] == "auto"
