@@ -1789,7 +1789,11 @@ Pinned by `tests/ml/test_species_detections.py`, `tests/ml/test_box_source.py`, 
 
 **`comparison_dir` accepts only a uuid.** Importing a project package copies its job rows with their ids, and closing a comparison deletes the folder of that id.
 
-Pinned by `tests/ml/test_model_compare.py`, `tests/test_compare_worker.py` and `tests/api/test_compare.py`.
+**The page finds its state in the job list.** `/compare-models` (`CompareModelsPage.tsx`) asks `comparisonsApi.current` for a running comparison or else the last completed one, so it opens the same after a reload or a restart. If the last run failed, the page says why above the form. A completed job whose result answers 404 was closed. The query does not refetch on focus, because that would take away the window that says why a run failed.
+
+**The progress window has one row per model.** The worker sends the phases `model_a` and `model_b`, and only `model_a` when both sides use the same model. `comparisonRows` in `lib/model-compare.ts` makes the rows from the progress context.
+
+Pinned by `tests/ml/test_model_compare.py`, `tests/test_compare_worker.py`, `tests/api/test_compare.py` and `src/lib/model-compare.test.ts`.
 
 ## Creating a custom classification model
 

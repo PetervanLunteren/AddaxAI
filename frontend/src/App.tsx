@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { queryClient } from "./lib/query-client";
 import { AppLayout } from "./components/layout/AppLayout";
 import { ProjectsPage } from "./pages/ProjectsPage";
+import { CompareModelsPage } from "./pages/CompareModelsPage";
 import { AnalysesPage } from "./pages/AnalysesPage";
 import DashboardLayout from "./pages/dashboard/DashboardLayout";
 import DashboardOverview from "./pages/dashboard/DashboardOverview";
@@ -488,6 +489,7 @@ function App() {
             </Route>
 
             <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/compare-models" element={<CompareModelsPage />} />
 
             {/* Project routes with sidebar */}
             <Route path="/projects/:projectId" element={<AppLayout />}>

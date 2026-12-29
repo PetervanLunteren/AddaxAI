@@ -29,6 +29,8 @@ export type AnalysisPhase =
   | "video_classification"
   | "image_detection"
   | "image_classification"
+  | "model_a"
+  | "model_b"
   | "saving"
   | "postprocessing"
   | "embedding"

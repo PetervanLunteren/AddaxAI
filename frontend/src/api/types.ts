@@ -505,6 +505,57 @@ export interface JobResponse {
   completed_at_utc: string | null;
 }
 
+/** One side of a comparison of two species models: the model and its
+ *  species selection, as `POST /api/comparisons` takes it. */
+export interface ComparisonSide {
+  model_id: string;
+  excluded_classes: string[];
+  country_code: string | null;
+  state_code: string | null;
+  taxa_rows: { latin: string; label: string }[];
+}
+
+export interface ComparisonRequest {
+  folder: string;
+  model_a: ComparisonSide;
+  model_b: ComparisonSide;
+}
+
+/** The ranks a label can name, class to species. */
+export type ComparisonLevel = "class" | "order" | "family" | "genus" | "species";
+
+/** A label one of the models gave. `ranks` holds only what it names. */
+export interface ComparisonLabel {
+  label: string;
+  common_name: string;
+  scientific_name: string;
+  ranks: Partial<Record<ComparisonLevel, string>>;
+}
+
+export interface ComparisonLevelCounts {
+  level: ComparisonLevel;
+  named_a: number;
+  named_b: number;
+  named_both: number;
+  agree: number;
+}
+
+/** What the two models said about the same box; null is a box without a label. */
+export interface ComparisonPair {
+  a: ComparisonLabel | null;
+  b: ComparisonLabel | null;
+  count: number;
+  lowest_agreeing_level: ComparisonLevel | null;
+  examples: { image: number; box: number; file: string }[];
+}
+
+export interface ComparisonResult {
+  boxes: number;
+  levels: ComparisonLevelCounts[];
+  pairs: ComparisonPair[];
+  warnings: { type: string; path: string; reason: string }[];
+}
+
 // What a file is: the raw detector category of its strongest detection,
 // or "blank" when nothing passed. "animal" / "person" / "vehicle" from
 // MegaDetector, and whatever else a detector emits ("shark", "fish").
