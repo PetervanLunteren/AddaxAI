@@ -87,6 +87,8 @@ import io
 import json
 import subprocess
 import sys
+import tempfile
+from collections.abc import Iterator
 from contextlib import nullcontext
 from datetime import UTC, datetime
 from pathlib import Path
@@ -318,36 +320,44 @@ def ffmpeg_decode_cmd(
     ]
 
 
-def ffmpeg_frames(ffmpeg: str, video: Path, stride: int, out_w: int, out_h: int):
+def ffmpeg_frames(
+    ffmpeg: str, video: Path, stride: int, out_w: int, out_h: int
+) -> Iterator[tuple[int, np.ndarray]]:
     """Yield ``(frame_number, frame_bgr)`` for every sampled frame ffmpeg
     hands back, in order. Stops at the end of the stream; a decoder
     error after some frames ends the video there, with its message on
     stderr, rather than pretending the rest was empty."""
     frame_bytes = out_w * out_h * 3
-    proc = subprocess.Popen(
-        ffmpeg_decode_cmd(ffmpeg, video, stride, out_w, out_h),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-    )
-    assert proc.stdout is not None
-    index = 0
-    try:
-        while True:
-            chunk = proc.stdout.read(frame_bytes)
-            if len(chunk) < frame_bytes:
-                break
-            frame = np.frombuffer(chunk, dtype=np.uint8).reshape(out_h, out_w, 3)
-            yield index * stride, frame
-            index += 1
-    finally:
-        proc.stdout.close()
-        stderr = proc.stderr.read().decode(errors="replace").strip() if proc.stderr else ""
-        code = proc.wait()
-        if code != 0 or stderr:
-            print(
-                f"ffmpeg exit {code} on {video.name} after {index} frames: {stderr[-500:]}",
-                file=sys.stderr, flush=True,
-            )
+    # stderr goes to a temporary file, not a pipe: a corrupt clip can make
+    # ffmpeg report more errors than a pipe buffer holds, and with nobody
+    # reading stderr until stdout closes, ffmpeg blocks writing an error
+    # while this side blocks reading the next frame.
+    with tempfile.TemporaryFile() as stderr_file:
+        proc = subprocess.Popen(
+            ffmpeg_decode_cmd(ffmpeg, video, stride, out_w, out_h),
+            stdout=subprocess.PIPE,
+            stderr=stderr_file,
+        )
+        assert proc.stdout is not None
+        index = 0
+        try:
+            while True:
+                chunk = proc.stdout.read(frame_bytes)
+                if len(chunk) < frame_bytes:
+                    break
+                frame = np.frombuffer(chunk, dtype=np.uint8).reshape(out_h, out_w, 3)
+                yield index * stride, frame
+                index += 1
+        finally:
+            proc.stdout.close()
+            code = proc.wait()
+            stderr_file.seek(0)
+            stderr = stderr_file.read().decode(errors="replace").strip()
+            if code != 0 or stderr:
+                print(
+                    f"ffmpeg exit {code} on {video.name} after {index} frames: {stderr[-500:]}",
+                    file=sys.stderr, flush=True,
+                )
 
 
 def _normalised_box(

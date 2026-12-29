@@ -294,7 +294,7 @@ def test_ffmpeg_command_selects_by_source_index_and_scales():
 
     cmd = ts.ffmpeg_decode_cmd("/env/bin/ffmpeg", Path("/v/clip.mp4"), 10, 1920, 1080)
     assert cmd[0] == "/env/bin/ffmpeg"
-    assert cmd[cmd.index("-i") + 1] == "/v/clip.mp4"
+    assert Path(cmd[cmd.index("-i") + 1]) == Path("/v/clip.mp4")
     assert cmd[cmd.index("-vf") + 1] == "select=not(mod(n\\,10)),scale=1920:1080"
     assert cmd[cmd.index("-fps_mode") + 1] == "passthrough"
     assert cmd[cmd.index("-hwaccel") + 1] == "auto"
@@ -331,6 +331,63 @@ def test_ffmpeg_frames_number_the_frames_like_process_video(tmp_path, make_video
         assert frame.shape == (48, 64, 3)
         # Blue channel is the source frame index (within codec noise).
         assert abs(int(frame[24, 32, 0]) - n) <= 4, (n, int(frame[24, 32, 0]))
+
+
+def test_ffmpeg_frames_do_not_deadlock_when_stderr_fills_its_pipe(tmp_path, monkeypatch):
+    """A corrupt clip makes ffmpeg report far more errors than a pipe
+    buffer holds while it is still writing frames. With stderr on a pipe
+    nobody read until stdout closed, ffmpeg blocked on stderr and
+    ``ffmpeg_frames`` blocked on stdout: the run hung forever. Here a
+    fake decoder writes one frame, more than a pipe of noise, then one
+    more frame."""
+    import subprocess
+    import threading
+
+    script = tmp_path / "noisy_decoder.py"
+    script.write_text(
+        "import sys\n"
+        "frame = bytes(64 * 48 * 3)\n"
+        "sys.stdout.buffer.write(frame)\n"
+        "sys.stdout.buffer.flush()\n"
+        "sys.stderr.write('error: corrupt slice\\n' * 50_000)\n"
+        "sys.stderr.flush()\n"
+        "sys.stdout.buffer.write(frame)\n"
+        "sys.stdout.buffer.flush()\n"
+    )
+    monkeypatch.setattr(
+        ts, "ffmpeg_decode_cmd", lambda *_args: [sys.executable, str(script)]
+    )
+
+    spawned = []
+    popen = subprocess.Popen
+
+    def recording_popen(*args, **kwargs):
+        proc = popen(*args, **kwargs)
+        spawned.append(proc)
+        return proc
+
+    monkeypatch.setattr(ts.subprocess, "Popen", recording_popen)
+
+    frames = []
+    errors = []
+
+    def read_frames():
+        try:
+            frames.extend(ts.ffmpeg_frames(sys.executable, tmp_path / "clip.mp4", 1, 64, 48))
+        except Exception as exc:  # surfaced on the test thread below
+            errors.append(exc)
+
+    reader = threading.Thread(target=read_frames, daemon=True)
+    reader.start()
+    reader.join(timeout=10)
+    if reader.is_alive():
+        for proc in spawned:
+            proc.kill()
+        reader.join(timeout=5)
+        pytest.fail("ffmpeg_frames deadlocked with stderr on a full pipe")
+    assert not errors, errors
+    assert [number for number, _ in frames] == [0, 1]
+    assert all(frame.shape == (48, 64, 3) for _, frame in frames)
 
 
 def test_ffmpeg_frames_keep_their_numbers_when_the_pixel_format_changes(tmp_path):

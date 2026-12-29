@@ -28,7 +28,7 @@ _CATALOG_PATH = Path(__file__).resolve().parents[3] / "models.json"
 
 
 def _catalog_entries() -> list[tuple[str, dict]]:
-    catalog = json.loads(_CATALOG_PATH.read_text())
+    catalog = json.loads(_CATALOG_PATH.read_text(encoding="utf-8"))
     entries: list[tuple[str, dict]] = []
     for category, models in catalog["models"].items():
         for entry in models:
@@ -62,7 +62,7 @@ def test_every_detector_declares_its_classes() -> None:
     real "elasmobranch". Enforced here rather than by the schema, which is
     shared with classifiers and embedders that have no classes.
     """
-    catalog = json.loads(_CATALOG_PATH.read_text())
+    catalog = json.loads(_CATALOG_PATH.read_text(encoding="utf-8"))
     for entry in catalog["models"]["det"]:
         model_id = entry["model_id"]
         assert "detector_runtime" not in entry, (
@@ -81,7 +81,7 @@ def test_every_detector_declares_its_primary_class() -> None:
     """Every detector names the class a species belongs to, and it is one
     of its own classes: a box drawn by hand and a species added by hand
     get it as their category (`app/ml/primary_class.py`)."""
-    catalog = json.loads(_CATALOG_PATH.read_text())
+    catalog = json.loads(_CATALOG_PATH.read_text(encoding="utf-8"))
     for entry in catalog["models"]["det"]:
         manifest = ModelManifest(**entry)
         assert primary_class_of(manifest) not in ("person", "vehicle"), entry["model_id"]
@@ -91,7 +91,7 @@ def test_every_detector_declares_its_primary_class() -> None:
 
 
 def test_primary_class_of_refuses_a_class_the_detector_does_not_list() -> None:
-    catalog = json.loads(_CATALOG_PATH.read_text())
+    catalog = json.loads(_CATALOG_PATH.read_text(encoding="utf-8"))
     fish = next(e for e in catalog["models"]["det"] if e["classes"] == ["fish"])
     model_id = fish["model_id"]
     for wrong in ("animal", None):
@@ -104,7 +104,7 @@ def test_every_detector_declares_its_domain() -> None:
     `underwater`, and the value matches the model: the track post-filter
     takes its two numbers from it (`app/ml/track_filter.py`). Enforced
     here like `classes`, since the schema is shared with classifiers."""
-    catalog = json.loads(_CATALOG_PATH.read_text())
+    catalog = json.loads(_CATALOG_PATH.read_text(encoding="utf-8"))
     for entry in catalog["models"]["det"]:
         model_id = entry["model_id"]
         assert "track_filter" not in entry, f"{model_id}: track_filter is retired, domain decides"
@@ -119,7 +119,7 @@ def test_every_classifier_declares_its_domain_and_embedders_none() -> None:
     domains, because a camera trap classifier calling a shark "blank"
     drops the box at ingest. Every classifier today is a camera trap one.
     Embedders work on any crop and declare none."""
-    catalog = json.loads(_CATALOG_PATH.read_text())
+    catalog = json.loads(_CATALOG_PATH.read_text(encoding="utf-8"))
     for entry in catalog["models"]["cls"]:
         assert entry.get("domain") == "camera_trap", (
             f"{entry['model_id']}: domain {entry.get('domain')!r}"
@@ -145,7 +145,7 @@ def test_every_species_model_says_where_its_boxes_come_from() -> None:
     declares no `primary_class`: a hand-made box on such a project takes
     its class from the project's stored detector.
     """
-    catalog = json.loads(_CATALOG_PATH.read_text())
+    catalog = json.loads(_CATALOG_PATH.read_text(encoding="utf-8"))
     for category in ("det", "emb", "dep"):
         for entry in catalog["models"][category]:
             assert "boxes_from" not in entry, f"{entry['model_id']}: species models only"
@@ -181,7 +181,7 @@ def test_a_class_mapping_agrees_with_the_classes_beside_it() -> None:
     Only a model the megadetector package cannot name needs one, so most
     detectors have no mapping at all and nothing to check.
     """
-    catalog = json.loads(_CATALOG_PATH.read_text())
+    catalog = json.loads(_CATALOG_PATH.read_text(encoding="utf-8"))
     checked = 0
     for entry in catalog["models"]["det"]:
         mapping = entry.get("class_mapping")
@@ -205,7 +205,7 @@ def test_the_declared_classes_match_what_the_detectors_emit() -> None:
     ``{0: 'elasmobranch'}``, the CFD checkpoints say ``{'0': 'fish'}``) and
     off the megadetector package's own ``DEFAULT_DETECTOR_LABEL_MAP`` for
     the MegaDetectors. Pinned here so a new entry cannot be invented."""
-    catalog = json.loads(_CATALOG_PATH.read_text())
+    catalog = json.loads(_CATALOG_PATH.read_text(encoding="utf-8"))
     by_id = {e["model_id"]: e for e in catalog["models"]["det"]}
     megadetector = ["animal", "person", "vehicle"]
     for model_id, entry in by_id.items():
@@ -245,7 +245,7 @@ def test_release_dates_are_months_and_match_the_caption() -> None:
     at the end of `description_short` so the dropdown shows it at a
     glance; the two are one fact in two places, so this pins that they
     agree. Every model is dated unless it is in `_UNDATED`."""
-    catalog = json.loads(_CATALOG_PATH.read_text())
+    catalog = json.loads(_CATALOG_PATH.read_text(encoding="utf-8"))
     for models in catalog["models"].values():
         for entry in models:
             model_id = entry["model_id"]
@@ -268,7 +268,7 @@ def test_example_images_are_few_and_credited() -> None:
     """At most four sample training images per model, each an https URL
     with a credit line, because most of the source datasets require
     attribution. The single-URL field they replaced must be gone."""
-    catalog = json.loads(_CATALOG_PATH.read_text())
+    catalog = json.loads(_CATALOG_PATH.read_text(encoding="utf-8"))
     for models in catalog["models"].values():
         for entry in models:
             model_id = entry["model_id"]
